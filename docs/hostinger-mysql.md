@@ -1,12 +1,60 @@
-# Ativação e recuperação do CMS Gameshow na Hostinger
+# Ativação segura: Node.js e MySQL na Hostinger
 
-Status: procedimento preparado; não executado no plano do proprietário. A prévia estática continua no root. Não instalar por cima dela nem reutilizar credencial ou banco de outro projeto.
+**Status:** pré-requisitos documentados; não verificados na conta. O proprietário
+informou que o MySQL foi criado. Não há prova de conexão, nome de plano/slot,
+margem de RAM ou permissões. A prévia estática atual continua intacta.
 
-1. No hPanel autorizado, conferir recursos do plano: PHP e extensões WordPress, MySQL/MariaDB, cron, disco, permissões, mecanismos de backup e root separado. Escolher ambiente HTTPS segregado e protegido por autenticação, com banco e usuário exclusivos do Gameshow. Registrar os nomes reais fornecidos pelo painel sem anotar a senha.
-2. Configure `DB_NAME`, `DB_USER`, `DB_PASSWORD` e `DB_HOST` somente em configuração privada, fora do Git. Se o plano entregar variáveis ao PHP, use `GAMESHOW_DB_NAME`, `GAMESHOW_DB_USER`, `GAMESHOW_DB_PASSWORD` e `GAMESHOW_DB_HOST` via provisionamento; se não, use o instalador/hPanel e `wp-config.php` privado. Use host/porta reais do painel, charset compatível UTF-8, salts únicos, ambiente staging e prefixo exclusivo. Não reutilize variáveis de outro aplicativo.
-3. Instalar WordPress em root separado, usar seu instalador/migração nativa para schema e índices. Ativar somente tema/plugins com SHA auditado, registrar versão e migrações. Não executar dump, overwrite ou DDL manual no banco existente. Este incremento de repositório lê pelo schema WordPress; não cria tabela editorial paralela.
-4. Garantir proteção do staging antes de carregar fixtures. Confirmar 401 sem acesso em páginas, mídia, feed e REST; depois testar autenticação/permissões, criar/revisar/agendar/publicar/retirar no WordPress, confirmar HTML/RSS sem deploy, cron, cache e root. Administradores reais, credenciais e dados pessoais não entram nos testes descartáveis. Remover fixtures antes de qualquer promoção.
-5. Fazer backup pareado do banco e da mídia/arquivos antes de migrações. Restaurar em banco/root separado, conferir contagens, hashes quando aplicável e leitura de artigos/mídia. Quando houver incompatibilidade, bloquear gravações no sistema afetado, preservar alterações posteriores ao backup e só então restaurar o par validado. Para o site de homologação sem banco, reverter o commit em vez de restaurar um banco inexistente.
-6. Evidências: SHA, data, códigos HTTP, resultados funcionais e riscos, sem nomes sensíveis, dumps, tokens ou senhas em Git/relatórios. Só declarar produção validada após execução real. Continuar no WordPress descartável se staging ou acesso ao hPanel não estiverem disponíveis.
+1. Em hPanel, verificar **Node.js Web App** e uma vaga no plano, sem upgrade.
+   A documentação atual descreve Web/Cloud com vaga, Node 24 selecionável,
+   um processo por site, recursos compartilhados e 120 s por requisição.
+   Não dependa de portas de ingresso próprias, WebSocket entrante, Docker,
+   Redis ou workers permanentes.
+2. Criar/validar separadamente a variante de homologação em HTTPS, usar
+   inicialização `npm start` / `server/index.mjs`, Node 24 e porta atribuída.
+   Evitar substituição in-place do root atual. Confirmar limites do plano,
+   path de implantação, proteção de acesso, versão servida e rollback.
+3. O painel WordPress não configura as variáveis do Node. No painel do
+   aplicativo Node, preencher em runtime `GAMESHOW_MODE=editorial`,
+   `GAMESHOW_DB_HOST`, `GAMESHOW_DB_PORT` (se diferente de 3306),
+   `GAMESHOW_DB_NAME`, `GAMESHOW_DB_USER` e `GAMESHOW_DB_PASSWORD`.
+   O guia do mesmo plano cita `127.0.0.1`; conferir o painel real. Nunca
+   transferir senhas por texto, Git ou relatório. Usuário dedicado e menor
+   privilégio necessário; não reutilizar credenciais ou dados de outro site.
+4. Fazer backup e testar restauração de forma segregada. Aplicar migration
+   `cms/migrations/001-editorial.sql` por usuário autorizado antes da
+   inicialização editorial. Não execute operações destrutivas no banco criado
+   pelo proprietário. Confirme que o startup falha de modo explícito sem
+   configuração/conexão, sem fallback em memória e sem expor segredos.
+5. `hbuilds/` e `public_html` são administrados pela implantação. Não guardar
+   uploads neles. Manter upload desativado até testar diretório exclusivo
+   protegido fora dessas árvores, persistência após restart/redeploy/rollback,
+   quota e backup pareado com banco. Agendamento futuro via cron gerenciado.
+6. Verificar SSR, Header do commit/artifact, noindex, temas, links e isolamento
+   antes de promover. Testar backup/restauração e rollback do app na prévia
+   separada. Rollback do código não reverte DB, arquivos ou variáveis; manter
+   migrações compatíveis e backup independente. Não habilitar escrita pública,
+   coleta, anúncios, divulgação ou indexação editorial nesta etapa.
 
-Fontes: [instalações separadas WordPress](https://developer.wordpress.org/advanced-administration/before-install/multiple-instances/), [migrações de plugins](https://developer.wordpress.org/plugins/creating-tables-with-plugins/), [proteção de diretório Hostinger](https://www.hostinger.com/support/1583470-how-to-password-protect-a-website-in-hostinger/), [backup Hostinger](https://www.hostinger.com/support/5981435-how-to-download-backups-at-hostinger/).
+Fontes oficiais: [deploy Node.js](https://www.hostinger.com/support/how-to-deploy-a-nodejs-website-in-hostinger/),
+[limites](https://www.hostinger.com/support/hostinger-node-js-limits-for-web-and-cloud-plans/),
+[versões Node](https://www.hostinger.com/support/how-to-select-the-node-js-version-for-your-application/),
+[conexão MySQL no mesmo plano](https://www.hostinger.com/support/connecting-a-hostinger-mysql-database-to-a-node-js-application/),
+[variáveis de ambiente](https://www.hostinger.com/support/how-to-edit-or-add-environment-variables-after-deployment/),
+[cron](https://www.hostinger.com/support/how-to-run-cron-jobs-for-node-js-websites-at-hostinger/) e
+[rollback](https://www.hostinger.com/support/how-to-redeploy-a-node-js-application/).
+
+## Homologação isolada autorizada em 15/12/2026
+
+O proprietário confirmou cinco vagas livres de Node.js Web App no plano. Isto não equivale a uma reserva nem a um deploy confirmado. O site atual segue como ponto de recuperação; não modificar o WordPress, o document root, o DNS, nem o auto-deploy de main.
+
+1. Em uma nova vaga, crie uma Web App Node.js 24 com subdomínio gratuito distinto. Importe a revisão aprovada do PR #12 (não a main estática), raiz do projeto como diretório de trabalho, `npm ci`, `npm run build`, entrada `server/index.mjs` ou `npm start`, conforme os controles efetivamente oferecidos pelo hPanel. Registre o ID do build, a revisão que a plataforma clonou e o URL.
+2. Inicie com `NODE_ENV=production`, `GAMESHOW_MODE=preview`, `GAMESHOW_REVISION=<SHA integral que o build clonou>`. Use a porta injetada pelo serviço. Não copie variáveis da instalação WordPress. `/healthz` é liveness; o SHA configurado é etiqueta, não evidência independente do commit. Compare com o ID e a revisão do build no hPanel. Execute `node scripts/smoke-hostinger.mjs <URL https> <SHA integral> preview`.
+3. Inspecione o banco previamente criado sem imprimir credenciais. Para homologação com escrita futura só use dados fictícios em banco/schema isolado. Antes de aplicar a migração editorial aditiva, capture backup e confira tabelas/escopo do usuário MySQL. A migração de autenticação é testada separadamente; não habilita rotas. Insira as chaves `GAMESHOW_DB_HOST`, `GAMESHOW_DB_PORT`, `GAMESHOW_DB_NAME`, `GAMESHOW_DB_USER` e `GAMESHOW_DB_PASSWORD` na aplicação Node, nunca no Git. Use a porta/host da instalação; não habilite acesso remoto nem relaxe verificação TLS para contornar falhas.
+4. Só inicie `GAMESHOW_MODE=editorial` depois de validar conexão, escopo e esquema. O servidor para sem esquema/banco, sem fallback volátil. Após reinício, repita o smoke em modo `editorial` e confira a API e a renderização de uma matéria fictícia preparada no banco isolado. Cache atual deliberadamente `no-store`; SEO permanece fechado, com `noindex`. Registre logs sanitizados de build/startup, resultado e instante do reinício. Teste rollback do aplicativo nessa mesma vaga, com configuração e esquema compatíveis, e repita o smoke. Não confunda rollback de código com restauração de banco.
+5. Uploads seguem desativados. Antes da ativação, confirme diretório privado gravável fora de `public_html` e `hbuilds`; com arquivo de teste verifique persistência após reinício, redeploy e rollback, cotas, backup e restauração. Não validar enviando arquivo para o site antigo.
+
+### Transição de domínio (preparação, não execução)
+
+- Inventarie URLs públicas e seus status atuais. Preserve rotas canônicas, ativos e 301 existentes. Mapeie cada rota alterada e teste status, destino final, metadados, mobile e ambos os temas. Não redirecione tudo para a home.
+- Preserve snapshot da publicação antiga, regras de redirect e metadados. Verifique o caminho de domínio que a Hostinger efetivamente suporta antes de anunciar que o subdomínio atual é transferível. Em domínio próprio, preserve registros de correio e verificação. Não substitua a aplicação antiga para simular validação.
+- Só prepare a janela de corte após a garantia de volta, passagem do checklist e autorização aplicável ao mecanismo escolhido. Valide HTTPS, rotas e versão em ambos os destinos. Em regressão, retorne à versão/site anteriores, mantendo o banco antigo intacto. O lançamento editorial e a indexação não fazem parte dessa transição técnica.

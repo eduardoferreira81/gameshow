@@ -3,9 +3,21 @@
     "axe-core": "4.14.1",
     "playwright-core": "1.66.0"
   },
-  "name": "gameshow-preview-qa",
+  "name": "gameshow",
   "private": true,
   "scripts": {
-    "test:preview": "node tests/preview.cjs"
+    "test:preview": "node scripts/test-next-level.cjs",
+    "start": "node server/index.mjs",
+    "test": "node --test server/*.test.mjs",
+    "build": "node scripts/check-node-build.mjs"
+  },
+  "dependencies": {
+    "html-react-parser": "6.1.12",
+    "mysql2": "3.27.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "engines": {
+    "node": ">=24 <25"
   }
 }
