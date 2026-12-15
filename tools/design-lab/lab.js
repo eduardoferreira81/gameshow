@@ -5,6 +5,7 @@
     grid: ['Banco de testes', 'Painel de evidências · linhas de referência · medidas tabulares'],
     archive: ['Videoteca de bairro', 'Prateleira e fichário · metadados · capas catalogadas'],
     montage: ['Pavilhão independente', 'Cartazes de evento · recortes · programação em blocos'],
+    'next-level': ['Next Level', 'Azul-violeta, verde-lima e contrastes editoriais'],
   });
   const pages = new Set(['home','article','catalog']);
   const q = new URLSearchParams(location.search);

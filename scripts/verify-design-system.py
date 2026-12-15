@@ -89,6 +89,25 @@ def audit(root: Path) -> list[str]:
                     errors.append(f"{path.name}:{line}: dimensão literal fora da camada de tokens")
                 if re.search(r"(?i)(?:https?:|url\s*\()", value):
                     errors.append(f"{path.name}: referência de recurso não autorizada; avalie sua origem")
+    next_level = (ds / "layouts.css")
+    if next_level.is_file():
+        visual = read(next_level)
+        marker = "/* Next Level:"
+        if marker not in visual:
+            errors.append("Next Level: mapa canônico de layout ausente")
+        else:
+            scoped = COMMENT.sub("", visual.split(marker, 1)[1])
+            for clause in re.findall(r"@media\s*\(([^)]+)\)", scoped):
+                widths = re.findall(r"(\d+)px", clause)
+                if widths and any(n not in {"768", "1024", "1440"} for n in widths):
+                    errors.append(f"Next Level: breakpoint não oficial: {clause}")
+    fonts = ds / "fonts"
+    if fonts.is_dir():
+        expected_fonts = {"inter-400-800.woff2", "barlow-condensed-700.woff2", "barlow-condensed-800.woff2"}
+        if {p.name for p in fonts.glob("*.woff2")} != expected_fonts:
+            errors.append("Next Level: conjunto WOFF2 fora da lista revisada")
+        if any(not (fonts / p).read_bytes().startswith(b"wOF2") for p in expected_fonts if (fonts/p).exists()):
+            errors.append("Next Level: arquivo de fonte incompatível")
     for path in sorted(theme.rglob("*.php")):
         raw = read(path)
         if INLINE_STYLE.search(raw) or re.search(r"\bwp_add_inline_style\s*\(", raw):

@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 defined('ABSPATH') || exit;
+require_once __DIR__ . '/design-system/editorial.php';
 
 add_action('after_setup_theme', static function (): void {
     add_theme_support('title-tag');

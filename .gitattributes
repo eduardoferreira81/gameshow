@@ -1,0 +1,2 @@
+# Preserve verbatim upstream OFL text, including upstream line-end whitespace.
+wp-content/themes/gameshow/design-system/fonts/OFL-*.txt -whitespace

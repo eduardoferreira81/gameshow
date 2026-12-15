@@ -11,6 +11,10 @@ $examples = [
     ['post', 'demo-estado-de-compatibilidade', 'Declarado não é testado', 'Os estados de evidência dizem o que a redação realmente observou. Não preencha campos que ainda não foram verificados.', 'Guias'],
     ['gs_project', 'demo-ficha-de-patch', 'Ficha de patch · modelo', 'Projeto fictício apenas para testar a navegação do Retro Lab. Não existe jogo, download ou patch associado.', ''],
 ];
+$examples[] = ['post', 'demo-review-limiar', 'Limiar Celeste', 'Review fictício para demonstrar a estrutura visual de uma avaliação. Limiar Celeste não é um jogo publicado.', 'Reviews'];
+$examples[] = ['post', 'demo-review-vertice', 'Vértice Nove', 'Review fictício. A nota não representa gameplay, teste de desempenho ou recomendação real.', 'Reviews'];
+$examples[] = ['gs_persona', 'demo-lia-vetor', 'Lia Vetor', 'Persona editorial fictícia · história dos games e preservação.', ''];
+$examples[] = ['gs_persona', 'demo-caio-bit', 'Caio Bit', 'Persona editorial fictícia · hardware e jogos independentes.', ''];
 foreach (array_reverse($examples) as [$type, $slug, $title, $body, $category]) {
     $existing = get_page_by_path($slug, OBJECT, $type);
     if ($existing) {
@@ -27,6 +31,7 @@ foreach (array_reverse($examples) as [$type, $slug, $title, $body, $category]) {
         wp_set_object_terms($id, 'Saturn', 'gs_platform');
         wp_set_object_terms($id, 'Patch', 'gs_project_kind');
     }
+    if ($type === 'gs_persona') { wp_set_object_terms($id, 'Preservação', 'gs_specialty'); }
     if ($category) { wp_set_post_categories($id, [(int) wp_create_category($category)]); }
 }
 
