@@ -180,3 +180,71 @@ img{display:block;max-width:var(--compat-100pct);height:auto}
 }
 @media(min-width:1440px){.nl-head-row{gap:var(--sp-5)}.nl-desktop-nav{gap:var(--sp-2)}}
 @media(max-width:767px){.nl-feature .nl-tile-art{aspect-ratio:auto}.nl-split{row-gap:var(--sp-6)}}
+
+/* Next Level 0.2 editorial page, same DS and breakpoints. */
+.gs-v2 .nl-head-row{position:relative;flex-wrap:nowrap}
+.gs-mobile-menu{position:static}
+.gs-mobile-menu nav{position:absolute;inset:100% var(--nl-gutter) auto var(--nl-gutter);z-index:var(--gs-layer-menu);display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.gs-v2 .nl-head-controls{gap:var(--sp-1)}
+.gs-v2 .nl-hero-band{padding-block:var(--sp-2) var(--sp-3)}
+.gs-v2 .nl-hero{min-height:var(--gs-hero-min-mobile)}
+.gs-actions{display:flex;gap:var(--sp-3);flex-wrap:wrap;align-items:center}
+.gs-v2 .nl-feature-rail,.gs-v2 .nl-review-list,.gs-v2 .nl-news-grid{gap:var(--nl-gap)}
+.gs-v2 .nl-feature{grid-template-columns:var(--nl-card-image-mobile) minmax(0,1fr);min-height:var(--gs-news-card-height)}
+.gs-v2 .nl-feature .nl-tile-art{min-width:0}
+.gs-v2 .nl-review{min-height:var(--gs-news-card-height)}
+.gs-v2 .nl-review .nl-tile-art{height:100%}
+.gs-v2 .nl-home-sections{padding-block:var(--sp-4) var(--nl-section-space)}
+.gs-v2 .nl-home-sections>*+*{margin-block-start:var(--nl-section-space)}
+.gs-v2 .nl-home-sections>.nl-split{margin-block-start:var(--sp-5)}
+.gs-section-header{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);margin-block-end:var(--sp-3)}
+.gs-section-header a{flex:none}
+.gs-news-meta{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-1) var(--sp-2)}
+.gs-retro{row-gap:var(--sp-3)}
+.gs-edition-grid,.gs-extra-hub,.gs-persona-grid,.gs-listing{display:grid;gap:var(--nl-gap)}
+.gs-internal{padding-block:var(--nl-section-space)}
+.gs-internal>*+*{margin-block-start:var(--sp-4)}
+.gs-page-intro .nl-heading{margin:0}
+.gs-article{width:min(100%,var(--gs-entry));margin-block:0;line-height:var(--gs-reading-line)}
+.gs-article nav a{color:var(--alt)}
+.gs-v2 .nl-footer-inner>nav{flex-basis:100%}
+@media(width < 768px) {
+ .gs-v2 .nl-split{row-gap:var(--nl-section-space)}
+ .gs-calendar{align-self:start}.gs-people{order:-1}
+ .gs-newsletter-controls{display:grid;justify-items:start}
+}
+@media(min-width:768px) {
+ .gs-v2 .nl-feature{display:grid;grid-template-columns:1fr;align-content:start}
+ .gs-v2 .nl-feature .nl-tile-art{aspect-ratio:var(--nl-media-ratio)}
+ .gs-edition-grid,.gs-extra-hub,.gs-persona-grid,.gs-listing{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .gs-v2 .nl-review-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:1024px) {
+ .gs-v2 .nl-head-row{gap:var(--sp-2)}
+ .gs-v2 .nl-nav a{font-size:var(--gs-caption)}
+ .gs-mobile-menu{display:none}
+ .gs-v2 .nl-hero{min-height:var(--gs-hero-height)}
+ .gs-v2 .nl-feature-rail{gap:var(--sp-2)}
+ .gs-v2 .nl-feature{grid-template-columns:var(--nl-rail-image) minmax(0,1fr);align-content:stretch;min-height:0}
+ .gs-v2 .nl-feature .nl-tile-art{clip-path:var(--gs-rail-cut);aspect-ratio:auto}
+ .gs-v2 .nl-review-list{grid-template-columns:1fr}
+ .gs-v2 .nl-news-grid{gap:var(--sp-3)}
+ .gs-v2 .nl-review .nl-tile-art{min-height:var(--gs-news-desk)}
+ .gs-v2 .gs-retro{padding:0 var(--sp-4) 0 0;grid-template-columns:35fr 40fr 25fr;gap:var(--sp-5);min-height:var(--gs-retro-min)}
+ .gs-retro .nl-tile-art{height:100%;aspect-ratio:auto;clip-path:var(--gs-rail-cut);border-start-end-radius:0;border-end-end-radius:0}
+ .gs-retro .nl-retro-links{padding:var(--sp-3) 0}
+ .gs-retro-copy{padding-block:var(--sp-3)}
+ .gs-edition-grid{grid-template-columns:4fr 4fr 3.5fr;align-items:stretch}
+ .gs-newsletter{min-height:var(--gs-newsletter-min)}
+ .gs-extra-hub{grid-template-columns:2fr 1fr}.gs-listing{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .gs-v2 .nl-footer-inner>nav{flex-basis:auto;margin-inline-start:auto}
+}
+@media(min-width:1440px) {
+ .gs-v2 .nl-head-row{gap:var(--sp-5)}.gs-v2 .nl-nav a{font-size:var(--gs-small);padding-inline:var(--sp-2)}
+}
+@media(min-width:1024px){
+ .gs-v2 .gs-retro{padding-inline-end:var(--sp-8)}
+ .gs-edition-grid{grid-template-columns:4fr 4fr 3.6fr}
+ .gs-v2 .nl-home-sections>*+*{margin-block-start:var(--sp-6)}
+ .gs-v2 .nl-home-sections>.nl-split{margin-block-start:var(--sp-5)}
+}

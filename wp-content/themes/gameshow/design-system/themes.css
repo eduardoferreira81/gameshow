@@ -72,3 +72,14 @@
  --nav-bg:var(--nl-brand);--pad:var(--nl-gutter);--lab-bg:var(--nl-secondary);--lab-border:var(--line);
  --news:var(--alt);--review:var(--alt);--retro:var(--alt);
 }
+:root[data-direction="next-level"] {
+ --gs-hero-ink:var(--nl-white);
+ --gs-tag-surface:light-dark(var(--nl-neutral-100),var(--nl-dark-800));
+ --gs-tag-text:light-dark(var(--nl-link-light),var(--nl-violet-200));
+ --gs-brand-border:var(--nl-control-dark);
+ --gs-review-track:var(--nl-control-dark);
+ --gs-ring:var(--action);
+ --gs-field-disabled:var(--nl-secondary);
+ --gs-warning:light-dark(var(--nl-link-light),var(--nl-lime-400));
+ --gs-info:var(--alt);
+}
