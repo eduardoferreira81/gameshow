@@ -1,0 +1,40 @@
+name: CMS integration (disposable)
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  wordpress-mariadb:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    services:
+      db:
+        image: mariadb:11.8
+        env:
+          MARIADB_DATABASE: gameshow_ci_qa
+          MARIADB_USER: gameshow_ci
+          MARIADB_PASSWORD: local-disposable-ci
+          MARIADB_RANDOM_ROOT_PASSWORD: "1"
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install PHP test prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y php8.3-cli php8.3-mysql php8.3-mbstring php8.3-xml php8.3-gd
+          php8.3 --version
+          bash -n scripts/ci-cms.sh
+      - name: Verify CMS on loopback with disposable WordPress and MariaDB
+        env:
+          CI_CMS_PHP: php8.3
+          CI_CMS_DB_PORT: ${{ job.services.db.ports[3306] }}
+          CI_CMS_DB_PASSWORD: local-disposable-ci
+        run: bash scripts/ci-cms.sh
