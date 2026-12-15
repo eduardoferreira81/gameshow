@@ -1,0 +1,23 @@
+# Next Level v0.3 | composição e acabamento
+## Diagnóstico e evidência
+O HTML público antes da revisão correspondia ao commit `14c6eea`. Capturamos a v0.2 no endereço público, nas seis larguras/alturas e dois temas, antes de alterar a publicação. Os dois PNGs anexados na rodada v0.3 são diagramas de blocos (não mostram 0 A.D. ou a manchete renderizada); foram preservados à parte da captura real e da imagem oficial Next Level. Não atribuímos o aspecto dos diagramas a cache nem a defeito da hospedagem.
+
+Medição de 390 px na v0.2: header 64 px, símbolo 26,39 px em traço lima e sem preenchimento, título Inter, wordmark Barlow Condensed, botão secundário índigo sólido, links dos cards não sublinhados. O controle `select` nativo trazia a seta, e o degradê do hero escurecia uma área grande demais. Logo preto, altura acima de 64 px, dois CTAs lima e sublinhado não se reproduziram no build conferido; a nova auditoria protege contra esses estados em vez de apresentá-los como causas provadas.
+
+## Alterações e componentes
+- **BrandLogo**: SVG original com dimensões e viewBox explícitos, traço sem preenchimento, cor semântica, wordmark branco/lima em Barlow 800 itálico. Variantes padrão, compacta e rodapé. Arquivos WOFF2 Barlow Latin hospedados localmente, licença OFL; Condensed anterior não é mais referenciada pelo CSS.
+- **Header / IconButton / ThemeSwitcher**: linha única 64/72 px. Auto/Claro/Escuro como botões sem select nativo, com estado pressionado, persistência, opção de seguir o sistema, indicadores por ícone e rótulo acessível, Escape com retorno de foco e fechamento externo. Segmentado no desktop, disclosure no mobile. Menu tem ícone e rótulo.
+- **PreviewNotice / HeroFeature / EditorialImage**: aviso global curto, arte responsiva com recorte e focal conhecidos, transição localizada na área de texto, resumo compacto, sem mudança de direitos ou fonte das imagens. A variante A (imagem separada) e a B (título sobre a imagem) foram comparadas com a mesma arte. B preserva o caráter da referência e libera espaço para os destaques.
+- **Button / ButtonGroup**: lima primário, secundário vazado, 44 px, inclinação de 9°, foco com contorno, gap mínimo de 12 px, texto sem transformação geométrica.
+- **FeaturedStory / CategoryTag / EditorialLink**: 35%/45% de imagem conforme viewport, enquadramento cover, rótulos compactos, título sem sublinhado permanente e card com um único link e foco visível. Links do corpo do artigo continuam distinguíveis.
+- **SectionHeader** e cards: escala centralizada, acabamento compatível com a v0.2. Blocos restantes foram inspecionados sem substituir suas regras funcionais; não se liga coleta de e-mail nem publicidade.
+
+## Tipos e medidas
+Comparamos Barlow, Inter, Barlow Semi Condensed e amostra Exo 2 para marca, sobre o mesmo layout a 390 px. Escolha: Barlow no display expressivo e Inter na leitura. Regular preserva largura e personalidade; Semi Condensed estreita demais, Inter é coerente para a interface, Exo 2 muda excessivamente a marca. Arquivos de ensaio não entram no deploy. O corpo do artigo conserva Inter.
+
+Reprodução: `python3 scripts/build-next-level.py --check`; `python3 scripts/verify-next-level.py`; `node scripts/test-next-level.cjs` apontado a servidor de loopback ou URL autorizada. Matriz: 360×800, 390×844, 768×1024, 1024×768, 1440×900, 1920×1080; claro/escuro. Testes de regressão medem marca/ícone, altura, foco, alvos, ausência de select nativo, cor/preenchimento, gap, hierarquia e cover; verificam também tipografia, geometria do primeiro destaque e carregamento. Axe é uma verificação parcial, não certificação. Sem teste em iOS/Android físicos ou tecnologia assistiva.
+
+## Homologação e rollback
+A avaliação de 88/100 da versão anterior não equivale a aprovação, e a reavaliação visual mais estrita fica em 81/100 (23/30 fidelidade, 12/15 composição, 12/15 DS, 9/10 cor, 7/10 tipografia, 9/10 mobile, 5/5 escuro, 4/5 acessibilidade). A avaliação preliminar da v0.3 fica em 89/100: 26/30 fidelidade, 14/15 composição, 13/15 DS, 10/10 cor, 9/10 tipografia, 9/10 mobile, 4/5 escuro e 4/5 acessibilidade. A arte licenciada difere da referência, e DS, editor e validação assistiva ainda não estão completos; a aprovação final permanece com o proprietário.
+
+Restaure o conteúdo anterior revertendo o merge v0.3 para a árvore de `14c6eea`, sem alterar cache, banco ou configurações globais. A homepage continua prévia estática, noindex, sem WordPress público, newsletter ou anúncios ativos. O CMS independente recebe validação local de ponto focal por imagem; não é ativação do MySQL da Hostinger. Não alteramos o eCalculo.

@@ -19,7 +19,10 @@ MONTHS = 'JAN FEV MAR ABR MAI JUN JUL AGO SET OUT NOV DEZ'.split()
 ICONS = {'game':'<path d="M6 7h12c2 0 3 2 4 6l1 4c0 2-2 3-4 1l-3-3H8l-3 3c-2 2-4 1-4-1l1-4c1-4 2-6 4-6Z"/><path d="M7 9v5m-2-2h4m7-1h.1m3 2h.1"/>',
          'search':'<circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/>',
          'mail':'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 6 10 7 10-7"/>',
-         'menu':'<path d="M4 6h16M4 12h16M4 18h16"/>'}
+         'menu':'<path d="M4 6h16M4 12h16M4 18h16"/>',
+         'sun':'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
+         'moon':'<path d="M20.5 15.3A8.8 8.8 0 0 1 8.7 3.5a9 9 0 1 0 11.8 11.8Z"/>',
+         'system':'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/>'}
 
 def e(s): return escape(str(s),quote=True)
 def icon(name): return f'<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="nl-icon">{ICONS[name]}</svg>'
@@ -27,6 +30,21 @@ def item_url(r): return '/materias/'+r['id']+'/'
 def section_url(path): return '/'+path+'/'
 def category_link(kind): return next((section_url(slug) for name,slug in NAV if name==kind),'/noticias/')
 def link(name,url,cls=''): return f'<a class="{cls}" href="{e(url)}">{e(name)}</a>'
+def editorial_link(r): return link(r['title'],item_url(r),'gs-editorial-link')
+def brand(variant='default'):
+    assert variant in ('default','footer','compact')
+    # Essential SVG styling is explicit as well as tokenized in the DS.
+    symbol=('<svg class="gs-brand-icon" width="28" height="28" viewBox="0 0 26 24" '
+        'fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round" '
+        'aria-hidden="true" focusable="false"><path d="M8 6.5h10c3 0 4.3 2.1 5.4 5.6l1.2 4.4c.6 2.2-1.6 3.8-3.2 2.5l-4.2-3.2H8.8L4.6 19c-1.6 1.3-3.8-.3-3.2-2.5l1.2-4.4C3.7 8.6 5 6.5 8 6.5Z"/><path d="M8 9.8v4.2m-2.1-2.1h4.2m6.4-1h.1m2.5 2h.1"/></svg>')
+    return f'<a class="nl-wordmark gs-brand gs-brand--{variant}" href="/" aria-label="Gameshow, início">{symbol}<span>GAME<em>SHOW</em></span></a>'
+def themes():
+    opts=(('auto','Sistema','system'),('light','Claro','sun'),('dark','Escuro','moon'))
+    def choices(compact):
+        return ''.join(f'<button type="button" class="gs-theme-option gs-icon-button" data-theme-choice="{slug}" aria-label="{name}" aria-pressed="{str(slug=="auto").lower()}">{icon(pic)}'+(f'<span>{name}</span>' if compact else '')+'</button>' for slug,name,pic in opts)
+    return (f'<div class="gs-theme-desk" role="group" aria-label="Tema">{choices(False)}</div>'
+        f'<details class="gs-theme-menu"><summary class="gs-icon-button" aria-label="Tema">{icon("sun")}{icon("moon")}</summary>'
+        f'<div class="gs-control-popover" role="group" aria-label="Preferência de tema">{choices(True)}</div></details>')
 def button(name,url,secondary=False): return link(name,url,'nl-button'+(' nl-button--outline' if secondary else ''))
 def tags(r): return '<ul class="gs-tags">'+''.join(f'<li>{e(tag)}</li>' for tag in r['tags'])+'</ul>'
 def art(r, lead=False, attach_credit=False):
@@ -38,26 +56,26 @@ def art(r, lead=False, attach_credit=False):
     loading='fetchpriority="high" loading="eager"' if lead else 'loading="lazy"'
     mobile=MEDIA.get(key,{}).get('small')
     srcset=f' srcset="{DS}{folder}{e(mobile)} 720w, {DS}{folder}{e(src)} {width}w" sizes="(min-width: 1024px) 880px, 100vw"' if mobile else ''
-    return f'<img src="{DS}{folder}{e(src)}"{srcset} alt="" width="{width}" height="{height}" {loading} decoding="async">'
+    return f'<img class="gs-editorial-image" src="{DS}{folder}{e(src)}"{srcset} alt="" width="{width}" height="{height}" {loading} decoding="async">'
 def tile(r,cls='nl-tile-art',lead=False): return f'<div class="{cls}">{art(r,lead)}</div>'
 def mast():
     nav=''.join(link(n,section_url(s)) for n,s in NAV)
-    mark=f'<a class="nl-wordmark" href="/" aria-label="Gameshow, início">{icon("game")}GAME<em>SHOW</em></a>'
-    theme='<label class="nl-sr" for="gs-theme-select">Tema</label><select id="gs-theme-select" data-theme-select><option value="auto">Sistema</option><option value="light">Claro</option><option value="dark">Escuro</option></select>'
+    mark=brand()
+    theme=themes()
     return f'''<header class="nl-brand-zone gs-mast">
     <div class="nl-wrap nl-head-row">{mark}
       <nav class="nl-nav nl-desktop-nav" aria-label="Navegação principal">{nav}</nav>
       <div class="nl-head-controls">
         <a class="nl-search-link" href="/busca/" aria-label="Busca">{icon("search")}</a>
-        <div class="nl-mode">{theme}</div>
-        <details class="gs-mobile-menu"><summary aria-label="Seções">{icon("menu")}</summary>
+        {theme}
+        <details class="gs-mobile-menu"><summary class="gs-icon-button" aria-label="Seções">{icon("menu")}</summary>
           <nav class="nl-nav" aria-label="Navegação móvel">{nav}</nav>
         </details>
       </div>
     </div></header>'''
 def footer():
     return f'''<footer class="nl-footer nl-brand-zone"><div class="nl-wrap nl-footer-inner">
-      <a class="nl-wordmark" href="/" aria-label="Gameshow, início">{icon("game")}GAME<em>SHOW</em></a>
+      {brand("footer")}
       <span>Jogos, cultura e memória dos videogames.</span>
       <nav class="gs-footer-nav" aria-label="Links editoriais">{link("Notícias","/noticias/")}{link("Retro Lab","/retro-lab/")}{link("Créditos","/creditos/")}{link("Catálogo do DS","/design-system/")}</nav>
     </div></footer>'''
@@ -66,10 +84,10 @@ def document(title, body, extra=''):
     return f'''<!doctype html>
 <html lang="pt-BR" data-direction="next-level">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex, nofollow, noarchive"><meta name="gameshow-build" content="next-level-qa-v0.2">
+<meta name="robots" content="noindex, nofollow, noarchive"><meta name="gameshow-build" content="next-level-qa-v0.3">
 <title>{e(title)} | Gameshow</title><script src="{DS}theme.js"></script>{styles}{extra}
-</head><body class="gs-v2"><a class="skip" href="#conteudo">Pular para o conteúdo</a>{mast()}
-<main id="conteudo">{body}</main>{footer()}</body></html>
+</head><body class="gs-v2 gs-v3"><a class="skip" href="#conteudo">Pular para o conteúdo</a>{mast()}
+<main id="conteudo"><div class="gs-preview-notice"><span class="nl-wrap">Homologação · Conteúdo demonstrativo</span></div>{body}</main>{footer()}</body></html>
 '''
 def section_header(title,url=None):
     return f'<div class="gs-section-header"><h2 class="nl-section-title">{e(title)}</h2>{link("Ver mais →",url,"gs-more") if url else ""}</div>'
@@ -83,11 +101,11 @@ def review_score(r):
         <circle cx="32" cy="32" r="27" class="gs-score-progress" pathLength="100" stroke-dasharray="{score} {100-score}" transform="rotate(-90 32 32)"/>
       </svg><b>{label}</b></span><span class="gs-review-score-copy">Excelente · demo</span></div>'''
 def rail_story(r):
-    return f'<article class="nl-feature">{tile(r)}<div class="nl-feature-copy"><span class="gs-category">{e(r["kind"])}</span><h3>{link(r["title"],item_url(r))}</h3></div></article>'
+    return f'<article class="nl-feature gs-story">{tile(r)}<div class="nl-feature-copy"><span class="gs-category">{e(r["kind"])}</span><h3>{editorial_link(r)}</h3></div></article>'
 def news_card(r):
-    return f'<article class="nl-news">{tile(r)}<div class="nl-news-copy"><h3>{link(r["title"],item_url(r))}</h3><div class="gs-news-meta"><small>Demonstração</small>{tags(r)}</div></div></article>'
+    return f'<article class="nl-news">{tile(r)}<div class="nl-news-copy"><h3>{editorial_link(r)}</h3><div class="gs-news-meta"><small>Demonstração</small>{tags(r)}</div></div></article>'
 def review_card(r):
-    return f'<article class="nl-review">{tile(r)}<div class="nl-feature-copy"><h3>{link(r["title"],item_url(r))}</h3>{tags(r)}</div>{review_score(r)}</article>'
+    return f'<article class="nl-review">{tile(r)}<div class="nl-feature-copy"><h3>{editorial_link(r)}</h3>{tags(r)}</div>{review_score(r)}</article>'
 def dates():
     rows=[]
     for r in DATA:
@@ -96,7 +114,7 @@ def dates():
         rows.append(f'<li><time datetime="{e(r["date"])}"><b>{d.day:02d}</b><small>{const}</small></time>{tile(r)}<div>{link(r["title"],item_url(r))}{tags(r)}</div></li>')
     return '<ol class="gs-releases">'+''.join(rows)+'</ol>'
 def persona_card(r):
-    return f'<article class="gs-persona">{art(r)}<div><h3>{link(r["title"],item_url(r))}</h3><p>{e(r["summary"])}</p><small>Persona editorial fictícia</small></div></article>'
+    return f'<article class="gs-persona">{art(r)}<div><h3>{editorial_link(r)}</h3><p>{e(r["summary"])}</p><small>Persona editorial fictícia</small></div></article>'
 def retro():
     links=[('ROM Hacks','rom-hacks'),('Homebrews','homebrews'),('Traduções','traducoes'),('Projetos em andamento','em-andamento')]
     return f'''<section class="nl-retro gs-retro" aria-labelledby="retro-titulo">{tile(ROWS["arquivo-pixel"])}
@@ -104,7 +122,7 @@ def retro():
         <p>ROM hacks, homebrews, traduções e projetos da comunidade retrô.</p>{button("Explorar Retro Lab →","/retro-lab/")}</div>
         <ul class="nl-retro-links">{''.join(f'<li>{link(n,"/retro-lab/#"+s)}</li>' for n,s in links)}</ul></section>'''
 def hardware(r):
-    return f'''<article class="gs-hardware">{tile(r)}<div><span class="gs-category">Hardware</span><h3>{link(r["title"],item_url(r))}</h3></div></article>'''
+    return f'''<article class="gs-hardware">{tile(r)}<div><span class="gs-category">Hardware</span><h3>{editorial_link(r)}</h3></div></article>'''
 def newsletter():
     return f'''<section class="nl-brand-zone gs-newsletter" aria-label="Newsletter">
         <h2>{icon("mail")} Newsletter Gameshow</h2><p>Notícias, reviews e lançamentos em uma edição por e-mail.</p>
@@ -122,10 +140,11 @@ def home():
     reviews=[r for r in DATA if r['kind']=='Reviews']
     return f'''<div class="nl-hero-band"><div class="nl-wrap nl-cover-grid">
       <section class="nl-hero gs-hero" aria-labelledby="capa-titulo">
-      {tile(hero,"nl-hero-art",True)}
-      <div class="nl-hero-inner"><div class="gs-demo-label">Homologação · Conteúdo demonstrativo</div><span class="nl-label">Análise</span>
-      <h1 id="capa-titulo" class="nl-heading">{e(hero["title"])}</h1><p>{e(hero["summary"])}</p>
-      <div class="gs-actions">{button("Ler matéria →",item_url(hero))}{button("Ver todas as análises","/analises/",True)}</div></div></section>
+      <div class="gs-hero-lead">{tile(hero,"nl-hero-art",True)}
+        <div class="gs-hero-heading"><span class="nl-label">Análise</span>
+        <h1 id="capa-titulo" class="nl-heading">{e(hero["title"])}</h1></div></div>
+      <div class="gs-hero-tail"><p>{e(hero["summary"])}</p>
+      <div class="gs-actions">{button("Ler análise →",item_url(hero))}{button("Mais análises","/analises/",True)}</div></div></section>
       <section class="nl-feature-rail" aria-label="Mais destaques">{''.join(rail_story(r) for r in rail)}</section>
     </div></div>
     <div class="nl-wrap nl-home-sections">
@@ -173,11 +192,11 @@ def credits():
     return f'<div class="nl-wrap gs-internal">{intro("Créditos")}<ul>{entries}</ul><p>Avatares, ícones e vetores sem crédito de terceiros são originais do projeto. Inter e Barlow Condensed: SIL Open Font License 1.1.</p></div>'
 def catalog():
     return f'''<div class="nl-wrap gs-internal">{intro("Catálogo do Design System")}
-      {section_header("Botões e estados")}{button("Ação primária","/")}{button("Ação secundária","/busca/",True)}
+      {section_header("Marca e botões")}{brand("compact")}<div class="gs-actions">{button("Ação primária","/")}{button("Ação secundária","/busca/",True)}</div>
       <div class="nl-split"><section class="nl-stories">{section_header("NewsCard")}{news_card(ROWS["comunidade-joga"])}</section>
       <section class="nl-reviews">{section_header("ReviewCard e ReviewScore")}{review_card(ROWS["limiar-celeste"])}</section></div>
       {retro()}{ad_slot(True)}{newsletter()}
-      <div class="gs-panel"><h2>Tokens</h2><p>Fundo indigo, ação verde-lima, fonte Inter e display Barlow Condensed. Grid 4/8/12 com recortes de 12 graus.</p></div></div>'''
+      <div class="gs-panel"><h2>Tokens</h2><p>Fundo indigo, ação verde-lima, fonte Inter e display Barlow. Grid 4/8/12 com recortes de 12 graus.</p></div></div>'''
 def write(path,text):
     p=ROOT/path
     if '--check' in sys.argv:
