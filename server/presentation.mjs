@@ -92,6 +92,12 @@ function editorialMain(...children) {
     h('div',{className:'nl-wrap gs-internal'},...children));
 }
 
+export function renderConsolePublished(path,articles,pagination) {
+  const page=consolePage(path,nextLevelAssets,rawContent.items,articles,pagination);
+  if (!page) return null;
+  return render(h(SecureDocument,{raw:trusted.get('/'),main:editorialMain(...page.children),title:page.title}));
+}
+
 export function renderPublishedArticle(article) {
   const main = editorialMain(h('article',{className:'entry gs-article'},
     h('div',{className:'gs-page-intro'},h('a',{href:'/noticias/'},'Notícias'),

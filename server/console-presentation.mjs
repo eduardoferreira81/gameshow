@@ -52,7 +52,7 @@ export function consoleArticle(path){
     ),
   ]};
 }
-export function consolePage(path,assets,items){
+export function consolePage(path,assets,items,liveRows=null,pagination=null){
   if(path==='/consoles/'){
     return {title:'Consoles',children:[
       heading('Consoles','Escolha um console para encontrar matérias e explorar sua história.'),
@@ -88,14 +88,21 @@ export function consolePage(path,assets,items){
     ]};
   }
   const related=new Set(relatedByConsole[item.id]??[]);
-  const relevant=[...items,...consoleEditorial].filter(article=>!article.profile && related.has(article.id));
+  const relevant=liveRows===null
+    ? [...items,...consoleEditorial].filter(article=>!article.profile && related.has(article.id))
+    : liveRows.map(row=>({id:row.slug, title:row.title,kind:'Notícias',href:'/noticias/'+encodeURIComponent(row.slug)+'/'}));
   const groups=Map.groupBy(relevant,article=>article.kind);
   return {title:title+' · Matérias',children:[
     heading(title,'Notícias, reviews, guias e projetos da comunidade relacionados a este console.','/consoles/'),
     h('figure',{className:'gs-console-figure'},photo(item,assets,true),h('figcaption',null,credits(item))),
     item.profile ? textLink(fact(item),'Ficha técnica e história','nl-button') : h('p',{className:'gs-console-credit'},'Ficha técnica ainda em pesquisa.'),
     ...[...groups].map(([kind,entries],i)=>section('console-rel-'+i,kind,h('ul',null,entries.map(article=>
-      h('li',{key:article.id},textLink('/materias/'+article.id+'/',article.title)))))),
+      h('li',{key:article.id},textLink(article.href ?? '/materias/'+article.id+'/',article.title)))))),
     relevant.length===0 && section('console-related','Matérias relacionadas',h('p',null,'Ainda não há matérias cadastradas para este console.')),
+    pagination && (pagination.page>1 || pagination.hasMore) &&
+      h('nav',{className:'gs-actions','aria-label':'Paginação de matérias'},
+        pagination.page>1 && textLink(pagination.page===2?path:path+'?pagina='+(pagination.page-1),'Anterior'),
+        pagination.hasMore && pagination.page<10000 && textLink(path+'?pagina='+(pagination.page+1),'Próxima')),
+
   ]};
 }

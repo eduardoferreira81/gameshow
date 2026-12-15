@@ -10,7 +10,90 @@ const data = [
   ['nes','NES','Nintendo','nes.webp','NES-Console-Set.png'],
   ['dreamcast','Dreamcast','Sega','dreamcast.webp','Dreamcast-Console-Set.jpg','CC BY-SA 3.0'],
 ];
+const salesNintendo='https://www.nintendo.co.jp/ir/en/sale/hard_soft/index.html';
+const historiesNintendo='https://press.nintendo.com/CompanyHistory';
 const profiles = {
+  'mega-drive': {
+    history:[
+      'A Sega lançou o Mega Drive no Japão em 29 de outubro de 1988. Na América do Norte, o console recebeu o nome Genesis. A empresa posicionou o aparelho de 16 bits como uma forma de levar experiências próximas aos arcades para casa.',
+      'Sonic the Hedgehog chegou em 1991. O personagem passou a ser uma das principais referências comerciais da plataforma e o sucesso dos jogos ajudou o Genesis a disputar o mercado norte-americano.',
+    ],
+    specs:[['Modelo de referência','HAA-2500 (Japão)'],['CPU principal','Motorola 68000 a 7,67 MHz'],
+      ['CPU auxiliar','Zilog Z80A a 3,58 MHz'],['Memória de trabalho','64 KB para o 68000 e 8 KB para o Z80A'],
+      ['Mídia','Cartucho'],['Expansões','Mega-CD e Super 32X, acessórios separados']],
+    games:['Sonic the Hedgehog','Sonic the Hedgehog 2','Streets of Rage 2','Golden Axe'],
+    sales:'A Sega registra mais de 3 milhões de aparelhos vendidos no Japão. Esse recorte não é o total mundial, nem inclui automaticamente aparelhos fabricados sob licença em outros mercados.',
+    sources:[
+      ['Sega: história e hardware','https://www.sega.jp/history/hard/megadrive/index.html'],
+      ['Sega: retrospectiva e vendas no Japão','https://www.sega.jp/history/hard/column/column_03.html/'],
+      ['Sega: catálogo de jogos','https://www.sega.jp/history/hard/megadrive/software.html'],
+    ],
+  },
+  'super-nintendo': {
+    history:[
+      'O console estreou como Super Famicom no Japão em 1990 e chegou à América do Norte em 1991 com o nome Super Nintendo Entertainment System. O controle manteve o direcional e passou a oferecer dois botões de ombro.',
+      'A rotação e o redimensionamento de planos gráficos do Mode 7 deram a jogos como F-Zero e Super Mario Kart uma maneira de sugerir profundidade sem recorrer a uma pista totalmente poligonal.',
+    ],
+    specs:[['CPU','65816 de 16 bits'],['Memória principal','1 Mbit (128 KiB)'],
+      ['Memória de vídeo','0,5 Mbit (64 KiB)'],['Áudio','Sony SPC700, com oito canais de som'],
+      ['Vídeo','Mode 7; RF, RGB e S-Video na ficha britânica'],['Mídia','Cartucho'],['Controles','Duas portas']],
+    games:['Super Mario World','The Legend of Zelda: A Link to the Past','F-Zero','Super Mario Kart','Donkey Kong Country','Super Metroid'],
+    sales:'49,10 milhões de consoles e 379,06 milhões de unidades de software no consolidado mundial Super Famicom/SNES da Nintendo até 31 de dezembro de 2016.',
+    sources:[
+      ['Nintendo: cronologia oficial',historiesNintendo],
+      ['Nintendo: histórico, controle e catálogo',nintendo+'Super-Nintendo/Super-Nintendo-627040.html'],
+      ['Nintendo: especificações',nintendo+'Super-Nintendo/Technical-Details/Technical-Details-627042.html'],
+      ['Nintendo: vendas consolidadas',salesNintendo],
+    ],
+  },
+  playstation: {
+    history:[
+      'A Sony lançou o primeiro PlayStation em 3 de dezembro de 1994 no Japão e ampliou a operação para a América do Norte e a Europa em 1995.',
+      'O CD-ROM e o foco em gráficos tridimensionais ajudaram a definir o catálogo. Os controles mudaram ao longo da geração: o DualShock da fotografia não representa o controle original do lançamento.',
+    ],
+    specs:[['CPU','R3000 de 32 bits'],['Mídia','CD-ROM'],
+      ['Dados de jogo','Cartões de memória externos'],['Controles','O controle original tinha direcional digital; os analógicos e a vibração vieram em revisões posteriores']],
+    games:['Ridge Racer','Final Fantasy VII','Gran Turismo','Metal Gear Solid'],
+    sales:'Mais de 102,4 milhões de consoles no total mundial informado pela Sony Interactive Entertainment. A Sony apresenta esse dado arredondado como um limite inferior.',
+    sources:[
+      ['PlayStation: história, hardware e jogos','https://www.playstation.com/pt-br/playstation-history/1994-ps-one/'],
+      ['PlayStation: CPU e hardware (em inglês)','https://www.playstation.com/en-us/playstation-history/1994-ps-one/'],
+      ['Sony Interactive Entertainment: vendas de hardware','https://sonyinteractive.com/en/our-company/business-data-sales/'],
+    ],
+  },
+  nes: {
+    history:[
+      'O Family Computer, ou Famicom, estreou no Japão em 1983. O Nintendo Entertainment System chegou à América do Norte em 1985, com gabinete e apresentação diferentes, mas pertencente à mesma família de consoles.',
+      'O direcional do controle e os jogos em cartucho marcaram a plataforma. Super Mario Bros., The Legend of Zelda e Metroid consolidaram séries que continuariam nas gerações seguintes.',
+    ],
+    specs:[['CPU','8 bits; 1,66 MHz na ficha britânica, não aplicável a todas as regiões'],
+      ['Memória','2 KiB de RAM e 2 KiB de memória de vídeo'],['Vídeo','Até 256 × 240 pixels na ficha da Nintendo'],
+      ['Mídia','Cartucho'],['Dimensões','255 × 85 × 202 mm na ficha britânica']],
+    games:['Super Mario Bros.','The Legend of Zelda','Metroid','Super Mario Bros. 3'],
+    sales:'61,91 milhões de consoles e 500,01 milhões de unidades de software no consolidado mundial da família Famicom/NES da Nintendo até 31 de dezembro de 2016.',
+    sources:[
+      ['Nintendo: cronologia oficial',historiesNintendo],
+      ['Nintendo: histórico e jogos',nintendo+'Nintendo-Entertainment-System/Nintendo-Entertainment-System-627024.html'],
+      ['Nintendo: especificações do modelo britânico',nintendo+'Nintendo-Entertainment-System/Technical-Details/Technical-Details-627027.html'],
+      ['Nintendo: vendas consolidadas',salesNintendo],
+    ],
+  },
+  dreamcast: {
+    history:[
+      'Lançado no Japão em 27 de novembro de 1998, o Dreamcast introduziu mídia GD-ROM e um modem para recursos de rede, com características do modem variando conforme a região.',
+      'A Sega aproximou a experiência doméstica de seus arcades e experimentou serviços conectados. O fim da produção de hardware não encerrou imediatamente a publicação de jogos, como mostra o catálogo histórico da empresa.',
+    ],
+    specs:[['CPU','Hitachi SH-4 a 200 MHz'],['Gráficos','PowerVR2'],
+      ['Mídia','GD-ROM, aproximadamente 1 GB'],['Áudio','Processador de áudio dedicado; até 64 canais PCM/ADPCM segundo a Sega'],
+      ['Acessórios','Visual Memory Unit (VMU) e modem; especificações variam por região']],
+    games:['Sonic Adventure','Shenmue','Crazy Taxi','Jet Set Radio'],
+    sales:'8,20 milhões de consoles e 51,63 milhões de unidades de software no mundo, desde o lançamento até o fim do exercício fiscal de 2001 da Sega. É um acumulado com data de corte, não uma estimativa do total vitalício.',
+    sources:[
+      ['Sega: histórico, mídia e hardware','https://www.sega.jp/history/hard/dreamcast/'],
+      ['Sega: catálogo de jogos','https://www.sega.jp/history/hard/dreamcast/software.html'],
+      ['Sega: relatório anual de 2001, revisão financeira (p. 16 do PDF)','https://www.segasammy.co.jp/cms/wp-content/uploads/pdf/en/ir/e_sega_annual_tuuki_2001.pdf#page=16'],
+    ],
+  },
   'sega-saturn': {
     history:[
       'A Sega lançou o Saturn no Japão em 22 de novembro de 1994. Era seu sexto console doméstico de televisão, origem do nome: Saturno é o sexto planeta do Sistema Solar.',

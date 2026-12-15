@@ -1,4 +1,6 @@
 import { createPool } from 'mysql2/promise';
+import { consoleById } from '../catalog/consoles.mjs';
+import { createConsoleArticles } from '../cms/console-articles.mjs';
 import { createEditorialService } from '../cms/editorial.mjs';
 import { resolveMysqlConfig } from './mysql-config.mjs';
 import { createGameshow } from './app.mjs';
@@ -9,17 +11,21 @@ const port=Number(process.env.PORT ?? 3000);
 if (!Number.isInteger(port)||port<1||port>65535) throw Error('PORT inválida');
 const mode = process.env.GAMESHOW_MODE ?? 'preview';
 if (!['preview','editorial'].includes(mode)) throw Error('GAMESHOW_MODE inválido');
-let pool, editorial;
+let pool, editorial, consoleArticles;
 if (mode === 'editorial') {
   pool = createPool({...resolveMysqlConfig(),connectionLimit:4,
     waitForConnections:true,queueLimit:12,connectTimeout:4000,timezone:'Z',dateStrings:true});
   editorial = createEditorialService(pool,{siteId:'gameshow'});
-  try { await editorial.listPublished({size:1}); }
+  consoleArticles = createConsoleArticles(pool,{siteId:'gameshow',consoleIds:[...consoleById.keys()]});
+  try {
+    await editorial.listPublished({size:1});
+    await consoleArticles.listPublished('nintendo-64',{size:1});
+  }
   catch { await pool.end().catch(()=>{});throw Error('MySQL ou esquema editorial indisponível'); }
 }
 // Admin is disabled in the deployed entry point. qaWrites is for local
 // integration tests, not a public environment-variable toggle.
-const server = createGameshow({editorial,revision:process.env.GAMESHOW_REVISION ?? null});
+const server = createGameshow({editorial,consoleArticles,revision:process.env.GAMESHOW_REVISION ?? null});
 server.listen(port,process.env.HOST ?? (process.env.NODE_ENV==='production'?'0.0.0.0':'127.0.0.1'),
   ()=>console.log('Gameshow SSR ready'));
 for (const signal of ['SIGTERM','SIGINT']) process.once(signal,()=>server.close(()=>pool?.end()));

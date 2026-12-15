@@ -37,3 +37,15 @@ dinâmicos de homepage, em paralelo com a validação da configuração Hostinge
 - `/consoles/<console>/ficha/`: história, hardware, jogos e dados de vendas/remessas com fonte e escopo, separados das matérias. Primeira entrega: Nintendo 64 e Sega Saturn, com um artigo factual demonstrativo para cada um.
 - Continuar com Master System, Game Boy, Game Gear, PC Engine, Neo Geo, Atari e outros após verificar fotografia e informações primárias; completar fichas de Mega Drive, Super Nintendo, PlayStation, NES e Dreamcast. As fotos não trazem marcas como endosso.
 - Evolução CMS: relação editorial plataforma–conteúdo persistida em MySQL e edição controlada das fichas; não introduzida nesta entrega. Prévia sem indexação e sem acesso administrativo público.
+
+Segundo incremento do catálogo: as sete fichas desta primeira coleção agora têm
+trajetória, especificações e jogos, com vendas ou remessas rotuladas por data e
+território. As fontes primárias ficam em cada ficha. Não transformar recortes
+japoneses ou de um exercício fiscal em vendas mundiais vitalícias.
+
+A migração aditiva 003 vincula console e matéria por site. Com o modo editorial
+legitimamente configurado, o índice de cada console lista apenas matérias
+publicadas explicitamente vinculadas; rascunhos, outras instalações e
+associações de teste não entram. O modo prévia continua com os exemplos locais
+identificados. O teste verifica as duas camadas, SQL e HTML, em banco
+descartável; MySQL remoto e habilitação do painel seguem pendentes.
