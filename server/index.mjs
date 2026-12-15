@@ -1,5 +1,6 @@
 import { createPool } from 'mysql2/promise';
 import { createEditorialService } from '../cms/editorial.mjs';
+import { resolveMysqlConfig } from './mysql-config.mjs';
 import { createGameshow } from './app.mjs';
 
 // Hosted runners may import the entry instead of invoking it as argv[1].
@@ -10,12 +11,7 @@ const mode = process.env.GAMESHOW_MODE ?? 'preview';
 if (!['preview','editorial'].includes(mode)) throw Error('GAMESHOW_MODE inválido');
 let pool, editorial;
 if (mode === 'editorial') {
-  const required = ['GAMESHOW_DB_HOST','GAMESHOW_DB_NAME','GAMESHOW_DB_USER','GAMESHOW_DB_PASSWORD'];
-  if (required.some(key=>!process.env[key])) throw Error('Configuração MySQL incompleta');
-  const dbPort = Number(process.env.GAMESHOW_DB_PORT ?? 3306);
-  if (!Number.isInteger(dbPort)||dbPort<1||dbPort>65535) throw Error('Porta MySQL inválida');
-  pool = createPool({host:process.env.GAMESHOW_DB_HOST, port:dbPort, database:process.env.GAMESHOW_DB_NAME,
-    user:process.env.GAMESHOW_DB_USER,password:process.env.GAMESHOW_DB_PASSWORD,connectionLimit:4,
+  pool = createPool({...resolveMysqlConfig(),connectionLimit:4,
     waitForConnections:true,queueLimit:12,connectTimeout:4000,timezone:'Z',dateStrings:true});
   editorial = createEditorialService(pool,{siteId:'gameshow'});
   try { await editorial.listPublished({size:1}); }

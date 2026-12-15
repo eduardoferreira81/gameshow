@@ -69,3 +69,25 @@ precisam de escuta importam `server/app.mjs`. A CI testa a entrada
 por importação e verifica `/healthz`, home, redação, `noindex` e admin
 fechado. A configuração de homologação continua `GAMESHOW_MODE=preview`,
 sem inicialização do MySQL.
+
+### Banco Gameshow dedicado, criado mas vazio
+
+O runtime aceita tanto `GAMESHOW_DB_HOST/PORT/NAME/USER/PASSWORD` como
+`MYSQL_HOST/PORT/DATABASE/USER/PASSWORD`. Se os dois nomes de um campo
+forem definidos, os valores precisam coincidir. Nenhum valor aparece nos logs.
+Mantenha `GAMESHOW_MODE=preview` até validar a conexão e o schema.
+
+Em terminal autorizado no ambiente MySQL (com variáveis já carregadas),
+`node scripts/migrate-mysql.mjs` planeja sem alterar tabelas.
+Confira o schema selecionado no painel primeiro. Para aplicar ao banco
+Gameshow dedicado, defina `GAMESHOW_MIGRATION_CONFIRM` com seu nome exato
+e execute `node scripts/migrate-mysql.mjs --apply`. Nunca copie senhas
+para comandos, logs, commits ou chat. O executor aplica somente as migrações
+001/002 aditivas, mantém hashes, usa lock por schema, impede misturar tabelas
+de outro sistema e permite repetir a execução. Não roda durante build ou
+bootstrap. O acesso administrativo continua desabilitado na entrada pública.
+
+O deploy estático/preview não prova acesso ao banco da Hostinger. Não mude para
+modo editorial sem testar a conexão real local ao host, confirmar escopo e
+backup, e reproduzir o smoke com um registro de homologação claramente
+identificado. Nenhuma operação deve tocar bancos de outros sites.
