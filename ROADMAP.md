@@ -16,3 +16,6 @@ A aprovação em um cenário não implica conclusão de toda a etapa. Atualizar 
 - A camada de edição/revisão/agenda do core já foi exercitada em banco local; o cron da Hostinger, o cache, restauração e limites do plano não herdam essa aprovação.
 - Cancelar merge automático à `main` de qualquer mudança que ainda dependa do banco. Nunca publicar o Lab ou demonstrações. Com a instalação do banco informada pelo proprietário, validar acesso/escopo e staging antes de promover conteúdo real.
 - A evolução ocorre em ciclos agendados em dias úteis (11h10, 14h10 e 17h10 de Brasília, horários flexíveis), sem depender de um novo pedido para retomar e sem execução permanente entre os ciclos.
+
+### Retomada do Retro Lab
+Vínculo matéria ↔ ficha publicado somente no ramo de desenvolvimento, com verificação local de permissões, privacidade e navegação nos dois sentidos. Próximo ciclo: histórico de versões e fontes (sem esperar decisão visual), depois SEO de matéria e catálogo quando a integração de banco e cache estiver autorizada.

@@ -8,6 +8,7 @@
         <?php if (has_post_thumbnail()) { the_post_thumbnail('large'); } ?>
         <div class="entry-content"><?php the_content(); ?></div>
         <?php get_template_part("parts/project-meta"); ?>
+        <?php get_template_part("parts/editorial-links"); ?>
     </article>
 <?php endwhile; else : ?>
     <div class="section-head"><h1><?php

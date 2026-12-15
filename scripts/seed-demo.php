@@ -29,3 +29,10 @@ foreach (array_reverse($examples) as [$type, $slug, $title, $body, $category]) {
     }
     if ($category) { wp_set_post_categories($id, [(int) wp_create_category($category)]); }
 }
+
+// Link only clearly labeled demo records, never admin or production content.
+$story = get_page_by_path('demo-leitura-do-retro-lab', OBJECT, 'post');
+$project = get_page_by_path('demo-ficha-de-patch', OBJECT, 'gs_project');
+if ($story && $project) {
+    update_post_meta($story->ID, \Gameshow\Catalog\ARTICLE_PROJECT_META, $project->ID);
+}

@@ -41,6 +41,10 @@ const { mkdir } = require('node:fs/promises');
       }
       await page.getByRole('link', { name: 'Ler matéria' }).click();
       await page.getByText('Demonstração editorial.', { exact: true }).waitFor();
+      await page.getByRole('region', { name: 'No Retro Lab' })
+        .getByRole('link', { name: 'Ficha de patch · modelo' }).click();
+      await page.getByRole('region', { name: 'Matérias relacionadas' })
+        .getByRole('link', { name: 'O que um patch muda?' }).waitFor();
       await page.getByRole('navigation').getByRole('link', { name: 'Retro Lab' }).click();
       await page.getByRole('heading', { name: 'Ficha de patch · modelo' }).waitFor();
       await page.getByRole('searchbox', { name: 'Buscar' }).fill('patch');

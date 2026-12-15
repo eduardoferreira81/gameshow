@@ -133,3 +133,5 @@ add_action('pre_get_posts', static function (\WP_Query $query): void {
         $query->set('tax_query', array_merge(['relation'=>'AND'], is_array($existing) && $existing ? [$existing] : [], $filters));
     }
 });
+
+require_once __DIR__ . '/editorial-links.php';
