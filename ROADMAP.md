@@ -29,3 +29,11 @@ dinâmicos de homepage, em paralelo com a validação da configuração Hostinge
 | CMS-OPS-01 | Em validação | Build verificável, identidade de revisão, smoke HTTPS e procedimento de migração/rollback no PR #12 | Reserva autenticada, conexão MySQL real, restart, logs e rollback na hospedagem; não publicado |
 | CMS-OPS-02 | Planejado | Teste de upload com arquivo fictício, reinício/redeploy/rollback e restauração | Diretório privado e esquema de mídia verificados; uploads desativados |
 | CMS-OPS-03 | Bloqueado | Corte de domínio com inventário e rollback comprovados | Homologação anterior e consulta ao mecanismo do hPanel; site atual preservado |
+
+### Catálogo público de consoles
+
+- `/consoles/`: catálogo SSR de sete plataformas, com fotografia licenciada e seleção direta de console.
+- Cada console tem um índice próprio. As relações editoriais são explícitas e muitos-para-muitos; um estado vazio substitui recomendações artificialmente atribuídas.
+- `/consoles/<console>/ficha/`: história, hardware, jogos e dados de vendas/remessas com fonte e escopo, separados das matérias. Primeira entrega: Nintendo 64 e Sega Saturn, com um artigo factual demonstrativo para cada um.
+- Continuar com Master System, Game Boy, Game Gear, PC Engine, Neo Geo, Atari e outros após verificar fotografia e informações primárias; completar fichas de Mega Drive, Super Nintendo, PlayStation, NES e Dreamcast. As fotos não trazem marcas como endosso.
+- Evolução CMS: relação editorial plataforma–conteúdo persistida em MySQL e edição controlada das fichas; não introduzida nesta entrega. Prévia sem indexação e sem acesso administrativo público.

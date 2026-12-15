@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import test from 'node:test';
+import { consoles } from '../catalog/consoles.mjs';
+import { createGameshow } from './app.mjs';
+
+test('console catalog SSR: every entry has a photo and hub, sourced fact pages, related content and honest empty states',async t=>{
+  const server=createGameshow().listen(0,'127.0.0.1');
+  t.after(()=>new Promise(resolve=>server.close(resolve)));
+  await once(server,'listening');
+  const root='http://127.0.0.1:'+server.address().port;
+  const page=async path=>{
+    const r=await fetch(root+path);
+    assert.equal(r.status,200,path);
+    assert.match(r.headers.get('x-robots-tag'),/noindex/);
+    const html=await r.text();
+    assert.equal([...html.matchAll(/<h1(?:\s|>)/g)].length,1,path);
+    return html;
+  };
+  assert.match(await page('/'),/Explore por console/);
+  const index=await page('/consoles/');
+  const credits=await page('/consoles/creditos/');
+  for(const console of consoles){
+    assert.match(index,new RegExp('href="/consoles/'+console.id+'/"'));
+    assert.ok(credits.includes(console.source));
+    const hub=await page('/consoles/'+console.id+'/');
+    const image=await fetch(root+'/assets/next-level/media/'+console.image);
+    assert.equal(image.status,200);
+    assert.equal(image.headers.get('content-type'),'image/webp');
+    if (console.profile) assert.match(hub,/Ficha técnica e história/);
+    else assert.match(hub,/Ainda não há matérias/);
+  }
+  const saturn=await page('/consoles/sega-saturn/');
+  assert.match(saturn,/saturn-dois-processadores/);
+  assert.doesNotMatch(saturn,/nintendo-64-vendas/);
+  const n64=await page('/consoles/nintendo-64/ficha/');
+  assert.match(n64,/32,93 milhões/);
+  assert.match(n64,/93,75 MHz/);
+  assert.match(n64,/nintendo\.co\.jp\/ir/);
+  assert.match(await page('/consoles/sega-saturn/ficha/'),/JIPDEC/);
+  assert.match(await page('/materias/saturn-dois-processadores/'),/Dois Hitachi SH-2/);
+  assert.match(await page('/materias/nintendo-64-vendas/'),/6,83 unidades/);
+  assert.equal((await fetch(root+'/consoles/nao-existe/')).status,404);
+  assert.equal((await fetch(root+'/consoles/nes/ficha/')).status,404);
+});

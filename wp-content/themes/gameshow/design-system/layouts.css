@@ -286,3 +286,12 @@ img{display:block;max-width:var(--compat-100pct);height:auto}
  .gs-v3 .nl-feature{grid-template-columns:var(--v3-card-img-wide) minmax(0,1fr);gap:var(--sp-2)}
  .gs-v3 .nl-feature-copy{padding:var(--sp-2) var(--sp-3) var(--sp-2) 0}
 }
+
+/* Console catalog layouts use the shared Next Level grid and breakpoints. */
+.gs-console-grid{list-style:none;margin:0;padding:0;display:grid;gap:var(--nl-gap);grid-template-columns:repeat(2,minmax(0,1fr))}
+.gs-console-specs{display:grid;gap:var(--sp-3);margin:var(--sp-3) 0}
+.gs-console-specs>div{display:grid;gap:var(--sp-1)}
+@media(min-width:768px){
+ .gs-console-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .gs-console-specs{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
