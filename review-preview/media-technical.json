@@ -121,10 +121,74 @@
   },
   {
     "file": "dreamcast.webp",
-    "source": "https://upload.wikimedia.org/wikipedia/commons/8/81/Dreamcast-Console-Set.jpg",
-    "source_sha256": "d42fe4bf514b7c7c9fc4fbefec0dff08fda1c97b114d97758dafd2d09065fb09",
-    "web_sha256": "e00ccf724fd9dcc80286d36a8e7cc5c952a689fb721c25c7951cc9c899c1dd27",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/0/07/Dreamcast-Console-Set.png",
+    "source_sha256": "c8548ee461e9e1744322ee1bb16fe213d68e4980aa6791a4ed5358844aea7f20",
+    "web_sha256": "a71c23022dd5531e6883251e71058efb0e2312083cc9aeea259f64ca5a1e4498",
     "width": 900,
-    "height": 436
+    "height": 436,
+    "alpha": true
+  },
+  {
+    "file": "saturn-450.webp",
+    "source": "/assets/next-level/media/saturn.webp",
+    "source_sha256": "da352bde48d0959f77a5e02a90dcd228eff47db934b05673de445850f8a5a9c4",
+    "web_sha256": "58efe55d2d926df0b8c5f5e23fe91c8ca79ca6878fac14ea6cb6ff61eb33ed50",
+    "width": 450,
+    "height": 249,
+    "alpha": true
+  },
+  {
+    "file": "n64-450.webp",
+    "source": "/assets/next-level/media/n64.webp",
+    "source_sha256": "5eae8912e382aa9b9e43c86ff57b7b48c821b411373cbd340032d3f16cef34e0",
+    "web_sha256": "55de67d56ba8c0bba609c9d652a224cf1cf845e34150f46ff569ceb7f6163849",
+    "width": 450,
+    "height": 242,
+    "alpha": true
+  },
+  {
+    "file": "mega-drive-450.webp",
+    "source": "/assets/next-level/media/mega-drive.webp",
+    "source_sha256": "00af7252005f60f31c349418375d83dc8227a95487c9782775a6974dc7a99278",
+    "web_sha256": "8e8c9f583099e4cee030de15592855330c1d3694b579ba2e0ea1b1a9f1f5e2f1",
+    "width": 450,
+    "height": 194,
+    "alpha": true
+  },
+  {
+    "file": "super-nintendo-450.webp",
+    "source": "/assets/next-level/media/super-nintendo.webp",
+    "source_sha256": "29ac02a67421691417d65ecd91c13b463715a577ff20b2ba65e4be122de591d8",
+    "web_sha256": "84819b19f8c65c777de26751a3321aa3f658bb7dbd0b54c8adce5376197c2587",
+    "width": 450,
+    "height": 234,
+    "alpha": true
+  },
+  {
+    "file": "playstation-450.webp",
+    "source": "/assets/next-level/media/playstation.webp",
+    "source_sha256": "b33c1c67de439678f4aff481ec178945b799094550cdd3da7620790ada38a84c",
+    "web_sha256": "59f241573bd79d41b8a990fda29faa2b2b01bdca1d48c08587cf3f654fc9f472",
+    "width": 450,
+    "height": 206,
+    "alpha": true
+  },
+  {
+    "file": "nes-450.webp",
+    "source": "/assets/next-level/media/nes.webp",
+    "source_sha256": "2b21523267c4ecca9a9fe315f0a0a14e68d47d3e32a4cc89686326d7b6d08038",
+    "web_sha256": "09f3f928f90665dc5e8980d85f470403e44629bfa401c020e60605104c36bdcc",
+    "width": 450,
+    "height": 244,
+    "alpha": true
+  },
+  {
+    "file": "dreamcast-450.webp",
+    "source": "/assets/next-level/media/dreamcast.webp",
+    "source_sha256": "a71c23022dd5531e6883251e71058efb0e2312083cc9aeea259f64ca5a1e4498",
+    "web_sha256": "6d219dd8e88c371b7fd971d7ebf170d32f5b46ced95746183548ee5332987fb5",
+    "width": 450,
+    "height": 218,
+    "alpha": true
   }
 ]

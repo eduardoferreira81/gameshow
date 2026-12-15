@@ -4,7 +4,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import parse, { domToReact, attributesToProps } from 'html-react-parser';
 import { readFile } from 'node:fs/promises';
-import { consoleHome, consolePage, consoleArticle } from './console-presentation.mjs';
+import { consoleHome, consolePage, consoleArticle, consoleCatalog, consoleSqlDetail } from './console-presentation.mjs';
 
 const h = React.createElement;
 export const originalAssets = '/wp-content/themes/gameshow/design-system/';
@@ -40,7 +40,7 @@ const knownMarkup = { replace(node) {
   }
 }};
 
-function SecureDocument({ raw, main, title, home = false }) {
+function SecureDocument({ raw, main, title, description, home = false }) {
   const replacements = home ? {replace(node) {
     if (node.name === 'div' && node.attribs?.class?.split(/\s+/).includes('nl-home-sections'))
       return h('div',attributesToProps(node.attribs),domToReact(node.children,knownMarkup),consoleHome(nextLevelAssets));
@@ -54,11 +54,12 @@ function SecureDocument({ raw, main, title, home = false }) {
     const i = body.children.findIndex(x=>x.name==='main');
     // Historical redirects and no-main pages remain on the verified adapter.
     if (i === -1) return;
-    const headOptions = title ? {replace(child) {
-      if (child.name === 'title') return h('title',null,title+' | Gameshow');
+    const headOptions = title || description ? {replace(child) {
+      if (title && child.name === 'title') return h('title',null,title+' | Gameshow');
+      if (description && child.name === 'meta' && child.attribs?.name==='description') return h(React.Fragment);
     }} : undefined;
     layout = h(Layout, {
-      top: h('head',null,domToReact(head.children,headOptions)),
+      top: h('head',null,domToReact(head.children,headOptions),description && h('meta',{name:'description',content:description})),
       lang: node.attribs.lang, direction: node.attribs['data-direction'],
       className: body.attribs.class,
       main: main ?? domToReact([body.children[i]],replacements),
@@ -78,7 +79,7 @@ export function renderPreview(path) {
     if (elements.has(path)) return elements.get(path);
     const page = consolePage(path,nextLevelAssets,rawContent.items) ?? consoleArticle(path);
     if (!page) return null;
-    const html = render(h(SecureDocument,{raw:trusted.get('/'),main:editorialMain(...page.children),title:page.title}));
+    const html = render(h(SecureDocument,{raw:trusted.get('/'),main:editorialMain(...page.children),title:page.title,description:page.description}));
     elements.set(path,html);
     return html;
   }
@@ -92,10 +93,18 @@ function editorialMain(...children) {
     h('div',{className:'nl-wrap gs-internal'},...children));
 }
 
+export function renderConsoleCatalog(filters,results) {
+  const page=consoleCatalog(nextLevelAssets,filters,results);
+  return render(h(SecureDocument,{raw:trusted.get('/'),main:editorialMain(...page.children),title:page.title,description:page.description}));
+}
+export function renderLibraryRecord(path, row, linked) {
+  const page=consoleSqlDetail(row,nextLevelAssets,path,linked);
+  return render(h(SecureDocument,{raw:trusted.get('/'),main:editorialMain(...page.children),title:page.title,description:page.description}));
+}
 export function renderConsolePublished(path,articles,pagination) {
   const page=consolePage(path,nextLevelAssets,rawContent.items,articles,pagination);
   if (!page) return null;
-  return render(h(SecureDocument,{raw:trusted.get('/'),main:editorialMain(...page.children),title:page.title}));
+  return render(h(SecureDocument,{raw:trusted.get('/'),main:editorialMain(...page.children),title:page.title,description:page.description}));
 }
 
 export function renderPublishedArticle(article) {

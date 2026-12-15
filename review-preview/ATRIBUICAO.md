@@ -30,4 +30,4 @@ em links próprios. Os hashes dos originais e dos derivados estão no manifesto 
 | super-nintendo.webp | [Super Nintendo norte-americano](https://commons.wikimedia.org/wiki/File:SNES-Mod1-Console-Set.png) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | playstation.webp | [Sony PlayStation com DualShock](https://commons.wikimedia.org/wiki/File:PSX-Console-wController.png) | Domínio público declarado pelo autor |
 | nes.webp | [NES com controle](https://commons.wikimedia.org/wiki/File:NES-Console-Set.png) | Domínio público declarado pelo autor |
-| dreamcast.webp | [Dreamcast norte-americano](https://commons.wikimedia.org/wiki/File:Dreamcast-Console-Set.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| dreamcast.webp | [Dreamcast norte-americano](https://commons.wikimedia.org/wiki/File:Dreamcast-Console-Set.png) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |

@@ -15,6 +15,16 @@ const {source:axe}=require('axe-core');
    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,[width,theme,route].join(' '));
    const photos=await p.locator('.gs-console-photo img').evaluateAll(xs=>xs.map(x=>({loaded:x.complete&&x.naturalWidth>0,fit:getComputedStyle(x).objectFit})));
    assert.ok(photos.length&&photos.every(x=>x.loaded&&x.fit==='contain'));
+   const alfa=await p.locator('.gs-console-photo img').evaluateAll(xs=>xs.map(img=>{
+     const c=document.createElement('canvas');c.width=64;c.height=64;
+     const ctx=c.getContext('2d');ctx.drawImage(img,0,0,64,64);
+     const rgba=ctx.getImageData(0,0,64,64).data;
+     let transparent=false,opaque=false;
+     for(let i=3;i<rgba.length;i+=4){if(rgba[i]<4)transparent=true;if(rgba[i]>250)opaque=true;}
+     return transparent&&opaque;
+   }));
+   assert.ok(alfa.every(Boolean), 'Foto sem transparência alfa real: '+route);
+
    if(width===390||width===1440){
      await p.addScriptTag({content:axe});
      const result=await p.evaluate(()=>axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}}));
@@ -22,7 +32,17 @@ const {source:axe}=require('axe-core');
      await p.screenshot({path:(process.env.GS_CAPTURES ?? '/tmp')+'/'+route.replaceAll('/','_')+width+'-'+theme+'.png',fullPage:true});
    }
  }
+ await p.goto(base+'/consoles/?pagina=2');
+ await p.getByRole('link',{name:/^Super Nintendo/}).waitFor();
  await p.goto(base+'/consoles/');
+ await p.getByRole('combobox',{name:'Fabricante'}).selectOption('sega');
+ await p.getByRole('combobox',{name:'Geração'}).selectOption('5');
+ await p.getByRole('button',{name:'Aplicar filtros'}).click();
+ await p.waitForURL('**/*fabricante=sega&geracao=5*');
+ assert.match(await p.getByRole('main').innerText(),/1 console encontrado/);
+ assert.equal(await p.getByRole('link',{name:/^Nintendo 64/}).count(),0);
+ await p.getByRole('link',{name:'Limpar',exact:true}).click();
+ await p.waitForURL('**/consoles/');
  await p.getByRole('link',{name:/^Nintendo 64/}).focus();
  await p.keyboard.press('Enter');
  await p.waitForURL('**/consoles/nintendo-64/');

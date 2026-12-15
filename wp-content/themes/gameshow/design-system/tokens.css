@@ -172,3 +172,6 @@
  --v3-card-min:6rem;--v3-btn-text:.8125rem;--v3-btn-text-wide:.875rem;
  --v3-focus-gap:.125rem;
 }
+
+/* A neutral violet stage keeps transparent light and dark consoles readable. */
+:root{--gs-console-backdrop:color-mix(in srgb,var(--nl-violet-200) 42%,var(--panel));}

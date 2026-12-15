@@ -295,3 +295,22 @@ img{display:block;max-width:var(--compat-100pct);height:auto}
  .gs-console-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
  .gs-console-specs{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+.gs-console-filters{display:grid;gap:var(--sp-3);grid-template-columns:repeat(2,minmax(0,1fr));padding:var(--sp-3);border-radius:var(--nl-radius-medium);background:var(--panel)}
+.gs-console-filter--search,.gs-console-filters>.gs-actions{grid-column:1/-1}
+.gs-console-hub-hero{display:grid;gap:var(--sp-4);align-items:center}
+@media(min-width:768px){
+ .gs-console-filters{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .gs-console-filter--search{grid-column:span 2}
+ .gs-console-hub-hero{grid-template-columns:1fr 1fr}
+}
+
+.gs-console-games{display:grid;gap:var(--sp-3);list-style:none;padding:0;grid-template-columns:minmax(0,1fr)}
+@media(min-width:768px){.gs-console-games{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+@media(min-width:768px){
+ .gs-console-filters>.gs-actions{grid-column:auto;align-self:end}
+}
+@media(min-width:1024px){
+ .gs-console-filters{grid-template-columns:repeat(4,minmax(0,1fr))}
+}

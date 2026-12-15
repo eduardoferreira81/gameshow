@@ -18,7 +18,18 @@ test('console catalog SSR: every entry has a photo and hub, sourced fact pages, 
     return html;
   };
   assert.match(await page('/'),/Explore por console/);
-  const index=await page('/consoles/');
+  const first=await page('/consoles/');
+  assert.match(first,/7 consoles encontrados/);
+  assert.match(first,/\/consoles\/\?pagina=2/);
+  const index=first+await page('/consoles/?pagina=2');
+  const filtered=await page('/consoles/?fabricante=sega&geracao=5&periodo=1990&tipo=home');
+  assert.match(filtered,/1 console encontrado/);
+  assert.match(filtered,/href="\/consoles\/sega-saturn\//);
+  assert.doesNotMatch(filtered,/href="\/consoles\/nintendo-64\//);
+  assert.match(await page('/consoles/?q=nintendo+64'),/1 console encontrado/);
+  assert.match(await page('/consoles/?fabricante=atari&tipo=handheld'),/Nenhum console encontrado/);
+  assert.equal((await fetch(root+'/consoles/?fabricante=unknown')).status,400);
+  assert.equal((await fetch(root+'/consoles/?pagina=2&pagina=3')).status,400);
   const credits=await page('/consoles/creditos/');
   for(const console of consoles){
     assert.match(index,new RegExp('href="/consoles/'+console.id+'/"'));

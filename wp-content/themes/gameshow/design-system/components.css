@@ -316,3 +316,13 @@
 .gs-console-figure{max-width:var(--gs-entry);margin-inline:0}
 .gs-console-specs dt{font-weight:var(--weight-bold)}
 .gs-console-specs dd{margin:0}
+
+.gs-console-photo{background:radial-gradient(ellipse,var(--gs-console-backdrop),transparent)}
+.gs-console-photo--missing{font-size:var(--text-sm);color:var(--muted)}
+.gs-console-filter{display:grid;gap:var(--sp-1);min-width:0;font-size:var(--text-sm);font-weight:var(--weight-bold)}
+.gs-console-filter :where(input,select){min-width:0;min-height:var(--gs-touch);background:var(--bg);color:var(--ink);font:inherit;border:var(--stroke) solid var(--line);border-radius:var(--radius-s);padding-inline:var(--sp-2)}
+.gs-console-result{font-size:var(--text-sm);color:var(--muted)}
+.gs-console-hub-actions{margin-block-start:var(--sp-3)}
+
+.gs-console-games>li{padding:var(--sp-3);background:var(--bg);border-radius:var(--nl-radius-medium);border:var(--stroke) solid var(--line)}
+.gs-console-games h3,.gs-console-games p{margin-block:0 var(--sp-2)}

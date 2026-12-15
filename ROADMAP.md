@@ -49,3 +49,27 @@ publicadas explicitamente vinculadas; rascunhos, outras instalações e
 associações de teste não entram. O modo prévia continua com os exemplos locais
 identificados. O teste verifica as duas camadas, SQL e HTML, em banco
 descartável; MySQL remoto e habilitação do painel seguem pendentes.
+
+### Console Library 2.0 — primeira entrega vertical
+
+- Inspeção de produção em 15/12: 5 rotas em 1440×900 e 390×844
+  (10 capturas), todas SSR 200. Índice tinha sete cards e nenhum filtro.
+  Hubs de Saturn/N64 tinham um tipo de matéria cada; fichas tinham cinco
+  seções, sem galerias de jogos com capas autorizadas. O Dreamcast usava
+  um original JPEG sem alfa.
+- Primeira entrega: busca e filtros combináveis via GET preservados na
+  URL; ordem, contagem, página anterior/próxima, estado vazio; hubs com
+  hero, fabricante, ano, geração e acesso à ficha. Reaproveita os sete
+  consoles, remove o falso fundo branco e gera variantes de 450 px,
+  com inspeção de alfa também na imagem renderizada. Saturn ganha
+  contexto, acessórios, modelos e seleção de jogos com ano/região/fonte.
+- A migração aditiva 004 normaliza identificação, regiões, modelos,
+  fontes, especificação tipada e imagens por instalação. O catálogo,
+  filtros e ficha SQL têm testes com uma referência Saturn descartável.
+  O adaptador em produção exige modo editorial e opt-in
+  `GAMESHOW_CONSOLE_LIBRARY=mysql`; não ativar no banco vazio.
+- Pendentes: povoamento verificado e processo editorial de publicação
+  sem deploy, CRUD administrativo realmente protegido, demais tabelas
+  de jogos/vendas/acessórios/revisões, galeria com capas autorizadas,
+  navegação por relacionamento para todo tipo de conteúdo, expansão
+  dos 18 consoles, validação do MySQL na Hostinger e SEO de lançamento.
