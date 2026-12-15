@@ -27,6 +27,7 @@ dinâmicos de homepage, em paralelo com a validação da configuração Hostinge
 |---|---|---|---|
 | CMS-AUTH-01 | Em validação | Núcleo de login e sessões SQL, auditoria e revogação no logout e na recuperação; testes de SQL isolado e de contrato HTTP | Habilitação de ambiente autenticado, provisionamento de contas, GUI, papéis aplicados ao painel e auditoria operacional |
 | CMS-SOURCE-01 | Em validação | Inclusão, correção e desvinculação de fontes com histórico no painel isolado; SSR só após publicação | CI MySQL 8.4 do PR #18, mídia e dados técnicos ainda pendentes |
+| CMS-CONSOLE-01 | Em validação | Vincular imagem principal verificada e cadastrar dados técnicos com fonte; revisão e renderização SSR. | Testes MySQL e fluxo de correção/remoção. Upload continua bloqueado até persistência e restauração verificadas. |
 | CMS-OPS-01 | Em validação | Build verificável, identidade de revisão, smoke HTTPS e procedimento de migração/rollback no PR #12 | Reserva autenticada, conexão MySQL real, restart, logs e rollback na hospedagem; não publicado |
 | CMS-OPS-02 | Planejado | Teste de upload com arquivo fictício, reinício/redeploy/rollback e restauração | Diretório privado e esquema de mídia verificados; uploads desativados |
 | CMS-OPS-03 | Bloqueado | Corte de domínio com inventário e rollback comprovados | Homologação anterior e consulta ao mecanismo do hPanel; site atual preservado |

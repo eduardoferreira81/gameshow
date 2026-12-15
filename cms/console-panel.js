@@ -3,6 +3,9 @@ const byId=id=>document.getElementById(id);
 const status=byId('panel-status'), login=byId('login'), editor=byId('editor'), record=byId('record');
 const lookup=byId('lookup'), newEntry=byId('new-entry'), save=byId('save');
 const sources=byId('sources'), sourceList=byId('source-list'), addSource=byId('add-source');
+const media=byId('media'), addImage=byId('add-image'), technical=byId('technical'), addSpec=byId('add-spec');
+let mediaOptions=[];
+const confidenceLabels={official:'Oficial',estimate:'Estimativa','reverse-engineered':'Engenharia reversa',unconfirmed:'Não confirmado'};
 const endpoint='/api/cms/auth/';
 const types={home:'Mesa',handheld:'Portátil',hybrid:'Híbrido',microconsole:'Microconsole',special:'Especial'};
 const states={draft:'Rascunho',in_review:'Em revisão',published:'Publicado',archived:'Arquivado'};
@@ -56,7 +59,47 @@ const reviewable=()=>['publisher','admin'].includes(identity?.role);
 function option(select,value,label){
  const o=document.createElement('option');o.value=value;o.textContent=label;select.append(o);
 }
+function renderExtras(value,editable){
+ media.hidden=!value;technical.hidden=!value;
+ addImage.reset();addSpec.reset();specMode();
+ const options=mediaOptions.filter(item=>item.maker===value?.manufacturerSlug);
+ const images=addImage.elements.namedItem('asset');
+ images.replaceChildren();option(images,'','Selecione uma imagem');
+ for(const item of options)option(images,item.id,item.title+' · '+item.license);
+ const image=value?.mainImage;
+ addImage.hidden=!editable||Boolean(image)||!options.length;
+ const card=byId('media-card');card.replaceChildren();card.hidden=!image;
+ byId('media-empty').hidden=Boolean(image);
+ if(image&&/^\/assets\/next-level\/media\/[a-z0-9-]+\.webp$/.test(image.path)){
+  const img=document.createElement('img');img.src=image.path;img.alt=image.alt;
+  img.width=image.width;img.height=image.height;img.className='ve-record-media';
+  const caption=document.createElement('p');caption.textContent=image.credit+' · '+image.license;
+  card.append(img,caption);
+  if(/^https:\/\//i.test(image.source)){
+   const credit=document.createElement('a');credit.href=image.source;credit.textContent='Consultar origem da imagem';card.append(credit);
+  }
+ }
+ const specs=value?.technicalSpecs??[];
+ byId('technical-empty').hidden=specs.length!==0;
+ byId('technical-list').replaceChildren(...specs.map(row=>{
+  const li=document.createElement('li');li.className='ve-record-card';
+  const title=document.createElement('strong');title.textContent=row.label;
+  const detail=document.createElement('p');detail.textContent=[row.model,row.text??Number(row.number).toLocaleString('pt-BR')+' '+row.unit,
+   confidenceLabels[row.confidence],row.source].join(' · ');li.append(title,detail);return li;
+ }));
+ const refs=value?.citations??[];
+ const select=addSpec.elements.namedItem('source');select.replaceChildren();option(select,'','Selecione uma fonte');
+ for(const ref of refs)option(select,ref.slug,ref.title);
+ byId('technical-need-source').hidden=!editable||Boolean(refs.length);
+ addSpec.hidden=!editable||!refs.length;
+}
+function specMode(){
+ const isNumber=addSpec.elements.namedItem('type').value==='number';
+ const group=byId('numeric-spec');group.disabled=!isNumber;group.hidden=!isNumber;
+ const text=addSpec.elements.namedItem('text');text.disabled=isNumber;text.closest('label').hidden=isNumber;
+}
 function loadOptions(config){
+ mediaOptions=config.media??[];
  const f=record.elements;
  for(const name of ['manufacturerSlug','generationSlug','kind'])f.namedItem(name).replaceChildren();
  option(f.namedItem('manufacturerSlug'),'','Selecione');
@@ -68,9 +111,13 @@ function loadOptions(config){
 function show(value){
  const citations=value?.citations??(current?.slug===value?.slug?current?.citations:[])??[];
  const citationHistory=value?.citationHistory??(current?.slug===value?.slug?current?.citationHistory:[])??[];
- current=value?{...value,citations,citationHistory}:null;record.hidden=false;
+ const isSame=current?.slug===value?.slug;
+ const mainImage=value?.mainImage??(isSame?current?.mainImage:null)??null;
+ const technicalSpecs=value?.technicalSpecs??(isSame?current?.technicalSpecs:[])??[];
+ current=value?{...value,citations,citationHistory,mainImage,technicalSpecs}:null;record.hidden=false;
  sources.hidden=!value;
  const editSources=writable()&&value?.state==='draft';
+ renderExtras(current,editSources);
  addSource.hidden=!editSources;
  sourceForm();
  sourceList.replaceChildren(...citations.map(c=>sourceCard(c,editSources)));
@@ -99,7 +146,7 @@ function show(value){
  }
 }
 function signedOut(){
- identity=null;current=null;editor.hidden=true;record.hidden=true;record.reset();lookup.reset();sources.hidden=true;addSource.reset();sourceList.replaceChildren();
+ identity=null;current=null;editor.hidden=true;record.hidden=true;record.reset();lookup.reset();sources.hidden=true;renderExtras(null,false);addSource.reset();sourceList.replaceChildren();
  byId('record-state').textContent='';login.hidden=false;
 }
 async function request(url,body,withCsrf=false){
@@ -138,7 +185,7 @@ lookup.addEventListener('submit',event=>{
  event.preventDefault();
  handle(async()=>{
   const slug=lookup.elements.namedItem('slug').value;
-  record.hidden=true;sources.hidden=true;current=null;byId('record-state').textContent='';
+  record.hidden=true;sources.hidden=true;current=null;renderExtras(null,false);byId('record-state').textContent='';
   show(await consoleAction({action:'get',slug}));status.textContent='Ficha carregada.';
  });
 });
@@ -153,6 +200,25 @@ record.addEventListener('submit',event=>{
   lookup.elements.namedItem('slug').value=current.slug;
   status.textContent='Rascunho salvo.';
  });
+});
+addSpec.elements.namedItem('type').addEventListener('change',specMode);
+function submitExtra(form,action,message,transform){
+ form.addEventListener('submit',event=>{
+  event.preventDefault();
+  if(!current||current.state!=='draft'||!writable())return;
+  const payload=transform(Object.fromEntries(new FormData(form)));
+  handle(async()=>{
+   show(await consoleAction({action,slug:current.slug,revision:current.revision,payload}));
+   status.textContent=message;
+  });
+ });
+}
+submitExtra(addImage,'attach-image','Imagem vinculada ao rascunho.',x=>x);
+submitExtra(addSpec,'add-specification','Dado técnico salvo no rascunho.',x=>{
+ const {type,...fields}=x;
+ const numeric=type==='number';
+ return {...fields,text:numeric?null:fields.text,number:numeric?fields.number.replace(',','.'):null,
+  unit:numeric?fields.unit:null,referenceOn:numeric?fields.referenceOn:null};
 });
 byId('source-cancel').addEventListener('click',()=>{sourceForm();addSource.elements.namedItem('title').focus();});
 addSource.addEventListener('submit',event=>{

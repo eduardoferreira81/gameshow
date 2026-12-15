@@ -70,9 +70,15 @@ export function consoleSqlDetail(row,assets,path,linked=[]){
         m.release_on && ' · '+String(m.release_on).slice(0,m.release_precision==='year'?4:m.release_precision==='month'?7:10),
         ' · ',externalSource(m.source_url,m.source_title))))),
     row.specifications.length>0 && section('console-specs','Ficha técnica',
-      h('dl',{className:'gs-console-specs'},row.specifications.map(m=>h('div',{key:[m.model_slug,m.spec_key,m.source_url].join(':')},
-        h('dt',null,m.label),h('dd',null,m.value_text??[m.value_number&&Number(m.value_number).toLocaleString('pt-BR'),m.unit].filter(v=>v!==null&&v!=='').join(' ')),
-        h('dd',{className:'gs-console-credit'},confidenceText[m.confidence]+' · ',externalSource(m.source_url,m.source_title)))))),
+      h('dl',{className:'gs-console-specs'},row.specifications.map(m=>{
+        const model=row.models.find(entry=>entry.slug===m.model_slug);
+        return h('div',{key:[m.model_slug,m.spec_key,m.source_url].join(':')},
+          h('dt',null,m.label),
+          h('dd',null,m.value_text??[Number(m.value_number).toLocaleString('pt-BR'),m.unit].join(' ')),
+          h('dd',{className:'gs-console-credit'},
+            [model?.name,confidenceText[m.confidence]].filter(Boolean).join(' · '),' · ',externalSource(m.source_url,m.source_title),
+            m.source_locator && ' · '+m.source_locator,m.reference_on && ' · '+m.reference_on.split('-').reverse().join('/')));
+      }))),
   ]};
 }
 export function consoleHome(assets){

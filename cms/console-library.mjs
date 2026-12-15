@@ -59,7 +59,7 @@ export function createConsoleLibrary(pool, { siteId } = {}) {
           JOIN gs_console_source s ON (s.site_id,s.slug)=(v.site_id,v.source_slug)
           LEFT JOIN gs_console_region r ON (r.site_id,r.slug)=(v.site_id,v.region_slug)
           WHERE v.site_id=? AND v.console_slug=? ORDER BY v.release_on IS NULL,v.release_on,v.slug`,inputs),
-        pool.execute(`SELECT v.model_slug,v.spec_key,v.label,v.value_text,v.value_number,v.unit,v.reference_on,v.confidence,v.source_locator,s.title AS source_title,s.url AS source_url,s.consulted_on
+        pool.execute(`SELECT v.model_slug,v.spec_key,v.label,v.value_text,v.value_number,v.unit,DATE_FORMAT(v.reference_on,'%Y-%m-%d') AS reference_on,v.confidence,v.source_locator,s.title AS source_title,s.url AS source_url,s.consulted_on
           FROM gs_console_specification v ${published}
           JOIN gs_console_source s ON (s.site_id,s.slug)=(v.site_id,v.source_slug)
           WHERE v.site_id=? AND v.console_slug=? ORDER BY v.model_slug,v.spec_key,v.source_slug`,inputs),

@@ -83,7 +83,7 @@ test('isolated console panel edits, reviews and publishes with two real SQL acco
   await writer.getByLabel('Título da fonte').fill('Manual fictício de QA');
   await writer.getByLabel('Publicador da fonte').fill('Coleção de teste');
   await writer.getByLabel('URL da fonte (HTTPS)').fill('https://example.com/manual-qa');
-  await writer.getByLabel('Data da consulta').fill('2026-12-14');
+  await writer.getByLabel('Data da consulta',{exact:true}).fill('2026-12-14');
   await writer.getByLabel('Página ou trecho').fill('p. 21');
   await writer.getByRole('button',{name:'Adicionar fonte'}).click();
   await status(writer,'Fonte adicionada ao rascunho.');
@@ -110,7 +110,7 @@ test('isolated console panel edits, reviews and publishes with two real SQL acco
   await writer.getByLabel('Título da fonte').fill('Fonte temporária');
   await writer.getByLabel('Publicador da fonte').fill('Coleção de teste');
   await writer.getByLabel('URL da fonte (HTTPS)').fill('https://example.com/temporaria');
-  await writer.getByLabel('Data da consulta').fill('2026-12-14');
+  await writer.getByLabel('Data da consulta',{exact:true}).fill('2026-12-14');
   await writer.getByRole('button',{name:'Adicionar fonte'}).click();
   await status(writer,'Fonte adicionada ao rascunho.');
   writer.once('dialog',d=>d.accept());
@@ -141,22 +141,60 @@ test('isolated console panel edits, reviews and publishes with two real SQL acco
    await writer.setViewportSize({width:1280,height:880});
    await writer.emulateMedia({colorScheme:'light'});
   }
+  await assert.rejects(consoleEditorial.attachImage(account.token,'saturn',6,
+    {asset:'nintendo-64',alt:'Foto de QA',consultedOn:'2026-12-14'}),{code:'INVALID_INPUT'});
+  await writer.getByLabel('Imagem do acervo').selectOption('sega-saturn');
+  await writer.getByLabel('Descrição alternativa').fill('Sega Saturn com controle');
+  await writer.getByLabel('Data da consulta da imagem').fill('2026-12-14');
+  await writer.getByRole('button',{name:'Vincular imagem'}).click();
+  await status(writer,'Imagem vinculada ao rascunho.');
+  assert.equal(await writer.locator('#media-card img').getAttribute('src'),'/assets/next-level/media/saturn.webp');
+  await writer.locator('#media-card img').evaluate(image=>image.decode());
+  const source=(await consoleEditorial.get(account.token,'saturn')).citations[0];
+  await writer.getByLabel('Modelo de referência').fill('Modelo de QA');
+  await writer.getByLabel('Nome da característica').fill('Clock de QA');
+  await writer.getByLabel('Fonte do dado').selectOption(source.slug);
+  await writer.getByLabel('Grau de certeza').selectOption('official');
+  await writer.getByLabel('Formato do dado').selectOption('number');
+  await writer.getByLabel('Valor numérico').fill('28,636');
+  await writer.getByLabel('Unidade',{exact:true}).fill('MHz');
+  await writer.getByLabel('Data de referência').fill('2026-12-14');
+  await writer.getByRole('button',{name:'Adicionar dado técnico'}).click();
+  await status(writer,'Dado técnico salvo no rascunho.');
+  assert.match(await writer.locator('#technical-list').innerText(),/28,636 MHz/);
+  await assert.rejects(consoleEditorial.removeCitation(account.token,'saturn',8,source.slug),{code:'CONFLICT'});
+  assert.equal(await consoleLibrary.get('saturn'),null);
+  if(process.env.GS_CMS_SCREENSHOTS) {
+   await writer.setViewportSize({width:390,height:844});
+   await writer.emulateMedia({colorScheme:'dark'});
+   assert.equal(await writer.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+   await writer.locator('#media').screenshot({path:join(process.env.GS_CMS_SCREENSHOTS,'imagem-principal-mobile.png')});
+   await writer.locator('#technical').screenshot({path:join(process.env.GS_CMS_SCREENSHOTS,'dados-tecnicos-mobile.png')});
+   await writer.setViewportSize({width:1280,height:880});
+  }
   await writer.getByRole('button',{name:'Enviar para revisão'}).click();
   await status(writer,'Situação atualizada.');
   assert.equal(await writer.getByRole('button',{name:'Publicar ficha'}).count(),0);
-  await assert.rejects(consoleEditorial.addCitation(account.token,'saturn',7,{...cite,locator:'p. 22'}),{code:'CONFLICT'});
+  await assert.rejects(consoleEditorial.addCitation(account.token,'saturn',9,{...cite,locator:'p. 22'}),{code:'CONFLICT'});
   await reviewer.getByLabel('Identificador de busca').fill('saturn');
   await reviewer.getByRole('button',{name:'Abrir ficha'}).click();await status(reviewer,'Ficha carregada.');
   assert.equal(await reviewer.getByLabel('Resumo').isDisabled(),true);
   assert.match(await reviewer.locator('#source-list').innerText(),/Manual corrigido de QA/);
   assert.equal(await reviewer.getByRole('button',{name:'Adicionar fonte'}).count(),0);
+  assert.equal(await reviewer.getByRole('button',{name:'Adicionar dado técnico'}).count(),0);
+  assert.equal(await reviewer.getByRole('button',{name:'Vincular imagem'}).count(),0);
+  assert.match(await reviewer.locator('#technical-list').innerText(),/28,636 MHz/);
   reviewer.once('dialog',d=>d.accept());
   await reviewer.getByRole('button',{name:'Publicar ficha'}).click();
   await status(reviewer,'Situação atualizada.');
   const visible=await reviewer.goto(origin+'/consoles/saturn/ficha/');
   assert.equal(visible.status(),200);
   assert.match(await reviewer.locator('main').innerText(),/Resumo revisado da ficha fictícia/);
-  assert.equal(await reviewer.getByRole('link',{name:'Manual corrigido de QA'}).getAttribute('href'),'https://example.com/manual-qa');
+  assert.match(await reviewer.locator('main').innerText(),/Clock de QA.*28,636 MHz/s);
+  const shot=reviewer.getByRole('img',{name:'Sega Saturn com controle'});
+  await shot.evaluate(img=>img.decode());
+  assert.equal(await shot.getAttribute('src'),'/assets/next-level/media/saturn.webp');
+  assert.equal(await reviewer.getByRole('region',{name:'Fontes da ficha'}).getByRole('link',{name:'Manual corrigido de QA'}).getAttribute('href'),'https://example.com/manual-qa');
   await reviewer.goto(origin+'/admin/consoles/');
   await status(reviewer,'Sessão ativa.');
   await reviewer.getByLabel('Identificador de busca').fill('saturn');
@@ -169,7 +207,7 @@ test('isolated console panel edits, reviews and publishes with two real SQL acco
   await writer.getByRole('button',{name:'Sair'}).click();
   await status(writer,'Sessão encerrada.');
   const [rows]=await pool.query('SELECT event FROM gs_console_editorial_event ORDER BY revision');
-  assert.deepEqual(rows.map(x=>x.event),['created','edited','edited','edited','edited','edited','submitted','published','archived']);
+  assert.deepEqual(rows.map(x=>x.event),['created','edited','edited','edited','edited','edited','edited','edited','submitted','published','archived']);
  }finally{
   try{if(browser)await browser.close();if(https)await new Promise(r=>https.close(r));
     if(pool)await pool.end();if(owned)await connect.query('DROP DATABASE `'+db+'`');

@@ -45,3 +45,20 @@ da ficha. A correção cria uma nova fonte sem sobrescrever a anterior; o
 histórico preserva referências, páginas e o autor da revisão. O painel exibe
 as últimas 12 mudanças; nenhuma revisão é exposta no SSR público. O próximo
 recorte é editar dados estruturados e mídia licenciada. Painel não publicado.
+
+### Primeira entrega conjunta de mídia e dados técnicos
+
+No rascunho, o painel permite vincular **uma imagem principal** do acervo
+existente, já creditada, cujo WebP passa por verificação de formato, canal
+alfa, dimensões e SHA-256. O editor informa texto alternativo e a data da
+consulta; nenhum arquivo externo é baixado. O vínculo não substitui uma
+imagem existente. Para uma especificação, o editor informa modelo, fonte
+vinculada e grau de certeza. Números exigem unidade e data; a indicação
+«Oficial» exige uma referência cadastrada como fabricante. Fontes usadas
+em especificações não podem ser desvinculadas até existir revisão desses
+dados no painel.
+
+O revisor vê mídia e especificações, mas não os altera. Depois da publicação
+autorizada, a ficha renderizada exibe a imagem com crédito e os dados com
+modelo e fonte. Upload, substituição e remoção de mídia, edição/remoção de
+especificações e operação na Hostinger ainda não foram liberados.

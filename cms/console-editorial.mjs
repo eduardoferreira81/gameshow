@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { reviewedConsoleMedia } from './console-media.mjs';
 import { createAdminAuth } from './admin-auth.mjs';
 import { EditorialError } from './editorial.mjs';
 
@@ -28,6 +29,12 @@ function normalized(payload, create) {
   return entries.map(([key,v]) => [fields[key], typeof v === 'string' ? v.trim() : v]);
 }
 
+function consultationDay(day) {
+  const parsed=typeof day==='string' && /^(19|20|21)\d{2}-\d{2}-\d{2}$/.test(day) ? new Date(day+'T00:00:00Z') : null;
+  input(parsed && Number.isFinite(+parsed) && parsed.toISOString().slice(0,10)===day &&
+    day<=new Date().toISOString().slice(0,10),'Invalid consultation date.');
+  return day;
+}
 function citationData(value) {
   input(shape(value) && Object.keys(value).length===6 &&
     ['title','publisher','url','consultedOn','kind','locator'].every(key=>Object.hasOwn(value,key)),
@@ -35,10 +42,7 @@ function citationData(value) {
   input(prose(value.title,240) && prose(value.publisher,180) && prose(value.url,2048) &&
     ['manufacturer','archive','specialist','community'].includes(value.kind) &&
     (value.locator===null || prose(value.locator,180)),'Invalid citation fields.');
-  const day=value.consultedOn;
-  const parsed=typeof day==='string' && /^(19|20|21)\d{2}-\d{2}-\d{2}$/.test(day) ? new Date(day+'T00:00:00Z') : null;
-  input(parsed && Number.isFinite(+parsed) && parsed.toISOString().slice(0,10)===day &&
-    day<=new Date().toISOString().slice(0,10),'Invalid consultation date.');
+  const day=consultationDay(value.consultedOn);
   let url;
   try { url=new URL(value.url.trim()); } catch { fail('INVALID_INPUT','Invalid citation URL.'); }
   input(/^https:\/\//i.test(value.url.trim()) && url.protocol==='https:' &&
@@ -110,6 +114,22 @@ export function createConsoleEditorial(pool, { siteId } = {}) {
       return {...before,state:next ?? state,revision:version+1};
     });
   }
+  async function technicalSpecs(db,id) {
+    const [rows]=await db.execute(`SELECT v.spec_key AS id,m.name AS model,v.label,v.value_text AS text,
+      CAST(v.value_number AS CHAR) AS number,v.unit,v.confidence,s.title AS source
+      FROM gs_console_specification v
+      JOIN gs_console_model m ON (m.site_id,m.console_slug,m.slug)=(v.site_id,v.console_slug,v.model_slug)
+      JOIN gs_console_source s ON (s.site_id,s.slug)=(v.site_id,v.source_slug)
+      WHERE v.site_id=? AND v.console_slug=? ORDER BY v.label,v.spec_key LIMIT 40`,[siteId,id]);
+    return rows;
+  }
+  async function mainImage(db,id) {
+    const [[row]]=await db.execute(`SELECT i.asset_path AS path,i.alt_text AS alt,i.credit,i.license,
+      i.intrinsic_width AS width,i.intrinsic_height AS height,s.url AS source
+      FROM gs_console_image i JOIN gs_console_source s ON (s.site_id,s.slug)=(i.site_id,i.source_slug)
+      WHERE i.site_id=? AND i.console_slug=? AND i.slot='main'`,[siteId,id]);
+    return row??null;
+  }
   async function citationHistory(db,id) {
     const [rows]=await db.execute(`SELECT v.revision,v.action,b.title AS previousTitle,a.title AS nextTitle
       FROM gs_console_citation_audit v
@@ -124,6 +144,11 @@ export function createConsoleEditorial(pool, { siteId } = {}) {
       const existing=await consoleCitations(db,siteId,id);
       const previous=action==='added'?null:existing.find(c=>c.slug===sourceKey);
       if (action!=='added' && !previous) fail('NOT_FOUND','Citation is not linked to this console.');
+      if(previous) {
+        const [[dependent]]=await db.execute('SELECT 1 AS found FROM gs_console_specification WHERE site_id=? AND console_slug=? AND source_slug=? LIMIT 1',
+          [siteId,id,previous.slug]);
+        if(dependent) fail('CONFLICT','This citation is used by a technical specification.');
+      }
       const source=action==='unlinked'?null:citationData(payload);
       if (source && ((action==='added' && existing.length>=24) ||
         existing.some(c=>c.slug!==sourceKey && c.url===source.url && c.locator===source.locator)))
@@ -156,7 +181,7 @@ export function createConsoleEditorial(pool, { siteId } = {}) {
          (c.site_id,c.slug,(SELECT MAX(v.revision) FROM gs_console_editorial_event v WHERE v.site_id=c.site_id AND v.console_slug=c.slug))
          WHERE c.site_id=? AND c.slug=?`,[siteId,id]);
       return row ? {...adapt(row),citations:await consoleCitations(pool,siteId,id),
-        citationHistory:await citationHistory(pool,id)} : null;
+        citationHistory:await citationHistory(pool,id),mainImage:await mainImage(pool,id),technicalSpecs:await technicalSpecs(pool,id)} : null;
     },
     async options(token) {
       await authorize(token);
@@ -164,7 +189,7 @@ export function createConsoleEditorial(pool, { siteId } = {}) {
         pool.execute('SELECT slug,name AS label FROM gs_console_manufacturer WHERE site_id=? ORDER BY name,slug',[siteId]),
         pool.execute('SELECT slug,label FROM gs_console_generation WHERE site_id=? ORDER BY ordinal,slug',[siteId]),
       ]);
-      return {manufacturers,generations,kinds:[...kinds]};
+      return {manufacturers,generations,kinds:[...kinds],media:await reviewedConsoleMedia()};
     },
     async createDraft(token,id,payload) {
       const actor = await authorize(token,writers);
@@ -182,10 +207,66 @@ export function createConsoleEditorial(pool, { siteId } = {}) {
       return change(token,id,version,writers,async(db,before,actor) => {
         if (before.state !== 'draft') fail('CONFLICT', 'Only drafts may be edited.');
         const data=normalized(patch,false);
+        if(patch.manufacturerSlug!==undefined && patch.manufacturerSlug!==before.manufacturerSlug && await mainImage(db,id))
+          fail('CONFLICT','The existing image must be reviewed before changing manufacturer.');
         await db.execute(`UPDATE gs_console SET ${data.map(([column])=>column+'=?').join(',')} WHERE site_id=? AND slug=?`,
           [...data.map(([,v])=>v),siteId,id]);
         await record(db,id,version+1,'edited',actor.id);
         return {...before,...Object.fromEntries(data.map(([column,v])=>[Object.keys(fields).find(key=>fields[key]===column),v])),revision:version+1};
+      });
+    },
+    addSpecification(token,id,version,payload) {
+      return change(token,id,version,writers,async(db,before,actor)=>{
+        if(before.state!=='draft') fail('CONFLICT','Only drafts may be edited.');
+        const keys=['model','label','text','number','unit','referenceOn','confidence','source'];
+        input(shape(payload) && Object.keys(payload).length===keys.length && keys.every(k=>Object.hasOwn(payload,k)) &&
+          prose(payload.model,180) && prose(payload.label,160) && slug(payload.source) &&
+          ['official','estimate','reverse-engineered','unconfirmed'].includes(payload.confidence),'Invalid specification fields.');
+        const numeric=payload.number!==null;
+        input(numeric
+          ? payload.text===null && typeof payload.number==='string' && /^-?\d{1,9}(?:\.\d{1,3})?$/.test(payload.number) && prose(payload.unit,48)
+          : prose(payload.text,1000)&&payload.unit===null&&payload.referenceOn===null,'Provide either a text value or a measured number.');
+        const reference=numeric?consultationDay(payload.referenceOn):null;
+        const citations=await consoleCitations(db,siteId,id);
+        const citation=citations.find(c=>c.slug===payload.source);
+        input(citation && (payload.confidence!=='official' || citation.kind==='manufacturer'),
+          'Select a linked source that supports this confidence.');
+        const model=payload.model.trim(),label=payload.label.trim();
+        const current=await technicalSpecs(db,id);
+        if(current.length>=40 || current.some(x=>x.model===model && x.label.toLowerCase()===label.toLowerCase()))
+          fail('CONFLICT','Specification already exists or limit reached.');
+        const [[existing]]=await db.execute(`SELECT slug FROM gs_console_model WHERE site_id=? AND console_slug=? AND name=? ORDER BY slug LIMIT 1`,
+          [siteId,id,model]);
+        const modelId=existing?.slug??'model-'+randomUUID();
+        if(!existing)await db.execute('INSERT INTO gs_console_model (site_id,console_slug,slug,source_slug,name) VALUES (?,?,?,?,?)',
+          [siteId,id,modelId,citation.slug,model]);
+        await db.execute(`INSERT INTO gs_console_specification (site_id,console_slug,model_slug,spec_key,source_slug,label,
+          value_text,value_number,unit,reference_on,confidence,source_locator) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
+          [siteId,id,modelId,'spec-'+randomUUID(),citation.slug,label,numeric?null:payload.text.trim(),
+            payload.number,numeric?payload.unit.trim():null,reference,payload.confidence,citation.locator]);
+        await record(db,id,version+1,'edited',actor.id);
+        return {...before,revision:version+1,technicalSpecs:await technicalSpecs(db,id)};
+      });
+    },
+    attachImage(token,id,version,payload) {
+      return change(token,id,version,writers,async(db,before,actor)=>{
+        if(before.state!=='draft') fail('CONFLICT','Only drafts may be edited.');
+        input(shape(payload)&&Object.keys(payload).length===3&&
+          ['asset','alt','consultedOn'].every(key=>Object.hasOwn(payload,key))&&
+          slug(payload.asset)&&prose(payload.alt,220),'Invalid image fields.');
+        const day=consultationDay(payload.consultedOn);
+        const item=(await reviewedConsoleMedia()).find(m=>m.id===payload.asset && m.maker===before.manufacturerSlug);
+        input(item,'Select a reviewed image for the console manufacturer.');
+        if(await mainImage(db,id)) fail('CONFLICT','This console already has a main image.');
+        const source='media-'+randomUUID();
+        await db.execute(`INSERT INTO gs_console_source
+          (site_id,slug,title,publisher,url,consulted_on,kind) VALUES (?,?,?,?,?,?,'archive')`,
+          [siteId,source,item.title,'Wikimedia Commons',item.source,day]);
+        await db.execute(`INSERT INTO gs_console_image (site_id,console_slug,slot,source_slug,asset_path,credit,license,
+          alt_text,intrinsic_width,intrinsic_height,alpha_verified_at) VALUES (?,?,'main',?,?,?,?,?,?,?,CURRENT_TIMESTAMP(6))`,
+          [siteId,id,source,item.path,item.credit,item.license,payload.alt.trim(),item.width,item.height]);
+        await record(db,id,version+1,'edited',actor.id);
+        return {...before,revision:version+1,mainImage:await mainImage(db,id)};
       });
     },
     addCitation(token,id,version,payload) { return changeCitation(token,id,version,'added',null,payload); },

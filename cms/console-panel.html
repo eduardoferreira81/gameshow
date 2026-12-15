@@ -73,6 +73,47 @@
      </div>
     </form>
    </section>
+   <section id="media" aria-labelledby="media-title" hidden>
+    <h2 id="media-title">Imagem principal</h2>
+    <div id="media-card" class="ve-record-card" hidden></div>
+    <p id="media-empty">Ainda não há imagem vinculada.</p>
+    <form id="add-image" hidden>
+     <fieldset>
+      <legend>Vincular imagem revisada</legend>
+      <label>Imagem do acervo <select name="asset" required></select></label>
+      <label>Descrição alternativa <input name="alt" required maxlength="220"></label>
+      <label>Data da consulta da imagem <input name="consultedOn" type="date" required></label>
+     </fieldset>
+     <button type="submit">Vincular imagem</button>
+    </form>
+   </section>
+   <section id="technical" aria-labelledby="technical-title" hidden>
+    <h2 id="technical-title">Dados técnicos</h2>
+    <ul id="technical-list" class="ve-record-list"></ul>
+    <p id="technical-empty">Nenhum dado técnico cadastrado.</p>
+    <p id="technical-need-source" hidden>Adicione uma fonte à ficha para cadastrar um dado técnico.</p>
+    <form id="add-spec" hidden>
+     <fieldset>
+      <legend>Adicionar dado técnico com fonte</legend>
+      <label>Modelo de referência <input name="model" required maxlength="180"></label>
+      <label>Nome da característica <input name="label" required maxlength="160"></label>
+      <label>Fonte do dado <select name="source" required></select></label>
+      <label>Grau de certeza <select name="confidence">
+       <option value="unconfirmed">Não confirmado</option><option value="official">Oficial</option>
+       <option value="estimate">Estimativa</option><option value="reverse-engineered">Engenharia reversa</option>
+      </select></label>
+      <label>Formato do dado <select name="type"><option value="text">Texto</option><option value="number">Número com unidade</option></select></label>
+      <label>Valor descritivo <input name="text" maxlength="1000" required></label>
+      <fieldset id="numeric-spec" disabled hidden>
+       <legend>Medição</legend>
+       <label>Valor numérico <input name="number" inputmode="decimal" required maxlength="14"></label>
+       <label>Unidade <input name="unit" maxlength="48" required></label>
+       <label>Data de referência <input name="referenceOn" type="date" required></label>
+      </fieldset>
+     </fieldset>
+     <button type="submit">Adicionar dado técnico</button>
+    </form>
+   </section>
    <button type="button" id="logout">Sair</button>
   </section>
   <noscript>Ative JavaScript para usar este painel de homologação.</noscript>
