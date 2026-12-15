@@ -86,5 +86,45 @@
       405
     ],
     "web_sha256": "9bc6805e4a9c1634b585fef2d3cf76c2ae10a4b5f622ba760e17ee6abad58dee"
+  },
+  {
+    "file": "mega-drive.webp",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/2/26/Sega-Genesis-Mod1-Set.png",
+    "source_sha256": "2e7ce262540a16b5243a54136d8bcf6286dda52d6b0bafc4e92a50b23096f692",
+    "web_sha256": "00af7252005f60f31c349418375d83dc8227a95487c9782775a6974dc7a99278",
+    "width": 900,
+    "height": 388
+  },
+  {
+    "file": "super-nintendo.webp",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/3/36/SNES-Mod1-Console-Set.png",
+    "source_sha256": "da047bbb84338499b8260ba5d9caa08da18c90dded49fbbad80dba5bf95d2267",
+    "web_sha256": "29ac02a67421691417d65ecd91c13b463715a577ff20b2ba65e4be122de591d8",
+    "width": 900,
+    "height": 467
+  },
+  {
+    "file": "playstation.webp",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/9/95/PSX-Console-wController.png",
+    "source_sha256": "9a895e988235aac1d02a610ae0fe047a43e8c928e7a25f9bb388abcf94349c7c",
+    "web_sha256": "b33c1c67de439678f4aff481ec178945b799094550cdd3da7620790ada38a84c",
+    "width": 900,
+    "height": 413
+  },
+  {
+    "file": "nes.webp",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/b/b2/NES-Console-Set.png",
+    "source_sha256": "f8257bb9ae5fdd0f72955698014444d71ca4554810b0beab9748dff47b4651ea",
+    "web_sha256": "2b21523267c4ecca9a9fe315f0a0a14e68d47d3e32a4cc89686326d7b6d08038",
+    "width": 900,
+    "height": 489
+  },
+  {
+    "file": "dreamcast.webp",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/8/81/Dreamcast-Console-Set.jpg",
+    "source_sha256": "d42fe4bf514b7c7c9fc4fbefec0dff08fda1c97b114d97758dafd2d09065fb09",
+    "web_sha256": "e00ccf724fd9dcc80286d36a8e7cc5c952a689fb721c25c7951cc9c899c1dd27",
+    "width": 900,
+    "height": 436
   }
 ]

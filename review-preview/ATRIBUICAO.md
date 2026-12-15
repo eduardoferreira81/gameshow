@@ -15,3 +15,19 @@ Repita o crédito visivelmente perto da imagem ou link direto “Créditos das i
 Identifique o conteúdo como demonstração e mantenha as rotas de prévia fora do sitemap com noindex; isso não torna o material privado, não substitui autenticação para prévia interna, nem elimina os deveres de atribuição. Nenhuma imagem atesta sessão de gameplay ou teste de hardware pelo Gameshow.
 
 Hero v0.2: [Statuesque](https://play0ad.com/wp-content/gallery/screenshots/statuesquire.jpg), 0 A.D., Wildfire Games, CC BY-SA 3.0. WebP em 1600×900 e 720×405, transcodificado/redimensionado, recorte responsivo. Crédito completo na rota /creditos/.
+
+### Catálogo de consoles
+
+Todas as fotos seguintes são de Evan-Amos, do Vanamo Online Game Museum.
+Mantivemos as composições e redimensionamos para 900 px de largura em WebP.
+No Super Nintendo e no Dreamcast, a licença da imagem adaptada continua CC BY-SA 3.0.
+A página de cada console e o índice de créditos colocam o autor, a origem e a licença
+em links próprios. Os hashes dos originais e dos derivados estão no manifesto técnico.
+
+| Derivado | Arquivo-fonte e declaração | Licença do derivado |
+| --- | --- | --- |
+| mega-drive.webp | [Sega Genesis, modelo norte-americano](https://commons.wikimedia.org/wiki/File:Sega-Genesis-Mod1-Set.png) | Domínio público declarado pelo autor |
+| super-nintendo.webp | [Super Nintendo norte-americano](https://commons.wikimedia.org/wiki/File:SNES-Mod1-Console-Set.png) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| playstation.webp | [Sony PlayStation com DualShock](https://commons.wikimedia.org/wiki/File:PSX-Console-wController.png) | Domínio público declarado pelo autor |
+| nes.webp | [NES com controle](https://commons.wikimedia.org/wiki/File:NES-Console-Set.png) | Domínio público declarado pelo autor |
+| dreamcast.webp | [Dreamcast norte-americano](https://commons.wikimedia.org/wiki/File:Dreamcast-Console-Set.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |

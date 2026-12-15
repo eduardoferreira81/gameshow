@@ -4,6 +4,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import parse, { domToReact, attributesToProps } from 'html-react-parser';
 import { readFile } from 'node:fs/promises';
+import { consoleHome, consolePage, consoleArticle } from './console-presentation.mjs';
 
 const h = React.createElement;
 export const originalAssets = '/wp-content/themes/gameshow/design-system/';
@@ -39,7 +40,12 @@ const knownMarkup = { replace(node) {
   }
 }};
 
-function SecureDocument({ raw, main, title }) {
+function SecureDocument({ raw, main, title, home = false }) {
+  const replacements = home ? {replace(node) {
+    if (node.name === 'div' && node.attribs?.class?.split(/\s+/).includes('nl-home-sections'))
+      return h('div',attributesToProps(node.attribs),domToReact(node.children,knownMarkup),consoleHome(nextLevelAssets));
+    return knownMarkup.replace(node);
+  }} : knownMarkup;
   let layout;
   parse(raw, { replace(node) {
     if (node.name !== 'html') return;
@@ -55,7 +61,7 @@ function SecureDocument({ raw, main, title }) {
       top: h('head',null,domToReact(head.children,headOptions)),
       lang: node.attribs.lang, direction: node.attribs['data-direction'],
       className: body.attribs.class,
-      main: main ?? domToReact([body.children[i]],knownMarkup),
+      main: main ?? domToReact([body.children[i]],replacements),
       bottom: {before: [].concat(domToReact(body.children.slice(0,i))),
                after: [].concat(domToReact(body.children.slice(i+1)))},
     });
@@ -68,8 +74,15 @@ function render(element) {
   return /^<!doctype html>/i.test(html) ? html : '<!doctype html>\n'+html;
 }
 export function renderPreview(path) {
-  if (!trusted.has(path)) return null;
-  if (!elements.has(path)) elements.set(path,render(h(SecureDocument,{raw:trusted.get(path)})));
+  if (!trusted.has(path)) {
+    if (elements.has(path)) return elements.get(path);
+    const page = consolePage(path,nextLevelAssets,rawContent.items) ?? consoleArticle(path);
+    if (!page) return null;
+    const html = render(h(SecureDocument,{raw:trusted.get('/'),main:editorialMain(...page.children),title:page.title}));
+    elements.set(path,html);
+    return html;
+  }
+  if (!elements.has(path)) elements.set(path,render(h(SecureDocument,{raw:trusted.get(path),home:path==='/'})));
   return elements.get(path);
 }
 

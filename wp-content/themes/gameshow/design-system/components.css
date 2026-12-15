@@ -302,3 +302,17 @@
 .gs-byline{color:var(--muted)}
 .gs-editor-stories .gs-editorial-link{color:var(--alt);text-decoration:underline}
 .gs-internal .gs-editor-profile{margin-block:0}
+
+/* Console photography: intact models and accessories on one shared treatment. */
+.gs-console-tile{min-width:0;background:var(--panel);border-radius:var(--nl-radius-medium);border:var(--stroke) solid var(--line)}
+.gs-console-card{display:grid;gap:var(--sp-2);padding:var(--sp-2);text-decoration:none;color:var(--ink);border-radius:var(--nl-radius-medium)}
+.gs-console-card:hover .gs-console-name{text-decoration:underline}
+.gs-console-photo{display:grid;place-items:center;aspect-ratio:var(--nl-media-ratio);padding:var(--sp-2);background:var(--nl-white);border-radius:var(--nl-radius-medium);overflow:hidden}
+.gs-console-photo img{display:block;object-fit:contain;width:100%;height:100%}
+.gs-console-name{font-size:var(--text-md);font-weight:var(--weight-bold);text-wrap:balance}
+.gs-console-maker,.gs-console-credit{color:var(--muted);font-size:var(--text-sm)}
+.gs-console-actions{padding-inline:var(--sp-2)}
+.gs-console-actions a{display:inline-flex;min-block-size:var(--gs-hitbox);align-items:center}
+.gs-console-figure{max-width:var(--gs-entry);margin-inline:0}
+.gs-console-specs dt{font-weight:var(--weight-bold)}
+.gs-console-specs dd{margin:0}
