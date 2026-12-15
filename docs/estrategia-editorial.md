@@ -1,0 +1,6 @@
+# Estratégia editorial
+Separar notícia (fato com fontes), rumor (estado e origem), opinião (assinatura e contexto), review (plataforma, build, acesso, método, limitações) e análise técnica (protocolo, medições, condições). As categorias WordPress organizam editorias sem alteração do código. Para jogos e projetos utilize relações/taxonomias em vez de nomes soltos em título. Não publicar demonstrações.
+
+Fluxo: pauta com fontes → rascunho → revisão factual e de direitos → envio ao editor → publicação/agenda por autorizado → revisão pós-publicação. Correções materiais deverão permanecer datadas e visíveis. Identificar patrocínio e vínculos antes da primeira afirmação editorial; não aceitar controle comercial sobre a análise. Se houver IA, registrar seu papel, checar fatos e não atribuir observações inexistentes a uma pessoa.
+
+Retro Lab: começar por preservação e projetos com página oficial. Documentar console, jogo-base/build, versão do patch, licença e compatibilidade. “Declarado” indica afirmação do autor; “documentado” exige fonte acessível; “testado” registra quem, hardware/emulador, versões e limitações. Sem ROMs comerciais, links não autorizados ou promessa de compatibilidade universal.

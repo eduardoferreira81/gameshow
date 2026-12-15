@@ -1,0 +1,2 @@
+# Contribuir
+Crie branch e PR; documente o problema e o teste executado, incluindo navegador, tamanho e limitações. Revise o diff, segredos, direitos de ativos e proveniência. Não versionar arquivos de WordPress, uploads, credenciais, backups ou testes com dados reais. HTML público precisa ter heading útil, foco visível, alternativa para imagem e links funcionais sem JavaScript. Não copiar texto ou interface a partir do benchmark. Não fazer deploy direto pela integração contínua.
