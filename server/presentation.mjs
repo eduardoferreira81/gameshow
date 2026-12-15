@@ -6,6 +6,8 @@ import parse, { domToReact, attributesToProps } from 'html-react-parser';
 import { readFile } from 'node:fs/promises';
 import { consolePage, consoleArticle, consoleCatalog, consoleSqlDetail } from './console-presentation.mjs';
 
+import { EditorialMasthead, LabDirectory, sectionMeta } from './editorial-section.mjs';
+
 const h = React.createElement;
 export const originalAssets = '/wp-content/themes/gameshow/design-system/';
 export const nextLevelAssets = '/assets/next-level/';
@@ -93,6 +95,7 @@ const knownMarkup = { replace(node) {
     const primary=variant && singleCardLink(node.children);
     if(primary){
       const cardOptions={replace(child){
+        if(child.name==='h3' && isClass(node.parent,'gs-listing')) return h('h2',attributesToProps(child.attribs),domToReact(child.children,cardOptions));
         if(child===primary)return h('a',{...attributesToProps(child.attribs),'data-ve-card-link':''},domToReact(child.children,knownMarkup));
         return knownMarkup.replace(child);
       }};
@@ -140,8 +143,25 @@ function ComponentBench(){
         h('select',{disabled:true,'data-gs-select':''},h('option',null,'Sem alterações'))),
       h('div',{className:'gs-actions'},h('button',{type:'submit',className:'nl-button'},'Abrir biblioteca filtrada'))));
 }
+function sectionMarkup(path){
+  if(!sectionMeta(path)) return knownMarkup;
+  return {replace(node){
+    if(path==='/retro-lab/'&&isClass(node,'gs-internal')){
+      const article=node.children.find(child=>child.name==='article');
+      return h('div',attributesToProps(node.attribs),
+        h(EditorialMasthead,{path,headingId:'retro-titulo',assets:nextLevelAssets}),
+        h(LabDirectory,null,article&&domToReact([article],knownMarkup)));
+    }
+    if(isClass(node,'gs-page-intro')) return h(EditorialMasthead,{path});
+    if(isClass(node,'gs-listing')){
+      const layout=path==='/noticias/'?'lead':path==='/reviews/'?'pair':'standard';
+      return h('div',{...attributesToProps(node.attribs),'data-ve-list':layout},domToReact(node.children,knownMarkup));
+    }
+    return knownMarkup.replace(node);
+  }};
+}
 function SecureDocument({ raw, main, title, description, path = '/', kind = null }) {
-  const replacements = knownMarkup;
+  const replacements = sectionMarkup(path);
   let layout;
   parse(raw, { replace(node) {
     if (node.name !== 'html') return;
@@ -165,6 +185,7 @@ function SecureDocument({ raw, main, title, description, path = '/', kind = null
     layout = h(Layout, {
       top: h('head',null,domToReact(head.children,headOptions),description && h('meta',{name:'description',content:description}),
         h('link',{rel:'stylesheet',href:nextLevelAssets+'select.css'}),
+        sectionMeta(path)&&h('link',{rel:'stylesheet',href:nextLevelAssets+'editorial-section.css'}),
         h('script',{defer:true,src:nextLevelAssets+'select.js'})),
       lang: node.attribs.lang, direction: node.attribs['data-direction'],
       className: body.attribs.class+' ve-foundations',
@@ -224,7 +245,7 @@ export function renderPublishedArticle(article) {
 
 export function renderPublishedNews(articles) {
   const main = editorialMain(h('section',{'aria-labelledby':'cms-news-title'},
-    h('div',{className:'gs-page-intro'},h('h1',{id:'cms-news-title',className:'nl-heading'},'Notícias')),
+    h(EditorialMasthead,{path:'/noticias/',headingId:'cms-news-title'}),
     articles.length===0 ? h('p',{className:'gs-panel'},'Nenhuma notícia publicada.') :
       h('ul',{className:'gs-panel'},...articles.map(article=>
         h('li',{key:article.slug},h('a',{className:'gs-editorial-link',href:'/noticias/'+encodeURIComponent(article.slug)+'/'},article.title))))));

@@ -37,8 +37,9 @@ for p,q in parsed.items():
         if d.fragment and target in parsed: assert d.fragment in parsed[target].ids,(p,uri)
     assert '/wp-content/themes/gameshow/design-system/' in p.read_text(),p
 
-for filename in ('components.css','layouts.css'):
-    text=(DS/filename).read_text().split('/* Next Level 0.2',1)[1]
+for filename in ('components.css','layouts.css','editorial-section.css'):
+    text=(DS/filename).read_text()
+    if filename!='editorial-section.css': text=text.split('/* Next Level 0.2',1)[1]
     text=re.sub(r'/\*.*?\*/','',text,flags=re.S)
     assert set(re.findall(r'@media\s*\([^)]*?(\d+)px',text)) <= {'768','1024','1440'}
     for value in re.findall(r'(?<=[;{])\s*[\w-]+\s*:\s*([^{};]+)',text):

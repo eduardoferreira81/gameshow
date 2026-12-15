@@ -27,6 +27,39 @@ const base=process.env.GS_TEST_URL??'http://127.0.0.1:43504';
       }
     }finally{await c.close();}
   }
+  for(const width of [360,768,1440])for(const colorScheme of ['light','dark']){
+    const c=await b.newContext({viewport:{width,height:900},colorScheme,bypassCSP:true});
+    try{
+      const p=await c.newPage();
+      for(const [route,style] of [['noticias','desk'],['reviews','critique'],['retro-lab','lab'],['guias','desk']]){
+        const r=await p.goto(base+'/'+route+'/',{waitUntil:'load'});
+        assert.equal(r.status(),200);
+        assert.equal(await p.locator('main h1').count(),1);
+        assert.equal(await p.locator('main .gs-preview-notice').count(),1);
+        assert.equal(await p.locator('main .ve-masthead--'+style).count(),1);
+        assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),route);
+        if(route==='retro-lab'){
+          const nav=p.getByRole('navigation',{name:'Áreas do Retro Lab'});
+          assert.equal(await nav.getByRole('link').count(),4);
+          assert.equal(await p.locator('main a[href="/retro-lab/"]').count(),0);
+          for(const id of ['rom-hacks','homebrews','traducoes','em-andamento']){
+            await nav.locator('a[href="#'+id+'"]').click();
+            assert.equal(new URL(p.url()).hash,'#'+id);
+            assert.equal(await p.evaluate(()=>document.activeElement.id),id);
+          }
+        }
+        if(route==='reviews'&&width===1440){
+          const cards=await p.locator('[data-ve-card="review"]').all();
+          const [a,b]=await Promise.all(cards.map(x=>x.boundingBox()));
+          assert(Math.abs(a.y-b.y)<1 && b.x>a.x+a.width);
+        }
+        await p.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
+        const errors=await p.evaluate(async()=> (await axe.run({runOnly:{type:'tag',
+          values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})).violations.map(v=>[v.id,v.nodes.map(x=>x.target)]));
+        assert.deepEqual(errors,[],JSON.stringify({route,width,colorScheme,errors}));
+      }
+    } finally {await c.close();}
+  }
   const c=await b.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
   try{
    const p=await c.newPage();
@@ -36,6 +69,6 @@ const base=process.env.GS_TEST_URL??'http://127.0.0.1:43504';
    await p.waitForURL('**/*fabricante=sega*');
    assert.match(await p.getByRole('main').innerText(),/3 consoles encontrados/);
   }finally{await c.close();}
-  console.log('30 editorial card interactions and no-JS filter fallback verified.');
+  console.log('30 card interactions, 24 section accessibility checks and no-JS fallback verified.');
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
