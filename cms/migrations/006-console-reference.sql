@@ -24,14 +24,18 @@ CREATE TABLE IF NOT EXISTS gs_console_sales (
   product_kind ENUM('hardware','software') NOT NULL,
   qualifier ENUM('exact','approximate','more-than','at-least') NOT NULL,
   scope ENUM('cumulative','fiscal-period','other') NOT NULL,
-  market_reference_on DATE NOT NULL,
+  market_reference_on DATE NULL,
+  cutoff_precision ENUM('day','month','year','unknown') NOT NULL DEFAULT 'unknown',
   source_locator VARCHAR(180) NULL,
   notes VARCHAR(500) NULL,
   PRIMARY KEY (site_id,console_slug,slug),
   FOREIGN KEY (site_id,console_slug) REFERENCES gs_console (site_id,slug),
   FOREIGN KEY (site_id,source_slug) REFERENCES gs_console_source (site_id,slug),
   FOREIGN KEY (site_id,region_slug) REFERENCES gs_console_region (site_id,slug),
-  CHECK (units>0)
+  CHECK (units>0),
+  CHECK ((market_reference_on IS NULL) = (cutoff_precision = 'unknown')),
+  CHECK (cutoff_precision<>'year' OR (MONTH(market_reference_on)=1 AND DAY(market_reference_on)=1)),
+  CHECK (cutoff_precision<>'month' OR DAY(market_reference_on)=1)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS gs_console_accessory (

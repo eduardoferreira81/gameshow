@@ -72,10 +72,10 @@ export function createConsoleLibrary(pool, { siteId } = {}) {
           JOIN gs_console_source s ON (s.site_id,s.slug)=(v.site_id,v.source_slug)
           WHERE v.site_id=? AND v.console_slug=? ORDER BY v.model_slug,v.slug`,inputs),
         pool.execute(`SELECT v.market_label,CAST(v.units AS CHAR) AS units,v.metric,v.product_kind,v.qualifier,v.scope,
-          v.market_reference_on,v.source_locator,v.notes,s.title AS source_title,s.url AS source_url
+          v.market_reference_on,v.cutoff_precision,v.source_locator,v.notes,s.title AS source_title,s.url AS source_url
           FROM gs_console_sales v ${published}
           JOIN gs_console_source s ON (s.site_id,s.slug)=(v.site_id,v.source_slug)
-          WHERE v.site_id=? AND v.console_slug=? ORDER BY v.market_reference_on DESC,v.slug`,inputs),
+          WHERE v.site_id=? AND v.console_slug=? ORDER BY v.market_reference_on IS NULL,v.market_reference_on DESC,v.slug`,inputs),
         pool.execute(`SELECT v.name,v.accessory_type,v.manufacturer,v.official,v.model_scope,v.notes,s.title AS source_title,s.url AS source_url
           FROM gs_console_accessory v ${published}
           JOIN gs_console_source s ON (s.site_id,s.slug)=(v.site_id,v.source_slug)

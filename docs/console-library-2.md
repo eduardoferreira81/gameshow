@@ -70,3 +70,10 @@ Ainda não há rota/painel para esse serviço nem seed na Hostinger.
 O formulário protegido, alteração de ficha publicada com nova revisão,
 edição das relações e tratamento de mídia são a próxima entrega; não
 ativar por variável nem ligar endpoints públicos antes da validação.
+
+Os números comerciais têm data de referência independente da data da
+fonte. Corte desconhecido permanece nulo; corte mensal ou anual guarda
+a precisão e nunca deve ser exibido como dia exato. O relatório de
+remessas da JIPDEC, o piso doméstico divulgado retrospectivamente pela
+Sega e os recortes fiscais da Sega para Dreamcast são registros distintos,
+não números reconciliados por soma.
