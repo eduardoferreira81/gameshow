@@ -17,7 +17,9 @@ test('console catalog SSR: every entry has a photo and hub, sourced fact pages, 
     assert.equal([...html.matchAll(/<h1(?:\s|>)/g)].length,1,path);
     return html;
   };
-  assert.match(await page('/'),/Explore por console/);
+  const home=await page('/');
+  assert.match(home,/href="\/consoles\/"/);
+  assert.doesNotMatch(home,/Explore por console/);
   const first=await page('/consoles/');
   assert.match(first,/7 consoles encontrados/);
   assert.match(first,/\/consoles\/\?pagina=2/);

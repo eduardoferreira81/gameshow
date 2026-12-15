@@ -10,3 +10,12 @@ O mandato do proprietário de 15/12/2026 orienta todos os ciclos: observar a pub
 Publicação técnica rotineira é autorizada, preservando rollback, noindex e identificação da demonstração. Lançamento, indexação editorial, coleta real, despesas, serviços, alteração visual unilateral, mudanças no eCalculo e operações destrutivas não estão autorizados. A homologação permanece decisão do proprietário.
 
 A Redação usa identidades editoriais de demonstração transparentes. Nomes/avatares/especialidades, critérios e perspectivas podem evoluir sem representar pessoas reais ou atribuir experiência inventada. MySQL na Hostinger é obrigatório para produção editorial. Memória é opt-in e descartável para testes locais, nunca fallback de escrita/produção. O CMS não escreve no banco de outro projeto.
+
+### Identidade independente do nome
+
+Gameshow é codinome de desenvolvimento, não marca comercial aprovada.
+A assinatura tipográfica temporária e a linha institucional vêm de
+`config/portal-identity.json`; o campo de logotipo fica vazio enquanto
+não houver decisão do proprietário. Design System, tokens, semântica,
+geometria e estados não dependem dessa configuração. Não criar logo
+definitivo, promover o codinome ou iniciar pesquisa de marca nesta fase.
