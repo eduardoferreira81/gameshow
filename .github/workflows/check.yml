@@ -1,0 +1,22 @@
+name: Static foundation checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: PHP, shell and JavaScript syntax
+        run: |
+          php --version
+          find wp-content scripts -name '*.php' -print0 | xargs -0 -r -n 1 php -l
+          bash -n scripts/smoke-publication.sh
+          node --check tests/preview.cjs
+          git diff --check HEAD~1 HEAD || git show --check HEAD

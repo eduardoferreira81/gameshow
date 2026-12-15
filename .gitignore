@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+wp-config.php
+wordpress/
+wp-content/uploads/
+wp-content/upgrade/
+wp-content/cache/
+*.sql
+*.sql.gz
+*.log
+node_modules/
+test-results/
