@@ -1,22 +1,45 @@
 (function () {
   'use strict';
-  const names = new Set(['auto', 'light', 'dark']);
-  let fallback = 'auto';
-  try { fallback = localStorage.getItem('gs-theme') || 'auto'; } catch {}
-  function apply(value) {
-    if (value === 'light' || value === 'dark') document.documentElement.dataset.theme = value;
-    else document.documentElement.removeAttribute('data-theme');
+  const options = new Set(['auto', 'light', 'dark']);
+  let current = 'auto';
+  try { const stored = localStorage.getItem('gs-theme'); if (options.has(stored)) current = stored; } catch {}
+  function paint() {
+    if (current === 'auto') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.dataset.theme = current;
+    document.querySelectorAll('[data-theme-choice]').forEach(button =>
+      button.setAttribute('aria-pressed', String(button.dataset.themeChoice === current)));
+    document.querySelectorAll('[data-theme-select]').forEach(select => { select.value = current; });
   }
-  // Loaded synchronously before style sheets; no initial opposite-color paint.
-  apply(fallback);
-  document.addEventListener('DOMContentLoaded', function () {
-    for (const control of document.querySelectorAll('[data-theme-select]')) {
-      control.value = names.has(fallback) ? fallback : 'auto';
-      control.addEventListener('change', () => {
-        if (!names.has(control.value)) return;
-        apply(control.value);
-        try { localStorage.setItem('gs-theme', control.value); } catch {}
+  function choose(value) {
+    if (!options.has(value)) return;
+    current = value;
+    try { localStorage.setItem('gs-theme', current); } catch {}
+    paint();
+  }
+  paint();
+  document.addEventListener('DOMContentLoaded', () => {
+    paint();
+    for (const select of document.querySelectorAll('[data-theme-select]')) {
+      select.addEventListener('change', () => choose(select.value));
+    }
+    for (const button of document.querySelectorAll('[data-theme-choice]')) {
+      button.addEventListener('click', () => {
+        choose(button.dataset.themeChoice);
+        const panel = button.closest('details');
+        if (panel) { panel.open = false; panel.querySelector('summary').focus(); }
       });
     }
+    const panels = [...document.querySelectorAll('.gs-theme-menu, .gs-mobile-menu')];
+    for (const panel of panels) {
+      panel.addEventListener('toggle', () => {
+        if (panel.open) for (const other of panels) if (other !== panel) other.open = false;
+      });
+      panel.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && panel.open) { panel.open = false; panel.querySelector('summary').focus(); }
+      });
+    }
+    document.addEventListener('click', e => {
+      for (const panel of panels) if (panel.open && !panel.contains(e.target)) panel.open = false;
+    });
   });
 })();

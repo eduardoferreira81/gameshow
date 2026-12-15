@@ -248,3 +248,41 @@ img{display:block;max-width:var(--compat-100pct);height:auto}
  .gs-v2 .nl-home-sections>*+*{margin-block-start:var(--sp-6)}
  .gs-v2 .nl-home-sections>.nl-split{margin-block-start:var(--sp-5)}
 }
+
+/* Next Level 0.3 uses the existing DS breakpoint contract. */
+.gs-v3 .nl-head-row{min-block-size:var(--v3-header);max-block-size:var(--v3-header)}
+.gs-v3 .nl-head-controls{margin-inline-start:auto;gap:var(--sp-1)}
+.gs-theme-desk{display:none;gap:var(--sp-0);align-items:center}
+.gs-v3 .gs-hero{display:grid;min-height:0;align-content:start}
+.gs-v3 .gs-hero-lead{position:relative;min-height:var(--v3-hero-image);display:grid;align-items:end;isolation:isolate}
+.gs-v3 .gs-hero-heading{padding:var(--sp-4) var(--sp-4) var(--sp-2);position:relative;max-width:var(--gs-hero-copy-width)}
+.gs-v3 .gs-hero-tail{padding:0 var(--sp-4) var(--sp-4)}
+.gs-v3 .gs-hero .nl-hero-art{border-end-start-radius:0;border-end-end-radius:0}
+.gs-v3 .gs-actions{gap:var(--sp-3);align-items:start}
+.gs-v3 .nl-feature-rail{gap:var(--sp-2)}
+.gs-v3 .nl-feature{grid-template-columns:var(--v3-card-img) minmax(0,1fr);gap:var(--sp-3)}
+/* Alternate A is for comparison only; B remains the default. */
+@media(width < 1024px){
+ :root[data-hero-layout="stacked"] .gs-v3 .gs-hero-lead{display:block}
+ :root[data-hero-layout="stacked"] .gs-v3 .gs-hero-lead .nl-hero-art{position:relative;height:var(--v3-hero-image)}
+ :root[data-hero-layout="stacked"] .gs-v3 .gs-hero-lead .nl-hero-art::after{display:none}
+}
+@media(min-width:768px){
+ .gs-v3 .gs-hero-lead{min-height:var(--v3-hero-image-tablet)}
+ .gs-v3 .nl-feature{grid-template-columns:1fr;gap:0}
+ .gs-v3 .nl-feature-copy{padding:var(--sp-2) var(--sp-3)}
+}
+@media(min-width:1024px){
+ .gs-v3 .nl-head-row{min-block-size:var(--v3-header-desktop);max-block-size:var(--v3-header-desktop)}
+ .gs-v3 .nl-desktop-nav{gap:0}
+ .gs-v3 .nl-nav a{padding-inline:var(--sp-2)}
+ .gs-theme-desk{display:flex}
+ .gs-theme-menu{display:none}
+ .gs-v3 .gs-hero{min-height:var(--gs-hero-height);align-content:end}
+ .gs-v3 .gs-hero-lead{display:contents}
+ .gs-v3 .gs-hero-heading{padding:var(--sp-5) var(--sp-6) var(--sp-2)}
+ .gs-v3 .gs-hero-tail{padding:0 var(--sp-6) var(--sp-6)}
+ .gs-v3 .gs-hero .nl-hero-art{border-radius:inherit}
+ .gs-v3 .nl-feature{grid-template-columns:var(--v3-card-img-wide) minmax(0,1fr);gap:var(--sp-2)}
+ .gs-v3 .nl-feature-copy{padding:var(--sp-2) var(--sp-3) var(--sp-2) 0}
+}

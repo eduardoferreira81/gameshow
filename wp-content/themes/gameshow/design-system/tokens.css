@@ -101,8 +101,6 @@
 
 /* Next Level v0.1 — raw values shared by every component. */
 @font-face{font-family:Inter;src:url(fonts/inter-400-800.woff2) format("woff2");font-weight:400 800;font-display:swap}
-@font-face{font-family:"Barlow Condensed";src:url(fonts/barlow-condensed-700.woff2) format("woff2");font-weight:700;font-display:swap}
-@font-face{font-family:"Barlow Condensed";src:url(fonts/barlow-condensed-800.woff2) format("woff2");font-weight:800;font-display:swap}
 :root{
  --nl-indigo-950:#17142f;--nl-indigo-900:#28204e;--nl-indigo-800:#362a68;
  --nl-violet-500:#7654d6;--nl-violet-200:#d6c6ff;--nl-lime-400:#c5f52a;--nl-lime-600:#92b91c;
@@ -112,7 +110,7 @@
  --nl-dark-text:#f4f5fa;--nl-dark-muted:#a7aabc;--nl-link-light:#49318d;--nl-control-light:#82869c;
  --nl-control-dark:#777c98;--nl-ok-light:#246345;--nl-ok-dark:#a6eac1;--nl-error-light:#a42345;--nl-error-dark:#ffb0c0;
  --nl-overlay-solid:#17142f;--nl-overlay-fade:#17142f00;--nl-ink-shadow:#10111d50;
- --nl-font-body:Inter,system-ui,sans-serif;--nl-font-display:"Barlow Condensed",system-ui,sans-serif;
+ --nl-font-body:Inter,system-ui,sans-serif;--nl-font-display:Barlow,system-ui,sans-serif;
  --nl-s40:2.5rem;--nl-s80:5rem;--nl-s96:6rem;--nl-header-mobile:4rem;--nl-header:4.5rem;
  --nl-radius-medium:.5rem;--nl-radius-large:.75rem;--nl-radius-pill:9999px;
  --nl-cut:-12deg;--nl-cut-positive:12deg;--nl-angle-hero:90deg;--nl-overlay-stop:45%;
@@ -148,4 +146,29 @@
  --gs-accent-edge:polygon(100% 0,100% 100%,0 100%,78% 49%);
  --gs-edge-width:2.75rem;--gs-guide-thumb:31%;
  --gs-newsletter-button-min:6.9rem;
+}
+
+/* Next Level 0.3 typography and mobile component primitives. */
+@font-face{font-family:Barlow;src:url(fonts/barlow-800.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:Barlow;src:url(fonts/barlow-800-italic.woff2) format("woff2");font-style:italic;font-weight:800;font-display:swap}
+:root {
+ --v3-display:Barlow,Inter,system-ui,sans-serif;
+ --v3-header:4rem;--v3-header-desktop:4.5rem;--v3-touch:2.75rem;
+ --v3-brand-symbol:1.625rem;--v3-brand-symbol-wide:2.125rem;
+ --v3-brand-text:1.375rem;--v3-brand-text-wide:1.75rem;--v3-brand-text-compact:1.25rem;
+ --v3-brand-gap:.4375rem;--v3-brand-gap-wide:.625rem;--v3-brand-track:-.02em;
+ --v3-icon-size:1.375rem;--v3-theme-menu:9.5rem;--v3-popover-layer:5;
+ --v3-hero-image:clamp(12.5rem,51.3vw,15rem);--v3-hero-image-tablet:17.5rem;
+ --v3-hero-tablet-title:clamp(2rem,4vw,2.375rem);--v3-hero-title:clamp(1.75rem,7.4vw,1.875rem);
+ --v3-hero-wide-title:clamp(2.5rem,3.3vw,3rem);--v3-hero-line:1.1;
+ --v3-hero-measure:34ch;--v3-hero-focus:78%;--v3-hero-focus-wide:62%;
+ --v3-hero-stop:76%;--v3-hero-stop-wide:45%;
+ --v3-veil-strong:#17142ff5;--v3-veil-mid:#17142fc9;--v3-veil-weak:#17142f14;
+ --v3-section-title:1.25rem;--v3-section-tablet:1.375rem;--v3-section-wide:1.625rem;
+ --v3-meta:.6875rem;--v3-meta-wide:.75rem;--v3-chip-y:.1875rem;--v3-chip-line:1.25;
+ --v3-body:.9375rem;--v3-body-hero:.875rem;--v3-body-wide:1rem;--v3-desc-line:1.5;
+ --v3-title-card:.9375rem;--v3-title-card-wide:1rem;--v3-card-line:1.25;
+ --v3-secondary-angle:-9deg;--v3-press-opacity:.9;--v3-card-img:35%;--v3-card-img-wide:45%;
+ --v3-card-min:6rem;--v3-btn-text:.8125rem;--v3-btn-text-wide:.875rem;
+ --v3-focus-gap:.125rem;
 }

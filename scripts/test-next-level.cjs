@@ -19,7 +19,7 @@ const other={
  const evidence=[];
  try{
   for(const width of widths)for(const theme of ['light','dark']){
-   const height=width<768?844:width===768?1024:1080;
+   const height={360:800,390:844,768:1024,1024:768,1440:900,1920:1080}[width];
    const ctx=await browser.newContext({viewport:{width,height},colorScheme:theme,ignoreHTTPSErrors:url.protocol==='https:',reducedMotion:'reduce'});
    await ctx.addInitScript(() => {
      window.gsLabVitals = {lcp_ms:null,cls:0};
@@ -40,7 +40,7 @@ const other={
     const res=await page.goto(new URL(route,url).href,{waitUntil:'load',timeout:45000});
     assert.equal(res.status(),200,route);
     assert.match(await page.locator('meta[name=robots]').getAttribute('content'),/noindex/);
-    assert.equal(await page.locator('meta[name=gameshow-build]').getAttribute('content'),'next-level-qa-v0.2');
+    assert.equal(await page.locator('meta[name=gameshow-build]').getAttribute('content'),'next-level-qa-v0.3');
     assert.equal(await page.locator('main h1').count(),1);
     await page.evaluate(()=>document.fonts.ready);
     if(label==='busca')await page.getByRole('status').filter({hasText:'1 resultado(s)'}).waitFor();
@@ -61,7 +61,60 @@ const other={
      assert.equal(await page.locator('.nl-reviews .nl-review').count(),2);
      assert.equal(await page.locator('.gs-releases > li').count(),3);
      assert.equal(await page.locator('.nl-hero-art img').evaluate(img=>img.complete&&img.naturalWidth>0),true);
+     const geometry=await page.evaluate(()=>{
+       const box=s=>document.querySelector(s).getBoundingClientRect().toJSON();
+       const css=(s,p,pseudo)=>getComputedStyle(document.querySelector(s),pseudo).getPropertyValue(p);
+       const mark = document.querySelector('.gs-mast .gs-brand');
+       const header=box('.nl-head-row'), hero=box('.gs-hero'), icon=box('.gs-mast .gs-brand-icon');
+       const a=box('.gs-actions a:first-child'), b=box('.gs-actions a:nth-child(2)');
+       const rail=box('.gs-story'), railImage=box('.gs-story img'), title=box('.gs-hero h1');
+       return {header,hero,icon,a,b,rail,railImage,title,mark:mark.getBoundingClientRect().toJSON(),
+          color:css('.gs-brand-icon','color'), fill:css('.gs-brand-icon','fill'),
+          decoration:css('.gs-story h3 a','text-decoration-line'),
+          pbg:css('.gs-actions a:first-child','background-color','::before'),
+          sbg:css('.gs-actions a:nth-child(2)','background-color','::before'),
+          border:css('.gs-actions a:nth-child(2)','border-top-width','::before'),
+          picture:css('.gs-hero img','object-fit'), display:css('.gs-hero h1','font-family'),
+          native:document.querySelector('.gs-mast select') !== null,
+          layout:document.documentElement.dataset.heroLayout || 'overlay',
+          fontLoaded:[...document.fonts].some(f=>f.family==='Barlow'&&f.status==='loaded'),
+       };
+     });
+     assert.equal(geometry.header.height,width<1024?64:72);
+     assert.equal(geometry.icon.width,width<1024?26:34);
+     assert.equal(geometry.icon.height,geometry.icon.width);
+     assert.equal(geometry.color,'rgb(197, 245, 42)');
+     assert.equal(geometry.fill,'none');
+     assert(Math.abs((geometry.mark.top+geometry.mark.bottom)-(geometry.icon.top+geometry.icon.bottom))<=2);
+     assert.equal(geometry.native,false);
+     assert.equal(geometry.decoration,'none');
+     assert.equal(geometry.pbg,'rgb(197, 245, 42)');
+     assert.equal(geometry.sbg,'rgba(0, 0, 0, 0)');
+     assert.equal(geometry.border,'1px');
+     assert(geometry.a.height>=44 && geometry.b.height>=44);
+     assert(Math.max(geometry.b.left-geometry.a.right,geometry.b.top-geometry.a.bottom)>=11);
+     assert.equal(geometry.picture,'cover');
+     assert.match(geometry.display,/Barlow/);assert(geometry.fontLoaded);
+     if(width<=390){
+       assert(geometry.hero.height<=460);
+       assert(geometry.rail.bottom<=height,JSON.stringify(geometry));
+       assert(geometry.railImage.width/geometry.rail.width>=.32 && geometry.railImage.width/geometry.rail.width<=.38);
+     }
+     if(width>=1024) assert(geometry.railImage.width/geometry.rail.width>=.43 && geometry.railImage.width/geometry.rail.width<=.47);
+     check.geometry=geometry;
+     await page.evaluate(async()=>{
+       for(const img of document.querySelectorAll('main img')) {img.scrollIntoView({block:'center',behavior:'instant'});await img.decode();}
+       scrollTo(0,0);
+     });
      await page.screenshot({path:`${files}/dobra-${width}-${theme}.png`,animations:'disabled'});
+     if (width===390 || width===1440) {
+       const crops={header:'.gs-mast',hero:'.gs-hero',acoes:'.gs-hero .gs-actions',
+         destaques:'.nl-feature-rail',redacao:'.nl-split',retro:'.gs-retro',rodape:'.nl-footer'};
+       for(const [component,selector] of Object.entries(crops)){
+         await page.locator(selector).first().screenshot({path:`${files}/recorte-${component}-${width}-${theme}.png`,animations:'disabled'});
+       }
+       await page.evaluate(()=>scrollTo(0,0));
+     }
     }
     await page.addScriptTag({path:axeSource});
     const failures=await page.evaluate(async()=> (await axe.run({runOnly:{type:'tag',
@@ -80,11 +133,27 @@ const other={
     await nav.getByRole('link',{name:'Retro Lab'}).click();
     assert.match(page.url(),/retro-lab/);await page.goBack();
    }
-   const picker=page.getByLabel('Tema',{exact:true});
    const change=theme==='dark'?'light':'dark';
-   await picker.selectOption(change);await page.reload();
+   const themeOptions=()=>page.locator(width<1024?'.gs-theme-menu':'.gs-theme-desk');
+   async function pick(name){
+     const options=themeOptions();
+     if(width<1024) await options.locator('summary').click();
+     await options.getByRole('button',{name,exact:true}).click();
+     if(width<1024) assert(await options.locator('summary').evaluate(el=>document.activeElement===el));
+   }
+   await pick(change==='light'?'Claro':'Escuro');await page.reload();
    assert.equal(await page.locator('html').getAttribute('data-theme'),change);
-   await picker.selectOption('auto');assert.equal(await page.locator('html').getAttribute('data-theme'),null);
+   const selected=themeOptions().locator(`[data-theme-choice="${change}"]`);
+   assert.equal(await selected.getAttribute('aria-pressed'),'true');
+   await pick('Sistema');assert.equal(await page.locator('html').getAttribute('data-theme'),null);
+   if(width<1024){
+    const s=themeOptions().locator('summary');
+    await s.focus();await page.keyboard.press('Enter');
+    await themeOptions().getByRole('button',{name:'Claro',exact:true}).focus();
+    await page.keyboard.press('Escape');
+    assert.equal(await themeOptions().getAttribute('open'),null);
+    assert(await s.evaluate(el=>document.activeElement===el));
+   }
    assert.deepEqual(faults,[]);
    await ctx.close();console.log(width,theme,'OK');
   }
