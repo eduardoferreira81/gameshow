@@ -79,11 +79,9 @@ function draft(\WP_REST_Request $request): \WP_REST_Response|\WP_Error {
             }
             return new \WP_REST_Response(['id' => (int) $row->ID, 'status' => $row->post_status, 'replayed' => true]);
         }
-        $id = wp_insert_post(wp_slash([
-            'post_author' => $author, 'post_type' => 'post', 'post_status' => 'draft',
-            'post_title' => $title, 'post_content' => $content, 'guid' => $guid,
-        ]), true);
-        if (is_wp_error($id) || !$id) {
+        $repository = new WordPressArticleRepository();
+        $id = $repository->createDraft(new ArticleDraft($author, $title, $content, $guid));
+        if ($id === null) {
             return new \WP_Error('editorial_write_failed', 'Não foi possível salvar o rascunho.', ['status' => 500]);
         }
         return new \WP_REST_Response(['id' => $id, 'status' => 'draft', 'replayed' => false], 201);

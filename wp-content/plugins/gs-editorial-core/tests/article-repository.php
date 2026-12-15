@@ -60,6 +60,27 @@ try {
         }
     }
 
+    $author = get_users(['role' => 'administrator', 'number' => 1])[0]->ID;
+    $draft = new \Gameshow\Editorial\ArticleDraft(
+        (int) $author, "Rascunho único d'água", '<p>Texto editorial com acentuação.</p>', 'urn:gameshow:test-draft'
+    );
+    $memory_id = $memory->createDraft($draft);
+    assert_repository($memory_id > max($ids) && $memory->savedDraft($memory_id) === $draft, 'Memória perdeu dados do rascunho');
+    assert_repository($memory->createDraft($draft) > $memory_id, 'Memória não deve simular idempotência REST');
+    assert_repository((new \Gameshow\Editorial\MemoryArticleRepository())->savedDraft($memory_id) === null, 'Memória compartilhada entre instâncias');
+    $draft_id = $wordpress->createDraft($draft);
+    assert_repository(is_int($draft_id) && $draft_id > 0, 'Falha de escrita no WordPress');
+    $ids[] = $draft_id;
+    clean_post_cache($draft_id);
+    $stored = get_post($draft_id);
+    assert_repository(
+        $stored instanceof WP_Post && $stored->post_type === 'post' && $stored->post_status === 'draft'
+        && (int) $stored->post_author === $draft->author_id && $stored->post_title === $draft->title
+        && $stored->post_content === $draft->content && $stored->guid === $draft->guid,
+        'Persistência incorreta de campos do rascunho'
+    );
+    assert_repository($wordpress->published(1, 25) === $memory->published(1, 25), 'Rascunho alterou leitura pública');
+
     $request = new WP_REST_Request('GET', '/editorial/v1/articles');
     $request->set_query_params(['page'=>12,'per_page'=>2]);
     $result = rest_do_request($request);
