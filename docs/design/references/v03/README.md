@@ -1,0 +1,2 @@
+# Next Level v0.3: documentação, não deploy
+A imagem original está no diretório pai. Os dois PNGs desta solicitação são diagramas com blocos, sem imagem do jogo ou textos da matéria; não foram usados como captura comprovada de navegador. Preservei também a primeira dobra da v0.2 efetivamente capturada no endereço público, em 390 × 844, escuro (Chromium headless). Somente esta última foi usada para medições de produção. Esses materiais não compõem o HTML público nem foram usados para extrair arte ou conteúdo editorial.
