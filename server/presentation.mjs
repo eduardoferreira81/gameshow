@@ -7,6 +7,7 @@ import { readFile } from 'node:fs/promises';
 import { consolePage, consoleArticle, consoleCatalog, consoleSqlDetail } from './console-presentation.mjs';
 
 import { EditorialMasthead, LabDirectory, sectionMeta } from './editorial-section.mjs';
+import { EditorialArticle, articleTreatment } from './editorial-article.mjs';
 
 const h = React.createElement;
 export const originalAssets = '/wp-content/themes/gameshow/design-system/';
@@ -76,6 +77,7 @@ function singleCardLink(children){
   return matches.length===1 && matches[0].attribs.href.startsWith('/') ? matches[0] : null;
 }
 const knownMarkup = { replace(node) {
+  if (node.type==='text' && node.data.includes('como o '+portalIdentity.codename+' distingue')) return h(React.Fragment,null,node.data.replace('como o '+portalIdentity.codename+' distingue','como o portal distingue'));
   if (node.type==='text' && node.data.trim()==='Newsletter '+portalIdentity.codename) return h(React.Fragment,null,'Newsletter editorial');
   if (node.name==='a' && isClass(node,'gs-brand')) return h(BrandLabel,{compact:isClass(node,'gs-brand--compact')});
   if (node.name==='img') {
@@ -160,8 +162,32 @@ function sectionMarkup(path){
     return knownMarkup.replace(node);
   }};
 }
+function articleMarkup(kind){
+  return {replace(node){
+    if(node.name==='article'&&isClass(node,'gs-article')){
+      const items=node.children.filter(n=>n.name);
+      const intro=items.find(n=>isClass(n,'gs-page-intro'));
+      const title=intro?.children.find(n=>n.name==='h1');
+      if(!title) return knownMarkup.replace(node);
+      const summary=items.find(n=>isClass(n,'gs-lede'));
+      const byline=items.find(n=>isClass(n,'gs-byline'));
+      const tags=items.find(n=>isClass(n,'gs-tags'));
+      const score=items.find(n=>isClass(n,'nl-review-score'));
+      const figure=items.find(n=>n.name==='figure'&&isClass(n,'gs-figure'));
+      const more=items.find(n=>n.name==='aside'&&isClass(n,'gs-panel'));
+      const parsed=child=>child?domToReact([child],knownMarkup):null;
+      const body=items.filter(n=>![intro,summary,byline,tags,score,figure,more].includes(n)
+        && !(n.name==='nav'&&n.attribs['aria-label']==='Caminho'));
+      return h(EditorialArticle,{kind,title:parsed(title),summary:parsed(summary),byline:parsed(byline),
+        tags:parsed(tags),score:parsed(score),media:parsed(figure),related:parsed(more)},domToReact(body,knownMarkup));
+    }
+    return knownMarkup.replace(node);
+  }};
+}
 function SecureDocument({ raw, main, title, description, path = '/', kind = null }) {
-  const replacements = sectionMarkup(path);
+  const isEditorialArticle=articleTreatment(kind)
+    && (path.startsWith('/materias/') || path.startsWith('/noticias/'));
+  const replacements = isEditorialArticle ? articleMarkup(kind) : sectionMarkup(path);
   let layout;
   parse(raw, { replace(node) {
     if (node.name !== 'html') return;
@@ -186,6 +212,7 @@ function SecureDocument({ raw, main, title, description, path = '/', kind = null
       top: h('head',null,domToReact(head.children,headOptions),description && h('meta',{name:'description',content:description}),
         h('link',{rel:'stylesheet',href:nextLevelAssets+'select.css'}),
         sectionMeta(path)&&h('link',{rel:'stylesheet',href:nextLevelAssets+'editorial-section.css'}),
+        isEditorialArticle&&h('link',{rel:'stylesheet',href:nextLevelAssets+'editorial-article.css'}),
         h('script',{defer:true,src:nextLevelAssets+'select.js'})),
       lang: node.attribs.lang, direction: node.attribs['data-direction'],
       className: body.attribs.class+' ve-foundations',
@@ -235,12 +262,12 @@ export function renderConsolePublished(path,articles,pagination) {
 }
 
 export function renderPublishedArticle(article) {
-  const main = editorialMain(h('article',{className:'entry gs-article'},
-    h('div',{className:'gs-page-intro'},h('a',{href:'/noticias/'},'Notícias'),
-      h('h1',{className:'nl-heading'},article.title),h('p',{className:'gs-lede'},article.summary)),
+  const kind='Notícias';
+  const main = editorialMain(h(EditorialArticle,{kind,
+    title:h('h1',{className:'nl-heading'},article.title),summary:h('p',{className:'gs-lede'},article.summary)},
     h('div',{className:'entry-content'},
       ...article.body.split('\n').filter(Boolean).map((line,i)=>h('p',{key:i},line)))));
-  return render(h(SecureDocument,{raw:trusted.get('/'),main,title:article.title,path:'/noticias/'+article.slug+'/'}));
+  return render(h(SecureDocument,{raw:trusted.get('/'),main,title:article.title,kind,path:'/noticias/'+article.slug+'/'}));
 }
 
 export function renderPublishedNews(articles) {
