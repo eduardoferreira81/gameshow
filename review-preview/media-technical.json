@@ -1,0 +1,90 @@
+[
+  {
+    "file": "hero-0ad-egyptian-morning.webp",
+    "source": "https://play0ad.com/wp-content/gallery/screenshots/egyptian_morning_4k.jpg",
+    "original_dimensions": [
+      1600,
+      900
+    ],
+    "web_dimensions": [
+      1600,
+      900
+    ],
+    "original_sha256": "77051b3c6d461ed2cc75d4ab9ad6596b7dbb001ba15b62d9331f3dd02cbc64f8",
+    "web_sha256": "b850088525bb1d66dc928de2896de4dc451c7a98087aaa6f74375b65975ca9ad"
+  },
+  {
+    "file": "0ad-valley.webp",
+    "source": "https://play0ad.com/wp-content/gallery/screenshots/a_valley_of_queens.jpg",
+    "original_dimensions": [
+      1600,
+      900
+    ],
+    "web_dimensions": [
+      1040,
+      585
+    ],
+    "original_sha256": "dd84729a0c553130eccb6528148213879516a2b5e56552ef54a7ed115d357179",
+    "web_sha256": "531ed5d1c5d89cd99f55d1982a48f29550ec2efb40cc50b655cbcfe304ea39b2"
+  },
+  {
+    "file": "n64.webp",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/0/02/N64-Console-Set.png",
+    "original_dimensions": [
+      3917,
+      2108
+    ],
+    "web_dimensions": [
+      900,
+      484
+    ],
+    "original_sha256": "7fb67902fad4c9660d7fea4f4c18a0aedb0e33a832874eb1222b29e2034991ed",
+    "web_sha256": "5eae8912e382aa9b9e43c86ff57b7b48c821b411373cbd340032d3f16cef34e0"
+  },
+  {
+    "file": "saturn.webp",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/2/20/Sega-Saturn-Console-Set-Mk1.png",
+    "original_dimensions": [
+      4120,
+      2280
+    ],
+    "web_dimensions": [
+      900,
+      498
+    ],
+    "original_sha256": "7d6dbe2d9145a68a07dfb8f3e3471b10fc67c744347ce524d0e966323a2e0c21",
+    "web_sha256": "da352bde48d0959f77a5e02a90dcd228eff47db934b05673de445850f8a5a9c4"
+  },
+  {
+    "file": "supertuxkart.webp",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/6/64/SuperTuxKart_in-race_%282018%29.png",
+    "original_dimensions": [
+      1366,
+      768
+    ],
+    "web_dimensions": [
+      900,
+      506
+    ],
+    "original_sha256": "3d6428a12f8a76adf1a5d8aef6a1e87adda1b02ebb43964cc8312e750374abe6",
+    "web_sha256": "60f2cf90e5a59e745937c27221803a8a51f36c868dd46691506e18dfb683f75a"
+  },
+  {
+    "file": "0ad-statuesquire.webp",
+    "source": "https://play0ad.com/wp-content/gallery/screenshots/statuesquire.jpg",
+    "web_dimensions": [
+      1600,
+      900
+    ],
+    "web_sha256": "7e56622b187ece793660af0f436b2004667844e88fe4472c01d5a78bb70d5424"
+  },
+  {
+    "file": "hero-0ad-720.webp",
+    "source": "https://play0ad.com/wp-content/gallery/screenshots/statuesquire.jpg",
+    "web_dimensions": [
+      720,
+      405
+    ],
+    "web_sha256": "9bc6805e4a9c1634b585fef2d3cf76c2ae10a4b5f622ba760e17ee6abad58dee"
+  }
+]

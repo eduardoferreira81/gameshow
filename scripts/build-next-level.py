@@ -1,0 +1,200 @@
+#!/usr/bin/env python3
+"""Build noindex editorial QA pages from synthetic fixtures; no CMS credentials or ads."""
+from datetime import date
+from html import escape
+from pathlib import Path
+import json
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+DS = '/wp-content/themes/gameshow/design-system/'
+ASSETS = ROOT / DS.lstrip('/')
+DATA = json.loads((ROOT/'review-preview/content.json').read_text())['items']
+ROWS = {x['id']: x for x in DATA}
+MEDIA_FILE = ROOT/'review-preview/media.json'
+MEDIA = json.loads(MEDIA_FILE.read_text()) if MEDIA_FILE.exists() else {}
+NAV = [('Notícias','noticias'),('Reviews','reviews'),('Análises','analises'),('Guias','guias'),
+       ('Lançamentos','lancamentos'),('Retro Lab','retro-lab'),('Hardware','hardware'),('Personagens','personagens')]
+MONTHS = 'JAN FEV MAR ABR MAI JUN JUL AGO SET OUT NOV DEZ'.split()
+ICONS = {'game':'<path d="M6 7h12c2 0 3 2 4 6l1 4c0 2-2 3-4 1l-3-3H8l-3 3c-2 2-4 1-4-1l1-4c1-4 2-6 4-6Z"/><path d="M7 9v5m-2-2h4m7-1h.1m3 2h.1"/>',
+         'search':'<circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/>',
+         'mail':'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 6 10 7 10-7"/>',
+         'menu':'<path d="M4 6h16M4 12h16M4 18h16"/>'}
+
+def e(s): return escape(str(s),quote=True)
+def icon(name): return f'<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="nl-icon">{ICONS[name]}</svg>'
+def item_url(r): return '/materias/'+r['id']+'/'
+def section_url(path): return '/'+path+'/'
+def category_link(kind): return next((section_url(slug) for name,slug in NAV if name==kind),'/noticias/')
+def link(name,url,cls=''): return f'<a class="{cls}" href="{e(url)}">{e(name)}</a>'
+def button(name,url,secondary=False): return link(name,url,'nl-button'+(' nl-button--outline' if secondary else ''))
+def tags(r): return '<ul class="gs-tags">'+''.join(f'<li>{e(tag)}</li>' for tag in r['tags'])+'</ul>'
+def art(r, lead=False, attach_credit=False):
+    key=r['image']
+    hints={'hero':'summit','city':'orbit','retro':'lab','race':'orbit','battle':'summit','indie':'lab','hardware':'console'}
+    src=MEDIA.get(key,{}).get('file',hints.get(key,key)+'.svg')
+    width,height=MEDIA.get(key,{}).get('size',[960,540])
+    folder='media/' if key in MEDIA else 'art/'
+    loading='fetchpriority="high" loading="eager"' if lead else 'loading="lazy"'
+    mobile=MEDIA.get(key,{}).get('small')
+    srcset=f' srcset="{DS}{folder}{e(mobile)} 720w, {DS}{folder}{e(src)} {width}w" sizes="(min-width: 1024px) 880px, 100vw"' if mobile else ''
+    return f'<img src="{DS}{folder}{e(src)}"{srcset} alt="" width="{width}" height="{height}" {loading} decoding="async">'
+def tile(r,cls='nl-tile-art',lead=False): return f'<div class="{cls}">{art(r,lead)}</div>'
+def mast():
+    nav=''.join(link(n,section_url(s)) for n,s in NAV)
+    mark=f'<a class="nl-wordmark" href="/" aria-label="Gameshow, início">{icon("game")}GAME<em>SHOW</em></a>'
+    theme='<label class="nl-sr" for="gs-theme-select">Tema</label><select id="gs-theme-select" data-theme-select><option value="auto">Sistema</option><option value="light">Claro</option><option value="dark">Escuro</option></select>'
+    return f'''<header class="nl-brand-zone gs-mast">
+    <div class="nl-wrap nl-head-row">{mark}
+      <nav class="nl-nav nl-desktop-nav" aria-label="Navegação principal">{nav}</nav>
+      <div class="nl-head-controls">
+        <a class="nl-search-link" href="/busca/" aria-label="Busca">{icon("search")}</a>
+        <div class="nl-mode">{theme}</div>
+        <details class="gs-mobile-menu"><summary aria-label="Seções">{icon("menu")}</summary>
+          <nav class="nl-nav" aria-label="Navegação móvel">{nav}</nav>
+        </details>
+      </div>
+    </div></header>'''
+def footer():
+    return f'''<footer class="nl-footer nl-brand-zone"><div class="nl-wrap nl-footer-inner">
+      <a class="nl-wordmark" href="/" aria-label="Gameshow, início">{icon("game")}GAME<em>SHOW</em></a>
+      <span>Jogos, cultura e memória dos videogames.</span>
+      <nav class="gs-footer-nav" aria-label="Links editoriais">{link("Notícias","/noticias/")}{link("Retro Lab","/retro-lab/")}{link("Créditos","/creditos/")}{link("Catálogo do DS","/design-system/")}</nav>
+    </div></footer>'''
+def document(title, body, extra=''):
+    styles=''.join(f'<link rel="stylesheet" href="{DS}{name}.css">' for name in ('tokens','themes','components','layouts'))
+    return f'''<!doctype html>
+<html lang="pt-BR" data-direction="next-level">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive"><meta name="gameshow-build" content="next-level-qa-v0.2">
+<title>{e(title)} | Gameshow</title><script src="{DS}theme.js"></script>{styles}{extra}
+</head><body class="gs-v2"><a class="skip" href="#conteudo">Pular para o conteúdo</a>{mast()}
+<main id="conteudo">{body}</main>{footer()}</body></html>
+'''
+def section_header(title,url=None):
+    return f'<div class="gs-section-header"><h2 class="nl-section-title">{e(title)}</h2>{link("Ver mais →",url,"gs-more") if url else ""}</div>'
+def review_score(r):
+    score=r['score']
+    assert isinstance(score,int) and 0<=score<=100
+    label=f'{score//10},{score%10}'
+    return f'''<div class="nl-review-score" aria-label="Nota demonstrativa: {label} de 10, Excelente">
+      <span class="gs-score" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false">
+        <circle cx="32" cy="32" r="27" class="gs-score-track" />
+        <circle cx="32" cy="32" r="27" class="gs-score-progress" pathLength="100" stroke-dasharray="{score} {100-score}" transform="rotate(-90 32 32)"/>
+      </svg><b>{label}</b></span><span class="gs-review-score-copy">Excelente · demo</span></div>'''
+def rail_story(r):
+    return f'<article class="nl-feature">{tile(r)}<div class="nl-feature-copy"><span class="gs-category">{e(r["kind"])}</span><h3>{link(r["title"],item_url(r))}</h3></div></article>'
+def news_card(r):
+    return f'<article class="nl-news">{tile(r)}<div class="nl-news-copy"><h3>{link(r["title"],item_url(r))}</h3><div class="gs-news-meta"><small>Demonstração</small>{tags(r)}</div></div></article>'
+def review_card(r):
+    return f'<article class="nl-review">{tile(r)}<div class="nl-feature-copy"><h3>{link(r["title"],item_url(r))}</h3>{tags(r)}</div>{review_score(r)}</article>'
+def dates():
+    rows=[]
+    for r in DATA:
+        if 'date' not in r: continue
+        d=date.fromisoformat(r['date']); const=MONTHS[d.month-1]
+        rows.append(f'<li><time datetime="{e(r["date"])}"><b>{d.day:02d}</b><small>{const}</small></time>{tile(r)}<div>{link(r["title"],item_url(r))}{tags(r)}</div></li>')
+    return '<ol class="gs-releases">'+''.join(rows)+'</ol>'
+def persona_card(r):
+    return f'<article class="gs-persona">{art(r)}<div><h3>{link(r["title"],item_url(r))}</h3><p>{e(r["summary"])}</p><small>Persona editorial fictícia</small></div></article>'
+def retro():
+    links=[('ROM Hacks','rom-hacks'),('Homebrews','homebrews'),('Traduções','traducoes'),('Projetos em andamento','em-andamento')]
+    return f'''<section class="nl-retro gs-retro" aria-labelledby="retro-titulo">{tile(ROWS["arquivo-pixel"])}
+        <div class="gs-retro-copy"><h2 class="nl-minor-title" id="retro-titulo">{icon("game")} Retro Lab</h2>
+        <p>ROM hacks, homebrews, traduções e projetos da comunidade retrô.</p>{button("Explorar Retro Lab →","/retro-lab/")}</div>
+        <ul class="nl-retro-links">{''.join(f'<li>{link(n,"/retro-lab/#"+s)}</li>' for n,s in links)}</ul></section>'''
+def hardware(r):
+    return f'''<article class="gs-hardware">{tile(r)}<div><span class="gs-category">Hardware</span><h3>{link(r["title"],item_url(r))}</h3></div></article>'''
+def newsletter():
+    return f'''<section class="nl-brand-zone gs-newsletter" aria-label="Newsletter">
+        <h2>{icon("mail")} Newsletter Gameshow</h2><p>Notícias, reviews e lançamentos em uma edição por e-mail.</p>
+        <div class="gs-newsletter-controls"><label for="newsletter-email" class="nl-sr">Seu e-mail</label>
+            <input id="newsletter-email" type="email" placeholder="Seu e-mail" disabled aria-describedby="news-status">
+            <button type="button" class="nl-button" disabled>Inscrever-se</button></div>
+        <small id="news-status">Inscrições ainda não abertas; nenhum dado é enviado.</small></section>'''
+def ad_slot(active=False):
+    return f'''<aside class="nl-ad-slot" aria-label="Espaço publicitário" {"hidden" if not active else ""}>
+    {icon("game")} <div><b>Espaço publicitário</b><small>Reserva demonstrativa · nenhum anúncio ativo</small></div></aside>'''
+def home():
+    hero=ROWS['caminhos-da-antiguidade']
+    rail=[ROWS[x] for x in ('fortalezas-e-cidades','novas-rotas','arquivo-pixel')]
+    news=[ROWS[x] for x in ('comunidade-joga','olhar-estrategico','novas-equipes')]
+    reviews=[r for r in DATA if r['kind']=='Reviews']
+    return f'''<div class="nl-hero-band"><div class="nl-wrap nl-cover-grid">
+      <section class="nl-hero gs-hero" aria-labelledby="capa-titulo">
+      {tile(hero,"nl-hero-art",True)}
+      <div class="nl-hero-inner"><div class="gs-demo-label">Homologação · Conteúdo demonstrativo</div><span class="nl-label">Análise</span>
+      <h1 id="capa-titulo" class="nl-heading">{e(hero["title"])}</h1><p>{e(hero["summary"])}</p>
+      <div class="gs-actions">{button("Ler matéria →",item_url(hero))}{button("Ver todas as análises","/analises/",True)}</div></div></section>
+      <section class="nl-feature-rail" aria-label="Mais destaques">{''.join(rail_story(r) for r in rail)}</section>
+    </div></div>
+    <div class="nl-wrap nl-home-sections">
+      {ad_slot(True)}
+      <div class="nl-split">
+        <section class="nl-stories" id="ultimas">{section_header("Últimas notícias","/noticias/")}<div class="nl-news-grid">{''.join(news_card(r) for r in news)}</div></section>
+        <section class="nl-reviews">{section_header("Reviews em destaque","/reviews/")}<div class="nl-review-list">{''.join(review_card(r) for r in reviews)}</div></section>
+      </div>
+      {retro()}
+      <div class="gs-edition-grid">
+        <section class="gs-calendar">{section_header("Calendário de lançamentos","/lancamentos/")}{dates()}</section>
+        <section class="gs-hardware-section">{section_header("Hardware e tecnologia","/hardware/")}{hardware(ROWS["o-que-observar-num-controle"])}</section>
+        {newsletter()}
+      </div>
+      <div class="gs-extra-hub">
+      <section class="gs-people">{section_header("Nossos personagens","/personagens/")}<div class="gs-persona-grid">{''.join(persona_card(r) for r in DATA if r["kind"]=="Personagens")}</div></section>
+      <section class="gs-guide">{section_header("Retrogaming e guias","/guias/")}{news_card(ROWS["guias-da-comunidade"])}</section>
+      </div>
+    </div>'''
+def listing(name):
+    if name=="Retro Lab":
+        parts=[('rom-hacks','ROM Hacks'),('homebrews','Homebrews'),('traducoes','Traduções'),('em-andamento','Projetos em andamento')]
+        body=retro()+''.join(f'<section class="gs-panel" id="{s}"><h2>{e(n)}</h2><p>Área de homologação: sem catálogo real publicado.</p></section>' for s,n in parts)
+        return body+news_card(ROWS['arquivo-pixel'])
+    if name=="Lançamentos": return dates()
+    rs=[r for r in DATA if r['kind']==name]
+    markup=review_card if name=='Reviews' else persona_card if name=='Personagens' else news_card
+    return '<div class="gs-listing">'+''.join(markup(r) for r in rs)+'</div>'
+def intro(title):
+    return f'<div class="gs-page-intro"><p class="gs-demo-label">Homologação · Conteúdo demonstrativo</p><h1 class="nl-heading">{e(title)}</h1></div>'
+def article(r):
+    src=f'<p>Conheça a fonte: {link("site oficial do projeto",r["source"])}</p>' if r.get('source') else ''
+    visuals=review_score(r) if 'score' in r else ''
+    kind=r['kind']
+    specifics = '<div class="gs-panel"><h2>Veredito demonstrativo</h2><p>Exemplo de estrutura editorial. Os critérios e o ambiente da avaliação são obrigatórios para atribuir uma nota real.</p><h3>Metodologia</h3><p>Nenhum teste prático nesta homologação.</p></div>' if 'score' in r else ''
+    legal=link("Créditos das imagens","/creditos/")
+    return f'''<div class="nl-wrap gs-internal"><article class="entry gs-article">
+      <nav aria-label="Caminho">{link("Início","/")} / {link(kind,category_link(kind))}</nav>
+      {intro(r["title"])}<p class="gs-lede">{e(r["summary"])}</p>{tags(r)}{visuals}
+      <figure class="gs-figure">{art(r,True)}<figcaption>{legal}</figcaption></figure>
+      <div class="entry-content"><p>{e(r["body"])}</p>{src}</div>{specifics}
+      <aside class="gs-panel"><h2>Veja também</h2>{link(kind,category_link(kind))}</aside></article></div>'''
+def credits():
+    entries=''.join(f'<li><b>{e(m["title"])}</b> — {e(m["author"])}. {link("Fonte",m["source"])} · {link(m["license"],m["license_url"])}. {e(m.get("changes",""))}</li>' for m in MEDIA.values())
+    return f'<div class="nl-wrap gs-internal">{intro("Créditos")}<ul>{entries}</ul><p>Avatares, ícones e vetores sem crédito de terceiros são originais do projeto. Inter e Barlow Condensed: SIL Open Font License 1.1.</p></div>'
+def catalog():
+    return f'''<div class="nl-wrap gs-internal">{intro("Catálogo do Design System")}
+      {section_header("Botões e estados")}{button("Ação primária","/")}{button("Ação secundária","/busca/",True)}
+      <div class="nl-split"><section class="nl-stories">{section_header("NewsCard")}{news_card(ROWS["comunidade-joga"])}</section>
+      <section class="nl-reviews">{section_header("ReviewCard e ReviewScore")}{review_card(ROWS["limiar-celeste"])}</section></div>
+      {retro()}{ad_slot(True)}{newsletter()}
+      <div class="gs-panel"><h2>Tokens</h2><p>Fundo indigo, ação verde-lima, fonte Inter e display Barlow Condensed. Grid 4/8/12 com recortes de 12 graus.</p></div></div>'''
+def write(path,text):
+    p=ROOT/path
+    if '--check' in sys.argv:
+        if not p.exists() or p.read_text()!=text: raise SystemExit(f'Output is not current: {path}')
+        return
+    p.parent.mkdir(parents=True,exist_ok=True);p.write_text(text)
+write(Path('index.html'),document("Prévia editorial Next Level",home()))
+for name,slug in NAV:
+    write(Path(slug)/'index.html',document(name,f'<div class="nl-wrap gs-internal">{intro(name)}{listing(name)}</div>'))
+for r in DATA:
+    write(Path('materias')/r['id']/'index.html',document(r['title']+' · demonstração',article(r)))
+payload=[{'title':r['title'],'kind':r['kind'],'href':item_url(r)} for r in DATA]
+search=f'''<div class="nl-wrap gs-internal">{intro("Busca")}<form class="searchbox" role="search" action="/busca/" method="get">
+<label for="q">Buscar no catálogo demonstrativo</label><input type="search" id="q" name="q"><button type="submit">Buscar</button>
+</form><p role="status" id="search-status"></p><ul id="search-results"></ul>
+<noscript><p>A busca demonstrativa precisa de JavaScript. Use os links das seções acima.</p></noscript></div>'''
+write(Path('busca/index.html'),document("Busca",search,f'<script defer src="{DS}search-preview.js"></script>'))
+write(Path('review-preview/search.json'),json.dumps(payload,ensure_ascii=False,indent=2)+'\n')
+write(Path('creditos/index.html'),document('Créditos',credits()))
+write(Path('design-system/index.html'),document("Catálogo",catalog()))

@@ -123,3 +123,29 @@
  --nl-ad-s:3.125rem;--nl-ad-m:5.625rem;--nl-ad-xs-width:20rem;--nl-ad-sm-width:45.5rem;--nl-ad-lg-width:60.625rem;
  --nl-rail-image:42%;--nl-card-image-mobile:30%;--nl-hero-opacity:100%;--nl-avatar:3.5rem;
 }
+
+/* Next Level v0.2: editorial scale, icon sizes, coverage layers. */
+:root {
+ --gs-logo-size:clamp(1.55rem,2.6vw,2.25rem);
+ --gs-icon:1.25rem;--gs-icon-brand:1.65rem;--gs-layer-menu:4;
+ --gs-rail-cut:polygon(0 0,100% 0,93% 100%,0 100%);
+ --gs-hero-mask:#17142ff2;--gs-hero-mid:#17142fd9;--gs-hero-clear:#17142f05;
+ --gs-hero-text-shadow:#17142f;--gs-hero-mid-stop:60%;
+ --gs-hero-mobile-stop:63%;--gs-hero-min-mobile:22rem;
+ --gs-hero-height:clamp(22.5rem,30vw,26.25rem);--gs-hero-copy-width:36rem;
+ --gs-headline:clamp(1.75rem,3.2vw,3.5rem);--gs-headline-line:1.08;
+ --gs-title:clamp(1.25rem,2vw,1.75rem);--gs-title-line:1.22;
+ --gs-small:.875rem;--gs-caption:.75rem;--gs-caption-line:1.5;
+ --gs-review-desktop:4.35rem;--gs-review-compact:3.25rem;--gs-ring-width:5;
+ --gs-touch:2.75rem;--gs-ad-wide:60.625rem;--gs-news-card-height:6rem;
+ --gs-row-height:3.25rem;--gs-list-thumb:3.75rem;--gs-retro-min:10.5rem;
+ --gs-entry:46rem;--gs-reading-line:1.67;--gs-newsletter-min:13.5rem;
+ --gs-logo-spacing:-.03em;--gs-tag-spacing:.035em;--gs-dim-target:38%;
+ --gs-news-desk:7.5rem;--gs-hitbox:1.5rem;
+}
+:root{
+ --gs-title-compact:clamp(1.2rem,1.65vw,1.55rem);
+ --gs-accent-edge:polygon(100% 0,100% 100%,0 100%,78% 49%);
+ --gs-edge-width:2.75rem;--gs-guide-thumb:31%;
+ --gs-newsletter-button-min:6.9rem;
+}

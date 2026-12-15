@@ -1,0 +1,35 @@
+name: Editorial preview
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npx playwright-core install chromium --with-deps
+      - run: python3 scripts/build-next-level.py --check
+      - run: python3 scripts/verify-next-level.py
+      - name: Render desktop, tablet and mobile in both themes
+        run: |
+          python3 -m http.server 43329 --bind 127.0.0.1 > /tmp/gameshow-preview.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..10}; do if curl -fsS http://127.0.0.1:43329/ -o /dev/null; then break; fi; sleep 1; done
+          GS_CAPTURES=/tmp/gameshow-render node scripts/test-next-level.cjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: next-level-rendered-audit
+          path: /tmp/gameshow-render/
+          if-no-files-found: ignore
+          retention-days: 14
