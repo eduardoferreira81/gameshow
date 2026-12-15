@@ -1,8 +1,9 @@
 <!doctype html>
-<html <?php language_attributes(); ?>>
+<html <?php language_attributes(); ?> data-direction="legacy">
 <head>
 <meta charset="<?php bloginfo('charset'); ?>">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="<?php echo esc_url(get_stylesheet_directory_uri() . '/design-system/theme.js'); ?>"></script>
 <?php wp_head(); ?>
 </head>
 <body <?php body_class(); ?>>
@@ -26,5 +27,10 @@
                 <li><a href="<?php echo esc_url(home_url('/?s=')); ?>">Buscar</a></li></ul>
             <?php } ?>
         </nav>
+        <div class="ds-mode"><label for="gs-theme-select">Tema</label>
+            <select id="gs-theme-select" data-theme-select>
+                <option value="auto">Sistema</option><option value="light">Claro</option><option value="dark">Escuro</option>
+            </select>
+        </div>
     </div></div>
 </header>

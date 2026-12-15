@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR" data-direction="press">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gameshow · Laboratório visual</title>
+<script src="../../wp-content/themes/gameshow/design-system/theme.js"></script>
+<link rel="stylesheet" href="../../wp-content/themes/gameshow/design-system/tokens.css">
+<link rel="stylesheet" href="../../wp-content/themes/gameshow/design-system/themes.css">
+<link rel="stylesheet" href="../../wp-content/themes/gameshow/design-system/components.css">
+<link rel="stylesheet" href="../../wp-content/themes/gameshow/design-system/layouts.css">
+<script defer src="lab.js"></script>
+</head>
+<body class="ds-lab">
+<a class="skip" href="#ds-content">Pular para o conteúdo</a>
+<header class="ds-labbar">
+  <div class="wrap ds-cluster" aria-label="Controles da galeria">
+    <label class="ds-field">Proposta
+      <select id="ds-direction" class="ds-select">
+        <option value="press">Capa de banca</option>
+        <option value="grid">Banco de testes</option>
+        <option value="archive">Videoteca de bairro</option>
+        <option value="montage">Pavilhão independente</option>
+      </select>
+    </label>
+    <label class="ds-field">Página
+      <select id="ds-page" class="ds-select">
+        <option value="home">Capa</option><option value="article">Matéria</option>
+        <option value="catalog">Catálogo de componentes</option>
+      </select>
+    </label>
+    <div class="ds-mode"><label for="ds-theme">Tema</label>
+      <select id="ds-theme" data-theme-select>
+        <option value="auto">Sistema</option><option value="light">Claro</option><option value="dark">Escuro</option>
+      </select>
+    </div>
+  </div>
+</header>
+<main id="ds-content" class="wrap ds-shell">
+  <noscript><p>Ative o JavaScript local para alternar as propostas da galeria. O portal WordPress não depende desta galeria.</p></noscript>
+</main>
+<footer><div class="wrap">Laboratório visual Gameshow · Conteúdo de demonstração · Não publicado</div></footer>
+</body>
+</html>

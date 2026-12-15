@@ -11,7 +11,12 @@ add_action('after_setup_theme', static function (): void {
 });
 
 add_action('wp_enqueue_scripts', static function (): void {
-    wp_enqueue_style('gameshow-editorial', get_stylesheet_uri(), [], wp_get_theme()->get('Version'));
+    $root = get_stylesheet_directory_uri() . '/design-system/';
+    $version = wp_get_theme()->get('Version');
+    wp_enqueue_style('gs-tokens', $root . 'tokens.css', [], $version);
+    wp_enqueue_style('gs-themes', $root . 'themes.css', ['gs-tokens'], $version);
+    wp_enqueue_style('gs-components', $root . 'components.css', ['gs-themes'], $version);
+    wp_enqueue_style('gs-layouts', $root . 'layouts.css', ['gs-components'], $version);
 });
 
 function gs_theme_private_preview(): bool {

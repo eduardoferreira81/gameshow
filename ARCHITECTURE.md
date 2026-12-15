@@ -9,3 +9,8 @@ eCalculo futuro -> outra instalação editorial + banco/credenciais próprios
 ```
 
 Não é um frontend Next.js/headless em produção: um segundo processo obrigaria validar quotas, roteamento, revalidação e compartilhamento de mídia sem necessidade nesta fase. O mesmo CMS pode atender um consumidor headless futuramente de forma independente. Sem worker residente, cache remoto ou banco externo. [Comparativo e gates do plano](docs/arquitetura-cms.md).
+
+## Camadas de apresentação
+A folha de estilo do tema contém só metadados. O DS, em `wp-content/themes/gameshow/design-system/`, centraliza primitivos, temas, componentes, composições e o controlador de preferência. A casca WordPress já consome as camadas; a estética inicial foi isolada como variante transitória `legacy`. A galeria `tools/design-lab/` consome exatamente as mesmas folhas de estilo e roda sem CMS, banco ou rede externa. Nunca incluí-la no artefato de deploy.
+
+O HTML permanece renderizado no servidor e neutro quanto à preferência do visitante, inclusive para cache compartilhado. O CSS usa a preferência do sistema e o JS local lê o tema escolhido antes das folhas de estilo; a persistência local não cria variante de cache ou cookie no servidor. Sem JS, o tema automático continua funcional. CMS, dados e API ficam fora do DS; o admin nativo não é redesenhado globalmente. Para futuras extensões administrativas, reaproveitar tokens neutros, formulário e feedback sob um escopo exclusivo do plugin, deixando marca como configuração da instalação.

@@ -9,3 +9,10 @@
 | Publicação | Exige identidade aprovada, domínio autorizado, revisão de direitos e aprovação expressa. Não iniciar automaticamente. |
 
 A aprovação em um cenário não implica conclusão de toda a etapa. Atualizar com links de teste e limitações.
+
+## Continuidade após a revisão visual (15/12)
+- Separar decisão visual da entrega técnica: as quatro propostas ficam no Lab interno; até escolha explícita, manter a pele provisória do WordPress.
+- Próxima tarefa independente: relação entre artigo e ficha Retro Lab, histórico de versões com fontes/licenças e verificação independente; depois prova de invalidação SSR + RSS/sitemap em instalação autorizada.
+- A camada de edição/revisão/agenda do core já foi exercitada em banco local; o cron da Hostinger, o cache, restauração e limites do plano não herdam essa aprovação.
+- Cancelar merge automático à `main` de qualquer mudança que ainda dependa do banco. Nunca publicar o Lab ou demonstrações. Com a instalação do banco informada pelo proprietário, validar acesso/escopo e staging antes de promover conteúdo real.
+- A evolução ocorre em ciclos agendados em dias úteis (11h10, 14h10 e 17h10 de Brasília, horários flexíveis), sem depender de um novo pedido para retomar e sem execução permanente entre os ciclos.
