@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { test } from 'node:test';
-import { createGameshow } from './index.mjs';
+import { createGameshow } from './app.mjs';
 import { publicRoutes } from './presentation.mjs';
 
 test('Node serves all tracked preview routes as React HTML with noindex and the same assets',async t=>{

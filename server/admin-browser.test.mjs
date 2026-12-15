@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
 import test from 'node:test';
 import { createAdminBrowser } from '../cms/admin-browser.mjs';
-import { createGameshow } from './index.mjs';
+import { createGameshow } from './app.mjs';
 
 test('explicit local admin wiring: cookie properties, method, origin, role, CSRF, logout, throttle', async t => {
   const origin = 'https://qa.gameshow.invalid';
