@@ -135,3 +135,5 @@ add_action('pre_get_posts', static function (\WP_Query $query): void {
 });
 
 require_once __DIR__ . '/editorial-links.php';
+
+require_once __DIR__ . '/project-history.php';
