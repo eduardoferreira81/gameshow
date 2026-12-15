@@ -6,6 +6,8 @@ const migrations = [
   ['002-admin-auth.sql', ['gs_admin_account', 'gs_admin_session', 'gs_admin_auth_event']],
   ["003-console-articles.sql", ["gs_console_article"]],
   ['004-console-library.sql', ['gs_console_manufacturer', 'gs_console_generation', 'gs_console_region', 'gs_console_source', 'gs_console', 'gs_console_model', 'gs_console_specification', 'gs_console_image']],
+  ['005-console-editorial.sql', ['gs_console_editorial_event']],
+  ['006-console-reference.sql', ['gs_console_revision', 'gs_console_sales', 'gs_console_accessory', 'gs_game', 'gs_game_platform']],
 ];
 
 async function load() {

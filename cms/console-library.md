@@ -21,3 +21,13 @@ não habilita administração e não inclui jogos, acessórios, revisões ou ven
 O teste usa dados isolados de referência Saturn e não publica nem atesta licença
 do arquivo demonstrativo. O schema e o serviço foram testados em MariaDB local;
 a Hostinger ainda não foi validada.
+
+## Fluxo editorial interno de identidade
+
+A migração aditiva 005 registra a revisão e a autoria de cada operação de identidade, sem alterar a migração 004. Não é um histórico de cópias integrais dos campos. O serviço `createConsoleEditorial(pool, {siteId})` é interno e sem rotas; cada operação exige sessão existente da instalação. O formulário usa `options(token)` para opções do mesmo tenant e `get(token, slug)` para campos, estado e revisão.
+
+- Editor/admin: cria rascunho com slug fixo; altera somente rascunhos e envia à revisão.
+- Publisher/admin: devolve para rascunho, publica quando não for o responsável pelo último envio ou arquiva o que estiver publicado.
+- Campos de criação obrigatórios: `manufacturerSlug`, `name`, `kind`, `summary`. Opcionais: `generationSlug`, `firstReleaseYear`, `history` (aceitam `null`). Atualização usa subconjunto desses campos. Conteúdo de resumo e histórico é texto simples.
+- Operações após criação recebem a revisão correspondente ao formulário; uma edição concorrente exige recarregamento. Console anterior à migração inicia na revisão zero. Estado `in_review` é editorial e permanece invisível na leitura pública como rascunho.
+- Depois de publicar ou arquivar, a leitura SQL reflete o estado sem reiniciar. Edição de publicado, restauração de arquivado, painel/API de escrita, snapshots, modelos, fichas técnicas e imagens não fazem parte deste incremento. Nenhuma mudança na Hostinger foi testada ou realizada por este serviço.

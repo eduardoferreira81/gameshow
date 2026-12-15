@@ -1,0 +1,130 @@
+import { createAdminAuth } from './admin-auth.mjs';
+import { EditorialError } from './editorial.mjs';
+
+const slug = v => typeof v === 'string' && v.length <= 120 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v);
+const shape = v => v && Object.getPrototypeOf(v) === Object.prototype;
+const prose = (v, limit) => typeof v === 'string' && v.trim().length > 0 && v.trim().length <= limit;
+const kinds = ['home', 'handheld', 'hybrid', 'microconsole', 'special'];
+const writers = ['editor', 'admin'];
+const publishers = ['publisher', 'admin'];
+const fail = (code, message) => { throw new EditorialError(code, message); };
+const input = (ok, message) => { if (!ok) fail('INVALID_INPUT', message); };
+
+const fields = { manufacturerSlug:'manufacturer_slug', generationSlug:'generation_slug',
+  name:'name', kind:'kind', firstReleaseYear:'first_release_year', summary:'summary', history:'history' };
+const validators = { manufacturerSlug: slug, generationSlug: v => v === null || slug(v),
+  name: v => prose(v, 180), kind: v => kinds.includes(v),
+  firstReleaseYear: v => v === null || Number.isInteger(v) && v >= 1950 && v <= 2200,
+  summary: v => prose(v, 2000), history: v => v === null || prose(v, 30000) };
+
+function normalized(payload, create) {
+  input(shape(payload), 'Invalid console fields.');
+  const entries = Object.entries(payload);
+  input(entries.length > 0 && entries.every(([key,v]) => Object.hasOwn(validators,key) && validators[key](v)),
+    'Invalid or unsupported console fields.');
+  if (create) input(['manufacturerSlug','name','kind','summary'].every(key => Object.hasOwn(payload,key)),
+    'Manufacturer, name, kind and summary are required.');
+  return entries.map(([key,v]) => [fields[key], typeof v === 'string' ? v.trim() : v]);
+}
+
+// Service-only: no route registration or runtime setting activates this module.
+export function createConsoleEditorial(pool, { siteId } = {}) {
+  input(pool && typeof pool.getConnection === 'function' && slug(siteId) && siteId.length <= 63,
+    'Invalid console editorial configuration.');
+  const auth = createAdminAuth(pool, {siteId});
+  async function authorize(token, roles = [...writers, ...publishers]) {
+    const account = await auth.authenticate(token);
+    if (!account || !roles.includes(account.role)) fail('FORBIDDEN', 'Console editorial permission required.');
+    return account;
+  }
+  async function transaction(fn) {
+    const db = await pool.getConnection();
+    try {
+      await db.beginTransaction();
+      const result = await fn(db);
+      await db.commit();
+      return result;
+    } catch (error) {
+      await db.rollback().catch(() => {});
+      if (error?.code === 'ER_DUP_ENTRY') fail('CONFLICT', 'Console or revision already exists.');
+      if (error?.code === 'ER_NO_REFERENCED_ROW_2') fail('CONFLICT', 'Invalid reference in this catalog.');
+      throw error;
+    } finally { db.release(); }
+  }
+  const record = (db, id, version, event, actor) => db.execute(
+    'INSERT INTO gs_console_editorial_event (site_id,console_slug,revision,event,account_id) VALUES (?,?,?,?,?)',
+    [siteId,id,version,event,actor]);
+  function adapt(row) {
+    const result = Object.fromEntries(Object.entries(fields).map(([key,column])=>[key,row[column]]));
+    return {slug:row.slug,...result,state:row.state==='draft' && row.event==='submitted' ? 'in_review' : row.state,
+      revision:Number(row.revision ?? 0)};
+  }
+  async function change(token, id, version, roles, apply) {
+    const actor = await authorize(token, roles);
+    input(slug(id) && Number.isSafeInteger(version) && version >= 0 && version < 4294967295, 'Invalid console or revision.');
+    return transaction(async db => {
+      const [[row]] = await db.execute('SELECT * FROM gs_console WHERE site_id=? AND slug=? FOR UPDATE',[siteId,id]);
+      if (!row) fail('NOT_FOUND', 'Console not found.');
+      const [[event]] = await db.execute('SELECT revision,event,account_id FROM gs_console_editorial_event WHERE site_id=? AND console_slug=? ORDER BY revision DESC LIMIT 1 FOR UPDATE',[siteId,id]);
+      const before = adapt({...row,...event});
+      if (before.revision !== version) fail('CONFLICT', 'Console was changed; reload the latest revision.');
+      return apply(db, before, actor, event);
+    });
+  }
+  function transition(token,id,version,roles,{from,event,state,next}) {
+    return change(token,id,version,roles,async(db,before,actor,last) => {
+      if (!from.includes(before.state)) fail('CONFLICT', 'Invalid state transition.');
+      if (event === 'published' && String(last.account_id) === String(actor.id))
+        fail('FORBIDDEN', 'Publication requires a different reviewer.');
+      if (state) await db.execute('UPDATE gs_console SET state=? WHERE site_id=? AND slug=?',[state,siteId,id]);
+      await record(db,id,version+1,event,actor.id);
+      return {...before,state:next ?? state,revision:version+1};
+    });
+  }
+  return {
+    async get(token,id) {
+      await authorize(token);
+      input(slug(id),'Invalid console slug.');
+      const [[row]] = await pool.execute(
+        `SELECT c.*,e.revision,e.event FROM gs_console c
+         LEFT JOIN gs_console_editorial_event e ON (e.site_id,e.console_slug,e.revision)=
+         (c.site_id,c.slug,(SELECT MAX(v.revision) FROM gs_console_editorial_event v WHERE v.site_id=c.site_id AND v.console_slug=c.slug))
+         WHERE c.site_id=? AND c.slug=?`,[siteId,id]);
+      return row ? adapt(row) : null;
+    },
+    async options(token) {
+      await authorize(token);
+      const [[manufacturers],[generations]] = await Promise.all([
+        pool.execute('SELECT slug,name AS label FROM gs_console_manufacturer WHERE site_id=? ORDER BY name,slug',[siteId]),
+        pool.execute('SELECT slug,label FROM gs_console_generation WHERE site_id=? ORDER BY ordinal,slug',[siteId]),
+      ]);
+      return {manufacturers,generations,kinds:[...kinds]};
+    },
+    async createDraft(token,id,payload) {
+      const actor = await authorize(token,writers);
+      input(slug(id),'Invalid console slug.');
+      input(shape(payload),'Invalid console fields.');
+      const data = normalized({generationSlug:null,firstReleaseYear:null,history:null,...payload},true);
+      return transaction(async db => {
+        await db.execute(`INSERT INTO gs_console (site_id,slug,${data.map(([column])=>column).join(',')}) VALUES (?, ?,${data.map(()=>'?').join(',')})`,
+          [siteId,id,...data.map(([,v])=>v)]);
+        await record(db,id,1,'created',actor.id);
+        return adapt({slug:id,state:'draft',revision:1,...Object.fromEntries(data)});
+      });
+    },
+    updateDraft(token,id,version,patch) {
+      return change(token,id,version,writers,async(db,before,actor) => {
+        if (before.state !== 'draft') fail('CONFLICT', 'Only drafts may be edited.');
+        const data=normalized(patch,false);
+        await db.execute(`UPDATE gs_console SET ${data.map(([column])=>column+'=?').join(',')} WHERE site_id=? AND slug=?`,
+          [...data.map(([,v])=>v),siteId,id]);
+        await record(db,id,version+1,'edited',actor.id);
+        return {...before,...Object.fromEntries(data.map(([column,v])=>[Object.keys(fields).find(key=>fields[key]===column),v])),revision:version+1};
+      });
+    },
+    submit(token,id,v) { return transition(token,id,v,writers,{from:['draft'],event:'submitted',next:'in_review'}); },
+    returnToDraft(token,id,v) { return transition(token,id,v,publishers,{from:['in_review'],event:'returned',next:'draft'}); },
+    publish(token,id,v) { return transition(token,id,v,publishers,{from:['in_review'],event:'published',state:'published'}); },
+    archive(token,id,v) { return transition(token,id,v,publishers,{from:['published'],event:'archived',state:'archived'}); },
+  };
+}
