@@ -1,5 +1,5 @@
 import { once } from 'node:events';
-import { createGameshow } from '../server/index.mjs';
+import { createGameshow } from '../server/app.mjs';
 import { randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';

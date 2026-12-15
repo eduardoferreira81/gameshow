@@ -58,3 +58,14 @@ O proprietário confirmou cinco vagas livres de Node.js Web App no plano. Isto n
 - Inventarie URLs públicas e seus status atuais. Preserve rotas canônicas, ativos e 301 existentes. Mapeie cada rota alterada e teste status, destino final, metadados, mobile e ambos os temas. Não redirecione tudo para a home.
 - Preserve snapshot da publicação antiga, regras de redirect e metadados. Verifique o caminho de domínio que a Hostinger efetivamente suporta antes de anunciar que o subdomínio atual é transferível. Em domínio próprio, preserve registros de correio e verificação. Não substitua a aplicação antiga para simular validação.
 - Só prepare a janela de corte após a garantia de volta, passagem do checklist e autorização aplicável ao mecanismo escolhido. Valide HTTPS, rotas e versão em ambos os destinos. Em regressão, retorne à versão/site anteriores, mantendo o banco antigo intacto. O lançamento editorial e a indexação não fazem parte dessa transição técnica.
+
+### Erro de execução: app did not call listen()
+
+O preset de servidor é **Other / Outro**, com Node 24, raiz `./` e entrada
+`server/index.mjs`. Deixe a saída vazia: o preset React exige uma pasta
+estática que não inicia o servidor. O novo entrypoint inicia mesmo se o
+runtime importar o módulo a partir de um carregador. Testes que não
+precisam de escuta importam `server/app.mjs`. A CI testa a entrada
+por importação e verifica `/healthz`, home, redação, `noindex` e admin
+fechado. A configuração de homologação continua `GAMESHOW_MODE=preview`,
+sem inicialização do MySQL.
