@@ -1,4 +1,6 @@
 # Auditoria de partida · 15/12/2026
+> Registro histórico anterior à decisão React/Node/MySQL. Para o plano atual, veja [Arquitetura](react-node-mysql.md). Não retomar os ramos WordPress.
+
 ## Estado conferido antes da alteração
 - Main pública: `3fe505bddbf5b4c26af99ae0675934463d382aca`, árvore `cf25baab`. HTML recebido da raiz Hostinger: SHA-256 `4206d8545fddf7f280b3ffc953fd3c0686a90a85741a5703e705528aa9137082`, igual ao index do commit. Capturas v0.3 verificadas antes continuam evidência desta árvore. [Relatório da v0.3](next-level-v03.md).
 - Main de preview tem 69 arquivos no ponto inicial, incluindo HTML gerado, fixtures, mídia licenciada, DS CSS/fontes locais, JavaScript estático, build Python e CI Playwright. A busca usa o catálogo demonstrativo, não um banco. Cadastro público, autenticação, newsletter e anúncios reais não são oferecidos.

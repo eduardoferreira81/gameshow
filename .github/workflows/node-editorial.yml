@@ -1,0 +1,52 @@
+name: React SSR and editorial SQL
+on:
+  pull_request:
+  push:
+    branches: [main, 'migration/**']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci-disposable-root
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npm audit --omit=dev
+      - run: npm test
+      - name: Test isolated MySQL 8.4 and publish without deploy
+        run: node --test cms/*.test.mjs
+        env:
+          GS_TEST_SQL_DISPOSABLE: 'yes'
+          GS_TEST_SQL_PORT: ${{ job.services.mysql.ports[3306] }}
+          GS_TEST_SQL_PASSWORD: ci-disposable-root
+      - run: npx playwright-core install chromium --with-deps
+      - name: Verify routes and Next Level in React SSR
+        run: |
+          PORT=43331 node server/index.mjs > /tmp/gameshow-ssr.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..12}; do if curl -fsS http://127.0.0.1:43331/healthz; then break; fi; sleep 1; done
+          GS_TEST_URL=http://127.0.0.1:43331 GS_TEST_CSP_BYPASS=1 GS_CAPTURES=/tmp/gameshow-react-captures npm run test:preview
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: react-next-level-audit
+          path: /tmp/gameshow-react-captures/
+          retention-days: 14

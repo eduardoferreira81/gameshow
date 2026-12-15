@@ -20,7 +20,7 @@ const other={
  try{
   for(const width of widths)for(const theme of ['light','dark']){
    const height={360:800,390:844,768:1024,1024:768,1440:900,1920:1080}[width];
-   const ctx=await browser.newContext({viewport:{width,height},colorScheme:theme,ignoreHTTPSErrors:url.protocol==='https:',reducedMotion:'reduce'});
+   const ctx=await browser.newContext({viewport:{width,height},colorScheme:theme,ignoreHTTPSErrors:url.protocol==='https:',bypassCSP:process.env.GS_TEST_CSP_BYPASS==='1',reducedMotion:'reduce'});
    await ctx.addInitScript(() => {
      window.gsLabVitals = {lcp_ms:null,cls:0};
      try { new PerformanceObserver(list => {
