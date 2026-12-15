@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 const migrations = [
   ['001-editorial.sql', ['gs_article']],
   ['002-admin-auth.sql', ['gs_admin_account', 'gs_admin_session', 'gs_admin_auth_event']],
+  ["003-console-articles.sql", ["gs_console_article"]],
 ];
 
 async function load() {

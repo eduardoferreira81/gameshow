@@ -28,7 +28,7 @@ test('console catalog SSR: every entry has a photo and hub, sourced fact pages, 
     assert.equal(image.status,200);
     assert.equal(image.headers.get('content-type'),'image/webp');
     if (console.profile) assert.match(hub,/Ficha técnica e história/);
-    else assert.match(hub,/Ainda não há matérias/);
+    if (!['sega-saturn','nintendo-64'].includes(console.id)) assert.match(hub,/Ainda não há matérias/);
   }
   const saturn=await page('/consoles/sega-saturn/');
   assert.match(saturn,/saturn-dois-processadores/);
@@ -41,5 +41,8 @@ test('console catalog SSR: every entry has a photo and hub, sourced fact pages, 
   assert.match(await page('/materias/saturn-dois-processadores/'),/Dois Hitachi SH-2/);
   assert.match(await page('/materias/nintendo-64-vendas/'),/6,83 unidades/);
   assert.equal((await fetch(root+'/consoles/nao-existe/')).status,404);
-  assert.equal((await fetch(root+'/consoles/nes/ficha/')).status,404);
+  for(const [slug,proof] of [
+    ['nes',/61,91 milhões/], ['super-nintendo',/49,10 milhões/],['playstation',/102,4 milhões/],
+    ['mega-drive',/3 milhões/],['dreamcast',/8,20 milhões/],
+  ]) assert.match(await page('/consoles/'+slug+'/ficha/'),proof);
 });

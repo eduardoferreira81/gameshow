@@ -91,3 +91,10 @@ O deploy estático/preview não prova acesso ao banco da Hostinger. Não mude pa
 modo editorial sem testar a conexão real local ao host, confirmar escopo e
 backup, e reproduzir o smoke com um registro de homologação claramente
 identificado. Nenhuma operação deve tocar bancos de outros sites.
+
+A migração 003 cria a relação entre consoles e matérias. Quem já aplicou 001 e
+002 deve executar o mesmo plano antes de aplicar a terceira. Quem ainda tem
+o schema vazio receberá as três em ordem. Em `editorial`, a checagem de startup
+inclui essa tabela e não substitui o índice vinculável por conteúdo de exemplo.
+Em `preview`, nada consulta ou altera o banco e a área de autenticação pública
+continua fechada.
