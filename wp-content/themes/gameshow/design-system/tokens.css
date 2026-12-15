@@ -175,3 +175,22 @@
 
 /* A neutral violet stage keeps transparent light and dark consoles readable. */
 :root{--gs-console-backdrop:color-mix(in srgb,var(--nl-violet-200) 42%,var(--panel));}
+
+/* Visual Excellence · shared motion, edges, and independently replaceable signature. */
+:root{
+ --ve-viewport-min:100dvh;
+ --ve-menu-safe-height:35dvh;
+ --ve-card-rise:calc(var(--sp-1)*-1);
+ --ve-card-zoom:1.028;
+ --ve-card-interaction:var(--motion-fast);
+ --ve-card-elevation:0 var(--sp-2) var(--sp-5) var(--nl-ink-shadow);
+ --ve-action-shear:calc(var(--angle-vertical)*-0.6);
+ --ve-action-tint:color-mix(in srgb,var(--action) 73%,var(--nl-white));
+ --ve-action-pressed:color-mix(in srgb,var(--action) 78%,var(--nl-indigo-800));
+ --ve-danger:light-dark(#922749,#ff9abc);
+ --ve-danger-tint:light-dark(#ffe5ee,#43263c);
+}
+:root{
+ --ve-card-detail-idle:var(--nl-violet-500);
+ --ve-card-detail-active:var(--action);
+}

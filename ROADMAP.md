@@ -73,3 +73,21 @@ descartável; MySQL remoto e habilitação do painel seguem pendentes.
   de jogos/vendas/acessórios/revisões, galeria com capas autorizadas,
   navegação por relacionamento para todo tipo de conteúdo, expansão
   dos 18 consoles, validação do MySQL na Hostinger e SEO de lançamento.
+
+### Visual Excellence · ciclos de refinamento
+
+1. Levantamento antes do código: 45 rotas auditadas; 96 das 270 combinações
+   na Hostinger retornaram 200 e foram capturadas. HTTP 429/timeouts
+   limitaram o restante; o mesmo commit reproduziu 270/270 localmente.
+2. Primeiro ciclo: assinatura temporária neutra e centralizada, navegação
+   para Consoles no desktop e mobile, sem longa prateleira de consoles na
+   home. Novo fundamento compartilhado para cards, controles e estados,
+   breadcrumb, seletor progressivo e fallback GET sem JS. Ver
+   [auditoria e evidências](docs/visual-excellence.md).
+3. Próximo ciclo: variantes completas de ações e inputs e catálogo de
+   estados; hierarquia dedicada para notícia, review, guia e Retro Lab.
+   Revalidar SSR, filtros, assets, links, teclas e temas, e retomar
+   auditoria em produção por lotes pequenos.
+4. Depois: composição editorial nas páginas internas, busca e páginas
+   institucionais; medir regressões e métricas laboratoriais sem tratar
+   esses números como métricas reais de usuários. Não remover noindex.

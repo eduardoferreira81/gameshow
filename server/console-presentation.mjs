@@ -22,7 +22,7 @@ const credits=item=>h('p',{className:'gs-console-credit'},'Foto: ',
   '. Redimensionada e convertida para WebP.');
 function tiles(items,assets){
   return h('ul',{className:'gs-console-grid'},items.map(item=>
-    h('li',{key:item.id,className:'gs-console-tile'},
+    h('li',{key:item.id,className:'gs-console-tile','data-ve-card':'console'},
       h('a',{href:hub(item),className:'gs-console-card'},
         photo({...item,alt:''},assets),h('span',{className:'gs-console-name'},item.name),
         h('span',{className:'gs-console-maker'},[item.maker,item.year,item.generation?labels.generation[item.generation]:item.generationLabel].filter(Boolean).join(' · '))),
@@ -103,7 +103,7 @@ export function consoleArticle(path){
 }
 export function consoleCatalog(assets,filters=parseConsoleQuery(new URLSearchParams()),results=filterPreviewConsoles(consoles,filters)){
   const select=(label,name,family,all)=>h('label',{className:'gs-console-filter'},
-    h('span',null,label),h('select',{name,defaultValue:filters[family]},all&&h('option',{value:''},all),
+    h('span',null,label),h('select',{name,defaultValue:filters[family],'data-gs-select':''},all&&h('option',{value:''},all),
       Object.entries(labels[family]).map(([value,copy])=>h('option',{key:value,value},copy))));
   const last=Math.ceil(results.total/results.size);
   return {title:'Consoles',description:'Biblioteca histórica de hardware: encontre consoles por fabricante, geração, período ou tipo de plataforma.',children:[
