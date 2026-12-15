@@ -4,7 +4,19 @@ namespace Gameshow\Editorial;
 defined('ABSPATH') || exit;
 
 /** Production adapter: stock WordPress tables in the configured MySQL/MariaDB database. */
-final class WordPressArticleRepository implements ArticleRepository {
+final class WordPressArticleRepository implements ArticleRepository, ArticleDraftWriter {
+    public function createDraft(ArticleDraft $draft): ?int {
+        $id = wp_insert_post(wp_slash([
+            'post_author' => $draft->author_id,
+            'post_type' => 'post',
+            'post_status' => 'draft',
+            'post_title' => $draft->title,
+            'post_content' => $draft->content,
+            'guid' => $draft->guid,
+        ]), true);
+        return is_int($id) && $id > 0 ? $id : null;
+    }
+
     public function published(int $page, int $per_page): array {
         validate_article_page($page, $per_page);
         $query = new \WP_Query([

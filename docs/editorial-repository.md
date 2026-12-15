@@ -14,3 +14,17 @@ GAMESHOW_DISPOSABLE_DB=yes wp eval-file wp-content/plugins/gs-editorial-core/tes
 ```
 
 O primeiro teste alimenta os dois adaptadores com a mesma coleção controlada, confere datas, empates de ordenação, visibilidade, páginas vazias e a rota REST. O segundo protege a criação de rascunhos e o fluxo editorial existente. Ambos passaram com PHP 8.4 e WordPress ligado a MariaDB 11.8.9 em ambiente descartável.
+
+## Escrita de rascunhos
+
+`ArticleDraftWriter::createDraft(ArticleDraft)` recebe um comando interno com autor
+positivo, título já tratado, corpo já tratado e identificador. Só cria um rascunho;
+não envia para revisão, agenda nem publica. Retorna um ID positivo, ou `null` se a
+gravação falhar. O adaptador WordPress grava nas tabelas normais via `wp_insert_post`;
+o adaptador em memória grava apenas na instância, para testes descartáveis.
+
+Autenticação, permissões, sanitização, chave de idempotência, bloqueio consultivo do
+MySQL/MariaDB e verificação de replay permanecem no endpoint WordPress.
+O adaptador em memória não simula nenhuma dessas garantias e não é usado como
+fallback em produção. O teste verifica os campos persistidos, estado de rascunho e
+ausência na listagem pública; o smoke test existente cobre as regras REST.
