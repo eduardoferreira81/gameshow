@@ -15,7 +15,7 @@
     const matches = data.filter(row => plain(row.title+' '+row.kind).includes(plain(query.trim())));
     status.textContent = `${matches.length} resultado(s) de demonstração.`;
     for (const row of matches) {
-      if (!/^\/materias\/[a-z0-9-]+\/$/.test(row.href)) continue;
+      if (!/^\/(?:materias|redacao)\/[a-z0-9-]+\/$/.test(row.href)) continue;
       const item = document.createElement('li');
       const link = document.createElement('a');
       link.href=row.href;

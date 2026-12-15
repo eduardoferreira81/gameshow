@@ -291,3 +291,14 @@
 @media(width < 1024px){
  .gs-v3 .gs-hero .nl-hero-art{border-start-start-radius:var(--nl-radius-medium);border-start-end-radius:var(--nl-radius-medium)}
 }
+
+/* Redação: profile content uses the canonical panel and typography tokens. */
+.gs-profile-head{display:flex;align-items:center;gap:var(--sp-4);margin-block:var(--sp-5) var(--sp-3)}
+.gs-profile-head img{inline-size:var(--sp-8);block-size:var(--sp-8);flex:none}
+.gs-profile-head h1,.gs-profile-head p{margin:0}
+.gs-editor-profile dt{font-weight:var(--weight-bold);margin-block-start:var(--sp-2)}
+.gs-editor-profile dd{margin:0;color:var(--muted)}
+.gs-editor-stories small{color:var(--muted);margin-inline-start:var(--sp-2)}
+.gs-byline{color:var(--muted)}
+.gs-editor-stories .gs-editorial-link{color:var(--alt);text-decoration:underline}
+.gs-internal .gs-editor-profile{margin-block:0}
