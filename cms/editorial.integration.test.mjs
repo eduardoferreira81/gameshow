@@ -29,11 +29,19 @@ test('real SQL: authorization, edit, compare-and-swap publication, isolation and
     const { contributorToken, editorToken, publisherToken } = tokens;
     const a = createEditorialService(pool, { siteId: 'alpha', ...tokens });
     const b = createEditorialService(pool, { siteId: 'beta', ...tokens });
-    server = createGameshow({editorial:a,qaWrites:true});
+    const deployedRevision = randomBytes(20).toString('hex');
+    server = createGameshow({editorial:a,qaWrites:true,revision:deployedRevision});
     server.listen(0,'127.0.0.1');
     await once(server,'listening');
     const url = 'http://127.0.0.1:' + server.address().port;
     const page = () => fetch(url+'/noticias/roguelike-guide/');
+    const assertSameDeployment = async () => {
+      const response=await fetch(url+'/healthz');
+      assert.equal(response.status,200);
+      assert.equal((await response.json()).revision,deployedRevision);
+    };
+    await assertSameDeployment();
+
     const listing = async () => (await fetch(url+'/noticias/')).text();
     const article = { slug: 'roguelike-guide', title: 'Guia de roguelike', body: 'Conteúdo demonstrativo' };
     await assert.rejects(a.createDraft(null, article), { code: 'FORBIDDEN' });
@@ -56,6 +64,7 @@ test('real SQL: authorization, edit, compare-and-swap publication, isolation and
     const published = await page();
     assert.equal(published.status,200);
     assert.match(published.headers.get('x-robots-tag'),/noindex/);
+    await assertSameDeployment();
     assert.match(await published.text(),/<h1[^>]*>Guia atualizado<\/h1>/);
     assert.match(await listing(),/href="\/noticias\/roguelike-guide\/"/);
     const publicFeed = await (await fetch(url+'/api/public/articles')).json();
@@ -68,6 +77,7 @@ test('real SQL: authorization, edit, compare-and-swap publication, isolation and
     assert.equal(await a.getPublished(article.slug), null);
     assert.equal((await page()).status,404);
     assert.doesNotMatch(await listing(),/roguelike-guide/);
+    await assertSameDeployment();
     // The authenticated QA transport changes the same running SSR process
     // and database; no restart, rebuild, file write or redeploy occurs.
     const write = (suffix,token,body,method='POST') => fetch(url+'/api/editorial/articles'+suffix,{
