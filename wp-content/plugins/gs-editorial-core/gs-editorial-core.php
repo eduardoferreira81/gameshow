@@ -8,6 +8,8 @@
 declare(strict_types=1);
 namespace Gameshow\Editorial;
 defined('ABSPATH') || exit;
+require_once __DIR__ . '/article-repository.php';
+require_once __DIR__ . '/wp-article-repository.php';
 
 add_action('rest_api_init', static function (): void {
     register_rest_route('editorial/v1', '/articles', [
@@ -33,24 +35,8 @@ add_action('rest_api_init', static function (): void {
 });
 
 function articles(\WP_REST_Request $request): \WP_REST_Response {
-    $query = new \WP_Query([
-        'post_type' => 'post', 'post_status' => 'publish', 'has_password' => false,
-        'ignore_sticky_posts' => true, 'orderby' => ['date' => 'DESC', 'ID' => 'DESC'],
-        'paged' => (int) $request['page'], 'posts_per_page' => (int) $request['per_page'],
-    ]);
-    $items = [];
-    foreach ($query->posts as $post) {
-        $items[] = [
-            'id' => $post->ID,
-            'slug' => $post->post_name,
-            'title' => wp_strip_all_tags($post->post_title),
-            'excerpt' => wp_trim_words(wp_strip_all_tags(strip_shortcodes($post->post_excerpt ?: $post->post_content)), 35),
-            'url' => get_permalink($post),
-            'published_at' => get_post_time(DATE_ATOM, true, $post),
-            'modified_at' => get_post_modified_time(DATE_ATOM, true, $post),
-        ];
-    }
-    return new \WP_REST_Response(['items' => $items, 'total' => (int) $query->found_posts, 'pages' => (int) $query->max_num_pages]);
+    $repository = new WordPressArticleRepository();
+    return new \WP_REST_Response($repository->published((int) $request['page'], (int) $request['per_page']));
 }
 
 function draft(\WP_REST_Request $request): \WP_REST_Response|\WP_Error {
