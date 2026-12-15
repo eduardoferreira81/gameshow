@@ -131,7 +131,8 @@ const other={
     await menu.focus();await page.keyboard.press('Enter');
     const nav=page.getByRole('navigation',{name:'Navegação móvel'});
     await nav.getByRole('link',{name:'Retro Lab'}).click();
-    assert.match(page.url(),/retro-lab/);await page.goBack();
+    await page.waitForURL(u=>u.pathname==='/retro-lab/');
+    await page.locator('main h1').waitFor();await page.goto(url.href,{waitUntil:'load'});
    }
    const change=theme==='dark'?'light':'dark';
    const themeOptions=()=>page.locator(width<1024?'.gs-theme-menu':'.gs-theme-desk');
