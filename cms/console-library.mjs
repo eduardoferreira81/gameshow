@@ -1,3 +1,4 @@
+import { consoleCitations } from './console-editorial.mjs';
 import { EditorialError } from './editorial.mjs';
 
 const slug = value => typeof value === 'string' && value.length <= 120 &&
@@ -52,7 +53,7 @@ export function createConsoleLibrary(pool, { siteId } = {}) {
       if (!console) return null;
       const inputs=[siteId,consoleSlug];
       const published="JOIN gs_console c ON (c.site_id,c.slug)=(v.site_id,v.console_slug) AND c.state='published'";
-      const [[models],[specifications],[images],[revisions],[sales],[accessories],[games]]=await Promise.all([
+      const [[models],[specifications],[images],[revisions],[sales],[accessories],[games],citations]=await Promise.all([
         pool.execute(`SELECT v.slug,v.name,v.model_code,r.label AS region,v.release_on,v.release_precision,s.title AS source_title,s.url AS source_url
           FROM gs_console_model v ${published}
           JOIN gs_console_source s ON (s.site_id,s.slug)=(v.site_id,v.source_slug)
@@ -93,8 +94,9 @@ export function createConsoleLibrary(pool, { siteId } = {}) {
           LEFT JOIN gs_console_region r ON (r.site_id,r.slug)=(v.site_id,v.region_slug)
           WHERE v.site_id=? AND v.console_slug=? AND v.featured_position IS NOT NULL
           ORDER BY v.featured_position,v.release_year,v.game_slug,v.edition_slug`,inputs),
+        consoleCitations(pool,siteId,consoleSlug,{publicOnly:true}),
       ]);
-      return {...console,models,specifications,images,revisions,sales,accessories,games};
+      return {...console,models,specifications,images,revisions,sales,accessories,games,citations};
     },
   };
 }

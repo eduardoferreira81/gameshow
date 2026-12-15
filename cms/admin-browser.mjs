@@ -75,6 +75,7 @@ export function createAdminBrowser({ auth, consoleEditorial = null, origin, csrf
           case 'get': result=await consoleEditorial.get(token,slug); break;
           case 'create': result=await consoleEditorial.createDraft(token,slug,payload); break;
           case 'update': result=await consoleEditorial.updateDraft(token,slug,revision,payload); break;
+          case 'add-citation': result=await consoleEditorial.addCitation(token,slug,revision,payload); break;
           case 'submit': result=await consoleEditorial.submit(token,slug,revision); break;
           case 'return': result=await consoleEditorial.returnToDraft(token,slug,revision); break;
           case 'publish': result=await consoleEditorial.publish(token,slug,revision); break;

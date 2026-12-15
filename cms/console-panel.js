@@ -2,12 +2,13 @@
 const byId=id=>document.getElementById(id);
 const status=byId('panel-status'), login=byId('login'), editor=byId('editor'), record=byId('record');
 const lookup=byId('lookup'), newEntry=byId('new-entry'), save=byId('save');
+const sources=byId('sources'), sourceList=byId('source-list'), addSource=byId('add-source');
 const endpoint='/api/cms/auth/';
 const types={home:'Mesa',handheld:'Portátil',hybrid:'Híbrido',microconsole:'Microconsole',special:'Especial'};
 const states={draft:'Rascunho',in_review:'Em revisão',published:'Publicado',archived:'Arquivado'};
 const faults={unauthenticated:'Sessão encerrada. Entre novamente.',invalid_credentials:'Usuário ou senha inválidos.',
   invalid_input:'Confira os campos obrigatórios.',not_found:'Ficha não encontrada.',
-  forbidden:'Esta conta não tem permissão para esta ação.',conflict:'Revisão mudou. Abra a ficha novamente antes de editar.',
+  forbidden:'Esta conta não tem permissão para esta ação.',conflict:'Revise a ficha: pode haver uma revisão mais recente, fonte duplicada ou limite atingido.',
   try_later:'Muitas tentativas. Aguarde um minuto.',temporarily_unavailable:'Painel temporariamente indisponível.'};
 let identity=null, current=null, busy=false;
 const writable=()=>['editor','admin'].includes(identity?.role);
@@ -25,7 +26,20 @@ function loadOptions(config){
  for(const kind of config.kinds)option(f.namedItem('kind'),kind,types[kind]??kind);
 }
 function show(value){
- current=value;record.hidden=false;
+ const citations=value?.citations??(current?.slug===value?.slug?current?.citations:[])??[];
+ current=value?{...value,citations}:null;record.hidden=false;
+ sources.hidden=!value;
+ addSource.hidden=!(writable()&&value?.state==='draft');
+ addSource.reset();
+ sourceList.replaceChildren();
+ for(const source of citations){
+  const li=document.createElement('li');
+  li.textContent=[source.title,source.publisher,source.locator,source.consultedOn.split('-').reverse().join('/'),source.url].filter(Boolean).join(' · ');
+  sourceList.append(li);
+ }
+ if(value&&!citations.length){
+  const li=document.createElement('li');li.textContent='Nenhuma fonte cadastrada.';sourceList.append(li);
+ }
  const f=record.elements;
  f.namedItem('slug').value=value?.slug??'';
  f.namedItem('slug').readOnly=Boolean(value);
@@ -43,7 +57,7 @@ function show(value){
  }
 }
 function signedOut(){
- identity=null;current=null;editor.hidden=true;record.hidden=true;record.reset();lookup.reset();
+ identity=null;current=null;editor.hidden=true;record.hidden=true;record.reset();lookup.reset();sources.hidden=true;addSource.reset();sourceList.replaceChildren();
  byId('record-state').textContent='';login.hidden=false;
 }
 async function request(url,body,withCsrf=false){
@@ -82,7 +96,7 @@ lookup.addEventListener('submit',event=>{
  event.preventDefault();
  handle(async()=>{
   const slug=lookup.elements.namedItem('slug').value;
-  record.hidden=true;current=null;byId('record-state').textContent='';
+  record.hidden=true;sources.hidden=true;current=null;byId('record-state').textContent='';
   show(await consoleAction({action:'get',slug}));status.textContent='Ficha carregada.';
  });
 });
@@ -96,6 +110,16 @@ record.addEventListener('submit',event=>{
   show(await consoleAction(current?{action:'update',slug:current.slug,revision:current.revision,payload}:{action:'create',slug,payload}));
   lookup.elements.namedItem('slug').value=current.slug;
   status.textContent='Rascunho salvo.';
+ });
+});
+addSource.addEventListener('submit',event=>{
+ event.preventDefault();
+ if(!current||current.state!=='draft'||!writable())return;
+ const payload=Object.fromEntries(new FormData(addSource));
+ payload.locator=payload.locator.trim()||null;
+ handle(async()=>{
+  show(await consoleAction({action:'add-citation',slug:current.slug,revision:current.revision,payload}));
+  status.textContent='Fonte adicionada ao rascunho.';
  });
 });
 for(const b of record.querySelectorAll('[data-intent]'))b.addEventListener('click',()=>{

@@ -31,3 +31,14 @@ A migração aditiva 005 registra a revisão e a autoria de cada operação de i
 - Campos de criação obrigatórios: `manufacturerSlug`, `name`, `kind`, `summary`. Opcionais: `generationSlug`, `firstReleaseYear`, `history` (aceitam `null`). Atualização usa subconjunto desses campos. Conteúdo de resumo e histórico é texto simples.
 - Operações após criação recebem a revisão correspondente ao formulário; uma edição concorrente exige recarregamento. Console anterior à migração inicia na revisão zero. Estado `in_review` é editorial e permanece invisível na leitura pública como rascunho.
 - Depois de publicar ou arquivar, a leitura SQL reflete o estado sem reiniciar. Edição de publicado, restauração de arquivado, painel/API de escrita, snapshots, modelos, fichas técnicas e imagens não fazem parte deste incremento. Nenhuma mudança na Hostinger foi testada ou realizada por este serviço.
+
+### Fontes da ficha (homologação do CMS)
+
+A migração 007 vincula referências normalizadas à ficha. O editor registra
+título, publicador, categoria, URL HTTPS, data real de consulta e página
+opcional. A inclusão ocorre apenas no rascunho, usa a revisão da ficha e
+gera um evento de edição; a outra conta revisa as fontes antes de publicar.
+O SSR da ficha inclui as referências apenas quando a ficha está publicada.
+O cadastro não consulta URLs nem comprova por si só a autoridade da fonte.
+Esta etapa é de inclusão: correção/remoção com histórico e gerenciamento de
+mídia ainda precisam de etapas próprias. Nenhum painel foi aberto em produção.

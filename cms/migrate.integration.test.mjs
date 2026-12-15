@@ -19,7 +19,7 @@ test('disposable SQL: plan is read-only, apply is idempotent, unknown schemas an
     await connection.query(`CREATE DATABASE \`${database}\``);
     created=true;
     await connection.query(`USE \`${database}\``);
-    const names=['001-editorial.sql','002-admin-auth.sql','003-console-articles.sql','004-console-library.sql','005-console-editorial.sql','006-console-reference.sql'];
+    const names=['001-editorial.sql','002-admin-auth.sql','003-console-articles.sql','004-console-library.sql','005-console-editorial.sql','006-console-reference.sql','007-console-citations.sql'];
     assert.deepEqual(await migrateEditorial(connection),{applied:[],pending:names});
     assert.deepEqual((await connection.query('SHOW TABLES'))[0],[]);
     await connection.query('CREATE TABLE unrelated (id INT)');

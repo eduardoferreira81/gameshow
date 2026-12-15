@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { createAdminAuth } from './admin-auth.mjs';
 import { EditorialError } from './editorial.mjs';
 
@@ -25,6 +26,34 @@ function normalized(payload, create) {
   if (create) input(['manufacturerSlug','name','kind','summary'].every(key => Object.hasOwn(payload,key)),
     'Manufacturer, name, kind and summary are required.');
   return entries.map(([key,v]) => [fields[key], typeof v === 'string' ? v.trim() : v]);
+}
+
+function citationData(value) {
+  input(shape(value) && Object.keys(value).length===6 &&
+    ['title','publisher','url','consultedOn','kind','locator'].every(key=>Object.hasOwn(value,key)),
+    'Invalid citation fields.');
+  input(prose(value.title,240) && prose(value.publisher,180) && prose(value.url,2048) &&
+    ['manufacturer','archive','specialist','community'].includes(value.kind) &&
+    (value.locator===null || prose(value.locator,180)),'Invalid citation fields.');
+  const day=value.consultedOn;
+  const parsed=typeof day==='string' && /^(19|20|21)\d{2}-\d{2}-\d{2}$/.test(day) ? new Date(day+'T00:00:00Z') : null;
+  input(parsed && Number.isFinite(+parsed) && parsed.toISOString().slice(0,10)===day &&
+    day<=new Date().toISOString().slice(0,10),'Invalid consultation date.');
+  let url;
+  try { url=new URL(value.url.trim()); } catch { fail('INVALID_INPUT','Invalid citation URL.'); }
+  input(/^https:\/\//i.test(value.url.trim()) && url.protocol==='https:' &&
+    !url.username && !url.password && url.href.length<=2048,'Use an HTTPS citation URL.');
+  return {title:value.title.trim(),publisher:value.publisher.trim(),url:url.href,
+    consultedOn:day,kind:value.kind,locator:value.locator?.trim()??null};
+}
+
+export async function consoleCitations(db,siteId,id,{publicOnly=false}={}) {
+  const [rows]=await db.execute(`SELECT s.slug,s.title,s.publisher,s.url,s.kind,DATE_FORMAT(s.consulted_on,'%Y-%m-%d') AS consultedOn,
+    v.source_locator AS locator
+    FROM gs_console_citation v JOIN gs_console_source s ON (s.site_id,s.slug)=(v.site_id,v.source_slug)
+    ${publicOnly?"JOIN gs_console c ON (c.site_id,c.slug)=(v.site_id,v.console_slug) AND c.state='published'":''}
+    WHERE v.site_id=? AND v.console_slug=? ORDER BY s.title,s.slug`,[siteId,id]);
+  return rows;
 }
 
 // Service-only: no route registration or runtime setting activates this module.
@@ -90,7 +119,7 @@ export function createConsoleEditorial(pool, { siteId } = {}) {
          LEFT JOIN gs_console_editorial_event e ON (e.site_id,e.console_slug,e.revision)=
          (c.site_id,c.slug,(SELECT MAX(v.revision) FROM gs_console_editorial_event v WHERE v.site_id=c.site_id AND v.console_slug=c.slug))
          WHERE c.site_id=? AND c.slug=?`,[siteId,id]);
-      return row ? adapt(row) : null;
+      return row ? {...adapt(row),citations:await consoleCitations(pool,siteId,id)} : null;
     },
     async options(token) {
       await authorize(token);
@@ -120,6 +149,23 @@ export function createConsoleEditorial(pool, { siteId } = {}) {
           [...data.map(([,v])=>v),siteId,id]);
         await record(db,id,version+1,'edited',actor.id);
         return {...before,...Object.fromEntries(data.map(([column,v])=>[Object.keys(fields).find(key=>fields[key]===column),v])),revision:version+1};
+      });
+    },
+    addCitation(token,id,version,payload) {
+      return change(token,id,version,writers,async(db,before,actor) => {
+        if (before.state!=='draft') fail('CONFLICT','Only drafts may be edited.');
+        const source=citationData(payload);
+        const existing=await consoleCitations(db,siteId,id);
+        if (existing.length>=24 || existing.some(c=>c.url===source.url && c.locator===source.locator))
+          fail('CONFLICT','Citation already linked or limit reached.');
+        const sourceId='citation-'+randomUUID();
+        await db.execute(`INSERT INTO gs_console_source
+          (site_id,slug,title,publisher,url,consulted_on,kind) VALUES (?,?,?,?,?,?,?)`,
+          [siteId,sourceId,source.title,source.publisher,source.url,source.consultedOn,source.kind]);
+        await db.execute('INSERT INTO gs_console_citation (site_id,console_slug,source_slug,source_locator) VALUES (?,?,?,?)',
+          [siteId,id,sourceId,source.locator]);
+        await record(db,id,version+1,'edited',actor.id);
+        return {...before,revision:version+1,citations:await consoleCitations(db,siteId,id)};
       });
     },
     submit(token,id,v) { return transition(token,id,v,writers,{from:['draft'],event:'submitted',next:'in_review'}); },

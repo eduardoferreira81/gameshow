@@ -60,6 +60,10 @@ export function consoleSqlDetail(row,assets,path,linked=[]){
   return {title:item.name+' · Ficha técnica e história',description:item.summary,children:[
     heading(item.name,item.summary,hub(item)),figure,
     row.history && section('console-story','História',...row.history.split('\n').filter(Boolean).map((x,i)=>h('p',{key:i},x))),
+    row.citations?.length>0 && section('console-sources','Fontes da ficha',
+      h('ul',null,row.citations.map(c=>h('li',{key:c.slug},
+        externalSource(c.url,c.title),' · '+c.publisher,c.locator && ' · '+c.locator,
+        ' · Consulta: '+c.consultedOn.split('-').reverse().join('/'))))),
     row.models.length>0 && section('console-models','Modelos e lançamentos',
       h('ul',null,row.models.map(m=>h('li',{key:m.slug},
         h('strong',null,m.name),m.model_code && ' · '+m.model_code,m.region&&' · '+m.region,

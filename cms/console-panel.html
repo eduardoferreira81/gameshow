@@ -47,6 +47,25 @@
      <button type="button" data-intent="archive" hidden>Arquivar ficha</button>
     </div>
    </form>
+   <section id="sources" aria-labelledby="sources-title" hidden>
+    <h2 id="sources-title">Fontes da ficha</h2>
+    <ul id="source-list"></ul>
+    <form id="add-source" hidden>
+     <fieldset>
+      <legend>Adicionar fonte consultada</legend>
+      <label>Título da fonte <input name="title" required maxlength="240"></label>
+      <label>Publicador da fonte <input name="publisher" required maxlength="180"></label>
+      <label>URL da fonte (HTTPS) <input name="url" type="url" required maxlength="2048"></label>
+      <label>Data da consulta <input name="consultedOn" type="date" required></label>
+      <label>Tipo de fonte <select name="kind">
+       <option value="manufacturer">Fabricante</option><option value="archive">Acervo</option>
+       <option value="specialist">Publicação especializada</option><option value="community">Comunidade</option>
+      </select></label>
+      <label>Página ou trecho <input name="locator" maxlength="180"></label>
+     </fieldset>
+     <button type="submit">Adicionar fonte</button>
+    </form>
+   </section>
    <button type="button" id="logout">Sair</button>
   </section>
   <noscript>Ative JavaScript para usar este painel de homologação.</noscript>
