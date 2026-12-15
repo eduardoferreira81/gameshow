@@ -14,7 +14,7 @@ ROWS = {x['id']: x for x in DATA}
 MEDIA_FILE = ROOT/'review-preview/media.json'
 MEDIA = json.loads(MEDIA_FILE.read_text()) if MEDIA_FILE.exists() else {}
 NAV = [('Notícias','noticias'),('Reviews','reviews'),('Análises','analises'),('Guias','guias'),
-       ('Lançamentos','lancamentos'),('Retro Lab','retro-lab'),('Hardware','hardware'),('Personagens','personagens')]
+       ('Lançamentos','lancamentos'),('Retro Lab','retro-lab'),('Hardware','hardware'),('Redação','redacao')]
 MONTHS = 'JAN FEV MAR ABR MAI JUN JUL AGO SET OUT NOV DEZ'.split()
 ICONS = {'game':'<path d="M6 7h12c2 0 3 2 4 6l1 4c0 2-2 3-4 1l-3-3H8l-3 3c-2 2-4 1-4-1l1-4c1-4 2-6 4-6Z"/><path d="M7 9v5m-2-2h4m7-1h.1m3 2h.1"/>',
          'search':'<circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/>',
@@ -26,7 +26,7 @@ ICONS = {'game':'<path d="M6 7h12c2 0 3 2 4 6l1 4c0 2-2 3-4 1l-3-3H8l-3 3c-2 2-4
 
 def e(s): return escape(str(s),quote=True)
 def icon(name): return f'<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true" class="nl-icon">{ICONS[name]}</svg>'
-def item_url(r): return '/materias/'+r['id']+'/'
+def item_url(r): return ('/redacao/' if 'profile' in r else '/materias/')+r['id']+'/'
 def section_url(path): return '/'+path+'/'
 def category_link(kind): return next((section_url(slug) for name,slug in NAV if name==kind),'/noticias/')
 def link(name,url,cls=''): return f'<a class="{cls}" href="{e(url)}">{e(name)}</a>'
@@ -52,6 +52,7 @@ def art(r, lead=False, attach_credit=False):
     hints={'hero':'summit','city':'orbit','retro':'lab','race':'orbit','battle':'summit','indie':'lab','hardware':'console'}
     src=MEDIA.get(key,{}).get('file',hints.get(key,key)+'.svg')
     width,height=MEDIA.get(key,{}).get('size',[960,540])
+    if key.startswith("avatar-"): width,height=96,96
     folder='media/' if key in MEDIA else 'art/'
     loading='fetchpriority="high" loading="eager"' if lead else 'loading="lazy"'
     mobile=MEDIA.get(key,{}).get('small')
@@ -77,14 +78,14 @@ def footer():
     return f'''<footer class="nl-footer nl-brand-zone"><div class="nl-wrap nl-footer-inner">
       {brand("footer")}
       <span>Jogos, cultura e memória dos videogames.</span>
-      <nav class="gs-footer-nav" aria-label="Links editoriais">{link("Notícias","/noticias/")}{link("Retro Lab","/retro-lab/")}{link("Créditos","/creditos/")}{link("Catálogo do DS","/design-system/")}</nav>
+      <nav class="gs-footer-nav" aria-label="Links editoriais">{link("Notícias","/noticias/")}{link("Retro Lab","/retro-lab/")}{link("Redação","/redacao/")}{link("Créditos","/creditos/")}{link("Catálogo do DS","/design-system/")}</nav>
     </div></footer>'''
 def document(title, body, extra=''):
     styles=''.join(f'<link rel="stylesheet" href="{DS}{name}.css">' for name in ('tokens','themes','components','layouts'))
     return f'''<!doctype html>
 <html lang="pt-BR" data-direction="next-level">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex, nofollow, noarchive"><meta name="gameshow-build" content="next-level-qa-v0.3">
+<meta name="robots" content="noindex, nofollow, noarchive"><meta name="gameshow-build" content="next-level-qa-v0.3-redacao">
 <title>{e(title)} | Gameshow</title><script src="{DS}theme.js"></script>{styles}{extra}
 </head><body class="gs-v2 gs-v3"><a class="skip" href="#conteudo">Pular para o conteúdo</a>{mast()}
 <main id="conteudo"><div class="gs-preview-notice"><span class="nl-wrap">Homologação · Conteúdo demonstrativo</span></div>{body}</main>{footer()}</body></html>
@@ -113,8 +114,8 @@ def dates():
         d=date.fromisoformat(r['date']); const=MONTHS[d.month-1]
         rows.append(f'<li><time datetime="{e(r["date"])}"><b>{d.day:02d}</b><small>{const}</small></time>{tile(r)}<div>{link(r["title"],item_url(r))}{tags(r)}</div></li>')
     return '<ol class="gs-releases">'+''.join(rows)+'</ol>'
-def persona_card(r):
-    return f'<article class="gs-persona">{art(r)}<div><h3>{editorial_link(r)}</h3><p>{e(r["summary"])}</p><small>Persona editorial fictícia</small></div></article>'
+def editorial_profile_card(r):
+    return f'<article class="gs-persona">{art(r)}<div><h3>{editorial_link(r)}</h3><p>{e(r["summary"])}</p><small>Identidade provisória · demonstração</small></div></article>'
 def retro():
     links=[('ROM Hacks','rom-hacks'),('Homebrews','homebrews'),('Traduções','traducoes'),('Projetos em andamento','em-andamento')]
     return f'''<section class="nl-retro gs-retro" aria-labelledby="retro-titulo">{tile(ROWS["arquivo-pixel"])}
@@ -160,7 +161,7 @@ def home():
         {newsletter()}
       </div>
       <div class="gs-extra-hub">
-      <section class="gs-people">{section_header("Nossos personagens","/personagens/")}<div class="gs-persona-grid">{''.join(persona_card(r) for r in DATA if r["kind"]=="Personagens")}</div></section>
+      <section class="gs-people">{section_header("Nossa redação","/redacao/")}<div class="gs-persona-grid">{''.join(editorial_profile_card(r) for r in DATA if "profile" in r)}</div></section>
       <section class="gs-guide">{section_header("Retrogaming e guias","/guias/")}{news_card(ROWS["guias-da-comunidade"])}</section>
       </div>
     </div>'''
@@ -171,7 +172,9 @@ def listing(name):
         return body+news_card(ROWS['arquivo-pixel'])
     if name=="Lançamentos": return dates()
     rs=[r for r in DATA if r['kind']==name]
-    markup=review_card if name=='Reviews' else persona_card if name=='Personagens' else news_card
+    if name=="Redação":
+        return '<p>Conheça as perspectivas editoriais que orientam esta prévia. Os perfis são fictícios e provisórios; não representam biografias ou credenciais reais.</p><div class="gs-persona-grid">'+''.join(editorial_profile_card(r) for r in rs)+'</div>'
+    markup=review_card if name=='Reviews' else news_card
     return '<div class="gs-listing">'+''.join(markup(r) for r in rs)+'</div>'
 def intro(title):
     return f'<div class="gs-page-intro"><p class="gs-demo-label">Homologação · Conteúdo demonstrativo</p><h1 class="nl-heading">{e(title)}</h1></div>'
@@ -179,17 +182,39 @@ def article(r):
     src=f'<p>Conheça a fonte: {link("site oficial do projeto",r["source"])}</p>' if r.get('source') else ''
     visuals=review_score(r) if 'score' in r else ''
     kind=r['kind']
+    author=ROWS.get(r.get('byline_id'))
+    signature=f'<p class="gs-byline">Assinatura demonstrativa: {link(author["title"],item_url(author))}</p>' if author else ''
     specifics = '<div class="gs-panel"><h2>Veredito demonstrativo</h2><p>Exemplo de estrutura editorial. Os critérios e o ambiente da avaliação são obrigatórios para atribuir uma nota real.</p><h3>Metodologia</h3><p>Nenhum teste prático nesta homologação.</p></div>' if 'score' in r else ''
     legal=link("Créditos das imagens","/creditos/")
     return f'''<div class="nl-wrap gs-internal"><article class="entry gs-article">
       <nav aria-label="Caminho">{link("Início","/")} / {link(kind,category_link(kind))}</nav>
-      {intro(r["title"])}<p class="gs-lede">{e(r["summary"])}</p>{tags(r)}{visuals}
+      {intro(r["title"])}<p class="gs-lede">{e(r["summary"])}</p>{signature}{tags(r)}{visuals}
       <figure class="gs-figure">{art(r,True)}<figcaption>{legal}</figcaption></figure>
       <div class="entry-content"><p>{e(r["body"])}</p>{src}</div>{specifics}
       <aside class="gs-panel"><h2>Veja também</h2>{link(kind,category_link(kind))}</aside></article></div>'''
+def profile(r):
+    details=r['profile']
+    def group(label,values):
+        return f'<div><dt>{e(label)}</dt><dd>{e(" · ".join(values))}</dd></div>'
+    history=[a for a in DATA if a.get('byline_id')==r['id']]
+    criteria=''.join(f'<li>{e(c)}</li>' for c in details['criteria'])
+    stories=''.join(f'<li>{editorial_link(a)} <small>{e(a["kind"])}</small></li>' for a in history)
+    return f'<div class="nl-wrap gs-internal"><article class="entry gs-editor-profile">' \
+        f'<nav aria-label="Caminho">{link("Início","/")} / {link("Redação","/redacao/")}</nav>' \
+        f'<div class="gs-profile-head">{art(r,True)}<div><p class="gs-demo-label">{e(details["label"])}</p><h1 class="nl-heading">{e(r["title"])}</h1><p>{e(r["summary"])}</p></div></div>' \
+        f'<p>{e(r["body"])}</p><section class="gs-panel"><h2>Perspectiva editorial</h2><p>{e(details["voice"])}</p><dl>{group("Especialidades",details["specialties"])}{group("Gêneros de interesse",details["genres"])}{group("Plataformas de interesse",details["platforms"])}</dl></section>' \
+        f'<section class="gs-panel"><h2>Critérios de avaliação</h2><ul>{criteria}</ul></section>' \
+        f'<section class="gs-panel"><h2>Pautas de demonstração</h2><ul class="gs-editor-stories">{stories}</ul></section></article></div>'
+
+def redirect(path,target):
+    # Static fallback for links already shared; no host rewrites or indexing change.
+    assert target.startswith('/redacao/') and not target.startswith('//')
+    markup=f'<div class="nl-wrap gs-internal">{intro("O endereço mudou")}<p>{link("Ir para a Redação",target)}</p></div>'
+    write(path,document("O endereço mudou",markup,f'<meta http-equiv="refresh" content="0;url={e(target)}">'))
+
 def credits():
     entries=''.join(f'<li><b>{e(m["title"])}</b> — {e(m["author"])}. {link("Fonte",m["source"])} · {link(m["license"],m["license_url"])}. {e(m.get("changes",""))}</li>' for m in MEDIA.values())
-    return f'<div class="nl-wrap gs-internal">{intro("Créditos")}<ul>{entries}</ul><p>Avatares, ícones e vetores sem crédito de terceiros são originais do projeto. Inter e Barlow Condensed: SIL Open Font License 1.1.</p></div>'
+    return f'<div class="nl-wrap gs-internal">{intro("Créditos")}<ul>{entries}</ul><p>Avatares, ícones e vetores sem crédito de terceiros são originais do projeto. Inter e Barlow: SIL Open Font License 1.1.</p></div>'
 def catalog():
     return f'''<div class="nl-wrap gs-internal">{intro("Catálogo do Design System")}
       {section_header("Marca e botões")}{brand("compact")}<div class="gs-actions">{button("Ação primária","/")}{button("Ação secundária","/busca/",True)}</div>
@@ -206,8 +231,14 @@ def write(path,text):
 write(Path('index.html'),document("Prévia editorial Next Level",home()))
 for name,slug in NAV:
     write(Path(slug)/'index.html',document(name,f'<div class="nl-wrap gs-internal">{intro(name)}{listing(name)}</div>'))
+redirect(Path('personagens/index.html'),'/redacao/')
 for r in DATA:
-    write(Path('materias')/r['id']/'index.html',document(r['title']+' · demonstração',article(r)))
+    page=Path('materias')/r['id']/'index.html'
+    if 'profile' in r:
+        write(Path('redacao')/r['id']/'index.html',document(r['title']+' · identidade editorial',profile(r)))
+        redirect(page,item_url(r))
+    else:
+        write(page,document(r['title']+' · demonstração',article(r)))
 payload=[{'title':r['title'],'kind':r['kind'],'href':item_url(r)} for r in DATA]
 search=f'''<div class="nl-wrap gs-internal">{intro("Busca")}<form class="searchbox" role="search" action="/busca/" method="get">
 <label for="q">Buscar no catálogo demonstrativo</label><input type="search" id="q" name="q"><button type="submit">Buscar</button>

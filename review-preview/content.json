@@ -1,19 +1,224 @@
 {
   "items": [
-    {"id":"caminhos-da-antiguidade","kind":"Análises","title":"0 A.D.: os caminhos da Antiguidade","summary":"Estratégia histórica em um jogo aberto, criado pela comunidade.","image":"hero","tags":["PC","Código aberto"],"body":"0 A.D. é um projeto de estratégia histórica desenvolvido pela Wildfire Games. Esta matéria-modelo apresenta uma pauta possível, sem atestar desempenho, versão atual ou avaliação prática.","source":"https://play0ad.com/"},
-    {"id":"fortalezas-e-cidades","kind":"Notícias","title":"As fortalezas que mudam uma partida","summary":"Uma pauta de demonstração sobre cidades e rotas.", "image":"city","tags":["PC"],"body":"Exemplo de notícia para validar legibilidade, imagens e navegação. Não corresponde a um anúncio."},
-    {"id":"novas-rotas","kind":"Lançamentos","title":"Rotas do Horizonte","summary":"Exemplo fictício de lançamento para o calendário.","image":"race","tags":["PC"],"date":"2027-03-28","body":"O título e a data são fictícios. Servem para homologar o calendário."},
-    {"id":"arquivo-pixel","kind":"Retro Lab","title":"Arquivo Pixel: preservando o jogo de plataforma","summary":"Uma ficha demonstrativa de projeto comunitário.", "image":"retro","tags":["Homebrew"],"body":"A ficha de exemplo não distribui ROMs nem arquivos de terceiros. A produção precisa registrar fonte primária, versão, licença e estado da verificação."},
-    {"id":"comunidade-joga","kind":"Notícias","title":"Como a comunidade mantém os clássicos jogáveis","summary":"Preservação e trabalho coletivo.", "image":"retro","tags":["Comunidade"],"body":"Pauta de demonstração. Uma matéria publicada exigirá fontes e revisão."},
-    {"id":"olhar-estrategico","kind":"Notícias","title":"Do mapa ao campo: o que observar em um jogo de estratégia","summary":"Uma pauta sobre composição e mecânicas.", "image":"battle","tags":["Estratégia"],"body":"Pauta de demonstração. Esta página não afirma teste ou versão específica."},
-    {"id":"novas-equipes","kind":"Notícias","title":"O caminho de um jogo independente até a estreia","summary":"Um exemplo de como o portal vai organizar pautas independentes.", "image":"indie","tags":["Indie"],"body":"Pauta fictícia sem anúncio, entrevista ou data confirmada."},
-    {"id":"limiar-celeste","kind":"Reviews","title":"Limiar Celeste","summary":"Ficha demonstrativa, sem avaliação prática.", "image":"hero","tags":["PC","Console"],"score":95,"body":"Jogo e nota fictícios; a imagem pertence a outro jogo. O círculo demonstra como o Gameshow distingue valor, classificação e metodologia; não houve gameplay. Em uma análise publicada, os critérios e o ambiente de teste serão informados."},
-    {"id":"vertice-nove","kind":"Reviews","title":"Vértice Nove","summary":"Ficha demonstrativa, sem avaliação prática.", "image":"city","tags":["PC"],"score":90,"body":"Jogo, nota e pauta fictícios para demonstrar o layout; a imagem pertence a outro jogo. Não houve gameplay nem teste de desempenho."},
-    {"id":"janela-lunar","kind":"Lançamentos","title":"Janela Lunar","summary":"Lançamento fictício.", "image":"indie","tags":["PC"],"date":"2027-04-04","body":"Jogo e data fictícios, sem anúncio real."},
-    {"id":"vale-de-vidro","kind":"Lançamentos","title":"Vale de Vidro","summary":"Lançamento fictício.", "image":"battle","tags":["PC","Console"],"date":"2027-04-11","body":"Jogo e data fictícios, sem anúncio real."},
-    {"id":"o-que-observar-num-controle","kind":"Hardware","title":"Controles: o que observar antes de comparar","summary":"Conforto, latência e compatibilidade, sem teste simulado.", "image":"hardware","tags":["Acessórios"],"body":"Ficha de pauta. Para um comparativo real, documentar plataforma, tipo de conexão, metodologia e possíveis limitações."},
-    {"id":"lia-vetor","kind":"Personagens","title":"Lia Vetor","summary":"Preservação e retrogaming", "image":"avatar-lia","tags":["Persona fictícia"],"body":"Lia é uma personagem editorial fictícia que organiza pautas sobre retrogaming e preservação. Não é uma autora humana nem uma fonte."},
-    {"id":"caio-bit","kind":"Personagens","title":"Caio Bit","summary":"Hardware e jogos independentes", "image":"avatar-caio","tags":["Persona fictícia"],"body":"Caio é uma personagem editorial fictícia. Sua especialidade ajuda a agrupar pautas, não representa testes ou entrevistas."},
-    {"id":"guias-da-comunidade","kind":"Guias","title":"Como ler a ficha de um projeto da comunidade","summary":"Fonte, licença, jogo-base e compatibilidade são campos distintos.","image":"retro","tags":["Guia"],"body":"A licença de um patch não autoriza distribuir o jogo-base. Confira a fonte oficial, a versão e o que os responsáveis declaram sobre compatibilidade."}
+    {
+      "id": "caminhos-da-antiguidade",
+      "kind": "Análises",
+      "title": "0 A.D.: os caminhos da Antiguidade",
+      "summary": "Estratégia histórica em um jogo aberto, criado pela comunidade.",
+      "image": "hero",
+      "tags": [
+        "PC",
+        "Código aberto"
+      ],
+      "body": "0 A.D. é um projeto de estratégia histórica desenvolvido pela Wildfire Games. Esta matéria-modelo apresenta uma pauta possível, sem atestar desempenho, versão atual ou avaliação prática.",
+      "source": "https://play0ad.com/"
+    },
+    {
+      "id": "fortalezas-e-cidades",
+      "kind": "Notícias",
+      "title": "As fortalezas que mudam uma partida",
+      "summary": "Uma pauta de demonstração sobre cidades e rotas.",
+      "image": "city",
+      "tags": [
+        "PC"
+      ],
+      "body": "Exemplo de notícia para validar legibilidade, imagens e navegação. Não corresponde a um anúncio."
+    },
+    {
+      "id": "novas-rotas",
+      "kind": "Lançamentos",
+      "title": "Rotas do Horizonte",
+      "summary": "Exemplo fictício de lançamento para o calendário.",
+      "image": "race",
+      "tags": [
+        "PC"
+      ],
+      "date": "2027-03-28",
+      "body": "O título e a data são fictícios. Servem para homologar o calendário."
+    },
+    {
+      "id": "arquivo-pixel",
+      "kind": "Retro Lab",
+      "title": "Arquivo Pixel: preservando o jogo de plataforma",
+      "summary": "Uma ficha demonstrativa de projeto comunitário.",
+      "image": "retro",
+      "tags": [
+        "Homebrew"
+      ],
+      "body": "A ficha de exemplo não distribui ROMs nem arquivos de terceiros. A produção precisa registrar fonte primária, versão, licença e estado da verificação."
+    },
+    {
+      "id": "comunidade-joga",
+      "kind": "Notícias",
+      "title": "Como a comunidade mantém os clássicos jogáveis",
+      "summary": "Preservação e trabalho coletivo.",
+      "image": "retro",
+      "tags": [
+        "Comunidade"
+      ],
+      "body": "Pauta de demonstração. Uma matéria publicada exigirá fontes e revisão.",
+      "byline_id": "lia-vetor"
+    },
+    {
+      "id": "olhar-estrategico",
+      "kind": "Notícias",
+      "title": "Do mapa ao campo: o que observar em um jogo de estratégia",
+      "summary": "Uma pauta sobre composição e mecânicas.",
+      "image": "battle",
+      "tags": [
+        "Estratégia"
+      ],
+      "body": "Pauta de demonstração. Esta página não afirma teste ou versão específica."
+    },
+    {
+      "id": "novas-equipes",
+      "kind": "Notícias",
+      "title": "O caminho de um jogo independente até a estreia",
+      "summary": "Um exemplo de como o portal vai organizar pautas independentes.",
+      "image": "indie",
+      "tags": [
+        "Indie"
+      ],
+      "body": "Pauta fictícia sem anúncio, entrevista ou data confirmada.",
+      "byline_id": "caio-bit"
+    },
+    {
+      "id": "limiar-celeste",
+      "kind": "Reviews",
+      "title": "Limiar Celeste",
+      "summary": "Ficha demonstrativa, sem avaliação prática.",
+      "image": "hero",
+      "tags": [
+        "PC",
+        "Console"
+      ],
+      "score": 95,
+      "body": "Jogo e nota fictícios; a imagem pertence a outro jogo. O círculo demonstra como o Gameshow distingue valor, classificação e metodologia; não houve gameplay. Em uma análise publicada, os critérios e o ambiente de teste serão informados."
+    },
+    {
+      "id": "vertice-nove",
+      "kind": "Reviews",
+      "title": "Vértice Nove",
+      "summary": "Ficha demonstrativa, sem avaliação prática.",
+      "image": "city",
+      "tags": [
+        "PC"
+      ],
+      "score": 90,
+      "body": "Jogo, nota e pauta fictícios para demonstrar o layout; a imagem pertence a outro jogo. Não houve gameplay nem teste de desempenho."
+    },
+    {
+      "id": "janela-lunar",
+      "kind": "Lançamentos",
+      "title": "Janela Lunar",
+      "summary": "Lançamento fictício.",
+      "image": "indie",
+      "tags": [
+        "PC"
+      ],
+      "date": "2027-04-04",
+      "body": "Jogo e data fictícios, sem anúncio real."
+    },
+    {
+      "id": "vale-de-vidro",
+      "kind": "Lançamentos",
+      "title": "Vale de Vidro",
+      "summary": "Lançamento fictício.",
+      "image": "battle",
+      "tags": [
+        "PC",
+        "Console"
+      ],
+      "date": "2027-04-11",
+      "body": "Jogo e data fictícios, sem anúncio real."
+    },
+    {
+      "id": "o-que-observar-num-controle",
+      "kind": "Hardware",
+      "title": "Controles: o que observar antes de comparar",
+      "summary": "Conforto, latência e compatibilidade, sem teste simulado.",
+      "image": "hardware",
+      "tags": [
+        "Acessórios"
+      ],
+      "body": "Ficha de pauta. Para um comparativo real, documentar plataforma, tipo de conexão, metodologia e possíveis limitações.",
+      "byline_id": "caio-bit"
+    },
+    {
+      "id": "lia-vetor",
+      "kind": "Redação",
+      "title": "Lia Vetor",
+      "summary": "Preservação e retrogaming",
+      "image": "avatar-lia",
+      "tags": [
+        "Identidade provisória"
+      ],
+      "body": "Identidade editorial fictícia em homologação. Não representa uma pessoa real nem atribui experiências, formação ou vínculos profissionais.",
+      "profile": {
+        "label": "Identidade editorial provisória",
+        "specialties": [
+          "Retrogaming",
+          "Preservação"
+        ],
+        "genres": [
+          "Plataforma",
+          "Aventura"
+        ],
+        "platforms": [
+          "Sega Saturn",
+          "Nintendo 64"
+        ],
+        "voice": "Faz perguntas sobre o que sobrevive de um jogo: quais versões existem, o que mudou e como a comunidade registra essas diferenças.",
+        "criteria": [
+          "Contextualizar a edição e a plataforma",
+          "Separar evidência primária de relato da comunidade",
+          "Nunca inferir compatibilidade sem documentação ou teste"
+        ]
+      }
+    },
+    {
+      "id": "caio-bit",
+      "kind": "Redação",
+      "title": "Caio Bit",
+      "summary": "Hardware e jogos independentes",
+      "image": "avatar-caio",
+      "tags": [
+        "Identidade provisória"
+      ],
+      "body": "Identidade editorial fictícia em homologação. Não representa uma pessoa real nem atribui experiências, formação ou vínculos profissionais.",
+      "profile": {
+        "label": "Identidade editorial provisória",
+        "specialties": [
+          "Hardware",
+          "Jogos independentes"
+        ],
+        "genres": [
+          "Corrida",
+          "Estratégia"
+        ],
+        "platforms": [
+          "PC",
+          "Consoles"
+        ],
+        "voice": "Começa pelo que o leitor consegue comparar. Especifica condições, destaca ajustes de uso e diferencia impressão de medição.",
+        "criteria": [
+          "Descrever o ambiente antes de apresentar resultados",
+          "Explicitar o custo ou a complexidade de uma alternativa",
+          "Não extrapolar resultados de uma única plataforma"
+        ]
+      }
+    },
+    {
+      "id": "guias-da-comunidade",
+      "kind": "Guias",
+      "title": "Como ler a ficha de um projeto da comunidade",
+      "summary": "Fonte, licença, jogo-base e compatibilidade são campos distintos.",
+      "image": "retro",
+      "tags": [
+        "Guia"
+      ],
+      "body": "A licença de um patch não autoriza distribuir o jogo-base. Confira a fonte oficial, a versão e o que os responsáveis declaram sobre compatibilidade.",
+      "byline_id": "lia-vetor"
+    }
   ]
 }

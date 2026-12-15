@@ -8,7 +8,7 @@ const widths=[360,390,768,1024,1440,1920];
 const files=process.env.GS_CAPTURES||'/tmp/gs-v02-captures';
 const other={
   noticia:'/materias/fortalezas-e-cidades/',review:'/materias/limiar-celeste/',
-  retro:'/retro-lab/',personagem:'/materias/lia-vetor/',categoria:'/noticias/',
+  retro:'/retro-lab/',perfil:'/redacao/lia-vetor/',redacao:'/redacao/',categoria:'/noticias/',
   busca:'/busca/?q=fortalezas',catalogo:'/design-system/',
 };
 (async()=>{
@@ -40,7 +40,7 @@ const other={
     const res=await page.goto(new URL(route,url).href,{waitUntil:'load',timeout:45000});
     assert.equal(res.status(),200,route);
     assert.match(await page.locator('meta[name=robots]').getAttribute('content'),/noindex/);
-    assert.equal(await page.locator('meta[name=gameshow-build]').getAttribute('content'),'next-level-qa-v0.3');
+    assert.equal(await page.locator('meta[name=gameshow-build]').getAttribute('content'),'next-level-qa-v0.3-redacao');
     assert.equal(await page.locator('main h1').count(),1);
     await page.evaluate(()=>document.fonts.ready);
     if(label==='busca')await page.getByRole('status').filter({hasText:'1 resultado(s)'}).waitFor();
@@ -122,6 +122,23 @@ const other={
     assert.deepEqual(failures,[],JSON.stringify({label,width,theme,failures}));
     await page.screenshot({path:`${files}/${label}-${width}-${theme}.png`,fullPage:true,animations:'disabled'});
     evidence.push({label,width,theme,...check,axe:failures});
+   }
+   if(width===390||width===1440){
+    const profile=new URL('/redacao/lia-vetor/',url).href;
+    await page.goto(new URL('/personagens/',url).href);
+    await page.waitForURL(u=>u.pathname==='/redacao/');
+    await page.getByRole('link',{name:'Lia Vetor'}).click();
+    await page.getByRole('heading',{name:'Perspectiva editorial'}).waitFor();
+    assert.equal(page.url(),profile);
+    await page.getByRole('link',{name:'Como ler a ficha de um projeto da comunidade'}).click();
+    await page.locator('.gs-byline').getByRole('link',{name:'Lia Vetor'}).click();
+    await page.waitForURL(profile);
+    await page.goto(new URL('/materias/caio-bit/',url).href);
+    await page.waitForURL(u=>u.pathname==='/redacao/caio-bit/');
+    await page.getByRole('heading',{name:'Caio Bit',exact:true}).waitFor();
+    await page.goto(new URL('/busca/?q=redacao',url).href);
+    await page.getByRole('link',{name:'Lia Vetor · Redação'}).waitFor();
+    assert.equal(await page.getByRole('link',{name:'Caio Bit · Redação'}).getAttribute('href'),'/redacao/caio-bit/');
    }
    await page.goto(url.href);
    await page.keyboard.press('Tab');assert.equal(await page.evaluate(()=>document.activeElement.className),'skip');
