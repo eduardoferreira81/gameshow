@@ -19,3 +19,10 @@ A aprovação em um cenário não implica conclusão de toda a etapa. Atualizar 
 
 ### Retomada do Retro Lab
 Vínculo matéria ↔ ficha publicado somente no ramo de desenvolvimento, com verificação local de permissões, privacidade e navegação nos dois sentidos. Próximo ciclo: histórico de versões e fontes (sem esperar decisão visual), depois SEO de matéria e catálogo quando a integração de banco e cache estiver autorizada.
+
+### Next Level: sequência de homologação
+1. Capa, leitura, listagens, busca, Retro Lab e perfis: homologação local com dados fictícios nas seis larguras em ambos os temas. Catálogo permanece ferramenta interna.
+2. Consolidar componentes de avaliação e cadastro de notas reais no CMS com validação de faixa e direito de publicação; integrar guia, calendário, hardware, publicidade e newsletter somente com conteúdo e consentimento apropriados.
+3. Completar inventário dos primitivos e componentes restantes; harmonizar páginas secundárias e camada administrativa; testes por teclado, leitor de tela, viewport e navegador real. Sem prometer conformidade WCAG por automação isolada.
+4. Validar WordPress com MySQL da Hostinger, arquitetura de uploads, cache, cron, backup e rollback. Manter versão estática até o ambiente passar no teste. Só publicar conteúdo editorial verificado; não importar fixtures.
+5. Fazer orçamento de mídia e testes em rede móvel. Acompanhar LCP/INP/CLS em produção quando houver amostra, sem confundir com resultado laboratorial.

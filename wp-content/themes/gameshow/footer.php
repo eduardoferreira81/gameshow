@@ -1,6 +1,7 @@
-<footer class="site-footer"><div class="wrap">
-    <strong><?php bloginfo('name'); ?></strong> · Informação, crítica e memória dos videogames.
-    <?php if (gs_theme_private_preview()) : ?><p>Prévia privada de trabalho. Não é uma publicação comercial.</p><?php endif; ?>
+<footer class="nl-footer nl-brand-zone"><div class="nl-wrap nl-footer-inner">
+    <a class="nl-wordmark" href="<?php echo esc_url(home_url('/')); ?>">GAME<em>SHOW</em></a>
+    <span>Jogos, cultura e memória dos videogames.</span>
+    <?php if (gs_theme_private_preview()) : ?><small>Prévia de desenvolvimento · conteúdo de demonstração</small><?php endif; ?>
 </div></footer>
 <?php wp_footer(); ?>
 </body>
