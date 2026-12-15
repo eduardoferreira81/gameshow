@@ -42,3 +42,19 @@ Fontes oficiais: [deploy Node.js](https://www.hostinger.com/support/how-to-deplo
 [variáveis de ambiente](https://www.hostinger.com/support/how-to-edit-or-add-environment-variables-after-deployment/),
 [cron](https://www.hostinger.com/support/how-to-run-cron-jobs-for-node-js-websites-at-hostinger/) e
 [rollback](https://www.hostinger.com/support/how-to-redeploy-a-node-js-application/).
+
+## Homologação isolada autorizada em 15/12/2026
+
+O proprietário confirmou cinco vagas livres de Node.js Web App no plano. Isto não equivale a uma reserva nem a um deploy confirmado. O site atual segue como ponto de recuperação; não modificar o WordPress, o document root, o DNS, nem o auto-deploy de main.
+
+1. Em uma nova vaga, crie uma Web App Node.js 24 com subdomínio gratuito distinto. Importe a revisão aprovada do PR #12 (não a main estática), raiz do projeto como diretório de trabalho, `npm ci`, `npm run build`, entrada `server/index.mjs` ou `npm start`, conforme os controles efetivamente oferecidos pelo hPanel. Registre o ID do build, a revisão que a plataforma clonou e o URL.
+2. Inicie com `NODE_ENV=production`, `GAMESHOW_MODE=preview`, `GAMESHOW_REVISION=<SHA integral que o build clonou>`. Use a porta injetada pelo serviço. Não copie variáveis da instalação WordPress. `/healthz` é liveness; o SHA configurado é etiqueta, não evidência independente do commit. Compare com o ID e a revisão do build no hPanel. Execute `node scripts/smoke-hostinger.mjs <URL https> <SHA integral> preview`.
+3. Inspecione o banco previamente criado sem imprimir credenciais. Para homologação com escrita futura só use dados fictícios em banco/schema isolado. Antes de aplicar a migração editorial aditiva, capture backup e confira tabelas/escopo do usuário MySQL. A migração de autenticação é testada separadamente; não habilita rotas. Insira as chaves `GAMESHOW_DB_HOST`, `GAMESHOW_DB_PORT`, `GAMESHOW_DB_NAME`, `GAMESHOW_DB_USER` e `GAMESHOW_DB_PASSWORD` na aplicação Node, nunca no Git. Use a porta/host da instalação; não habilite acesso remoto nem relaxe verificação TLS para contornar falhas.
+4. Só inicie `GAMESHOW_MODE=editorial` depois de validar conexão, escopo e esquema. O servidor para sem esquema/banco, sem fallback volátil. Após reinício, repita o smoke em modo `editorial` e confira a API e a renderização de uma matéria fictícia preparada no banco isolado. Cache atual deliberadamente `no-store`; SEO permanece fechado, com `noindex`. Registre logs sanitizados de build/startup, resultado e instante do reinício. Teste rollback do aplicativo nessa mesma vaga, com configuração e esquema compatíveis, e repita o smoke. Não confunda rollback de código com restauração de banco.
+5. Uploads seguem desativados. Antes da ativação, confirme diretório privado gravável fora de `public_html` e `hbuilds`; com arquivo de teste verifique persistência após reinício, redeploy e rollback, cotas, backup e restauração. Não validar enviando arquivo para o site antigo.
+
+### Transição de domínio (preparação, não execução)
+
+- Inventarie URLs públicas e seus status atuais. Preserve rotas canônicas, ativos e 301 existentes. Mapeie cada rota alterada e teste status, destino final, metadados, mobile e ambos os temas. Não redirecione tudo para a home.
+- Preserve snapshot da publicação antiga, regras de redirect e metadados. Verifique o caminho de domínio que a Hostinger efetivamente suporta antes de anunciar que o subdomínio atual é transferível. Em domínio próprio, preserve registros de correio e verificação. Não substitua a aplicação antiga para simular validação.
+- Só prepare a janela de corte após a garantia de volta, passagem do checklist e autorização aplicável ao mecanismo escolhido. Valide HTTPS, rotas e versão em ambos os destinos. Em regressão, retorne à versão/site anteriores, mantendo o banco antigo intacto. O lançamento editorial e a indexação não fazem parte dessa transição técnica.

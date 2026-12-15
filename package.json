@@ -8,7 +8,8 @@
   "scripts": {
     "test:preview": "node scripts/test-next-level.cjs",
     "start": "node server/index.mjs",
-    "test": "node --test server/*.test.mjs"
+    "test": "node --test server/*.test.mjs",
+    "build": "node scripts/check-node-build.mjs"
   },
   "dependencies": {
     "html-react-parser": "6.1.12",

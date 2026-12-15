@@ -27,7 +27,8 @@ const headers = {'X-Robots-Tag':'noindex, nofollow, noarchive',
   'X-Gameshow-Renderer':'react-ssr',
   'Content-Security-Policy':"default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'"};
 
-export function createGameshow({editorial=null,qaWrites=false}={}) {
+export function createGameshow({editorial=null,qaWrites=false,revision=null,admin=null}={}) {
+  if (revision !== null && !/^[a-f0-9]{40}$/.test(revision)) throw Error('Revisão inválida');
   return createServer(async (req,res)=>{
     const send = (status,type,body,more={}) => {
       res.writeHead(status,{...headers,'Content-Type':type,'Cache-Control':'no-store',...more});
@@ -35,10 +36,11 @@ export function createGameshow({editorial=null,qaWrites=false}={}) {
     };
     try {
       const path = new URL(req.url,'http://gameshow.invalid').pathname;
+      if (admin && await admin(req,res,path)) return;
       if (await handleEditorialRequest(req,res,{pathname:path,editorial,enabled:qaWrites})) return;
       if (req.method!=='GET' && req.method!=='HEAD')
         return send(405,'text/plain; charset=utf-8','Método não permitido.',{Allow:'GET, HEAD'});
-      if (path==='/healthz') return send(200,'application/json','{"status":"ok","renderer":"react-ssr"}');
+      if (path==='/healthz') return send(200,'application/json',JSON.stringify({status:'ok',renderer:'react-ssr',...(revision ? {revision} : {})}));
       if (path==='/api/public/articles' && editorial) {
         const articles = await editorial.listPublished();
         return send(200,'application/json; charset=utf-8',JSON.stringify(articles));
@@ -91,7 +93,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url)===process.argv[1]) {
   }
   // Admin is disabled in the deployed entry point. qaWrites is for local
   // integration tests, not a public environment-variable toggle.
-  const server = createGameshow({editorial});
+  const server = createGameshow({editorial,revision:process.env.GAMESHOW_REVISION ?? null});
   server.listen(port,process.env.HOST ?? (process.env.NODE_ENV==='production'?'0.0.0.0':'127.0.0.1'),
     ()=>console.log('Gameshow SSR ready'));
   for (const signal of ['SIGTERM','SIGINT']) process.once(signal,()=>server.close(()=>pool?.end()));

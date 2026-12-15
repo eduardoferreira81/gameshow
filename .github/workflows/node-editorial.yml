@@ -29,6 +29,7 @@ jobs:
           node-version: 24
       - run: npm ci --ignore-scripts
       - run: npm audit --omit=dev
+      - run: npm run build
       - run: npm test
       - name: Test isolated MySQL 8.4 and publish without deploy
         run: |

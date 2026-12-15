@@ -20,3 +20,12 @@ estática Next Level publicada continua como reversão. **Publicado** não impli
 
 Próximo incremento: sessões e papéis persistentes, log de auditoria e destaques
 dinâmicos de homepage, em paralelo com a validação da configuração Hostinger.
+
+### Ciclo operacional: acesso e homologação Node (15/12/2026)
+
+| ID | Estado | Entrega e evidência de aceitação | Pendente |
+|---|---|---|---|
+| CMS-AUTH-01 | Em validação | Núcleo de login e sessões SQL, auditoria e revogação no logout e na recuperação; testes de SQL isolado e de contrato HTTP | Habilitação de ambiente autenticado, provisionamento de contas, GUI, papéis aplicados ao painel e auditoria operacional |
+| CMS-OPS-01 | Em validação | Build verificável, identidade de revisão, smoke HTTPS e procedimento de migração/rollback no PR #12 | Reserva autenticada, conexão MySQL real, restart, logs e rollback na hospedagem; não publicado |
+| CMS-OPS-02 | Planejado | Teste de upload com arquivo fictício, reinício/redeploy/rollback e restauração | Diretório privado e esquema de mídia verificados; uploads desativados |
+| CMS-OPS-03 | Bloqueado | Corte de domínio com inventário e rollback comprovados | Homologação anterior e consulta ao mecanismo do hPanel; site atual preservado |
