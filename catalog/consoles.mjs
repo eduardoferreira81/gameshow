@@ -8,7 +8,7 @@ const data = [
   ['super-nintendo','Super Nintendo','Nintendo','super-nintendo.webp','SNES-Mod1-Console-Set.png','CC BY-SA 3.0'],
   ['playstation','PlayStation','Sony','playstation.webp','PSX-Console-wController.png'],
   ['nes','NES','Nintendo','nes.webp','NES-Console-Set.png'],
-  ['dreamcast','Dreamcast','Sega','dreamcast.webp','Dreamcast-Console-Set.jpg','CC BY-SA 3.0'],
+  ['dreamcast','Dreamcast','Sega','dreamcast.webp','Dreamcast-Console-Set.png','CC BY-SA 3.0'],
 ];
 const salesNintendo='https://www.nintendo.co.jp/ir/en/sale/hard_soft/index.html';
 const historiesNintendo='https://press.nintendo.com/CompanyHistory';
@@ -98,6 +98,9 @@ const profiles = {
     history:[
       'A Sega lançou o Saturn no Japão em 22 de novembro de 1994. Era seu sexto console doméstico de televisão, origem do nome: Saturno é o sexto planeta do Sistema Solar.',
       'O aparelho ampliou as possibilidades de jogos 2D e introduziu produções com polígonos em 3D. A placa de arcade ST-V, aparentada com o Saturn, ajudou a encurtar o caminho de alguns títulos dos fliperamas para casa. No Japão, JVC e Hitachi também lançaram versões próprias do aparelho.',
+      'O Saturn entrou na disputa da transição de 16 para 32 bits. No Japão, o PlayStation chegou na mesma temporada de 1994; a Sega usou sua experiência nos arcades para diferenciar o novo console. Virtua Fighter, que acompanhou a estreia japonesa, dá uma ideia dessa estratégia.',
+      'O catálogo mostra duas vocações lado a lado: ports de arcade como Sega Rally Championship e jogos feitos em torno da identidade do aparelho, como NiGHTS. A chegada do Dreamcast em novembro de 1998 marcou a troca de geração no Japão, sem que isso significasse o fim imediato de todos os lançamentos do Saturn.',
+
     ],
     specs:[
       ['Modelo de referência','Sega HST-3210 (Japão)'],['CPU','Dois Hitachi SH-2 de 32 bits, a 28,6 MHz cada'],
@@ -106,10 +109,28 @@ const profiles = {
       ['Dimensões','260 × 230 × 83 mm (largura × profundidade × altura)'],
     ],
     games:['Virtua Fighter','NiGHTS into Dreams…','Panzer Dragoon','Sega Rally Championship'],
+    gameEntries:[
+      {name:'Virtua Fighter',year:1994,genre:'Luta',publisher:'Sega',region:'Japão',reason:'Conversão de arcade lançada no mesmo dia que o console no Japão.'},
+      {name:'Panzer Dragoon',year:1995,genre:'Tiro sobre trilhos',publisher:'Sega',region:'Japão',reason:'Usa o percurso dirigido e cenários poligonais para explorar a apresentação 3D.'},
+      {name:'Sega Rally Championship',year:1995,genre:'Corrida',publisher:'Sega',region:'Japão',reason:'Outro exemplo da travessia do arcade para o catálogo doméstico.'},
+      {name:'NiGHTS into Dreams…',year:1996,genre:'Ação',publisher:'Sega',region:'Japão',reason:'Jogo de voo em circuitos, distinto das conversões de arcade que ajudaram a lançar o console.'},
+    ],
+    accessories:[
+      ['Controle padrão','O modelo japonês de referência trazia um controle digital. A Sega ofereceu controles adicionais conforme o jogo e o mercado.'],
+      ['Cartucho de backup','A expansão de armazenamento usava a porta de cartucho, distinta do leitor de CDs.'],
+      ['Expansão de RAM','Cartuchos de expansão atendiam jogos compatíveis; a presença da porta não significa suporte universal.'],
+    ],
+    revisions:[
+      ['HST-3210','Modelo japonês usado como referência para as especificações desta ficha.'],
+      ['V Saturn','Variante japonesa comercializada pela JVC/Victor.'],
+      ['Hi Saturn','Variante japonesa da Hitachi, com funções multimídia próprias.'],
+      ['Modelo da fotografia','A foto desta página é do primeiro modelo norte-americano; não representa a carcaça HST-3210.'],
+    ],
     sales:'O relatório setorial japonês da JIPDEC registra aproximadamente 5,6 milhões de aparelhos remetidos até o fim de março de 1998, no contexto do mercado japonês. Não é um total mundial vitalício nem uma medida de vendas ao consumidor final.',
     sources:[
       ['Sega: histórico e especificações do Saturn',sega+'index.html'],
       ['Sega: catálogo japonês de jogos que publicou para o Saturn',sega+'software.html'],
+      ['Sega: visão histórica do Dreamcast','https://www.sega.jp/history/hard/dreamcast/'],
       ['JIPDEC: levantamento contemporâneo de remessas (p. 13 do PDF)','https://www.jipdec.or.jp/archives/publications/J0001255.pdf#page=13'],
     ],
   },
@@ -135,12 +156,17 @@ const profiles = {
   },
 };
 
+// Generation is editorial taxonomy, not a manufacturer certification.
+const eras=Object.freeze({
+  'sega-saturn':[1994,'5'],'nintendo-64':[1996,'5'],'mega-drive':[1988,'4'],
+  'super-nintendo':[1990,'4'],playstation:[1994,'5'],nes:[1983,'3'],dreamcast:[1998,'6'],
+});
 const photographHeights=Object.freeze({
   'sega-saturn':498,'nintendo-64':484,'mega-drive':388,'super-nintendo':467,
   playstation:413,nes:489,dreamcast:436,
 });
 export const consoles = data.map(([id,name,maker,image,file,license])=>({
-  id,name,maker,image,photoHeight:photographHeights[id],source:commons+file,license:license??'Domínio público declarado pelo autor',
+  id,name,maker,image,year:eras[id][0],generation:eras[id][1],makerId:maker.toLowerCase(),kind:'home',photoHeight:photographHeights[id],source:commons+file,license:license??'Domínio público declarado pelo autor',
   profile:profiles[id]??null,
 }));
 export const consoleById = new Map(consoles.map(item=>[item.id,item]));

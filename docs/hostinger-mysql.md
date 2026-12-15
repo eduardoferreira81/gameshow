@@ -98,3 +98,10 @@ o schema vazio receberá as três em ordem. Em `editorial`, a checagem de startu
 inclui essa tabela e não substitui o índice vinculável por conteúdo de exemplo.
 Em `preview`, nada consulta ou altera o banco e a área de autenticação pública
 continua fechada.
+
+A migração 004 é a primeira fatia normalizada da Console Library 2.0.
+A prévia do portal não usa banco. A leitura de catálogo da instância
+editorial só troca para SQL com `GAMESHOW_CONSOLE_LIBRARY=mysql`; um
+banco vazio não mostrará os dados de exemplo. Não habilite o leitor
+antes de migrar, povoar com dados verificados, validar filtros, verificar
+backup e finalizar a administração protegida.

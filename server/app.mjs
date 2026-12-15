@@ -2,9 +2,11 @@ import { createServer } from 'node:http';
 import { readFile, readdir } from 'node:fs/promises';
 import { extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { consoleTileFromSql } from './console-presentation.mjs';
+import { parseConsoleQuery, sqlConsoleFilters } from '../catalog/console-query.mjs';
 import { consoleById } from '../catalog/consoles.mjs';
 import { handleEditorialRequest } from '../cms/http.mjs';
-import { nextLevelAssets, originalAssets, renderPreview, renderPublishedArticle, renderPublishedNews, renderConsolePublished } from './presentation.mjs';
+import { nextLevelAssets, originalAssets, renderPreview, renderPublishedArticle, renderPublishedNews, renderConsolePublished, renderConsoleCatalog, renderLibraryRecord } from './presentation.mjs';
 
 const root = new URL('../', import.meta.url);
 const mime = {'.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8',
@@ -26,7 +28,7 @@ const headers = {'X-Robots-Tag':'noindex, nofollow, noarchive',
   'X-Gameshow-Renderer':'react-ssr',
   'Content-Security-Policy':"default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'"};
 
-export function createGameshow({editorial=null,qaWrites=false,revision=null,admin=null,consoleArticles=null}={}) {
+export function createGameshow({editorial=null,qaWrites=false,revision=null,admin=null,consoleArticles=null,consoleLibrary=null}={}) {
   if (revision !== null && !/^[a-f0-9]{40}$/.test(revision)) throw Error('Revisão inválida');
   return createServer(async (req,res)=>{
     const send = (status,type,body,more={}) => {
@@ -57,6 +59,24 @@ export function createGameshow({editorial=null,qaWrites=false,revision=null,admi
       if (redirects.has(path)) return send(301,'text/plain; charset=utf-8','Página movida.',{Location:redirects.get(path)});
       if (path === '/noticias/' && editorial)
         return send(200,'text/html; charset=utf-8',renderPublishedNews(await editorial.listPublished()));
+      if (path==='/consoles/') {
+        let filters;
+        try { filters=parseConsoleQuery(url.searchParams); }
+        catch { return send(400,'text/plain; charset=utf-8','Filtros inválidos.'); }
+        const rows=consoleLibrary ? await consoleLibrary.list(sqlConsoleFilters(filters)) : undefined;
+        const catalog=rows && {...rows,items:rows.items.map(consoleTileFromSql)};
+        return send(200,'text/html; charset=utf-8',renderConsoleCatalog(filters,catalog));
+      }
+      const libraryRoute=consoleLibrary && /^\/consoles\/([a-z0-9-]+)\/(ficha\/)?$/.exec(path);
+      if (libraryRoute && libraryRoute[1]!=='creditos') {
+        if(libraryRoute[1].length>120) return send(404,'text/plain; charset=utf-8','Página não encontrada.');
+        const record=await consoleLibrary.get(libraryRoute[1]);
+        if(!record) return send(404,'text/plain; charset=utf-8','Página não encontrada.');
+        const linked=!libraryRoute[2] && consoleArticles && consoleById.has(record.slug)
+          ? await consoleArticles.listPublished(record.slug) : [];
+        return send(200,'text/html; charset=utf-8',renderLibraryRecord(path,record,linked));
+
+      }
       const consoleId=/^\/consoles\/([a-z0-9-]+)\/$/.exec(path)?.[1];
       if (consoleArticles && consoleById.has(consoleId)) {
         const selected=url.searchParams.getAll('pagina');
