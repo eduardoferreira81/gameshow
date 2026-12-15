@@ -31,6 +31,26 @@ const base=process.env.GS_TEST_URL??'http://127.0.0.1:43504';
     const c=await b.newContext({viewport:{width,height:900},colorScheme,bypassCSP:true});
     try{
       const p=await c.newPage();
+      const articleRoutes=[['fortalezas-e-cidades','news','/noticias/'],['limiar-celeste','review','/reviews/'],['guias-da-comunidade','guide','/guias/']];
+      for(const [slug,variant,section] of articleRoutes){
+        const r=await p.goto(base+'/materias/'+slug+'/',{waitUntil:'load'});
+        assert.equal(r.status(),200);
+        assert.equal(await p.locator('main h1').count(),1);
+        assert.equal(await p.getByRole('navigation',{name:'Localização'}).count(),1);
+        assert.equal(await p.getByRole('navigation',{name:'Caminho',exact:true}).count(),0);
+        assert.equal(await p.locator('main .gs-preview-notice').count(),1);
+        assert.equal(await p.locator('article[data-ve-article="'+variant+'"]').count(),1);
+        assert.equal(await p.locator('main aside a').getAttribute('href'),section);
+        assert.equal(await p.locator('main figcaption a').getAttribute('href'),'/creditos/');
+        assert.equal(await p.locator('main figure img').evaluate(async img=>{await img.decode(); return img.complete&&img.naturalWidth>0;}),true);
+        assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),slug);
+        if(variant==='review') assert.match(await p.locator('.ve-article__review-score [aria-label]').getAttribute('aria-label'),/Nota demonstrativa/);
+        if(variant==='guide') assert.equal(await p.locator('.gs-byline a').getAttribute('href'),'/redacao/lia-vetor/');
+        await p.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
+        const errors=await p.evaluate(async()=> (await axe.run({runOnly:{type:'tag',
+          values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})).violations.map(v=>[v.id,v.nodes.map(x=>x.target)]));
+        assert.deepEqual(errors,[],JSON.stringify({slug,width,colorScheme,errors}));
+      }
       for(const [route,style] of [['noticias','desk'],['reviews','critique'],['retro-lab','lab'],['guias','desk']]){
         const r=await p.goto(base+'/'+route+'/',{waitUntil:'load'});
         assert.equal(r.status(),200);
@@ -69,6 +89,6 @@ const base=process.env.GS_TEST_URL??'http://127.0.0.1:43504';
    await p.waitForURL('**/*fabricante=sega*');
    assert.match(await p.getByRole('main').innerText(),/3 consoles encontrados/);
   }finally{await c.close();}
-  console.log('30 card interactions, 24 section accessibility checks and no-JS fallback verified.');
+  console.log('30 card interactions, 42 section/article accessibility checks and no-JS fallback verified.');
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

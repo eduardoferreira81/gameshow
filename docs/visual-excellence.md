@@ -64,3 +64,16 @@ O CSS permanece no Design System, com validação de tokens em CI. O mesmo
 componente de cabeçalho serve a lista de notícias do CMS, sem alterar
 fluxos, conteúdo, autorização ou consultas da base. O artigo completo
 e o padrão de resenhas internas não fazem parte deste ciclo.
+
+
+## Terceiro ciclo: páginas internas
+
+Capturas de produção mostraram o breadcrumb e a identificação de homologação
+repetidos na primeira dobra. Nota, título e mídia se empilhavam sem uma unidade
+editorial. A nova composição apresenta uma só trilha, título, resumo, marcação
+de seção, autoria real onde existe e mídia creditada. Reviews integram a nota
+demonstrativa ao cabeçalho; guias preservam autoria e acesso à editoria.
+A coluna de leitura fica limitada à medida legível e o link relacionado usa
+uma coluna própria em telas amplas. Nenhuma nota, artigo ou fonte fictícia foi
+promovida a conteúdo real; os destinos existentes foram mantidos. O SSR da
+notícia do CMS utiliza a mesma composição e mantém as regras de publicação.

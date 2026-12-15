@@ -77,8 +77,10 @@ descartável; MySQL remoto e habilitação do painel seguem pendentes.
 ### Visual Excellence · ciclos de refinamento
 
 - Segundo ciclo: aberturas específicas para Notícias, Reviews e Retro Lab;
-  variantes reutilizadas em Análises, Guias, Hardware e Lançamentos. Próximo:
-  aplicar padrões distintos ao corpo dos artigos, guias e reviews, sem alterá-los como dados.
+  variantes reutilizadas em Análises, Guias, Hardware e Lançamentos. Terceiro ciclo:
+  aberturas e leitura de matérias, guias e resenhas em componentes reutilizados,
+  sem alterar dados, notas ou evidências; próximos: exploração de artigos longos e
+  testes reais das editorias publicadas pelo CMS.
 
 1. Levantamento antes do código: 45 rotas auditadas; 96 das 270 combinações
    na Hostinger retornaram 200 e foram capturadas. HTTP 429/timeouts
