@@ -105,3 +105,5 @@ function draft(\WP_REST_Request $request): \WP_REST_Response|\WP_Error {
         $wpdb->get_var($wpdb->prepare('SELECT RELEASE_LOCK(%s)', $scope));
     }
 }
+
+require_once __DIR__ . '/image-focus.php';
