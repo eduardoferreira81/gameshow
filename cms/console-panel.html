@@ -20,6 +20,11 @@
    <button type="submit">Entrar</button>
   </form>
   <section id="editor" aria-labelledby="editor-title" hidden>
+   <nav id="desk-navigation" aria-label="Áreas da redação" class="ve-editor-actions" hidden>
+    <button type="button" data-desk="consoles" aria-pressed="true">Consoles</button>
+    <button type="button" data-desk="articles" aria-pressed="false">Matérias</button>
+   </nav>
+   <div id="console-desk">
    <h2 id="editor-title">Ficha e revisão</h2>
    <form id="lookup">
     <label>Identificador de busca <input name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" required maxlength="120"></label>
@@ -113,6 +118,48 @@
      </fieldset>
      <button type="submit">Adicionar dado técnico</button>
     </form>
+   </section>
+   </div>
+   <section id="article-desk" aria-labelledby="article-title" hidden>
+    <h2 id="article-title" tabindex="-1">Mesa de matérias</h2>
+    <p>Rascunhos de texto, revisão e publicação na homologação.</p>
+    <ul id="article-list" class="ve-record-list"></ul>
+    <button type="button" id="new-article" hidden>Nova matéria</button>
+    <form id="article-lookup">
+     <label>Identificador da matéria <input name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" required maxlength="120"></label>
+     <button type="submit">Abrir matéria</button>
+    </form>
+    <p id="article-state"></p>
+    <form id="article-form" hidden>
+     <fieldset id="article-fields">
+      <legend>Conteúdo da matéria</legend>
+      <label>Identificador editorial <input name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" required maxlength="120"></label>
+      <label>Título da matéria <input name="title" maxlength="200" required></label>
+      <label>Subtítulo ou resumo <textarea name="summary" maxlength="600" rows="3"></textarea></label>
+      <label>Texto da matéria <textarea name="body" maxlength="24000" rows="12" required></textarea></label>
+     </fieldset>
+     <div class="ve-editor-actions">
+      <button id="save-article" type="submit">Salvar matéria</button>
+      <button type="button" data-article-action="submit">Enviar matéria para revisão</button>
+      <button type="button" data-article-action="return" class="ve-button-secondary">Devolver matéria</button>
+      <button type="button" data-article-action="approve">Aprovar matéria</button>
+      <button type="button" data-article-action="publish">Publicar matéria</button>
+      <button type="button" data-article-action="archive" class="ve-button-danger">Arquivar matéria</button>
+      <button type="button" data-article-action="reopen" class="ve-button-secondary">Reabrir como rascunho</button>
+      <button type="button" id="article-preview-toggle" aria-expanded="false" aria-controls="article-preview" class="ve-button-secondary" hidden>Prévia privada</button>
+     </div>
+    </form>
+    <section id="article-preview" class="ve-record-card" aria-labelledby="article-preview-heading" hidden>
+     <h3 id="article-preview-heading" tabindex="-1">Prévia privada</h3>
+     <p>Somente a revisão salva. Esta prévia não publica a matéria.</p>
+     <h4 id="article-preview-title"></h4>
+     <p id="article-preview-summary"></p>
+     <div id="article-preview-body"></div>
+    </section>
+    <details id="article-history" class="ve-record-history" hidden>
+     <summary>Histórico da matéria</summary>
+     <ul id="article-revisions" class="ve-record-list"></ul>
+    </details>
    </section>
    <button type="button" id="logout">Sair</button>
   </section>

@@ -26,7 +26,7 @@ async function readJson(req, limit = payloadMax) {
   return input;
 }
 
-export function createAdminBrowser({ auth, consoleEditorial = null, origin, csrfKey, now = () => performance.now() }) {
+export function createAdminBrowser({ auth, consoleEditorial = null, articleDesk = null, origin, csrfKey, now = () => performance.now() }) {
   if (new URL(origin).origin !== origin || !origin.startsWith('https://') || !Buffer.isBuffer(csrfKey) || csrfKey.length < 32)
     throw new TypeError('Configuração de autenticação inválida');
   const csrf = token => createHmac('sha256', csrfKey).update(token).digest('hex');
@@ -41,8 +41,9 @@ export function createAdminBrowser({ auth, consoleEditorial = null, origin, csrf
   let attempts = [];
   return async function admin(req, res, path) {
     const isConsole = Boolean(consoleEditorial && path==='/api/cms/consoles');
+    const isArticle = Boolean(articleDesk && path==='/api/cms/articles');
     const staticPage = panel && panel.get(path);
-    if (!isConsole && !staticPage && !path.startsWith('/api/cms/auth/')) return false;
+    if (!isConsole && !isArticle && !staticPage && !path.startsWith('/api/cms/auth/')) return false;
     const privateHeaders = { 'Cache-Control':'no-store', 'X-Robots-Tag':'noindex, nofollow',
       'X-Content-Type-Options':'nosniff', 'X-Frame-Options':'DENY', 'Referrer-Policy':'no-referrer',
       'Content-Security-Policy':"default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'" };
@@ -57,7 +58,7 @@ export function createAdminBrowser({ auth, consoleEditorial = null, origin, csrf
       res.end(req.method==='HEAD'?undefined:staticPage[1]);
       return true;
     }
-    if (isConsole) {
+    if (isConsole || isArticle) {
       if (req.method !== 'POST') return send(405,{error:'method'},{Allow:'POST'});
       if (req.headers.origin !== origin) return send(403,{error:'origin'});
       if (req.headers['content-type']?.split(';')[0].trim() !== 'application/json')
@@ -70,8 +71,18 @@ export function createAdminBrowser({ auth, consoleEditorial = null, origin, csrf
         try { body=await readJson(req,144*1024); } catch { return send(400,{error:'invalid_input'}); }
         const { action,slug,revision,payload,source }=body;
         let result;
-        switch(action) {
-          case 'options': result=await consoleEditorial.options(token); break;
+        if(isArticle) {
+          if(action==='list')result=await articleDesk.list(token);
+          else if(action==='get')result=await articleDesk.get(token,slug);
+          else if(action==='history')result=await articleDesk.history(token,slug);
+          else if(action==='create')result=await articleDesk.create(token,slug,payload);
+          else if(action==='update')result=await articleDesk.edit(token,slug,revision,payload);
+          else if(action==='restore')result=await articleDesk.restore(token,slug,revision,body.from);
+          else if(['submit','return','approve','publish','archive','reopen'].includes(action))
+            result=await articleDesk.transition(token,slug,revision,action);
+          else return send(400,{error:'invalid_input'});
+        } else switch(action) {
+          case 'options': result={...await consoleEditorial.options(token),articleDesk:Boolean(articleDesk)}; break;
           case 'get': result=await consoleEditorial.get(token,slug); break;
           case 'create': result=await consoleEditorial.createDraft(token,slug,payload); break;
           case 'update': result=await consoleEditorial.updateDraft(token,slug,revision,payload); break;

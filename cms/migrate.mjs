@@ -10,6 +10,7 @@ const migrations = [
   ['006-console-reference.sql', ['gs_console_revision', 'gs_console_sales', 'gs_console_accessory', 'gs_game', 'gs_game_platform']],
   ['007-console-citations.sql', ['gs_console_citation']],
   ['008-console-citation-audit.sql', ['gs_console_citation_audit']],
+  ['009-article-revisions.sql', ['gs_article_revision']],
 ];
 
 async function load() {

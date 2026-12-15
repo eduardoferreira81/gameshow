@@ -4,7 +4,7 @@ const status=byId('panel-status'), login=byId('login'), editor=byId('editor'), r
 const lookup=byId('lookup'), newEntry=byId('new-entry'), save=byId('save');
 const sources=byId('sources'), sourceList=byId('source-list'), addSource=byId('add-source');
 const media=byId('media'), addImage=byId('add-image'), technical=byId('technical'), addSpec=byId('add-spec');
-let mediaOptions=[];
+let mediaOptions=[],article=null;
 const confidenceLabels={official:'Oficial',estimate:'Estimativa','reverse-engineered':'Engenharia reversa',unconfirmed:'Não confirmado'};
 const endpoint='/api/cms/auth/';
 const types={home:'Mesa',handheld:'Portátil',hybrid:'Híbrido',microconsole:'Microconsole',special:'Especial'};
@@ -100,6 +100,7 @@ function specMode(){
 }
 function loadOptions(config){
  mediaOptions=config.media??[];
+ byId('desk-navigation').hidden=!config.articleDesk;
  const f=record.elements;
  for(const name of ['manufacturerSlug','generationSlug','kind'])f.namedItem(name).replaceChildren();
  option(f.namedItem('manufacturerSlug'),'','Selecione');
@@ -146,7 +147,7 @@ function show(value){
  }
 }
 function signedOut(){
- identity=null;current=null;editor.hidden=true;record.hidden=true;record.reset();lookup.reset();sources.hidden=true;renderExtras(null,false);addSource.reset();sourceList.replaceChildren();
+ identity=null;current=null;article=null;showArticle(null);byId('article-form').hidden=true;editor.hidden=true;record.hidden=true;record.reset();lookup.reset();sources.hidden=true;renderExtras(null,false);addSource.reset();sourceList.replaceChildren();
  byId('record-state').textContent='';login.hidden=false;
 }
 async function request(url,body,withCsrf=false){
@@ -168,6 +169,7 @@ async function establish(){
  identity=await request(endpoint+'session');
  loadOptions(await consoleAction({action:'options'}));
  login.hidden=true;editor.hidden=false;newEntry.hidden=!writable();
+ byId('new-article').hidden=!writable();
  status.textContent='Sessão ativa. Abra uma ficha pelo identificador.';
 }
 async function handle(work){
@@ -243,4 +245,107 @@ for(const b of record.querySelectorAll('[data-intent]'))b.addEventListener('clic
  });
 });
 byId('logout').addEventListener('click',()=>handle(async()=>{await request(endpoint+'logout',{},true);signedOut();status.textContent='Sessão encerrada.';login.elements.namedItem('username').focus();}));
+const articleAction=data=>request('/api/cms/articles',data,true);
+const articleState={draft:'Rascunho',review:'Em revisão',approved:'Aprovada',published:'Publicada',archived:'Arquivada'};
+const articleEvents={created:'Criação',edited:'Edição',submitted:'Envio para revisão',returned:'Devolução',
+ approved:'Aprovação',published:'Publicação',archived:'Arquivamento',reopened:'Reabertura',restored:'Restauração'};
+function showArticle(value){
+ article=value;
+ const form=byId('article-form'),f=form.elements;
+ form.hidden=false;
+ f.namedItem('slug').readOnly=Boolean(value);
+ for(const key of ['slug','title','summary','body'])f.namedItem(key).value=value?.[key]??'';
+ byId('article-state').textContent=value?articleState[value.state]+' · revisão '+value.revision:'Nova matéria';
+ const edit=writable()&&(!value||value.state==='draft');
+ byId('article-fields').disabled=!edit;
+ byId('save-article').hidden=!edit;
+ byId('article-history').hidden=!value;
+ byId('article-preview-toggle').hidden=!value;
+ byId('article-preview-toggle').setAttribute('aria-expanded','false');
+ byId('article-preview').hidden=true;
+ byId('article-preview-title').textContent='';
+ byId('article-preview-summary').textContent='';
+ byId('article-preview-body').replaceChildren();
+ for(const button of form.querySelectorAll('[data-article-action]')){
+  const a=button.dataset.articleAction,s=value?.state;
+  button.hidden=!(a==='submit'&&writable()&&s==='draft'||reviewable()&&(
+    ['return','approve'].includes(a)&&s==='review'||a==='publish'&&s==='approved'||a==='archive'&&s==='published'||a==='reopen'&&s==='archived'));
+ }
+}
+async function articleList(){
+ const rows=await articleAction({action:'list'});
+ byId('article-list').replaceChildren(...rows.map(row=>{
+  const li=document.createElement('li');li.className='ve-record-card';
+  const meta=document.createElement('p');meta.textContent=articleState[row.state]+' · revisão '+row.revision;
+  li.append(recordAction(row.title,'ve-button-secondary',()=>handle(async()=>{
+   await loadArticle(row.slug);byId('article-state').scrollIntoView({block:'nearest'});
+  })),meta);return li;
+ }));
+}
+async function articleHistory(){
+ const list=byId('article-revisions');list.replaceChildren();
+ if(!article)return;
+ const rows=await articleAction({action:'history',slug:article.slug});
+ for(const row of rows){
+  const li=document.createElement('li');li.className='ve-record-card';
+  li.textContent='Revisão '+row.revision+' · '+articleEvents[row.event]+' · '+row.title;
+  if(writable()&&article.state==='draft'&&row.revision<article.revision){
+   const actions=document.createElement('div');actions.className='ve-editor-actions';
+   actions.append(recordAction('Restaurar revisão '+row.revision,'ve-button-secondary',()=>{
+    if(busy||!window.confirm('Restaurar o conteúdo desta revisão como um novo rascunho?'))return;
+    handle(async()=>{
+     showArticle(await articleAction({action:'restore',slug:article.slug,revision:article.revision,from:row.revision}));
+     await articleHistory();await articleList();status.textContent='Revisão restaurada como um novo rascunho.';
+    });
+   }));li.append(actions);
+  }
+  list.append(li);
+ }
+}
+async function loadArticle(slug){
+ const result=await articleAction({action:'get',slug});
+ showArticle(result);await articleHistory();status.textContent='Matéria carregada.';
+}
+for(const button of byId('desk-navigation').querySelectorAll('button'))button.addEventListener('click',()=>{
+ if(busy)return;
+ const showArticles=button.dataset.desk==='articles';
+ byId('console-desk').hidden=showArticles;byId('article-desk').hidden=!showArticles;
+ for(const control of byId('desk-navigation').querySelectorAll('button'))control.setAttribute('aria-pressed',String(control===button));
+ if(showArticles)handle(async()=>{await articleList();status.textContent='Mesa de matérias aberta.';byId('article-title').focus();});
+});
+byId('article-preview-toggle').addEventListener('click',({currentTarget:button})=>{
+ if(!article||busy)return;
+ const preview=byId('article-preview');
+ preview.hidden=!preview.hidden;
+ button.setAttribute('aria-expanded',String(!preview.hidden));
+ if(preview.hidden)return;
+ byId('article-preview-title').textContent=article.title;
+ byId('article-preview-summary').textContent=article.summary;
+ const paragraphs=article.body.split('\n').filter(Boolean).map(line=>{
+  const p=document.createElement('p');p.textContent=line;return p;
+ });
+ byId('article-preview-body').replaceChildren(...paragraphs);
+ byId('article-preview-heading').focus();
+});
+byId('new-article').addEventListener('click',()=>{
+ if(!busy){showArticle(null);byId('article-form').elements.namedItem('slug').focus();}
+});
+byId('article-lookup').addEventListener('submit',e=>{
+ e.preventDefault();handle(()=>loadArticle(e.target.elements.namedItem('slug').value));
+});
+byId('article-form').addEventListener('submit',e=>{
+ e.preventDefault();const {slug,...payload}=Object.fromEntries(new FormData(e.target));
+ handle(async()=>{
+  showArticle(await articleAction(article?{action:'update',slug:article.slug,revision:article.revision,payload}:{action:'create',slug,payload}));
+  await articleHistory();await articleList();status.textContent='Matéria salva.';
+ });
+});
+for(const button of byId('article-form').querySelectorAll('[data-article-action]'))button.addEventListener('click',()=>{
+ if(!article||busy)return;
+ if(['publish','archive'].includes(button.dataset.articleAction)&&!window.confirm(button.textContent+'?'))return;
+ handle(async()=>{
+  showArticle(await articleAction({action:button.dataset.articleAction,slug:article.slug,revision:article.revision}));
+  await articleHistory();await articleList();status.textContent='Situação da matéria atualizada.';
+ });
+});
 handle(establish);
