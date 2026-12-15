@@ -46,12 +46,12 @@ $label = $cover ? (get_the_category($cover->ID)[0]->name ?? 'Destaque') : 'Desta
         <section class="nl-reviews" aria-labelledby="nl-reviews-title">
         <h2 class="nl-section-title" id="nl-reviews-title">Reviews em destaque</h2>
         <?php if ($reviews) : ?><div class="nl-review-list">
-            <?php foreach ($reviews as $review) : $score = gs_nl_preview_score($review); ?>
+            <?php foreach ($reviews as $review) : $facts = gs_nl_review_facts($review); $score = $facts['score']; ?>
             <article class="nl-review">
                 <div class="nl-tile-art"><?php gs_nl_art($review, 'orbit'); ?></div>
-                <div class="nl-feature-copy"><small><?php echo $score ? 'Review fictício' : 'Review'; ?></small>
+                <div class="nl-feature-copy"><small><?php echo $facts['preview'] ? 'Review fictício' : ($facts['platforms'] ? esc_html(implode(', ', $facts['platforms'])) : 'Review'); ?></small>
                 <h3><a href="<?php echo esc_url(get_permalink($review)); ?>"><?php echo esc_html(get_the_title($review)); ?></a></h3></div>
-                <?php if ($score) : ?><div class="nl-review-score"><b><span class="nl-sr">Nota demonstrativa </span><?php echo esc_html($score); ?></b><span>Excelente</span></div><?php endif; ?>
+                <?php if ($score) : ?><div class="nl-review-score"><b><span class="nl-sr"><?php echo $facts['preview'] ? 'Nota demonstrativa' : 'Nota editorial'; ?> </span><?php echo esc_html($score); ?></b><span><?php echo $facts['preview'] ? 'Excelente' : '/ 10'; ?></span></div><?php endif; ?>
             </article>
             <?php endforeach; ?>
         </div><?php else : ?><p>Nenhum review publicado.</p><?php endif; ?>

@@ -35,8 +35,14 @@ function gs_nl_reviews(): array {
     return get_posts(['category'=>$category->term_id,'post_type'=>'post','post_status'=>'publish',
         'has_password'=>false,'numberposts'=>2,'ignore_sticky_posts'=>true,'suppress_filters'=>false]);
 }
+function gs_nl_review_facts(WP_Post $post): array {
+    $real = function_exists('Gameshow\Catalog\public_review_facts')
+        ? \Gameshow\Catalog\public_review_facts($post->ID) : null;
+    $preview = empty($real['score']) ? gs_nl_preview_score($post) : '';
+    return ['score' => ($real['score'] ?? '') ?: $preview, 'platforms' => $real['platforms'] ?? [], 'preview' => $preview !== ''];
+}
 function gs_nl_preview_score(WP_Post $post): string {
-    if (!gs_theme_private_preview()) return '';
+    if (!gs_theme_private_preview() || $post->post_status !== 'publish' || $post->post_password !== '') return '';
     return match ($post->post_name) {
         'demo-review-limiar' => '9,5', 'demo-review-vertice' => '9,0', default => '',
     };

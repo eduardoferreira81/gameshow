@@ -25,7 +25,7 @@ function register(): void {
         ]);
     }
     foreach ([
-        'gs_platform' => ['Plataformas', 'plataformas', ['gs_project', 'gs_game']],
+        'gs_platform' => ['Plataformas', 'plataformas', ['gs_project', 'gs_game', 'post']],
         'gs_project_kind' => ['Tipos de projeto', 'tipos-de-projeto', ['gs_project']],
         'gs_specialty' => ['Especialidades', 'especialidades', ['gs_persona', 'post']],
     ] as $taxonomy => [$label, $slug, $objects]) {
@@ -135,3 +135,5 @@ add_action('pre_get_posts', static function (\WP_Query $query): void {
 });
 
 require_once __DIR__ . '/editorial-links.php';
+
+require_once __DIR__ . '/review-facts.php';
