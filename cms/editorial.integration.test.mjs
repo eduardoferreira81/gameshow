@@ -14,6 +14,8 @@ test('real SQL: authorization, edit, compare-and-swap publication, isolation and
   const port = Number(process.env.GS_TEST_SQL_PORT);
   assert.ok(Number.isInteger(port) && port >= 1024 && port <= 65535);
   const connection = { host: '127.0.0.1', port, user: process.env.GS_TEST_SQL_USER || 'root', password: process.env.GS_TEST_SQL_PASSWORD || '' };
+  if (process.env.GS_TEST_SQL_PUBLIC_KEY_FILE)
+    connection.serverPublicKey = await readFile(process.env.GS_TEST_SQL_PUBLIC_KEY_FILE, 'utf8');
   const admin = await createConnection(connection);
   let pool, server;
   let owned = false;

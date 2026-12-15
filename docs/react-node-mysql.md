@@ -45,7 +45,8 @@ agendamento. A migração é aplicada deliberadamente; não no startup.
 `npm test` verifica 30 rotas SSR, ativos, 301, noindex e inacessibilidade de
 código/configuração. Playwright usa a matriz de seis larguras em ambos os
 temas; apenas seu contexto injetor de axe ignora a CSP. A CI tem MySQL 8.4
-descartável, nunca credenciais reais. Para repetir com banco local descartável
+descartável, nunca credenciais reais. A CI fixa a chave RSA pública lida direto
+do seu contêiner; não aceita recuperação de chave pelo cliente sem TLS. Para repetir com banco local descartável
 na porta testada, configure `GS_TEST_SQL_DISPOSABLE=yes` e
 `GS_TEST_SQL_PORT`. O teste cria e remove unicamente seu schema aleatório.
 Nunca execute esse teste contra banco existente ou hPanel de produção.

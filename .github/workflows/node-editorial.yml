@@ -31,8 +31,13 @@ jobs:
       - run: npm audit --omit=dev
       - run: npm test
       - name: Test isolated MySQL 8.4 and publish without deploy
-        run: node --test cms/*.test.mjs
+        run: |
+          export GS_TEST_SQL_PUBLIC_KEY_FILE="$RUNNER_TEMP/gameshow-ci-mysql-public.pem"
+          docker exec "$MYSQL_SERVICE_CONTAINER" cat /var/lib/mysql/public_key.pem > "$GS_TEST_SQL_PUBLIC_KEY_FILE"
+          test -s "$GS_TEST_SQL_PUBLIC_KEY_FILE"
+          node --test cms/*.test.mjs
         env:
+          MYSQL_SERVICE_CONTAINER: ${{ job.services.mysql.id }}
           GS_TEST_SQL_DISPOSABLE: 'yes'
           GS_TEST_SQL_PORT: ${{ job.services.mysql.ports[3306] }}
           GS_TEST_SQL_PASSWORD: ci-disposable-root
