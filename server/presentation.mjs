@@ -4,13 +4,47 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import parse, { domToReact, attributesToProps } from 'html-react-parser';
 import { readFile } from 'node:fs/promises';
-import { consoleHome, consolePage, consoleArticle, consoleCatalog, consoleSqlDetail } from './console-presentation.mjs';
+import { consolePage, consoleArticle, consoleCatalog, consoleSqlDetail } from './console-presentation.mjs';
+
+import { EditorialMasthead, LabDirectory, sectionMeta } from './editorial-section.mjs';
+import { EditorialArticle, articleTreatment } from './editorial-article.mjs';
 
 const h = React.createElement;
 export const originalAssets = '/wp-content/themes/gameshow/design-system/';
 export const nextLevelAssets = '/assets/next-level/';
 const root = new URL('../', import.meta.url);
 
+const portalIdentity = Object.freeze(JSON.parse(await readFile(new URL('config/portal-identity.json', root),'utf8')));
+const institutional=(text)=>text.replaceAll(portalIdentity.codename,portalIdentity.displayName);
+const nodeClasses=(node)=>node.attribs?.class?.split(/\s+/)??[];
+const isClass=(node, cls)=>nodeClasses(node).includes(cls);
+const sections = new Map([
+  ['noticias','Notícias'], ['reviews','Reviews'], ['analises','Análises'], ['guias','Guias'],
+  ['lancamentos','Lançamentos'], ['retro-lab','Retro Lab'], ['hardware','Hardware'],
+  ['consoles','Consoles'], ['redacao','Redação'], ['busca','Busca'], ['creditos','Créditos'],
+  ['design-system','Design System'],
+]);
+function BrandLabel({compact=false}) {
+  return h('a',{href:'/',className:'ve-signature'+(compact?' ve-signature--compact':''),
+    'aria-label':portalIdentity.displayName+' · Início'},
+    portalIdentity.logo && h('img',{src:portalIdentity.logo,alt:''}),
+    h('span',null,portalIdentity.displayName));
+}
+function sectionOf(path,label=null){
+  const key=path.split('/')[1];
+  if(sections.has(key)) return key;
+  if(key==='materias'&&label) return [...sections].find(([,name])=>name===label)?.[0]??null;
+  return null;
+}
+function Breadcrumbs({path,title,kind}) {
+  const key=sectionOf(path,kind);
+  if(!key) return null;
+  const top='/'+key+'/';
+  return h('nav',{className:'nl-wrap ve-breadcrumb','aria-label':'Localização'},
+    h('ol',null,h('li',null,h('a',{href:'/'},'Início')),
+      path===top ? h('li',{'aria-current':'page'},sections.get(key)) :
+        h(React.Fragment,null,h('li',null,h('a',{href:top},sections.get(key))),h('li',{'aria-current':'page'},title))));
+}
 function Layout({ main, top, bottom, lang, direction, className }) {
   return h('html', {lang, 'data-direction': direction},
     top, h('body', {className}, ...bottom.before, main, ...bottom.after));
@@ -33,19 +67,127 @@ export const publicRoutes = Object.freeze([...routes.keys()]);
 const trusted = new Map(await Promise.all([...routes].map(async ([path,name]) =>
   [path,(await readFile(new URL(name,root),'utf8')).replaceAll(originalAssets,nextLevelAssets)])));
 const elements = new Map();
+const editorialMedia=Object.values(JSON.parse(await readFile(new URL('review-preview/media.json',root),'utf8')));
+const mediaByFilename=new Map(editorialMedia.map(item=>[item.file,item.title]));
+const cardVariants = new Map([['nl-news','story'],['nl-review','review'],['gs-story','rail'],['gs-hardware','hardware'],['gs-persona','profile']]);
+function singleCardLink(children){
+  const matches=[];
+  function walk(nodes){for(const child of nodes){if(child.name==='a'&&child.attribs?.href)matches.push(child);else if(child.children)walk(child.children);}}
+  walk(children);
+  return matches.length===1 && matches[0].attribs.href.startsWith('/') ? matches[0] : null;
+}
 const knownMarkup = { replace(node) {
-  if (node.name === 'img' && node.attribs.fetchpriority) {
+  if (node.type==='text' && node.data.includes('como o '+portalIdentity.codename+' distingue')) return h(React.Fragment,null,node.data.replace('como o '+portalIdentity.codename+' distingue','como o portal distingue'));
+  if (node.type==='text' && node.data.trim()==='Newsletter '+portalIdentity.codename) return h(React.Fragment,null,'Newsletter editorial');
+  if (node.name==='a' && isClass(node,'gs-brand')) return h(BrandLabel,{compact:isClass(node,'gs-brand--compact')});
+  if (node.name==='img') {
     const {fetchpriority, ...rest} = node.attribs;
-    return h('img', {...attributesToProps(rest),fetchPriority:fetchpriority});
+    const source=rest.src?.split('/').at(-1);
+    const editorialFigure=node.parent?.name==='figure' && isClass(node.parent,'gs-figure');
+    const description=editorialFigure && mediaByFilename.get(source);
+    if(fetchpriority||description)return h('img',{...attributesToProps(rest),fetchPriority:fetchpriority,
+      alt:description?'Imagem ilustrativa: '+description:rest.alt});
+  }
+  if (node.name==='a' && isClass(node,'gs-more')){
+    const route=node.attribs.href?.split('/')[1];
+    if(sections.has(route)) return h('a',{...attributesToProps(node.attribs),'aria-label':'Ver mais: '+sections.get(route)},domToReact(node.children,knownMarkup));
+  }
+  if (node.name==='article'){
+    const variant=nodeClasses(node).map(x=>cardVariants.get(x)).find(Boolean);
+    const primary=variant && singleCardLink(node.children);
+    if(primary){
+      const cardOptions={replace(child){
+        if(child.name==='h3' && isClass(node.parent,'gs-listing')) return h('h2',attributesToProps(child.attribs),domToReact(child.children,cardOptions));
+        if(child===primary)return h('a',{...attributesToProps(child.attribs),'data-ve-card-link':''},domToReact(child.children,knownMarkup));
+        return knownMarkup.replace(child);
+      }};
+      return h('article',{...attributesToProps(node.attribs),'data-ve-card':variant},domToReact(node.children,cardOptions));
+    }
   }
 }};
-
-function SecureDocument({ raw, main, title, description, home = false }) {
-  const replacements = home ? {replace(node) {
-    if (node.name === 'div' && node.attribs?.class?.split(/\s+/).includes('nl-home-sections'))
-      return h('div',attributesToProps(node.attribs),domToReact(node.children,knownMarkup),consoleHome(nextLevelAssets));
+function navMarkup(active) {
+  return {replace(node){
+    if(node.name==='a'&&isClass(node,'gs-brand'))return h(BrandLabel);
+    if(node.type==='text' && node.data.trim()==='Jogos, cultura e memória dos videogames.')return h(React.Fragment,null,portalIdentity.institutionalLine);
+    if(node.name==='nav' && (isClass(node,'nl-nav')||isClass(node,'gs-footer-nav'))){
+      let inserted=false;
+      const links=node.children.flatMap((child,index)=>{
+        if(child.name!=='a')return [];
+        const href=child.attribs.href;
+        const links=[h('a',{...attributesToProps(child.attribs),key:href+index,...(active&&href==='/'+active+'/'?{'aria-current':'page'}:{})},domToReact(child.children))];
+        if(href==='/hardware/'||isClass(node,'gs-footer-nav')&&href==='/retro-lab/'){
+          inserted=true;
+          links.push(h('a',{key:'consoles',href:'/consoles/',...(active==='consoles'?{'aria-current':'page'}:{})},'Consoles'));
+        }
+        return links;
+      });
+      if(!inserted)links.push(h('a',{key:'consoles',href:'/consoles/',...(active==='consoles'?{'aria-current':'page'}:{})},'Consoles'));
+      return h('nav',attributesToProps(node.attribs),...links);
+    }
+  }};
+}
+function ComponentBench(){
+  return h('section',{className:'gs-panel ve-bench','aria-labelledby':'ve-bench-label'},
+    h('h2',{id:'ve-bench-label',className:'nl-section-title'},'Ações e estados'),
+    h('p',null,'Testes de navegação e acabamento dos botões, sem modificar dados.'),
+    h('div',{className:'gs-actions ve-bench-actions'},
+      h('a',{href:'/consoles/',className:'nl-button'},'Ação primária'),
+      h('a',{href:'/guias/',className:'nl-button nl-button--outline'},'Ação secundária'),
+      h('a',{href:'/creditos/',className:'nl-button ve-button--tertiary'},'Ação terciária'),
+      h('button',{type:'button',className:'nl-button gs-icon-button ve-button--icon','aria-label':'Estado de botão de ícone',disabled:true},'⋯'),
+      h('button',{type:'button',className:'nl-button ve-button--danger',disabled:true},'Perigo · desabilitado'),
+      h('button',{type:'button',className:'nl-button','aria-busy':true,disabled:true},'Carregando…')),
+    h('form',{className:'gs-console-filters',action:'/consoles/',method:'get','aria-label':'Exemplo de filtros'},
+      h('label',{className:'gs-console-filter'},h('span',null,'Fabricante de exemplo'),
+        h('select',{name:'fabricante','data-gs-select':'',defaultValue:''},
+          h('option',{value:''},'Todos'),h('option',{value:'sega'},'Sega'),h('option',{value:'nintendo'},'Nintendo'))),
+      h('label',{className:'gs-console-filter'},h('span',null,'Filtro desabilitado'),
+        h('select',{disabled:true,'data-gs-select':''},h('option',null,'Sem alterações'))),
+      h('div',{className:'gs-actions'},h('button',{type:'submit',className:'nl-button'},'Abrir biblioteca filtrada'))));
+}
+function sectionMarkup(path){
+  if(!sectionMeta(path)) return knownMarkup;
+  return {replace(node){
+    if(path==='/retro-lab/'&&isClass(node,'gs-internal')){
+      const article=node.children.find(child=>child.name==='article');
+      return h('div',attributesToProps(node.attribs),
+        h(EditorialMasthead,{path,headingId:'retro-titulo',assets:nextLevelAssets}),
+        h(LabDirectory,null,article&&domToReact([article],knownMarkup)));
+    }
+    if(isClass(node,'gs-page-intro')) return h(EditorialMasthead,{path});
+    if(isClass(node,'gs-listing')){
+      const layout=path==='/noticias/'?'lead':path==='/reviews/'?'pair':'standard';
+      return h('div',{...attributesToProps(node.attribs),'data-ve-list':layout},domToReact(node.children,knownMarkup));
+    }
     return knownMarkup.replace(node);
-  }} : knownMarkup;
+  }};
+}
+function articleMarkup(kind){
+  return {replace(node){
+    if(node.name==='article'&&isClass(node,'gs-article')){
+      const items=node.children.filter(n=>n.name);
+      const intro=items.find(n=>isClass(n,'gs-page-intro'));
+      const title=intro?.children.find(n=>n.name==='h1');
+      if(!title) return knownMarkup.replace(node);
+      const summary=items.find(n=>isClass(n,'gs-lede'));
+      const byline=items.find(n=>isClass(n,'gs-byline'));
+      const tags=items.find(n=>isClass(n,'gs-tags'));
+      const score=items.find(n=>isClass(n,'nl-review-score'));
+      const figure=items.find(n=>n.name==='figure'&&isClass(n,'gs-figure'));
+      const more=items.find(n=>n.name==='aside'&&isClass(n,'gs-panel'));
+      const parsed=child=>child?domToReact([child],knownMarkup):null;
+      const body=items.filter(n=>![intro,summary,byline,tags,score,figure,more].includes(n)
+        && !(n.name==='nav'&&n.attribs['aria-label']==='Caminho'));
+      return h(EditorialArticle,{kind,title:parsed(title),summary:parsed(summary),byline:parsed(byline),
+        tags:parsed(tags),score:parsed(score),media:parsed(figure),related:parsed(more)},domToReact(body,knownMarkup));
+    }
+    return knownMarkup.replace(node);
+  }};
+}
+function SecureDocument({ raw, main, title, description, path = '/', kind = null }) {
+  const isEditorialArticle=articleTreatment(kind)
+    && (path.startsWith('/materias/') || path.startsWith('/noticias/'));
+  const replacements = isEditorialArticle ? articleMarkup(kind) : sectionMarkup(path);
   let layout;
   parse(raw, { replace(node) {
     if (node.name !== 'html') return;
@@ -54,17 +196,29 @@ function SecureDocument({ raw, main, title, description, home = false }) {
     const i = body.children.findIndex(x=>x.name==='main');
     // Historical redirects and no-main pages remain on the verified adapter.
     if (i === -1) return;
-    const headOptions = title || description ? {replace(child) {
-      if (title && child.name === 'title') return h('title',null,title+' | Gameshow');
-      if (description && child.name === 'meta' && child.attribs?.name==='description') return h(React.Fragment);
-    }} : undefined;
+    const originalTitle=head.children.find(child=>child.name==='title')?.children[0]?.data ?? portalIdentity.displayName;
+    const pageTitle=title??(originalTitle.endsWith(' | '+portalIdentity.codename)?originalTitle.slice(0,-3-portalIdentity.codename.length):originalTitle);
+    const chrome=navMarkup(sectionOf(path,kind));
+    const headOptions={replace(child) {
+      if (child.name==='title') return h('title',null,pageTitle+' | '+portalIdentity.displayName);
+      if (description && child.name==='meta' && child.attribs?.name==='description') return h(React.Fragment);
+    }};
+    const renderedMain=main ?? domToReact([body.children[i]],replacements);
+    const children=React.Children.toArray(renderedMain.props.children);
+    const bodyWithBreadcrumb=React.cloneElement(renderedMain,undefined,...children.slice(0,1),
+      h(Breadcrumbs,{key:'breadcrumb',path,title:pageTitle,kind}),...children.slice(1),
+      path==='/design-system/'&&h('div',{className:'nl-wrap'},h(ComponentBench)));
     layout = h(Layout, {
-      top: h('head',null,domToReact(head.children,headOptions),description && h('meta',{name:'description',content:description})),
+      top: h('head',null,domToReact(head.children,headOptions),description && h('meta',{name:'description',content:description}),
+        h('link',{rel:'stylesheet',href:nextLevelAssets+'select.css'}),
+        sectionMeta(path)&&h('link',{rel:'stylesheet',href:nextLevelAssets+'editorial-section.css'}),
+        isEditorialArticle&&h('link',{rel:'stylesheet',href:nextLevelAssets+'editorial-article.css'}),
+        h('script',{defer:true,src:nextLevelAssets+'select.js'})),
       lang: node.attribs.lang, direction: node.attribs['data-direction'],
-      className: body.attribs.class,
-      main: main ?? domToReact([body.children[i]],replacements),
-      bottom: {before: [].concat(domToReact(body.children.slice(0,i))),
-               after: [].concat(domToReact(body.children.slice(i+1)))},
+      className: body.attribs.class+' ve-foundations',
+      main: bodyWithBreadcrumb,
+      bottom: {before: [].concat(domToReact(body.children.slice(0,i),chrome)),
+               after: [].concat(domToReact(body.children.slice(i+1),chrome))},
     });
     return layout;
   }});
@@ -79,11 +233,11 @@ export function renderPreview(path) {
     if (elements.has(path)) return elements.get(path);
     const page = consolePage(path,nextLevelAssets,rawContent.items) ?? consoleArticle(path);
     if (!page) return null;
-    const html = render(h(SecureDocument,{raw:trusted.get('/'),main:editorialMain(...page.children),title:page.title,description:page.description}));
+    const html = render(h(SecureDocument,{raw:trusted.get('/'),main:editorialMain(...page.children),title:page.title,description:page.description,path}));
     elements.set(path,html);
     return html;
   }
-  if (!elements.has(path)) elements.set(path,render(h(SecureDocument,{raw:trusted.get(path),home:path==='/'})));
+  if (!elements.has(path)) elements.set(path,render(h(SecureDocument,{raw:trusted.get(path),path,kind:rawContent.items.find(item=>path==='/materias/'+item.id+'/')?.kind})));
   return elements.get(path);
 }
 
@@ -95,32 +249,32 @@ function editorialMain(...children) {
 
 export function renderConsoleCatalog(filters,results) {
   const page=consoleCatalog(nextLevelAssets,filters,results);
-  return render(h(SecureDocument,{raw:trusted.get('/'),main:editorialMain(...page.children),title:page.title,description:page.description}));
+  return render(h(SecureDocument,{raw:trusted.get('/'),main:editorialMain(...page.children),title:page.title,description:page.description,path:'/consoles/'}));
 }
 export function renderLibraryRecord(path, row, linked) {
   const page=consoleSqlDetail(row,nextLevelAssets,path,linked);
-  return render(h(SecureDocument,{raw:trusted.get('/'),main:editorialMain(...page.children),title:page.title,description:page.description}));
+  return render(h(SecureDocument,{raw:trusted.get('/'),main:editorialMain(...page.children),title:page.title,description:page.description,path}));
 }
 export function renderConsolePublished(path,articles,pagination) {
   const page=consolePage(path,nextLevelAssets,rawContent.items,articles,pagination);
   if (!page) return null;
-  return render(h(SecureDocument,{raw:trusted.get('/'),main:editorialMain(...page.children),title:page.title,description:page.description}));
+  return render(h(SecureDocument,{raw:trusted.get('/'),main:editorialMain(...page.children),title:page.title,description:page.description,path}));
 }
 
 export function renderPublishedArticle(article) {
-  const main = editorialMain(h('article',{className:'entry gs-article'},
-    h('div',{className:'gs-page-intro'},h('a',{href:'/noticias/'},'Notícias'),
-      h('h1',{className:'nl-heading'},article.title),h('p',{className:'gs-lede'},article.summary)),
+  const kind='Notícias';
+  const main = editorialMain(h(EditorialArticle,{kind,
+    title:h('h1',{className:'nl-heading'},article.title),summary:h('p',{className:'gs-lede'},article.summary)},
     h('div',{className:'entry-content'},
       ...article.body.split('\n').filter(Boolean).map((line,i)=>h('p',{key:i},line)))));
-  return render(h(SecureDocument,{raw:trusted.get('/'),main,title:article.title}));
+  return render(h(SecureDocument,{raw:trusted.get('/'),main,title:article.title,kind,path:'/noticias/'+article.slug+'/'}));
 }
 
 export function renderPublishedNews(articles) {
   const main = editorialMain(h('section',{'aria-labelledby':'cms-news-title'},
-    h('div',{className:'gs-page-intro'},h('h1',{id:'cms-news-title',className:'nl-heading'},'Notícias')),
+    h(EditorialMasthead,{path:'/noticias/',headingId:'cms-news-title'}),
     articles.length===0 ? h('p',{className:'gs-panel'},'Nenhuma notícia publicada.') :
       h('ul',{className:'gs-panel'},...articles.map(article=>
         h('li',{key:article.slug},h('a',{className:'gs-editorial-link',href:'/noticias/'+encodeURIComponent(article.slug)+'/'},article.title))))));
-  return render(h(SecureDocument,{raw:trusted.get('/'),main,title:'Notícias'}));
+  return render(h(SecureDocument,{raw:trusted.get('/'),main,title:'Notícias',path:'/noticias/'}));
 }

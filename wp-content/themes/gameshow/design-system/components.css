@@ -326,3 +326,52 @@
 
 .gs-console-games>li{padding:var(--sp-3);background:var(--bg);border-radius:var(--nl-radius-medium);border:var(--stroke) solid var(--line)}
 .gs-console-games h3,.gs-console-games p{margin-block:0 var(--sp-2)}
+
+/* Visual Excellence: shared frame; artwork and composition remain variant-specific. */
+.ve-signature{display:inline-flex;align-items:center;color:var(--nl-on-brand);font:var(--weight-bold) var(--text-sm)/1.2 var(--font-sans);text-decoration:none;white-space:nowrap}
+.ve-signature--compact{padding:var(--sp-2) var(--sp-3);border-radius:var(--radius-s);background:var(--nl-brand)}
+.ve-signature:hover{text-decoration:underline;text-decoration-color:var(--action)}
+.ve-breadcrumb{font-size:var(--text-sm);color:var(--muted)}
+.ve-breadcrumb ol{display:flex;flex-wrap:wrap;gap:var(--sp-2);list-style:none;margin:0;padding-block:var(--sp-3) 0;padding-inline:0}
+.ve-breadcrumb li{min-inline-size:0;overflow-wrap:anywhere}
+.ve-breadcrumb li+li::before{content:"/";margin-inline-end:var(--sp-2);color:var(--muted)}
+.ve-breadcrumb a{color:var(--alt)}
+.ve-foundations .nl-nav [aria-current="page"]{color:var(--action);text-decoration:underline;text-decoration-thickness:var(--stroke-bold);text-underline-offset:var(--sp-1)}
+.ve-foundations [data-ve-card]{position:relative;isolation:isolate;transition:transform var(--ve-card-interaction),box-shadow var(--ve-card-interaction);min-inline-size:0}
+.ve-foundations [data-ve-card-link]::after{position:absolute;inset:0;content:"";z-index:var(--layer-foreground);border-radius:var(--nl-radius-medium)}
+.ve-foundations [data-ve-card]:focus-within{outline:var(--stroke-focus) solid var(--focus);outline-offset:var(--outline-offset)}
+.ve-foundations [data-ve-card-link]{color:inherit;text-decoration:none}
+.ve-foundations [data-ve-card-link]:hover,.ve-foundations [data-ve-card-link]:focus-visible{text-decoration:underline;text-decoration-color:var(--focus)}
+.ve-foundations [data-ve-card] :where(.nl-tile-art,.gs-console-photo){overflow:hidden}
+.ve-foundations [data-ve-card] :where(.nl-tile-art,.gs-console-photo) img{transition:transform var(--ve-card-interaction)}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .ve-foundations [data-ve-card]:hover{transform:translateY(var(--ve-card-rise));box-shadow:var(--ve-card-elevation)}
+ .ve-foundations [data-ve-card]:hover :where(.nl-tile-art,.gs-console-photo) img{transform:scale(var(--ve-card-zoom))}
+}
+.ve-foundations [data-ve-card-link]:active::after{outline:var(--stroke-bold) solid var(--focus);outline-offset:calc(var(--stroke-bold)*-1)}
+.ve-foundations .nl-button::before{transform:skewX(var(--ve-action-shear))}
+.ve-foundations .nl-button:not(.nl-button--outline):not(.ve-button--tertiary):not(.ve-button--danger):hover:not(:disabled)::before{background:var(--ve-action-tint)}
+.ve-foundations .nl-button:not(.nl-button--outline):active:not(:disabled)::before{background:var(--ve-action-pressed)}
+.ve-foundations .nl-button.ve-button--tertiary{color:var(--alt)}
+.ve-foundations .nl-button.ve-button--tertiary::before{background:transparent}
+.ve-foundations .nl-button.ve-button--danger{color:var(--ve-danger)}
+.ve-foundations .nl-button.ve-button--danger::before,.ve-foundations .nl-button.ve-button--danger:disabled::before{background:var(--ve-danger-tint)}
+.ve-foundations .nl-button.ve-button--icon{padding:0;color:var(--ink)}
+.ve-foundations .nl-button[aria-busy="true"]{cursor:progress}
+.ve-bench-actions{margin-block:var(--sp-3)}
+@media(prefers-reduced-motion:reduce){
+ .ve-foundations [data-ve-card],.ve-foundations [data-ve-card] img{transition:none;transform:none}
+}
+
+.ve-foundations [data-ve-card]::before{
+ content:"";position:absolute;inset-block-start:var(--sp-2);inset-inline-end:var(--sp-3);
+ inline-size:var(--sp-4);block-size:var(--sp-1);pointer-events:none;
+ transform:skewX(var(--ve-action-shear));background:var(--ve-card-detail-idle);
+ z-index:var(--layer-foreground);
+}
+.ve-foundations [data-ve-card]:is(:hover,:focus-within)::before{background:var(--ve-card-detail-active)}
+
+.ve-foundations .ve-bench .nl-button--outline{color:var(--alt)}
+.ve-foundations .ve-bench .nl-button--outline::before{border-color:var(--alt)}
+.ve-foundations .ve-bench .nl-button--outline:hover::before{background:var(--nl-hover)}
+.ve-foundations .ve-bench .nl-button--outline:hover{color:var(--on-action)}

@@ -1,39 +1,29 @@
 # Ativação segura: Node.js e MySQL na Hostinger
 
-**Status:** pré-requisitos documentados; não verificados na conta. O proprietário
-informou que o MySQL foi criado. Não há prova de conexão, nome de plano/slot,
-margem de RAM ou permissões. A prévia estática atual continua intacta.
+**Status:** a prévia React SSR está no ar no [domínio de homologação](https://monumental-mediumorchid-rook-67.hostingersite.com/).
+A aplicação Node.js 24 foi verificada por HTTP. O proprietário informou
+que o banco dedicado foi criado e está vazio; a conexão e aplicação das
+migrações no MySQL da Hostinger ainda não foram verificadas. O painel
+administrativo não está habilitado publicamente.
 
-1. Em hPanel, verificar **Node.js Web App** e uma vaga no plano, sem upgrade.
-   A documentação atual descreve Web/Cloud com vaga, Node 24 selecionável,
-   um processo por site, recursos compartilhados e 120 s por requisição.
-   Não dependa de portas de ingresso próprias, WebSocket entrante, Docker,
-   Redis ou workers permanentes.
-2. Criar/validar separadamente a variante de homologação em HTTPS, usar
-   inicialização `npm start` / `server/index.mjs`, Node 24 e porta atribuída.
-   Evitar substituição in-place do root atual. Confirmar limites do plano,
-   path de implantação, proteção de acesso, versão servida e rollback.
-3. O painel WordPress não configura as variáveis do Node. No painel do
-   aplicativo Node, preencher em runtime `GAMESHOW_MODE=editorial`,
-   `GAMESHOW_DB_HOST`, `GAMESHOW_DB_PORT` (se diferente de 3306),
-   `GAMESHOW_DB_NAME`, `GAMESHOW_DB_USER` e `GAMESHOW_DB_PASSWORD`.
-   O guia do mesmo plano cita `127.0.0.1`; conferir o painel real. Nunca
-   transferir senhas por texto, Git ou relatório. Usuário dedicado e menor
-   privilégio necessário; não reutilizar credenciais ou dados de outro site.
-4. Fazer backup e testar restauração de forma segregada. Aplicar migration
-   `cms/migrations/001-editorial.sql` por usuário autorizado antes da
-   inicialização editorial. Não execute operações destrutivas no banco criado
-   pelo proprietário. Confirme que o startup falha de modo explícito sem
-   configuração/conexão, sem fallback em memória e sem expor segredos.
-5. `hbuilds/` e `public_html` são administrados pela implantação. Não guardar
-   uploads neles. Manter upload desativado até testar diretório exclusivo
-   protegido fora dessas árvores, persistência após restart/redeploy/rollback,
-   quota e backup pareado com banco. Agendamento futuro via cron gerenciado.
-6. Verificar SSR, Header do commit/artifact, noindex, temas, links e isolamento
-   antes de promover. Testar backup/restauração e rollback do app na prévia
-   separada. Rollback do código não reverte DB, arquivos ou variáveis; manter
-   migrações compatíveis e backup independente. Não habilitar escrita pública,
-   coleta, anúncios, divulgação ou indexação editorial nesta etapa.
+- Preserve `GAMESHOW_MODE=preview` durante a preparação. O banco não é
+  consultado nem modificado nesse modo. Use Node 24, preset **Other / Outro**,
+  porta atribuída pela Hostinger, entrada `server/index.mjs` e nenhum
+  diretório de saída estática. Não reaproveite configuração WordPress.
+- Confirme escopo e credenciais no ambiente privado da aplicação, com
+  usuário dedicado e menor privilégio. O guia do mesmo plano cita
+  `127.0.0.1`; confirme o host da instalação. Não habilite acesso remoto
+  nem desative a verificação TLS como atalho.
+- Antes da ativação editorial, confirme a revisão implantada, planeje
+  o schema com o executor versionado descrito abaixo, faça backup e
+  valide a restauração em separado. Não importe scripts avulsos via
+  painel: isso contorna o histórico de migrações.
+- `hbuilds/` e `public_html` são administrados pela implantação. Não
+  grave uploads neles. A ativação de mídia exige diretório privado,
+  cotas, persistência após restart/redeploy e backup associado.
+- Verifique SSR, identificação da revisão, `noindex`, temas e rollback.
+  Rollback de código não reverte banco, arquivos ou variáveis. Não
+  habilitar escrita pública, coleta, anúncios ou indexação editorial.
 
 Fontes oficiais: [deploy Node.js](https://www.hostinger.com/support/how-to-deploy-a-nodejs-website-in-hostinger/),
 [limites](https://www.hostinger.com/support/hostinger-node-js-limits-for-web-and-cloud-plans/),
@@ -77,31 +67,34 @@ O runtime aceita tanto `GAMESHOW_DB_HOST/PORT/NAME/USER/PASSWORD` como
 forem definidos, os valores precisam coincidir. Nenhum valor aparece nos logs.
 Mantenha `GAMESHOW_MODE=preview` até validar a conexão e o schema.
 
-Em terminal autorizado no ambiente MySQL (com variáveis já carregadas),
-`node scripts/migrate-mysql.mjs` planeja sem alterar tabelas.
-Confira o schema selecionado no painel primeiro. Para aplicar ao banco
-Gameshow dedicado, defina `GAMESHOW_MIGRATION_CONFIRM` com seu nome exato
-e execute `node scripts/migrate-mysql.mjs --apply`. Nunca copie senhas
-para comandos, logs, commits ou chat. O executor aplica somente as migrações
-001/002 aditivas, mantém hashes, usa lock por schema, impede misturar tabelas
-de outro sistema e permite repetir a execução. Não roda durante build ou
-bootstrap. O acesso administrativo continua desabilitado na entrada pública.
+### Preparação do schema: plano antes da aplicação
 
-O deploy estático/preview não prova acesso ao banco da Hostinger. Não mude para
-modo editorial sem testar a conexão real local ao host, confirmar escopo e
-backup, e reproduzir o smoke com um registro de homologação claramente
-identificado. Nenhuma operação deve tocar bancos de outros sites.
-
-A migração 003 cria a relação entre consoles e matérias. Quem já aplicou 001 e
-002 deve executar o mesmo plano antes de aplicar a terceira. Quem ainda tem
-o schema vazio receberá as três em ordem. Em `editorial`, a checagem de startup
-inclui essa tabela e não substitui o índice vinculável por conteúdo de exemplo.
-Em `preview`, nada consulta ou altera o banco e a área de autenticação pública
-continua fechada.
-
-A migração 004 é a primeira fatia normalizada da Console Library 2.0.
-A prévia do portal não usa banco. A leitura de catálogo da instância
-editorial só troca para SQL com `GAMESHOW_CONSOLE_LIBRARY=mysql`; um
-banco vazio não mostrará os dados de exemplo. Não habilite o leitor
-antes de migrar, povoar com dados verificados, validar filtros, verificar
-backup e finalizar a administração protegida.
+1. No histórico de build, confirme o SHA completo e use os scripts
+   **dessa revisão**. O [registro do executor](../cms/migrate.mjs) é a
+   autoridade sobre a ordem. Por exemplo, a revisão publicada
+   `052d0e75e5fe058fad54a852dfb8f88eea543d3f` registra **001–004**:
+   artigos, autenticação, vínculo console–matéria e catálogo
+   normalizado. Uma proposta aberta em PR não altera essa lista.
+2. Em terminal autorizado, com as variáveis já carregadas no ambiente
+   privado da aplicação, execute **`node scripts/migrate-mysql.mjs`**.
+   Esse comando planeja e consulta o histórico, sem criar ou alterar
+   tabelas. Confira as pendências com o registro da revisão. Para schema
+   vazio, o plano lista todas as migrações dessa revisão em ordem; para
+   schema reconhecido, lista apenas as faltantes.
+3. Somente depois de conferir o nome do **banco exclusivo do Gameshow**,
+   permissões e backup, defina `GAMESHOW_MIGRATION_CONFIRM` com esse nome
+   exato e execute `node scripts/migrate-mysql.mjs --apply` a partir da
+   mesma revisão. Não copie senhas para comandos, logs, commits ou chat.
+   O executor usa lock e hashes; recusa schema desconhecido ou tabelas
+   alheias ao projeto. Repita o **plano**, sem `--apply`, para confirmar
+   que não há pendências. Não roda em build ou bootstrap.
+4. O resultado real da conexão e do plano deve ser comprovado por logs
+   higienizados. Não confunda um deploy em `preview` com essa prova.
+   Só teste `GAMESHOW_MODE=editorial` após validação da conexão e do
+   esquema, usando conteúdo claramente demonstrativo. A entrada pública
+   não habilita o painel administrativo.
+5. Mantenha **`GAMESHOW_CONSOLE_LIBRARY` sem definir** até confirmar
+   uma carga aprovada de dados e a integridade das relações. Esse seletor
+   (`mysql`) é independente do modo editorial: o catálogo SQL vazio
+   não herda os sete exemplos versionados no Git. Valide contagem,
+   filtros e ficha de referência; não use essa flag para simular integração.

@@ -314,3 +314,9 @@ img{display:block;max-width:var(--compat-100pct);height:auto}
 @media(min-width:1024px){
  .gs-console-filters{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+
+body.ve-foundations{display:flex;flex-direction:column;min-block-size:var(--ve-viewport-min)}
+body.ve-foundations>main{flex:1 0 auto;min-inline-size:0}
+.ve-foundations .nl-desktop-nav{flex-wrap:nowrap}
+.ve-foundations .nl-head-controls{margin-inline-start:auto}
+.ve-bench{margin-block-start:var(--sp-6)}

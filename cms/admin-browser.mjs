@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { performance } from 'node:perf_hooks';
+import { readFileSync } from 'node:fs';
 
 const cookie = '__Host-gs-admin';
 const tokenShape = /^[a-f0-9]{64}$/;
@@ -12,12 +13,12 @@ function session(req) {
   return tokenShape.test(token) ? token : null;
 }
 
-async function readJson(req) {
+async function readJson(req, limit = payloadMax) {
   let bytes = 0;
   const chunks = [];
   for await (const chunk of req) {
     bytes += chunk.length;
-    if (bytes > payloadMax) throw new Error('body too large');
+    if (bytes > limit) throw new Error('body too large');
     chunks.push(chunk);
   }
   const input = JSON.parse(Buffer.concat(chunks).toString('utf8'));
@@ -25,22 +26,69 @@ async function readJson(req) {
   return input;
 }
 
-export function createAdminBrowser({ auth, origin, csrfKey, now = () => performance.now() }) {
+export function createAdminBrowser({ auth, consoleEditorial = null, origin, csrfKey, now = () => performance.now() }) {
   if (new URL(origin).origin !== origin || !origin.startsWith('https://') || !Buffer.isBuffer(csrfKey) || csrfKey.length < 32)
     throw new TypeError('Configuração de autenticação inválida');
   const csrf = token => createHmac('sha256', csrfKey).update(token).digest('hex');
   const cookieValue = (token, age) => `${cookie}=${token}; Path=/; Max-Age=${age}; Secure; HttpOnly; SameSite=Strict`;
+  const checkCsrf = (token, supplied) => typeof supplied === 'string' && tokenShape.test(supplied) &&
+    timingSafeEqual(Buffer.from(supplied,'hex'),Buffer.from(csrf(token),'hex'));
+  const panel = consoleEditorial && new Map([
+    ['/admin/consoles/', ['text/html; charset=utf-8',readFileSync(new URL('./console-panel.html',import.meta.url))]],
+    ['/admin/consoles/panel.js', ['text/javascript; charset=utf-8',readFileSync(new URL('./console-panel.js',import.meta.url))]],
+  ]);
   let inflight = false;
   let attempts = [];
   return async function admin(req, res, path) {
-    if (!path.startsWith('/api/cms/auth/')) return false;
+    const isConsole = Boolean(consoleEditorial && path==='/api/cms/consoles');
+    const staticPage = panel && panel.get(path);
+    if (!isConsole && !staticPage && !path.startsWith('/api/cms/auth/')) return false;
+    const privateHeaders = { 'Cache-Control':'no-store', 'X-Robots-Tag':'noindex, nofollow',
+      'X-Content-Type-Options':'nosniff', 'X-Frame-Options':'DENY', 'Referrer-Policy':'no-referrer',
+      'Content-Security-Policy':"default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'" };
     const send = (status, value, more = {}) => {
-      res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8',
-        'Cache-Control':'no-store', 'X-Robots-Tag':'noindex, nofollow',
-        'X-Content-Type-Options':'nosniff', ...more });
+      res.writeHead(status, {...privateHeaders,'Content-Type':'application/json; charset=utf-8',...more});
       res.end(JSON.stringify(value));
       return true;
     };
+    if (staticPage) {
+      if (req.method !== 'GET' && req.method !== 'HEAD') return send(405,{error:'method'},{Allow:'GET, HEAD'});
+      res.writeHead(200,{...privateHeaders,'Content-Type':staticPage[0]});
+      res.end(req.method==='HEAD'?undefined:staticPage[1]);
+      return true;
+    }
+    if (isConsole) {
+      if (req.method !== 'POST') return send(405,{error:'method'},{Allow:'POST'});
+      if (req.headers.origin !== origin) return send(403,{error:'origin'});
+      if (req.headers['content-type']?.split(';')[0].trim() !== 'application/json')
+        return send(415,{error:'content_type'});
+      try {
+        const token = session(req);
+        if (!token || !await auth.authenticate(token)) return send(401,{error:'unauthenticated'});
+        if (!checkCsrf(token, req.headers['x-csrf-token'])) return send(403,{error:'csrf'});
+        let body;
+        try { body=await readJson(req,144*1024); } catch { return send(400,{error:'invalid_input'}); }
+        const { action,slug,revision,payload }=body;
+        let result;
+        switch(action) {
+          case 'options': result=await consoleEditorial.options(token); break;
+          case 'get': result=await consoleEditorial.get(token,slug); break;
+          case 'create': result=await consoleEditorial.createDraft(token,slug,payload); break;
+          case 'update': result=await consoleEditorial.updateDraft(token,slug,revision,payload); break;
+          case 'submit': result=await consoleEditorial.submit(token,slug,revision); break;
+          case 'return': result=await consoleEditorial.returnToDraft(token,slug,revision); break;
+          case 'publish': result=await consoleEditorial.publish(token,slug,revision); break;
+          case 'archive': result=await consoleEditorial.archive(token,slug,revision); break;
+          default: return send(400,{error:'invalid_input'});
+        }
+        return result === null ? send(404,{error:'not_found'}) : send(200,result);
+      } catch (error) {
+        const allowed=new Map([['INVALID_INPUT',[400,'invalid_input']],['FORBIDDEN',[403,'forbidden']],
+          ['NOT_FOUND',[404,'not_found']],['CONFLICT',[409,'conflict']]]);
+        const [code,message]=allowed.get(error?.code)??[503,'temporarily_unavailable'];
+        return send(code,{error:message});
+      }
+    }
     const action = path.slice('/api/cms/auth/'.length);
     const method = { login:'POST', session:'GET', logout:'POST' }[action];
     if (!['login','session','logout'].includes(action)) return send(404,{error:'not_found'});
@@ -69,9 +117,7 @@ export function createAdminBrowser({ auth, origin, csrfKey, now = () => performa
       if (!account) return send(401,{error:'unauthenticated'});
       if (action === 'session') return send(200,{role:account.role,csrf:csrf(token)});
       const supplied = req.headers['x-csrf-token'];
-      if (typeof supplied !== 'string' || !tokenShape.test(supplied) ||
-          !timingSafeEqual(Buffer.from(supplied,'hex'),Buffer.from(csrf(token),'hex')))
-        return send(403,{error:'csrf'});
+      if (!checkCsrf(token,supplied)) return send(403,{error:'csrf'});
       await auth.logout(token);
       return send(200,{authenticated:false},{'Set-Cookie':cookieValue('',0)});
     } catch { return send(503,{error:'temporarily_unavailable'}); }

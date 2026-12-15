@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR" data-direction="next-level">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="robots" content="noindex,nofollow"><title>Editor de consoles · Homologação</title>
+ <link rel="stylesheet" href="/assets/next-level/tokens.css">
+ <link rel="stylesheet" href="/assets/next-level/themes.css">
+ <link rel="stylesheet" href="/assets/next-level/admin-console-panel.css">
+ <script src="/admin/consoles/panel.js" defer></script>
+</head>
+<body>
+ <header class="ve-editor-banner">Homologação interna · Biblioteca de consoles</header>
+ <main class="ve-editor">
+  <h1>Editor de consoles</h1>
+  <p id="panel-status" role="status" aria-live="polite">Verificando sessão…</p>
+  <form id="login" hidden>
+   <h2>Entrar</h2>
+   <label>Usuário <input name="username" autocomplete="username" required maxlength="64"></label>
+   <label>Senha <input name="password" type="password" autocomplete="current-password" required maxlength="256"></label>
+   <button type="submit">Entrar</button>
+  </form>
+  <section id="editor" aria-labelledby="editor-title" hidden>
+   <h2 id="editor-title">Ficha e revisão</h2>
+   <form id="lookup">
+    <label>Identificador de busca <input name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" required maxlength="120"></label>
+    <button type="submit">Abrir ficha</button>
+    <button type="button" id="new-entry" hidden>Nova ficha</button>
+   </form>
+   <p id="record-state"></p>
+   <form id="record" hidden>
+    <fieldset id="record-fields">
+     <legend>Dados da ficha</legend>
+     <label>Identificador <input name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" required maxlength="120"></label>
+     <label>Nome <input name="name" required maxlength="180"></label>
+     <label>Fabricante <select name="manufacturerSlug" required></select></label>
+     <label>Geração <select name="generationSlug"></select></label>
+     <label>Tipo <select name="kind" required></select></label>
+     <label>Primeiro lançamento (ano) <input name="firstReleaseYear" type="number" min="1950" max="2200"></label>
+     <label>Resumo <textarea name="summary" required maxlength="2000" rows="3"></textarea></label>
+     <label>História <textarea name="history" maxlength="30000" rows="6"></textarea></label>
+    </fieldset>
+    <div class="ve-editor-actions">
+     <button type="submit" id="save" hidden>Salvar rascunho</button>
+     <button type="button" data-intent="submit" hidden>Enviar para revisão</button>
+     <button type="button" data-intent="return" hidden>Devolver ao rascunho</button>
+     <button type="button" data-intent="publish" hidden>Publicar ficha</button>
+     <button type="button" data-intent="archive" hidden>Arquivar ficha</button>
+    </div>
+   </form>
+   <button type="button" id="logout">Sair</button>
+  </section>
+  <noscript>Ative JavaScript para usar este painel de homologação.</noscript>
+ </main>
+</body>
+</html>

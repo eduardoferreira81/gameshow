@@ -35,5 +35,6 @@ test('production entry listens when imported by a runner rather than executed di
   assert.match(home.headers.get('x-robots-tag')??'',/noindex/);
   assert.match(await home.text(),/Retro Lab/i);
   assert.equal((await fetch(base+'/redacao/')).status,200);
-  assert.equal((await fetch(base+'/api/cms/auth/session')).status,404);
+  for(const path of ['/api/cms/auth/session','/admin/consoles/','/admin/consoles/panel.js','/api/cms/consoles'])
+    assert.equal((await fetch(base+path)).status,404,path);
 });

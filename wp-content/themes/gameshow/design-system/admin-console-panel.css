@@ -1,0 +1,20 @@
+[hidden]{display:none!important}
+body{margin:var(--sp-0);background:var(--bg);color:var(--ink);font:var(--weight-body) var(--text-base)/var(--nl-body-leading) var(--nl-font-body)}
+.ve-editor-banner{padding:var(--sp-3) var(--gutters);color:var(--nl-on-brand);background:var(--nl-brand);font-weight:var(--weight-bold)}
+.ve-editor{max-inline-size:var(--reading-width);padding:var(--sp-6) var(--sp-4);margin-inline:auto;overflow-wrap:anywhere}
+.ve-editor :is(h1,h2){font-family:var(--nl-font-display);line-height:var(--nl-display-line)}
+.ve-editor form,.ve-editor fieldset,.ve-editor label{display:grid;gap:var(--sp-2)}
+.ve-editor form,.ve-editor fieldset{margin:var(--sp-3) var(--sp-0);min-inline-size:0}
+.ve-editor fieldset{border:var(--stroke) solid var(--line);border-radius:var(--nl-radius-medium);padding:var(--sp-4);background:var(--panel)}
+.ve-editor :is(input,select,textarea,button){min-block-size:var(--target-min);max-inline-size:100%;font:inherit;border:var(--stroke) solid var(--nl-field-border);border-radius:var(--radius-s);box-sizing:border-box;padding:var(--sp-2) var(--sp-3);background:var(--panel);color:var(--ink)}
+.ve-editor button{justify-self:start;background:var(--action);color:var(--on-action);font-weight:var(--weight-bold);cursor:pointer}
+.ve-editor :focus-visible{outline:var(--stroke-focus) solid var(--focus);outline-offset:var(--outline-offset)}
+.ve-editor-actions{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
+.ve-editor [role="status"]{min-block-size:var(--target-min)}
+.ve-editor .ve-editor-actions button[data-intent="submit"],.ve-editor #new-entry,.ve-editor #logout{background:var(--panel);color:var(--alt);border-color:var(--nl-field-border)}
+.ve-editor .ve-editor-actions button[data-intent="archive"]{background:var(--panel);color:var(--signal-error);border-color:var(--nl-field-border)}
+@media(min-width:768px){
+ .ve-editor #lookup{grid-template-columns:minmax(0,1fr) auto auto;align-items:end}
+ .ve-editor #record-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-3)}
+ .ve-editor #record-fields label:has(textarea){grid-column:1/-1}
+}

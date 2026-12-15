@@ -20,7 +20,12 @@ test('explicit local admin wiring: cookie properties, method, origin, role, CSRF
     async logout() { active = false; },
   };
   const revision = 'a'.repeat(40);
-  const admin = createAdminBrowser({auth,origin,csrfKey:randomBytes(32),now:()=>clock});
+  let optionsCalls=0;
+  const consoleEditorial = { async options(value) {
+    assert.equal(value,token); optionsCalls++;
+    return {manufacturers:[],generations:[],kinds:[]};
+  }};
+  const admin = createAdminBrowser({auth,consoleEditorial,origin,csrfKey:randomBytes(32),now:()=>clock});
   const server = createGameshow({admin,revision}).listen(0,'127.0.0.1');
   t.after(() => new Promise(resolve=>server.close(resolve)));
   await once(server,'listening');
@@ -29,6 +34,12 @@ test('explicit local admin wiring: cookie properties, method, origin, role, CSRF
   const get = (path, options) => fetch(base+'/api/cms/auth/'+path,options);
   const post = (path, body, headers = {}) => get(path,{method:'POST',
     headers:{origin,'content-type':'application/json',...headers},body:JSON.stringify(body)});
+  const panel=await fetch(base+'/admin/consoles/');
+  assert.equal(panel.status,200);
+  assert.equal(panel.headers.get('cache-control'),'no-store');
+  const consoleApi=(body,headers={})=>fetch(base+'/api/cms/consoles',{method:'POST',
+    headers:{origin,'content-type':'application/json',...headers},body:JSON.stringify(body)});
+  assert.equal((await consoleApi({action:'options'})).status,401);
   assert.equal((await get('session')).status,401);
   assert.equal((await get('login')).status,405);
   assert.equal((await post('login',{},{origin:'https://other.invalid'})).status,403);

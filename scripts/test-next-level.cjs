@@ -4,7 +4,8 @@ const {mkdir,writeFile}=require('node:fs/promises');
 const {chromium}=require('playwright-core');
 const axeSource=require.resolve('axe-core/axe.min.js');
 const url=new URL(process.env.GS_TEST_URL||'http://127.0.0.1:43329');
-const widths=[360,390,768,1024,1440,1920];
+const widths=[360,390,430,768,1024,1280,1440,1920];
+const legacyStatic = process.env.GS_PREVIEW_KIND === 'legacy-static';
 const files=process.env.GS_CAPTURES||'/tmp/gs-v02-captures';
 const other={
   noticia:'/materias/fortalezas-e-cidades/',review:'/materias/limiar-celeste/',
@@ -19,7 +20,7 @@ const other={
  const evidence=[];
  try{
   for(const width of widths)for(const theme of ['light','dark']){
-   const height={360:800,390:844,768:1024,1024:768,1440:900,1920:1080}[width];
+   const height={360:800,390:844,430:932,768:1024,1024:768,1280:800,1440:900,1920:1080}[width];
    const ctx=await browser.newContext({viewport:{width,height},colorScheme:theme,ignoreHTTPSErrors:url.protocol==='https:',bypassCSP:process.env.GS_TEST_CSP_BYPASS==='1',reducedMotion:'reduce'});
    await ctx.addInitScript(() => {
      window.gsLabVitals = {lcp_ms:null,cls:0};
@@ -61,15 +62,19 @@ const other={
      assert.equal(await page.locator('.nl-reviews .nl-review').count(),2);
      assert.equal(await page.locator('.gs-releases > li').count(),3);
      assert.equal(await page.locator('.nl-hero-art img').evaluate(img=>img.complete&&img.naturalWidth>0),true);
-     const geometry=await page.evaluate(()=>{
+     const geometry=await page.evaluate(legacyStatic=>{
        const box=s=>document.querySelector(s).getBoundingClientRect().toJSON();
        const css=(s,p,pseudo)=>getComputedStyle(document.querySelector(s),pseudo).getPropertyValue(p);
-       const mark = document.querySelector('.gs-mast .gs-brand');
-       const header=box('.nl-head-row'), hero=box('.gs-hero'), icon=box('.gs-mast .gs-brand-icon');
+       const mark = document.querySelector(legacyStatic ? '.gs-mast .gs-brand' : '.gs-mast .ve-signature');
+       const header=box('.nl-head-row'), hero=box('.gs-hero');
        const a=box('.gs-actions a:first-child'), b=box('.gs-actions a:nth-child(2)');
        const rail=box('.gs-story'), railImage=box('.gs-story img'), title=box('.gs-hero h1');
-       return {header,hero,icon,a,b,rail,railImage,title,mark:mark.getBoundingClientRect().toJSON(),
-          color:css('.gs-brand-icon','color'), fill:css('.gs-brand-icon','fill'),
+       return {header,hero,a,b,rail,railImage,title,mark:mark.getBoundingClientRect().toJSON(),
+          markText:mark.textContent.trim(),hasLogo:!!mark.querySelector('img,svg'),
+          legacyIcon:legacyStatic ? box('.gs-mast .gs-brand-icon') : null,
+          legacyIconColor:legacyStatic ? css('.gs-brand-icon','color') : null,
+          legacyIconFill:legacyStatic ? css('.gs-brand-icon','fill') : null,
+          longConsoleShelf:!!document.getElementById('consoles-home-title'),
           decoration:css('.gs-story h3 a','text-decoration-line'),
           pbg:css('.gs-actions a:first-child','background-color','::before'),
           sbg:css('.gs-actions a:nth-child(2)','background-color','::before'),
@@ -79,13 +84,23 @@ const other={
           layout:document.documentElement.dataset.heroLayout || 'overlay',
           fontLoaded:[...document.fonts].some(f=>f.family==='Barlow'&&f.status==='loaded'),
        };
-     });
+     },legacyStatic);
      assert.equal(geometry.header.height,width<1024?64:72);
-     assert.equal(geometry.icon.width,width<1024?26:34);
-     assert.equal(geometry.icon.height,geometry.icon.width);
-     assert.equal(geometry.color,'rgb(197, 245, 42)');
-     assert.equal(geometry.fill,'none');
-     assert(Math.abs((geometry.mark.top+geometry.mark.bottom)-(geometry.icon.top+geometry.icon.bottom))<=2);
+     if (legacyStatic) {
+       // The pre-SSR rollback snapshot is intentionally immutable.
+       assert.equal(geometry.legacyIcon.width,width<1024?26:34);
+       assert.equal(geometry.legacyIcon.height,geometry.legacyIcon.width);
+       assert.equal(geometry.legacyIconColor,'rgb(197, 245, 42)');
+       assert.equal(geometry.legacyIconFill,'none');
+       assert(Math.abs((geometry.mark.top+geometry.mark.bottom)-(geometry.legacyIcon.top+geometry.legacyIcon.bottom))<=2);
+     } else {
+       assert.equal(geometry.markText,'Projeto editorial');
+       assert.equal(geometry.hasLogo,false);
+       assert.equal(geometry.longConsoleShelf,false);
+       assert(geometry.mark.width>0 && geometry.mark.width<170);
+       assert(Math.abs((geometry.mark.top+geometry.mark.bottom)-(geometry.header.top+geometry.header.bottom))<=2);
+       if(width>=1024) assert(await page.getByRole('navigation',{name:'Navegação principal'}).getByRole('link',{name:'Consoles',exact:true}).isVisible());
+     }
      assert.equal(geometry.native,false);
      assert.equal(geometry.decoration,'none');
      assert.equal(geometry.pbg,'rgb(197, 245, 42)');
@@ -147,6 +162,7 @@ const other={
     assert((await menu.boundingBox()).width>=44 && (await menu.boundingBox()).height>=44);
     await menu.focus();await page.keyboard.press('Enter');
     const nav=page.getByRole('navigation',{name:'Navegação móvel'});
+    if (!legacyStatic) assert(await nav.getByRole('link',{name:'Consoles',exact:true}).isVisible());
     await nav.getByRole('link',{name:'Retro Lab'}).click();
     await page.waitForURL(u=>u.pathname==='/retro-lab/');
     await page.locator('main h1').waitFor();await page.goto(url.href,{waitUntil:'load'});
