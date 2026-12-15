@@ -42,3 +42,25 @@ MySQL real descartável, permissões, SSR e noindex.
 Core Web Vitals reais (inclusive INP), leitor de tela físico,
 Safari, e refinamento visual de todas as páginas não estão homologados.
 O catálogo e a homepage continuam marcados como prévia sem indexação.
+
+
+## Segundo ciclo: aberturas por editoria
+
+As três capturas anteriores ao patch foram feitas na Hostinger (Notícias,
+Reviews e Retro Lab). Elas mostraram um selo de homologação repetido após
+o breadcrumb, dois reviews deslocados numa grade de três colunas e, no
+Retro Lab, um botão que levava à página já aberta seguido de quatro avisos
+idênticos. A faixa global de homologação e o noindex foram preservados.
+
+- Notícias: hierarquia de entrada com destaque e trilha secundária;
+  Análises, Guias, Hardware e Lançamentos usam variantes do mesmo padrão.
+- Reviews: dois cartões com fotografia valorizada, nota circular e
+  plataformas; visual compacto em telefone.
+- Retro Lab: uma abertura com a mesma fotografia creditada de Saturn,
+  navegação para quatro áreas e estado honesto de catálogo não publicado.
+  Os quatro IDs de âncora e o artigo de demonstração foram preservados.
+
+O CSS permanece no Design System, com validação de tokens em CI. O mesmo
+componente de cabeçalho serve a lista de notícias do CMS, sem alterar
+fluxos, conteúdo, autorização ou consultas da base. O artigo completo
+e o padrão de resenhas internas não fazem parte deste ciclo.

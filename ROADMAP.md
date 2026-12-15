@@ -76,6 +76,10 @@ descartável; MySQL remoto e habilitação do painel seguem pendentes.
 
 ### Visual Excellence · ciclos de refinamento
 
+- Segundo ciclo: aberturas específicas para Notícias, Reviews e Retro Lab;
+  variantes reutilizadas em Análises, Guias, Hardware e Lançamentos. Próximo:
+  aplicar padrões distintos ao corpo dos artigos, guias e reviews, sem alterá-los como dados.
+
 1. Levantamento antes do código: 45 rotas auditadas; 96 das 270 combinações
    na Hostinger retornaram 200 e foram capturadas. HTTP 429/timeouts
    limitaram o restante; o mesmo commit reproduziu 270/270 localmente.
