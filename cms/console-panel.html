@@ -49,10 +49,14 @@
    </form>
    <section id="sources" aria-labelledby="sources-title" hidden>
     <h2 id="sources-title">Fontes da ficha</h2>
-    <ul id="source-list"></ul>
+    <ul id="source-list" class="ve-record-list"></ul>
+    <details id="source-history" class="ve-record-history" hidden>
+     <summary>Histórico recente das fontes</summary>
+     <ol id="source-changes"></ol>
+    </details>
     <form id="add-source" hidden>
      <fieldset>
-      <legend>Adicionar fonte consultada</legend>
+      <legend id="source-form-title">Adicionar fonte consultada</legend>
       <label>Título da fonte <input name="title" required maxlength="240"></label>
       <label>Publicador da fonte <input name="publisher" required maxlength="180"></label>
       <label>URL da fonte (HTTPS) <input name="url" type="url" required maxlength="2048"></label>
@@ -63,7 +67,10 @@
       </select></label>
       <label>Página ou trecho <input name="locator" maxlength="180"></label>
      </fieldset>
-     <button type="submit">Adicionar fonte</button>
+     <div class="ve-editor-actions">
+      <button type="submit" id="source-save">Adicionar fonte</button>
+      <button type="button" class="ve-button-secondary" id="source-cancel" hidden>Cancelar edição</button>
+     </div>
     </form>
    </section>
    <button type="button" id="logout">Sair</button>

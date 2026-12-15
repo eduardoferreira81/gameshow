@@ -110,6 +110,42 @@ export function createConsoleEditorial(pool, { siteId } = {}) {
       return {...before,state:next ?? state,revision:version+1};
     });
   }
+  async function citationHistory(db,id) {
+    const [rows]=await db.execute(`SELECT v.revision,v.action,b.title AS previousTitle,a.title AS nextTitle
+      FROM gs_console_citation_audit v
+      LEFT JOIN gs_console_source b ON (b.site_id,b.slug)=(v.site_id,v.before_slug)
+      LEFT JOIN gs_console_source a ON (a.site_id,a.slug)=(v.site_id,v.after_slug)
+      WHERE v.site_id=? AND v.console_slug=? ORDER BY v.revision DESC LIMIT 12`,[siteId,id]);
+    return rows;
+  }
+  function changeCitation(token,id,version,action,sourceKey,payload) {
+    return change(token,id,version,writers,async(db,before,actor) => {
+      if (before.state!=='draft') fail('CONFLICT','Only drafts may be edited.');
+      const existing=await consoleCitations(db,siteId,id);
+      const previous=action==='added'?null:existing.find(c=>c.slug===sourceKey);
+      if (action!=='added' && !previous) fail('NOT_FOUND','Citation is not linked to this console.');
+      const source=action==='unlinked'?null:citationData(payload);
+      if (source && ((action==='added' && existing.length>=24) ||
+        existing.some(c=>c.slug!==sourceKey && c.url===source.url && c.locator===source.locator)))
+        fail('CONFLICT','Citation already linked or limit reached.');
+      const next=source?'citation-'+randomUUID():null;
+      if (source) {
+        await db.execute(`INSERT INTO gs_console_source
+          (site_id,slug,title,publisher,url,consulted_on,kind) VALUES (?,?,?,?,?,?,?)`,
+          [siteId,next,source.title,source.publisher,source.url,source.consultedOn,source.kind]);
+        await db.execute('INSERT INTO gs_console_citation (site_id,console_slug,source_slug,source_locator) VALUES (?,?,?,?)',
+          [siteId,id,next,source.locator]);
+      }
+      if (previous) await db.execute('DELETE FROM gs_console_citation WHERE site_id=? AND console_slug=? AND source_slug=?',
+        [siteId,id,previous.slug]);
+      await record(db,id,version+1,'edited',actor.id);
+      await db.execute(`INSERT INTO gs_console_citation_audit
+        (site_id,console_slug,revision,action,before_slug,before_locator,after_slug,after_locator) VALUES (?,?,?,?,?,?,?,?)`,
+        [siteId,id,version+1,action,previous?.slug??null,previous?.locator??null,next,source?.locator??null]);
+      return {...before,revision:version+1,citations:await consoleCitations(db,siteId,id),
+        citationHistory:await citationHistory(db,id)};
+    });
+  }
   return {
     async get(token,id) {
       await authorize(token);
@@ -119,7 +155,8 @@ export function createConsoleEditorial(pool, { siteId } = {}) {
          LEFT JOIN gs_console_editorial_event e ON (e.site_id,e.console_slug,e.revision)=
          (c.site_id,c.slug,(SELECT MAX(v.revision) FROM gs_console_editorial_event v WHERE v.site_id=c.site_id AND v.console_slug=c.slug))
          WHERE c.site_id=? AND c.slug=?`,[siteId,id]);
-      return row ? {...adapt(row),citations:await consoleCitations(pool,siteId,id)} : null;
+      return row ? {...adapt(row),citations:await consoleCitations(pool,siteId,id),
+        citationHistory:await citationHistory(pool,id)} : null;
     },
     async options(token) {
       await authorize(token);
@@ -151,23 +188,9 @@ export function createConsoleEditorial(pool, { siteId } = {}) {
         return {...before,...Object.fromEntries(data.map(([column,v])=>[Object.keys(fields).find(key=>fields[key]===column),v])),revision:version+1};
       });
     },
-    addCitation(token,id,version,payload) {
-      return change(token,id,version,writers,async(db,before,actor) => {
-        if (before.state!=='draft') fail('CONFLICT','Only drafts may be edited.');
-        const source=citationData(payload);
-        const existing=await consoleCitations(db,siteId,id);
-        if (existing.length>=24 || existing.some(c=>c.url===source.url && c.locator===source.locator))
-          fail('CONFLICT','Citation already linked or limit reached.');
-        const sourceId='citation-'+randomUUID();
-        await db.execute(`INSERT INTO gs_console_source
-          (site_id,slug,title,publisher,url,consulted_on,kind) VALUES (?,?,?,?,?,?,?)`,
-          [siteId,sourceId,source.title,source.publisher,source.url,source.consultedOn,source.kind]);
-        await db.execute('INSERT INTO gs_console_citation (site_id,console_slug,source_slug,source_locator) VALUES (?,?,?,?)',
-          [siteId,id,sourceId,source.locator]);
-        await record(db,id,version+1,'edited',actor.id);
-        return {...before,revision:version+1,citations:await consoleCitations(db,siteId,id)};
-      });
-    },
+    addCitation(token,id,version,payload) { return changeCitation(token,id,version,'added',null,payload); },
+    updateCitation(token,id,version,source,payload) { return changeCitation(token,id,version,'replaced',source,payload); },
+    removeCitation(token,id,version,source) { return changeCitation(token,id,version,'unlinked',source); },
     submit(token,id,v) { return transition(token,id,v,writers,{from:['draft'],event:'submitted',next:'in_review'}); },
     returnToDraft(token,id,v) { return transition(token,id,v,publishers,{from:['in_review'],event:'returned',next:'draft'}); },
     publish(token,id,v) { return transition(token,id,v,publishers,{from:['in_review'],event:'published',state:'published'}); },

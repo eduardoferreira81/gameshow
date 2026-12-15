@@ -68,7 +68,7 @@ export function createAdminBrowser({ auth, consoleEditorial = null, origin, csrf
         if (!checkCsrf(token, req.headers['x-csrf-token'])) return send(403,{error:'csrf'});
         let body;
         try { body=await readJson(req,144*1024); } catch { return send(400,{error:'invalid_input'}); }
-        const { action,slug,revision,payload }=body;
+        const { action,slug,revision,payload,source }=body;
         let result;
         switch(action) {
           case 'options': result=await consoleEditorial.options(token); break;
@@ -76,6 +76,8 @@ export function createAdminBrowser({ auth, consoleEditorial = null, origin, csrf
           case 'create': result=await consoleEditorial.createDraft(token,slug,payload); break;
           case 'update': result=await consoleEditorial.updateDraft(token,slug,revision,payload); break;
           case 'add-citation': result=await consoleEditorial.addCitation(token,slug,revision,payload); break;
+          case 'update-citation': result=await consoleEditorial.updateCitation(token,slug,revision,source,payload); break;
+          case 'remove-citation': result=await consoleEditorial.removeCitation(token,slug,revision,source); break;
           case 'submit': result=await consoleEditorial.submit(token,slug,revision); break;
           case 'return': result=await consoleEditorial.returnToDraft(token,slug,revision); break;
           case 'publish': result=await consoleEditorial.publish(token,slug,revision); break;

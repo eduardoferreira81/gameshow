@@ -10,7 +10,47 @@ const faults={unauthenticated:'Sessão encerrada. Entre novamente.',invalid_cred
   invalid_input:'Confira os campos obrigatórios.',not_found:'Ficha não encontrada.',
   forbidden:'Esta conta não tem permissão para esta ação.',conflict:'Revise a ficha: pode haver uma revisão mais recente, fonte duplicada ou limite atingido.',
   try_later:'Muitas tentativas. Aguarde um minuto.',temporarily_unavailable:'Painel temporariamente indisponível.'};
-let identity=null, current=null, busy=false;
+let identity=null, current=null, busy=false, sourceKey=null;
+const sourceKinds={manufacturer:'Fabricante',archive:'Acervo',specialist:'Publicação especializada',community:'Comunidade'};
+const sourceEvents={added:'Adicionada',replaced:'Corrigida',unlinked:'Desvinculada'};
+function sourceForm(value=null){
+ sourceKey=value?.slug??null;
+ addSource.reset();
+ if(value)for(const key of ['title','publisher','url','consultedOn','kind','locator']){
+  addSource.elements.namedItem(key).value=value[key]??'';
+ }
+ byId('source-save').textContent=value?'Salvar correção':'Adicionar fonte';
+ byId('source-form-title').textContent=value?'Corrigir fonte consultada':'Adicionar fonte consultada';
+ byId('source-cancel').hidden=!value;
+}
+function recordAction(label,variant,run){
+ const b=document.createElement('button');b.type='button';b.textContent=label;b.className=variant;
+ b.addEventListener('click',run);return b;
+}
+function sourceCard(source,editable){
+ const li=document.createElement('li'),title=document.createElement('strong'),meta=document.createElement('p');
+ li.className='ve-record-card';title.textContent=source.title;
+ meta.textContent=[sourceKinds[source.kind],source.publisher,source.locator,source.consultedOn.split('-').reverse().join('/')].filter(Boolean).join(' · ');
+ li.append(title,meta);
+ if(/^https:\/\//i.test(source.url)){
+  const link=document.createElement('a');link.textContent=source.url;link.href=source.url;li.append(link);
+ }
+ if(editable){
+  const actions=document.createElement('div');actions.className='ve-editor-actions';
+  actions.append(recordAction('Editar fonte','ve-button-secondary',()=>{
+   if(!busy){sourceForm(source);addSource.elements.namedItem('title').focus();}
+  }),recordAction('Desvincular fonte','ve-button-danger',()=>{
+   if(busy||!window.confirm('Desvincular esta fonte da ficha? O histórico será preservado.'))return;
+   handle(async()=>{
+    show(await consoleAction({action:'remove-citation',slug:current.slug,revision:current.revision,source:source.slug}));
+    status.textContent='Fonte desvinculada. Histórico preservado.';
+    addSource.elements.namedItem('title').focus();
+   });
+  }));
+  li.append(actions);
+ }
+ return li;
+}
 const writable=()=>['editor','admin'].includes(identity?.role);
 const reviewable=()=>['publisher','admin'].includes(identity?.role);
 function option(select,value,label){
@@ -27,16 +67,18 @@ function loadOptions(config){
 }
 function show(value){
  const citations=value?.citations??(current?.slug===value?.slug?current?.citations:[])??[];
- current=value?{...value,citations}:null;record.hidden=false;
+ const citationHistory=value?.citationHistory??(current?.slug===value?.slug?current?.citationHistory:[])??[];
+ current=value?{...value,citations,citationHistory}:null;record.hidden=false;
  sources.hidden=!value;
- addSource.hidden=!(writable()&&value?.state==='draft');
- addSource.reset();
- sourceList.replaceChildren();
- for(const source of citations){
-  const li=document.createElement('li');
-  li.textContent=[source.title,source.publisher,source.locator,source.consultedOn.split('-').reverse().join('/'),source.url].filter(Boolean).join(' · ');
-  sourceList.append(li);
- }
+ const editSources=writable()&&value?.state==='draft';
+ addSource.hidden=!editSources;
+ sourceForm();
+ sourceList.replaceChildren(...citations.map(c=>sourceCard(c,editSources)));
+ byId('source-history').hidden=!citationHistory.length;
+ byId('source-changes').replaceChildren(...citationHistory.map(change=>{
+  const li=document.createElement('li');li.textContent='Revisão '+change.revision+' · '+sourceEvents[change.action]+
+    ' · '+[change.previousTitle,change.nextTitle].filter(Boolean).join(' → ');return li;
+ }));
  if(value&&!citations.length){
   const li=document.createElement('li');li.textContent='Nenhuma fonte cadastrada.';sourceList.append(li);
  }
@@ -112,14 +154,18 @@ record.addEventListener('submit',event=>{
   status.textContent='Rascunho salvo.';
  });
 });
+byId('source-cancel').addEventListener('click',()=>{sourceForm();addSource.elements.namedItem('title').focus();});
 addSource.addEventListener('submit',event=>{
  event.preventDefault();
  if(!current||current.state!=='draft'||!writable())return;
  const payload=Object.fromEntries(new FormData(addSource));
  payload.locator=payload.locator.trim()||null;
  handle(async()=>{
-  show(await consoleAction({action:'add-citation',slug:current.slug,revision:current.revision,payload}));
-  status.textContent='Fonte adicionada ao rascunho.';
+  const editing=Boolean(sourceKey);
+  show(await consoleAction({action:editing?'update-citation':'add-citation',slug:current.slug,revision:current.revision,
+   ...(editing?{source:sourceKey}:{}),payload}));
+  status.textContent=editing?'Fonte corrigida no rascunho.':'Fonte adicionada ao rascunho.';
+  addSource.elements.namedItem('title').focus();
  });
 });
 for(const b of record.querySelectorAll('[data-intent]'))b.addEventListener('click',()=>{

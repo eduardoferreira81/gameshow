@@ -9,6 +9,7 @@ const migrations = [
   ['005-console-editorial.sql', ['gs_console_editorial_event']],
   ['006-console-reference.sql', ['gs_console_revision', 'gs_console_sales', 'gs_console_accessory', 'gs_game', 'gs_game_platform']],
   ['007-console-citations.sql', ['gs_console_citation']],
+  ['008-console-citation-audit.sql', ['gs_console_citation_audit']],
 ];
 
 async function load() {

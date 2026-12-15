@@ -40,5 +40,8 @@ opcional. A inclusão ocorre apenas no rascunho, usa a revisão da ficha e
 gera um evento de edição; a outra conta revisa as fontes antes de publicar.
 O SSR da ficha inclui as referências apenas quando a ficha está publicada.
 O cadastro não consulta URLs nem comprova por si só a autoridade da fonte.
-Esta etapa é de inclusão: correção/remoção com histórico e gerenciamento de
-mídia ainda precisam de etapas próprias. Nenhum painel foi aberto em produção.
+A migração 008 registra inclusão, correção e desvinculação a partir da revisão
+da ficha. A correção cria uma nova fonte sem sobrescrever a anterior; o
+histórico preserva referências, páginas e o autor da revisão. O painel exibe
+as últimas 12 mudanças; nenhuma revisão é exposta no SSR público. O próximo
+recorte é editar dados estruturados e mídia licenciada. Painel não publicado.

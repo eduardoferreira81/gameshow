@@ -13,6 +13,15 @@ body{margin:var(--sp-0);background:var(--bg);color:var(--ink);font:var(--weight-
 .ve-editor [role="status"]{min-block-size:var(--target-min)}
 .ve-editor .ve-editor-actions button[data-intent="submit"],.ve-editor #new-entry,.ve-editor #logout{background:var(--panel);color:var(--alt);border-color:var(--nl-field-border)}
 .ve-editor .ve-editor-actions button[data-intent="archive"]{background:var(--panel);color:var(--signal-error);border-color:var(--nl-field-border)}
+.ve-record-list{display:grid;gap:var(--sp-3);padding:var(--sp-0);list-style:none}
+.ve-record-card,.ve-record-history{min-inline-size:0;padding:var(--sp-4);background:var(--panel);border:var(--stroke) solid var(--line);border-radius:var(--nl-radius-medium)}
+.ve-record-card p{margin:var(--sp-1) var(--sp-0);color:var(--muted)}
+.ve-record-card a{color:var(--alt)}
+.ve-record-card .ve-editor-actions{margin-block-start:var(--sp-3)}
+.ve-record-history summary{cursor:pointer;font-weight:var(--weight-bold);min-block-size:var(--target-min);align-content:center}
+.ve-editor .ve-button-secondary,.ve-editor .ve-button-danger{background:var(--panel);border-color:var(--nl-field-border)}
+.ve-editor .ve-button-secondary{color:var(--alt)}
+.ve-editor .ve-button-danger{color:var(--signal-error)}
 @media(min-width:768px){
  .ve-editor #lookup{grid-template-columns:minmax(0,1fr) auto auto;align-items:end}
  .ve-editor #record-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-3)}
