@@ -52,6 +52,7 @@ jobs:
           GS_TEST_URL=http://127.0.0.1:43331 GS_TEST_CSP_BYPASS=1 GS_CAPTURES=/tmp/gameshow-react-captures npm run test:preview
           GS_TEST_URL=http://127.0.0.1:43331 GS_CAPTURES=/tmp/gameshow-react-captures node scripts/test-consoles.cjs
           GS_TEST_URL=http://127.0.0.1:43331 node scripts/test-visual-interactions.cjs
+          GS_TEST_URL=http://127.0.0.1:43331 node scripts/test-action-system.cjs
       - uses: actions/upload-artifact@v7
         if: always()
         with:

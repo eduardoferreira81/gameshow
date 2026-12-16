@@ -1,4 +1,5 @@
 import React from 'react';
+import { Action } from '../design-system/action.mjs';
 import { consoles, consoleById, relatedByConsole, consoleEditorial } from '../catalog/consoles.mjs';
 import { labels, consoleFilterUrl, filterPreviewConsoles, parseConsoleQuery } from '../catalog/console-query.mjs';
 const h=React.createElement;
@@ -51,7 +52,7 @@ export function consoleSqlDetail(row,assets,path,linked=[]){
     h('div',{className:'gs-console-hub-hero'},
       h('div',null,heading(item.name,item.summary,'/consoles/'),
         h('ul',{className:'gs-tags'},...[item.maker,item.year,item.generationLabel,labels.kind[item.kind]].filter(Boolean).map(tag=>h('li',{key:tag},tag))),
-        h('div',{className:'gs-actions gs-console-hub-actions'},textLink(fact(item),'Ficha técnica e história','nl-button'))),
+        h('div',{className:'gs-actions gs-console-hub-actions'},h(Action,{href:fact(item)},'Ficha técnica e história'))),
       figure),
     section('console-linked','Matérias relacionadas',linked.length
       ? h('ul',null,linked.map(a=>h('li',{key:a.slug},textLink('/noticias/'+encodeURIComponent(a.slug)+'/',a.title))))
@@ -116,7 +117,7 @@ export function consoleCatalog(assets,filters=parseConsoleQuery(new URLSearchPar
       select('Período','periodo','period','Todos'),
       select('Tipo','tipo','kind','Todos'),
       select('Ordenar por','ordem','order',null),
-      h('div',{className:'gs-actions'},h('button',{className:'nl-button',type:'submit'},'Aplicar filtros'),textLink('/consoles/','Limpar'))),
+      h('div',{className:'gs-actions'},h(Action,{type:'submit'},'Aplicar filtros'),textLink('/consoles/','Limpar'))),
     h('p',{className:'gs-console-result'},h('strong',null,results.total+' '+(results.total===1?'console encontrado':'consoles encontrados')),
       results.total>0 && ' · Página '+results.page+' de '+last),
     results.items.length?tiles(results.items,assets):section('console-empty','Nenhum console encontrado',
@@ -171,7 +172,7 @@ export function consolePage(path,assets,items,liveRows=null,pagination=null){
     h('div',{className:'gs-console-hub-hero'},
       h('div',null,heading(title,item.profile?.history[0] ?? 'Conheça as matérias relacionadas à plataforma.','/consoles/'),
         h('ul',{className:'gs-tags','aria-label':'Identificação da plataforma'},...[item.maker,String(item.year),labels.generation[item.generation],labels.kind[item.kind]].map(label=>h('li',{key:label},label))),
-        item.profile && h('div',{className:'gs-actions gs-console-hub-actions'},textLink(fact(item),'Ficha técnica e história','nl-button'))),
+        item.profile && h('div',{className:'gs-actions gs-console-hub-actions'},h(Action,{href:fact(item)},'Ficha técnica e história'))),
       h('figure',{className:'gs-console-figure'},photo(item,assets,true),h('figcaption',null,credits(item)))),
     ...[...groups].map(([kind,entries],i)=>section('console-rel-'+i,kind,h('ul',null,entries.map(article=>
       h('li',{key:article.id},textLink(article.href ?? '/materias/'+article.id+'/',article.title)))))),

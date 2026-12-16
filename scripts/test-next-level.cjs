@@ -76,9 +76,9 @@ const other={
           legacyIconFill:legacyStatic ? css('.gs-brand-icon','fill') : null,
           longConsoleShelf:!!document.getElementById('consoles-home-title'),
           decoration:css('.gs-story h3 a','text-decoration-line'),
-          pbg:css('.gs-actions a:first-child','background-color','::before'),
-          sbg:css('.gs-actions a:nth-child(2)','background-color','::before'),
-          border:css('.gs-actions a:nth-child(2)','border-top-width','::before'),
+          pbg:css('.gs-hero .gs-actions a:first-child','background-color',legacyStatic?'::before':'::after'),
+          sbg:css('.gs-hero .gs-actions a:nth-child(2)','background-color',legacyStatic?'::before':'::after'),
+          border:css('.gs-hero .gs-actions a:nth-child(2)','border-top-width',legacyStatic?'::before':'::after'),
           picture:css('.gs-hero img','object-fit'), display:css('.gs-hero h1','font-family'),
           native:document.querySelector('.gs-mast select') !== null,
           layout:document.documentElement.dataset.heroLayout || 'overlay',
@@ -94,7 +94,7 @@ const other={
        assert.equal(geometry.legacyIconFill,'none');
        assert(Math.abs((geometry.mark.top+geometry.mark.bottom)-(geometry.legacyIcon.top+geometry.legacyIcon.bottom))<=2);
      } else {
-       assert.equal(geometry.markText,'Projeto editorial');
+       assert.equal(geometry.markText,'Gameshow');
        assert.equal(geometry.hasLogo,false);
        assert.equal(geometry.longConsoleShelf,false);
        assert(geometry.mark.width>0 && geometry.mark.width<170);
@@ -104,7 +104,8 @@ const other={
      assert.equal(geometry.native,false);
      assert.equal(geometry.decoration,'none');
      assert.equal(geometry.pbg,'rgb(197, 245, 42)');
-     assert.equal(geometry.sbg,'rgba(0, 0, 0, 0)');
+     if(legacyStatic)assert.equal(geometry.sbg,'rgba(0, 0, 0, 0)');
+     else assert.notEqual(geometry.sbg,geometry.pbg);
      assert.equal(geometry.border,'1px');
      assert(geometry.a.height>=44 && geometry.b.height>=44);
      assert(Math.max(geometry.b.left-geometry.a.right,geometry.b.top-geometry.a.bottom)>=11);

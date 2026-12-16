@@ -38,7 +38,7 @@ const base=process.env.GS_TEST_URL??'http://127.0.0.1:43504';
         assert.equal(await p.locator('main h1').count(),1);
         assert.equal(await p.getByRole('navigation',{name:'Localização'}).count(),1);
         assert.equal(await p.getByRole('navigation',{name:'Caminho',exact:true}).count(),0);
-        assert.equal(await p.locator('main .gs-preview-notice').count(),1);
+        assert.equal(await p.locator('main .gs-preview-notice').count(),0);
         assert.equal(await p.locator('article[data-ve-article="'+variant+'"]').count(),1);
         assert.equal(await p.locator('main aside a').getAttribute('href'),section);
         assert.equal(await p.locator('main figcaption a').getAttribute('href'),'/creditos/');
@@ -55,7 +55,7 @@ const base=process.env.GS_TEST_URL??'http://127.0.0.1:43504';
         const r=await p.goto(base+'/'+route+'/',{waitUntil:'load'});
         assert.equal(r.status(),200);
         assert.equal(await p.locator('main h1').count(),1);
-        assert.equal(await p.locator('main .gs-preview-notice').count(),1);
+        assert.equal(await p.locator('main .gs-preview-notice').count(),0);
         assert.equal(await p.locator('main .ve-masthead--'+style).count(),1);
         assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),route);
         if(route==='retro-lab'){
