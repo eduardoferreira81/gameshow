@@ -106,7 +106,9 @@ export function createAdminBrowser({ auth, consoleEditorial = null, articleDesk 
           else if(action==='remove')result=await media.remove(token,body.id);
           else return send(400,{error:'invalid_input'});
         }else if(isArticle) {
-          if(action==='list')result=await articleDesk.list(token,{query:body.query,state:body.state,after:body.after,category:body.category});
+          if(action==='list')result=await articleDesk.list(token,{query:body.query,state:body.state,after:body.after,category:body.category,tag:body.tag});
+          else if(action==='tags')result=await articleDesk.tags(token);
+          else if(action==='create-tag')result=await articleDesk.createTag(token,slug,body.label);
           else if(action==='categories')result=await articleDesk.categories(token);
           else if(action==='create-category')result=await articleDesk.createCategory(token,slug,body.label);
           else if(action==='get')result=await articleDesk.get(token,slug);

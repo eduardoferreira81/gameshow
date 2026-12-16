@@ -68,3 +68,19 @@ simples; a visualização usa o padrão DataTable do Design System. Campos
 preenchidos não são descartados ao trocar o tipo sem confirmação. Galeria,
 vídeos, edição inline totalmente visual e controles de formatação
 adicionais ainda não estão cobertos.
+
+
+### Etiquetas de matérias (migração 015, integração do PR #18)
+
+Um administrador cadastra etiquetas por instalação. A redação pesquisa por
+etiqueta e associa até oito a um rascunho. Omitir a lista em uma edição
+preserva as associações; enviar uma lista vazia remove as associações do
+rascunho. A associação é gravada junto da revisão, sem alterar revisões
+anteriores. A correção privada não muda as etiquetas públicas até a
+publicação da nova edição. Restaurar uma revisão e descartar uma correção
+recuperam a lista daquela edição, e o agendamento copia a revisão aprovada.
+
+Os rótulos são exibidos apenas quando a projeção editorial com taxonomia
+está habilitada; a prévia pública sem CMS permanece intacta. Esta etapa
+não inclui renomear, excluir ou fundir etiquetas, nem ativar a redação na
+Hostinger. A suíte de banco usa exclusivamente instalações descartáveis.

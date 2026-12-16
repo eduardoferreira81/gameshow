@@ -9,6 +9,14 @@ const categoryField = `(SELECT c.label FROM gs_editorial_category c
  WHERE c.site_id=a.site_id AND c.slug=CASE WHEN v.revision IS NOT NULL THEN
  (SELECT r.category_slug FROM gs_article_revision_category r WHERE r.site_id=a.site_id AND r.slug=a.slug AND r.revision=v.revision)
  ELSE (SELECT r.category_slug FROM gs_article_category r WHERE r.site_id=a.site_id AND r.slug=a.slug) END) AS category`;
+const tagField = `(SELECT JSON_ARRAYAGG(t.label) FROM gs_article_revision_tag r
+ JOIN gs_editorial_tag t ON t.site_id=r.site_id AND t.slug=r.tag_slug
+ WHERE r.site_id=a.site_id AND r.slug=a.slug AND r.revision=${publicRevision}) AS tags`;
+const readTags=row=>{
+  if(!row||!Object.hasOwn(row,'tags'))return row;
+  const tags=typeof row.tags==='string'?JSON.parse(row.tags):row.tags;
+  return {...row,tags:(tags??[]).sort((a,b)=>a.localeCompare(b,'pt-BR'))};
+};
 const transitions = {
   review: ['draft', 'contributor'],
   approved: ['review', 'editor'],
@@ -37,7 +45,7 @@ export function createEditorialService(pool, { siteId, contributorToken, editorT
   input(pool && typeof pool.execute === 'function', 'A MySQL pool is required.');
   input(slugIsValid(siteId) && siteId.length <= 63, 'Invalid site ID.');
   const publicFields = includeCategories
-    ? `a.slug,${publicTitle} AS title,${publicSummary} AS summary,COALESCE(v.body,a.body) AS body,a.published_at,${publicRevision} AS publicRevision,${categoryField}`
+    ? `a.slug,${publicTitle} AS title,${publicSummary} AS summary,COALESCE(v.body,a.body) AS body,a.published_at,${publicRevision} AS publicRevision,${categoryField},${tagField}`
     : basePublicFields;
   const publicFrom = 'gs_article a '+(includeCategories?publicJoins:'');
   const publiclyVisible = includeCategories?publicClause:"a.state='published'";
@@ -60,7 +68,7 @@ export function createEditorialService(pool, { siteId, contributorToken, editorT
         `SELECT ${publicFields} FROM ${publicFrom} WHERE a.site_id = ? AND ${publiclyVisible} ORDER BY a.published_at DESC, a.slug ASC LIMIT ? OFFSET ?`,
         [siteId, size, (page - 1) * size],
       );
-      return rows;
+      return rows.map(readTags);
     },
     async getPublished(slug) {
       input(slugIsValid(slug), 'Invalid slug.');
@@ -68,7 +76,7 @@ export function createEditorialService(pool, { siteId, contributorToken, editorT
         `SELECT ${publicFields} FROM ${publicFrom} WHERE a.site_id = ? AND a.slug = ? AND ${publiclyVisible}`,
         [siteId, slug],
       );
-      return rows[0] ?? null;
+      return readTags(rows[0] ?? null);
     },
     async createDraft(token, article) {
       requireRole(token, 'contributor');

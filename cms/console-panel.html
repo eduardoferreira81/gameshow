@@ -144,12 +144,18 @@
       </select>
      </label>
      <label>Categoria do filtro <select class="ds-control" name="category"><option value="">Todas as categorias</option></select></label>
+     <label>Etiqueta do filtro <select class="ds-control" name="tag"><option value="">Todas as etiquetas</option></select></label>
      <button class="ds-button ds-button--primary" type="submit">Filtrar matérias</button>
     </form>
     <form id="article-category-create" hidden>
      <label>Identificador da categoria <input class="ds-control" name="slug" maxlength="120" pattern="[a-z0-9]+(-[a-z0-9]+)*" required></label>
      <label>Nome da categoria <input class="ds-control" name="label" maxlength="80" required></label>
      <button class="ds-button ds-button--primary" type="submit">Criar categoria</button>
+    </form>
+    <form id="article-tag-create" hidden>
+     <label>Identificador da etiqueta <input class="ds-control" name="slug" maxlength="120" pattern="[a-z0-9]+(-[a-z0-9]+)*" required></label>
+     <label>Nome da etiqueta <input class="ds-control" name="label" maxlength="80" required></label>
+     <button class="ds-button ds-button--primary" type="submit">Criar etiqueta</button>
     </form>
     <p id="article-list-empty" hidden>Nenhuma matéria corresponde aos filtros.</p>
     <ul id="article-list" class="ve-record-list"></ul>
@@ -184,6 +190,8 @@
       <legend>Conteúdo da matéria</legend>
       <label>Identificador editorial <input class="ds-control" name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" required maxlength="120"></label>
       <label>Título da matéria <input class="ds-control" name="title" maxlength="200" required></label>
+      <label>Etiquetas editoriais (até 8) <select class="ds-control" name="tags" multiple size="4" aria-describedby="article-tag-help"></select></label>
+      <p id="article-tag-help">Use Ctrl ou Command para selecionar mais de uma etiqueta.</p>
       <label>Categoria editorial <select class="ds-control" name="category"><option value="">Sem categoria</option></select></label>
       <label id="article-image-field" hidden>Imagem de capa <select class="ds-control" name="image"><option value="">Sem imagem</option></select></label>
       <label>Subtítulo ou resumo <textarea class="ds-control" name="summary" maxlength="600" rows="3"></textarea></label>

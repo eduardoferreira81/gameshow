@@ -16,6 +16,7 @@ const migrations = [
   ['012-article-schedule.sql',['gs_article_schedule','gs_article_schedule_event']],
   ['013-account-provisioning.sql',['gs_admin_account_event']],
   ['014-article-corrections.sql',['gs_article_correction']],
+  ['015-article-tags.sql',['gs_editorial_tag','gs_article_tag','gs_article_revision_tag']],
 ];
 
 async function load() {

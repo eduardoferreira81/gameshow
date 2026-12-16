@@ -149,7 +149,7 @@ function show(value){
 }
 function signedOut(){
  identity=null;current=null;article=null;articleListQuery={};articleListAfter=null;
- mediaRows=[];mediaNext=null;byId('article-media-upload').reset();byId('article-media-list').replaceChildren();byId('article-filter').reset();byId('article-category-create').reset();byId('article-list').replaceChildren();showArticle(null);byId('article-form').hidden=true;editor.hidden=true;record.hidden=true;record.reset();lookup.reset();sources.hidden=true;renderExtras(null,false);addSource.reset();sourceList.replaceChildren();
+ mediaRows=[];mediaNext=null;byId('article-media-upload').reset();byId('article-media-list').replaceChildren();byId('article-filter').reset();byId('article-category-create').reset();byId('article-tag-create').reset();byId('article-list').replaceChildren();showArticle(null);byId('article-form').hidden=true;editor.hidden=true;record.hidden=true;record.reset();lookup.reset();sources.hidden=true;renderExtras(null,false);addSource.reset();sourceList.replaceChildren();
  byId('record-state').textContent='';login.hidden=false;
 }
 async function request(url,body,withCsrf=false){
@@ -440,6 +440,7 @@ function showArticle(value){
  form.hidden=false;
  f.namedItem('slug').readOnly=Boolean(value);
  for(const key of ['slug','title','summary','body','category'])f.namedItem(key).value=value?.[key]??'';
+ for(const option of f.namedItem('tags').options)option.selected=value?.tags?.includes(option.value)??false;
  visualRows=parseVisualRows(value?.body??'');
  byId('article-visual').open=visualRows!==null;
  drawVisual();
@@ -533,6 +534,24 @@ byId('article-category-create').addEventListener('submit',event=>{
   status.textContent='Categoria criada: '+category.label;
  });
 });
+async function articleTags(){
+ const rows=await articleAction({action:'tags'});
+ const filter=byId('article-filter').elements.namedItem('tag'),select=byId('article-form').elements.namedItem('tags');
+ const old=filter.value,selected=new Set([...select.selectedOptions].map(option=>option.value));
+ filter.replaceChildren(new Option('Todas as etiquetas',''),...rows.map(row=>new Option(row.label,row.slug)));
+ if(rows.some(row=>row.slug===old))filter.value=old;
+ select.replaceChildren(...rows.map(row=>new Option(row.label,row.slug,false,selected.has(row.slug))));
+ byId('article-tag-create').hidden=identity?.role!=='admin';
+}
+byId('article-tag-create').addEventListener('submit',event=>{
+ event.preventDefault();
+ if(busy||identity?.role!=='admin')return;
+ const form=event.currentTarget,{slug,label}=Object.fromEntries(new FormData(form));
+ handle(async()=>{
+  const tag=await articleAction({action:'create-tag',slug,label});
+  await articleTags();form.reset();status.textContent='Etiqueta criada: '+tag.label;
+ });
+});
 async function articleList(append=false){
  const result=await articleAction({action:'list',...articleListQuery,...(append?{after:articleListAfter}:{})});
  const list=byId('article-list');
@@ -587,7 +606,7 @@ for(const button of byId('desk-navigation').querySelectorAll('button'))button.ad
  const showArticles=button.dataset.desk==='articles';
  byId('console-desk').hidden=showArticles;byId('article-desk').hidden=!showArticles;
  for(const control of byId('desk-navigation').querySelectorAll('button'))control.setAttribute('aria-pressed',String(control===button));
- if(showArticles)handle(async()=>{await articleCategories();await articleList();await refreshMedia();status.textContent='Mesa de matérias aberta.';byId('article-title').focus();});
+ if(showArticles)handle(async()=>{await articleCategories();await articleTags();await articleList();await refreshMedia();status.textContent='Mesa de matérias aberta.';byId('article-title').focus();});
 });
 byId('article-preview-toggle').addEventListener('click',({currentTarget:button})=>{
  if(!article||busy)return;
@@ -633,7 +652,9 @@ byId('article-lookup').addEventListener('submit',e=>{
  e.preventDefault();handle(()=>loadArticle(e.target.elements.namedItem('slug').value));
 });
 byId('article-form').addEventListener('submit',e=>{
- e.preventDefault();const {slug,...payload}=Object.fromEntries(new FormData(e.target));
+ e.preventDefault();const fields=new FormData(e.target),{slug,...payload}=Object.fromEntries(fields);
+ payload.tags=fields.getAll('tags');
+ if(payload.tags.length>8){status.textContent='Selecione até oito etiquetas.';return;}
  if(!identity?.media)delete payload.image;
  if(visualRows!==null){
   payload.body=serializeVisualRows(visualRows);

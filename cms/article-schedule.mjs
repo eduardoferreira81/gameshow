@@ -165,6 +165,9 @@ export function createArticleSchedule(pool,{siteId}={}){
             await db.execute(`INSERT INTO gs_article_revision_category (site_id,slug,revision,category_slug)
               SELECT site_id,slug,?,category_slug FROM gs_article_revision_category WHERE site_id=? AND slug=? AND revision=?`,
               [revision,siteId,slug,article.revision]);
+            await db.execute(`INSERT INTO gs_article_revision_tag (site_id,slug,revision,tag_slug)
+              SELECT site_id,slug,?,tag_slug FROM gs_article_revision_tag WHERE site_id=? AND slug=? AND revision=?`,
+              [revision,siteId,slug,article.revision]);
             try{
               const assetId=await articleRevisionImageId(db,{siteId,slug,revision:article.revision});
               await writeArticleRevisionImage(db,{siteId,slug,revision,assetId,state:'published'});

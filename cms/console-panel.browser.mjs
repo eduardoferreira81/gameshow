@@ -219,6 +219,10 @@ test('isolated console panel edits, reviews and publishes with two real SQL acco
   await taxonomy.getByLabel('Nome da categoria').fill('Retro QA');
   await taxonomy.getByRole('button',{name:'Criar categoria'}).click();
   await status(taxonomy,'Categoria criada: Retro QA');
+  await taxonomy.getByLabel('Identificador da etiqueta').fill('qa-arcade');
+  await taxonomy.getByLabel('Nome da etiqueta').fill('Arcade homologação');
+  await taxonomy.getByRole('button',{name:'Criar etiqueta'}).click();
+  await status(taxonomy,'Etiqueta criada: Arcade homologação');
   await assert.rejects(articleDesk.createCategory(account.token,'sem-permissao','Sem permissão'),{code:'FORBIDDEN'});
   await pool.execute(`INSERT INTO gs_editorial_category (site_id,slug,label,created_by)
     VALUES ('outro','restrita','Outra instalação',1)`);
@@ -247,6 +251,7 @@ test('isolated console panel edits, reviews and publishes with two real SQL acco
   await writer.getByLabel('Título da matéria').fill('Notícia fictícia para homologação');
   await writer.getByLabel('Subtítulo ou resumo').fill('Texto de demonstração');
   await writer.getByLabel('Categoria editorial').selectOption('retro-qa');
+  await writer.getByLabel('Etiquetas editoriais').selectOption('qa-arcade');
   await writer.getByLabel('Imagem de capa').selectOption(imageId);
   await writer.getByLabel('Texto da matéria').fill('Primeiro texto de demonstração.');
   await writer.getByLabel('Texto da matéria').press('End');
@@ -317,6 +322,7 @@ test('isolated console panel edits, reviews and publishes with two real SQL acco
   assert.equal(imageResponse.headers()['cache-control'],'no-store');
 
   assert.equal((await editorial.getPublished('fixture-mesa-de-redacao')).category,'Retro QA');
+  await reader.locator('main').getByText('Arcade homologação',{exact:true}).waitFor();
   await reader.locator('main').getByText('Retro QA',{exact:true}).waitFor();
   assert.match(await reader.locator('main').innerText(),/Primeiro texto de demonstração/);
   await reader.locator('main').getByRole('heading',{level:2,name:'Intertítulo'}).waitFor();

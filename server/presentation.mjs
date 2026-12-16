@@ -294,7 +294,7 @@ export function renderPublishedArticle(article) {
       h('a',{href:cover.source},cover.credit), ' · '+cover.license)):null;
   const main = editorialMain(h(EditorialArticle,{kind,media,
     title:h('h1',{className:'nl-heading'},article.title),summary:h('p',{className:'gs-lede'},article.summary),
-    tags:article.category?h('span',null,article.category):null},
+    tags:[article.category,...(article.tags??[])].filter(Boolean).map((label,index)=>h('span',{key:index},label))},
     h('div',{className:'entry-content'},
       ...articleBlocks(article.body).map((block,i)=>{
         const rich=nodes=>nodes.map((node,j)=>node.kind==='link'

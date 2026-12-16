@@ -35,7 +35,7 @@ test('real scheduler: approval, audited rescheduling, concurrent due runs and no
   try{
     await admin.query('CREATE DATABASE `'+database+'` CHARACTER SET utf8mb4');owned=true;
     await admin.query('USE `'+database+'`');
-    for(const file of ['001-editorial.sql','002-admin-auth.sql','009-article-revisions.sql','010-article-categories.sql','011-article-media.sql','012-article-schedule.sql','014-article-corrections.sql']){
+    for(const file of ['001-editorial.sql','002-admin-auth.sql','009-article-revisions.sql','010-article-categories.sql','011-article-media.sql','012-article-schedule.sql','014-article-corrections.sql','015-article-tags.sql']){
       const sql=await readFile(new URL('./migrations/'+file,import.meta.url),'utf8');
       for(const ddl of sql.split(';').map(x=>x.trim()).filter(Boolean))await admin.query(ddl);
     }
@@ -49,11 +49,18 @@ test('real scheduler: approval, audited rescheduling, concurrent due runs and no
     const {token:outsider}=await foreign.login('publisher',password);
     const desk=createArticleDesk(pool,{siteId}),worker=createArticleSchedule(pool,{siteId});
     await desk.createCategory(writer,'retro','Retro homologação');
+    await desk.createTag(writer,'arcade','Etiqueta arcade QA');
+    await desk.createTag(writer,'corrigida','Etiqueta revisada QA');
+    await assert.rejects(desk.createTag(publisher,'privada','Etiqueta privada'),{code:'FORBIDDEN'});
+    await pool.execute("INSERT INTO gs_editorial_tag (site_id,slug,label,created_by) VALUES ('other','privada','Outro site',1)");
+    for(const tags of [['privada'],['arcade','arcade'],Array.from({length:9},(_,i)=>'tag-'+i)])
+      await assert.rejects(desk.create(writer,'tag-invalida',{title:'Inválida',summary:'',body:'Inválido',tags}),{code:'INVALID_INPUT'});
+    assert.equal(await desk.get(writer,'tag-invalida'),null);
     const media=createArticleMedia(pool,{siteId});
     const payload={bytes:await sharp({create:{width:640,height:360,channels:3,background:'#9353b1'}}).png().toBuffer(),
       alt:'Imagem de teste de agendamento',caption:'Legenda',credit:'QA',license:'cc0-1.0',source:'https://example.org/acervo/arte',focalX:61,focalY:42};
     async function approved(slug,image){
-      await desk.create(writer,slug,{title:'Matéria '+slug,summary:'Demonstração',body:'Conteúdo aprovado',category:'retro',...(image?{image}:{})});
+      await desk.create(writer,slug,{title:'Matéria '+slug,summary:'Demonstração',body:'Conteúdo aprovado',category:'retro',tags:['arcade'],...(image?{image}:{})});
       await desk.transition(writer,slug,1,'submit');
       await desk.transition(publisher,slug,2,'approve');
     }
@@ -94,6 +101,9 @@ test('real scheduler: approval, audited rescheduling, concurrent due runs and no
     assert.equal(page.status,200);
     const html=await page.text();
     assert.match(html,/Retro homologação/u);
+    assert.match(html,/Etiqueta arcade QA/u);
+    assert.deepEqual((await desk.get(writer,'mat-a')).tags,['arcade']);
+    assert.deepEqual((await desk.list(writer,{tag:'arcade'})).rows.map(row=>row.slug),['mat-a']);
     assert.match(html,/Imagem de teste de agendamento/u);
     assert.equal((await media.getPublishedCover('mat-a')).id,cover.id);
     const [[savedCategory]]=await pool.execute(`SELECT category_slug FROM gs_article_revision_category
@@ -109,13 +119,16 @@ test('real scheduler: approval, audited rescheduling, concurrent due runs and no
     await media.moderate(publisher,revisedCover.id,'approve');
     assert.equal((await desk.transition(writer,'mat-a',4,'correct')).publicRevision,4);
     assert.equal((await desk.get(writer,'mat-a')).publicRevision,4);
-    await desk.edit(writer,'mat-a',5,{title:'Título corrigido',summary:'Resumo revisto',body:'Texto corrigido',category:'correcao',image:revisedCover.id});
+    await desk.edit(writer,'mat-a',5,{title:'Título corrigido',summary:'Resumo revisto',body:'Texto corrigido',category:'correcao',tags:['corrigida'],image:revisedCover.id});
     await assert.rejects(desk.transition(outsider,'mat-a',6,'discard-correction'),{code:'FORBIDDEN'});
     assert.equal(await media.getPublished(revisedCover.id),null);
     assert.equal((await media.getPublishedCover('mat-a')).id,cover.id);
     const during=await (await article('mat-a')).text();
     assert.match(during,/Retro homologação/u);
-    assert.doesNotMatch(during,/Texto corrigido|Correção publicada|Capa da edição corrigida/u);
+    assert.match(during,/Etiqueta arcade QA/u);
+    assert.doesNotMatch(during,/Texto corrigido|Correção publicada|Capa da edição corrigida|Etiqueta revisada QA/u);
+    assert.deepEqual((await desk.list(writer,{tag:'corrigida'})).rows.map(row=>row.slug),['mat-a']);
+    assert.deepEqual((await desk.list(writer,{tag:'arcade'})).rows,[]);
     await desk.transition(writer,'mat-a',6,'submit');
     await desk.transition(publisher,'mat-a',7,'approve');
     await worker.schedule(publisher,'mat-a',8,{...clock,expectedVersion:5});
@@ -125,14 +138,20 @@ test('real scheduler: approval, audited rescheduling, concurrent due runs and no
     assert.match(corrected,/Texto corrigido/u);
     assert.match(corrected,/Correção publicada/u);
     assert.match(corrected,/Capa da edição corrigida/u);
+    assert.match(corrected,/Etiqueta revisada QA/u);
+    assert.doesNotMatch(corrected,/Etiqueta arcade QA/u);
     assert.equal(await media.getPublishedCover('mat-a',4),null);
     assert.equal(await media.getPublished(cover.id),null);
     assert.equal((await desk.get(writer,'mat-a')).publicRevision,null);
     await desk.transition(writer,'mat-a',9,'correct');
-    await desk.edit(writer,'mat-a',10,{title:'Descarte',summary:'Refazer',body:'Texto a descartar',category:'',image:''});
+    await desk.edit(writer,'mat-a',10,{title:'Descarte',summary:'Refazer',body:'Texto a descartar',category:'',image:'',tags:[]});
     await desk.transition(publisher,'mat-a',11,'discard-correction');
     assert.match(await (await article('mat-a')).text(),/Texto corrigido/u);
     assert.equal((await media.getPublishedCover('mat-a')).id,revisedCover.id);
+    assert.deepEqual((await desk.get(writer,'mat-a')).tags,['corrigida']);
+    await desk.transition(writer,'mat-a',12,'correct');
+    assert.deepEqual((await desk.restore(writer,'mat-a',13,4)).tags,['arcade']);
+    assert.match(await (await article('mat-a')).text(),/Etiqueta revisada QA/u);
 
     await approved('mat-b');
     await worker.schedule(publisher,'mat-b',3,clock);
