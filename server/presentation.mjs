@@ -265,7 +265,8 @@ export function renderConsolePublished(path,articles,pagination) {
 export function renderPublishedArticle(article) {
   const kind='Notícias';
   const main = editorialMain(h(EditorialArticle,{kind,
-    title:h('h1',{className:'nl-heading'},article.title),summary:h('p',{className:'gs-lede'},article.summary)},
+    title:h('h1',{className:'nl-heading'},article.title),summary:h('p',{className:'gs-lede'},article.summary),
+    tags:article.category?h('span',null,article.category):null},
     h('div',{className:'entry-content'},
       ...articleBlocks(article.body).map((block,i)=>{
         const rich=nodes=>nodes.map((node,j)=>node.kind==='link'

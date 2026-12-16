@@ -3,7 +3,10 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const hash = value => createHash('sha256').update(value).digest();
-const publicFields = 'slug, title, summary, body, published_at';
+const basePublicFields = 'slug, title, summary, body, published_at';
+const categoryField = `(SELECT c.label FROM gs_article_category link JOIN gs_editorial_category c ON
+ c.site_id=link.site_id AND c.slug=link.category_slug
+ WHERE link.site_id=gs_article.site_id AND link.slug=gs_article.slug) AS category`;
 const transitions = {
   review: ['draft', 'contributor'],
   approved: ['review', 'editor'],
@@ -28,9 +31,10 @@ function validText(value, limit, optional = false) {
   return typeof value === 'string' && value.length <= limit && (optional || value.trim().length > 0);
 }
 
-export function createEditorialService(pool, { siteId, contributorToken, editorToken, publisherToken }) {
+export function createEditorialService(pool, { siteId, contributorToken, editorToken, publisherToken, includeCategories=false }) {
   input(pool && typeof pool.execute === 'function', 'A MySQL pool is required.');
   input(slugIsValid(siteId) && siteId.length <= 63, 'Invalid site ID.');
+  const publicFields = includeCategories ? basePublicFields+', '+categoryField : basePublicFields;
   const tokens = [contributorToken, editorToken, publisherToken];
   const privateEnabled = tokens.some(token => token !== undefined);
   input(!privateEnabled || (tokens.every(token => validText(token, 256) && token.length >= 32) &&

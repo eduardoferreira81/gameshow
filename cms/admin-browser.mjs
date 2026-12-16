@@ -73,7 +73,9 @@ export function createAdminBrowser({ auth, consoleEditorial = null, articleDesk 
         const { action,slug,revision,payload,source }=body;
         let result;
         if(isArticle) {
-          if(action==='list')result=await articleDesk.list(token,{query:body.query,state:body.state,after:body.after});
+          if(action==='list')result=await articleDesk.list(token,{query:body.query,state:body.state,after:body.after,category:body.category});
+          else if(action==='categories')result=await articleDesk.categories(token);
+          else if(action==='create-category')result=await articleDesk.createCategory(token,slug,body.label);
           else if(action==='get')result=await articleDesk.get(token,slug);
           else if(action==='history')result=await articleDesk.history(token,slug);
           else if(action==='create')result=await articleDesk.create(token,slug,payload);

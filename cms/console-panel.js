@@ -148,7 +148,8 @@ function show(value){
  }
 }
 function signedOut(){
- identity=null;current=null;article=null;showArticle(null);byId('article-form').hidden=true;editor.hidden=true;record.hidden=true;record.reset();lookup.reset();sources.hidden=true;renderExtras(null,false);addSource.reset();sourceList.replaceChildren();
+ identity=null;current=null;article=null;articleListQuery={};articleListAfter=null;
+ byId('article-filter').reset();byId('article-category-create').reset();byId('article-list').replaceChildren();showArticle(null);byId('article-form').hidden=true;editor.hidden=true;record.hidden=true;record.reset();lookup.reset();sources.hidden=true;renderExtras(null,false);addSource.reset();sourceList.replaceChildren();
  byId('record-state').textContent='';login.hidden=false;
 }
 async function request(url,body,withCsrf=false){
@@ -255,7 +256,7 @@ function showArticle(value){
  const form=byId('article-form'),f=form.elements;
  form.hidden=false;
  f.namedItem('slug').readOnly=Boolean(value);
- for(const key of ['slug','title','summary','body'])f.namedItem(key).value=value?.[key]??'';
+ for(const key of ['slug','title','summary','body','category'])f.namedItem(key).value=value?.[key]??'';
  byId('article-state').textContent=value?articleState[value.state]+' · revisão '+value.revision:'Nova matéria';
  const edit=writable()&&(!value||value.state==='draft');
  byId('article-fields').disabled=!edit;
@@ -274,6 +275,28 @@ function showArticle(value){
  }
 }
 let articleListQuery={},articleListAfter=null;
+async function articleCategories(){
+ const rows=await articleAction({action:'categories'});
+ for(const [id,empty] of [['article-filter','Todas as categorias'],['article-form','Sem categoria']]){
+  const select=byId(id).elements.namedItem('category');
+  const old=select.value;
+  select.replaceChildren(new Option(empty,''),...rows.map(row=>new Option(row.label,row.slug)));
+  if(rows.some(row=>row.slug===old))select.value=old;
+ }
+ byId('article-category-create').hidden=identity?.role!=='admin';
+}
+byId('article-category-create').addEventListener('submit',event=>{
+ event.preventDefault();
+ if(busy||identity?.role!=='admin')return;
+ const form=event.currentTarget;
+ const {slug,label}=Object.fromEntries(new FormData(form));
+ handle(async()=>{
+  const category=await articleAction({action:'create-category',slug,label});
+  await articleCategories();
+  form.reset();
+  status.textContent='Categoria criada: '+category.label;
+ });
+});
 async function articleList(append=false){
  const result=await articleAction({action:'list',...articleListQuery,...(append?{after:articleListAfter}:{})});
  const list=byId('article-list');
@@ -328,7 +351,7 @@ for(const button of byId('desk-navigation').querySelectorAll('button'))button.ad
  const showArticles=button.dataset.desk==='articles';
  byId('console-desk').hidden=showArticles;byId('article-desk').hidden=!showArticles;
  for(const control of byId('desk-navigation').querySelectorAll('button'))control.setAttribute('aria-pressed',String(control===button));
- if(showArticles)handle(async()=>{await articleList();status.textContent='Mesa de matérias aberta.';byId('article-title').focus();});
+ if(showArticles)handle(async()=>{await articleCategories();await articleList();status.textContent='Mesa de matérias aberta.';byId('article-title').focus();});
 });
 byId('article-preview-toggle').addEventListener('click',({currentTarget:button})=>{
  if(!article||busy)return;

@@ -132,7 +132,13 @@
        <option value="published">Publicada</option><option value="archived">Arquivada</option>
       </select>
      </label>
+     <label>Categoria do filtro <select name="category"><option value="">Todas as categorias</option></select></label>
      <button type="submit">Filtrar matérias</button>
+    </form>
+    <form id="article-category-create" hidden>
+     <label>Identificador da categoria <input name="slug" maxlength="120" pattern="[a-z0-9]+(-[a-z0-9]+)*" required></label>
+     <label>Nome da categoria <input name="label" maxlength="80" required></label>
+     <button type="submit">Criar categoria</button>
     </form>
     <p id="article-list-empty" hidden>Nenhuma matéria corresponde aos filtros.</p>
     <ul id="article-list" class="ve-record-list"></ul>
@@ -148,6 +154,7 @@
       <legend>Conteúdo da matéria</legend>
       <label>Identificador editorial <input name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" required maxlength="120"></label>
       <label>Título da matéria <input name="title" maxlength="200" required></label>
+      <label>Categoria editorial <select name="category"><option value="">Sem categoria</option></select></label>
       <label>Subtítulo ou resumo <textarea name="summary" maxlength="600" rows="3"></textarea></label>
       <div class="ve-editor-actions" role="group" aria-label="Formatação da matéria">
        <button type="button" data-article-format="heading" class="ve-button-secondary">Intertítulo</button>

@@ -33,10 +33,10 @@ test('isolated console panel edits, reviews and publishes with two real SQL acco
   pool=createPool({...opts,database:db});
   await pool.query("INSERT INTO gs_console_manufacturer VALUES ('gameshow','sega','Sega')");
   const password=randomBytes(32).toString('hex'),hash=await hashAdminPassword(password);
-  await pool.execute("INSERT INTO gs_admin_account (site_id,login_name,password_hash,role) VALUES ('gameshow','writer',?,'editor'),('gameshow','reviewer',?,'publisher')",[hash,hash]);
+  await pool.execute("INSERT INTO gs_admin_account (site_id,login_name,password_hash,role) VALUES ('gameshow','writer',?,'editor'),('gameshow','reviewer',?,'publisher'),('gameshow','taxonomy',?,'admin')",[hash,hash,hash]);
   const auth=createAdminAuth(pool,{siteId:'gameshow'}),consoleEditorial=createConsoleEditorial(pool,{siteId:'gameshow'});
   const consoleLibrary=createConsoleLibrary(pool,{siteId:'gameshow'});
-  const articleDesk=createArticleDesk(pool,{siteId:'gameshow'}),editorial=createEditorialService(pool,{siteId:'gameshow'});
+  const articleDesk=createArticleDesk(pool,{siteId:'gameshow'}),editorial=createEditorialService(pool,{siteId:'gameshow',includeCategories:true});
   dir=await mkdtemp(join(tmpdir(),'gs-panel-ssl-'));
   const key=join(dir,'key.pem'),cert=join(dir,'cert.pem');
   // Local test fixture only: ephemeral certificate and generated credentials.
@@ -207,12 +207,24 @@ test('isolated console panel edits, reviews and publishes with two real SQL acco
   await reviewer.getByRole('button',{name:'Arquivar ficha'}).click();
   await status(reviewer,'Situação atualizada.');
   assert.equal(await consoleLibrary.get('saturn'),null);
+  const taxonomy=await login('taxonomy');
+  await taxonomy.getByRole('button',{name:'Matérias',exact:true}).click();
+  await status(taxonomy,'Mesa de matérias aberta.');
+  await taxonomy.getByLabel('Identificador da categoria').fill('retro-qa');
+  await taxonomy.getByLabel('Nome da categoria').fill('Retro QA');
+  await taxonomy.getByRole('button',{name:'Criar categoria'}).click();
+  await status(taxonomy,'Categoria criada: Retro QA');
+  await assert.rejects(articleDesk.createCategory(account.token,'sem-permissao','Sem permissão'),{code:'FORBIDDEN'});
+  await pool.execute(`INSERT INTO gs_editorial_category (site_id,slug,label,created_by)
+    VALUES ('outro','restrita','Outra instalação',1)`);
+  await assert.rejects(articleDesk.create(account.token,'sem-categoria',{title:'Teste',summary:'',body:'Teste',category:'restrita'}),{code:'INVALID_INPUT'});
   await writer.getByRole('button',{name:'Matérias',exact:true}).click();
   await status(writer,'Mesa de matérias aberta.');
   await writer.getByRole('button',{name:'Nova matéria'}).click();
   await writer.getByLabel('Identificador editorial').fill('fixture-mesa-de-redacao');
   await writer.getByLabel('Título da matéria').fill('Notícia fictícia para homologação');
   await writer.getByLabel('Subtítulo ou resumo').fill('Texto de demonstração');
+  await writer.getByLabel('Categoria editorial').selectOption('retro-qa');
   await writer.getByLabel('Texto da matéria').fill('Primeiro texto de demonstração.');
   await writer.getByLabel('Texto da matéria').press('End');
   await writer.getByRole('button',{name:'Intertítulo',exact:true}).click();
@@ -226,6 +238,7 @@ test('isolated console panel edits, reviews and publishes with two real SQL acco
   await writer.getByRole('button',{name:'Salvar matéria'}).click();
   await status(writer,'Matéria salva.');
   await writer.getByLabel('Texto da matéria').fill('Segundo texto de demonstração.');
+  await writer.getByLabel('Categoria editorial').selectOption('');
   await writer.getByRole('button',{name:'Salvar matéria'}).click();
   await status(writer,'Matéria salva.');
   await writer.getByText('Histórico da matéria',{exact:true}).click();
@@ -233,6 +246,7 @@ test('isolated console panel edits, reviews and publishes with two real SQL acco
   await writer.getByRole('button',{name:'Restaurar revisão 1'}).click();
   await status(writer,'Revisão restaurada');
   assert.equal(await writer.getByLabel('Texto da matéria').inputValue(),originalFormatted);
+  assert.equal(await writer.getByLabel('Categoria editorial').inputValue(),'retro-qa');
   await writer.getByRole('button',{name:'Prévia privada'}).click();
   await writer.locator('#article-preview-body').filter({hasText:'Primeiro texto'}).waitFor({state:'visible'});
   await writer.locator('#article-preview-body').getByRole('heading',{name:'Intertítulo'}).waitFor();
@@ -257,6 +271,8 @@ test('isolated console panel edits, reviews and publishes with two real SQL acco
   const reader=await reviewer.context().newPage();
   const published=await reader.goto(origin+'/noticias/fixture-mesa-de-redacao/');
   assert.equal(published.status(),200);
+  assert.equal((await editorial.getPublished('fixture-mesa-de-redacao')).category,'Retro QA');
+  await reader.locator('main').getByText('Retro QA',{exact:true}).waitFor();
   assert.match(await reader.locator('main').innerText(),/Primeiro texto de demonstração/);
   await reader.locator('main').getByRole('heading',{level:2,name:'Intertítulo'}).waitFor();
   assert.equal(await reader.locator('main li').filter({hasText:'primeiro item'}).count(),1);
@@ -279,6 +295,7 @@ test('isolated console panel edits, reviews and publishes with two real SQL acco
   await writer.getByRole('button',{name:'Filtrar matérias'}).click();
   await writer.getByText('Nenhuma matéria corresponde aos filtros.').waitFor();
   await writer.getByLabel('Situação da matéria').selectOption('draft');
+  await writer.getByLabel('Categoria do filtro').selectOption('retro-qa');
   await writer.getByRole('button',{name:'Filtrar matérias'}).click();
   await writer.getByRole('button',{name:'Notícia fictícia para homologação'}).waitFor();
   assert.equal((await articleDesk.list(account.token,{query:'%'})).rows.length,0);

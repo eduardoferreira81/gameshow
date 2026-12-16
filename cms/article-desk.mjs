@@ -10,12 +10,13 @@ const fail=(code,message)=>{throw new EditorialError(code,message);};
 const input=(ok,message)=>{if(!ok)fail('INVALID_INPUT',message);};
 const view='slug,title,summary,body,state,revision';
 function content(payload){
-  input(payload&&Object.getPrototypeOf(payload)===Object.prototype&&Object.keys(payload).length===3,'Invalid fields.');
-  const {title,summary,body}=payload;
+  input(payload&&Object.getPrototypeOf(payload)===Object.prototype&&Object.keys(payload).every(k=>['title','summary','body','category'].includes(k)),'Invalid fields.');
+  const {title,summary,body,category}=payload;
   input(typeof title==='string'&&title.trim()&&title.length<=200&&
     typeof summary==='string'&&summary.length<=600&&typeof body==='string'&&body.length<=24000&&articleBlocks(body).length>0,
     'Invalid article content.');
-  return {title:title.trim(),summary:summary.trim(),body};
+  input(category===undefined||category===''||slug(category),'Invalid category.');
+  return {title:title.trim(),summary:summary.trim(),body,...(category===undefined?{}:{category:category||null})};
 }
 const actions={
   submit:['draft','review','submitted',writers],
@@ -42,9 +43,26 @@ export function createArticleDesk(pool,{siteId}={}){
       throw error;
     }finally{db.release();}
   }
-  const record=(db,entry,event,actor)=>db.execute(
-    `INSERT INTO gs_article_revision (site_id,slug,revision,state,event,actor_id,title,summary,body) VALUES (?,?,?,?,?,?,?,?,?)`,
-    [siteId,entry.slug,entry.revision,entry.state,event,actor.id,entry.title,entry.summary,entry.body]);
+  async function currentCategory(db,id){
+    const [[row]]=await db.execute('SELECT category_slug FROM gs_article_category WHERE site_id=? AND slug=?',[siteId,id]);
+    return row?.category_slug??null;
+  }
+  async function writeCategory(db,id,category){
+    if(!category){
+      await db.execute('DELETE FROM gs_article_category WHERE site_id=? AND slug=?',[siteId,id]);return;
+    }
+    const [[exists]]=await db.execute('SELECT slug FROM gs_editorial_category WHERE site_id=? AND slug=?',[siteId,category]);
+    if(!exists)fail('INVALID_INPUT','Category does not exist.');
+    await db.execute(`INSERT INTO gs_article_category (site_id,slug,category_slug) VALUES (?,?,?)
+      ON DUPLICATE KEY UPDATE category_slug=?`,[siteId,id,category,category]);
+  }
+  async function record(db,entry,event,actor){
+    await db.execute(
+      'INSERT INTO gs_article_revision (site_id,slug,revision,state,event,actor_id,title,summary,body) VALUES (?,?,?,?,?,?,?,?,?)',
+      [siteId,entry.slug,entry.revision,entry.state,event,actor.id,entry.title,entry.summary,entry.body]);
+    if(entry.category)await db.execute('INSERT INTO gs_article_revision_category (site_id,slug,revision,category_slug) VALUES (?,?,?,?)',
+      [siteId,entry.slug,entry.revision,entry.category]);
+  }
   async function mutate(token,id,revision,roles,run){
     const actor=await authorize(token,roles);
     input(slug(id)&&Number.isSafeInteger(revision)&&revision>=1&&revision<4294967295,'Invalid revision.');
@@ -52,25 +70,40 @@ export function createArticleDesk(pool,{siteId}={}){
       const [[row]]=await db.execute('SELECT '+view+' FROM gs_article WHERE site_id=? AND slug=? FOR UPDATE',[siteId,id]);
       if(!row)fail('NOT_FOUND','Article not found.');
       if(row.revision!==revision)fail('CONFLICT','Reload the latest revision.');
+      row.category=await currentCategory(db,id);
       const {next,event}=await run(db,row,actor);
       const state=next.state;
       await db.execute(`UPDATE gs_article SET title=?,summary=?,body=?,state=?,revision=?,
         published_at=CASE WHEN ?='published' THEN UTC_TIMESTAMP(6) ELSE published_at END
         WHERE site_id=? AND slug=?`,[next.title,next.summary,next.body,state,next.revision,state,siteId,id]);
+      if(next.category!==row.category)await writeCategory(db,id,next.category);
       await record(db,next,event,actor);
       return next;
     });
   }
   return {
-    async list(token, {query='', state='', after=''}={}){
+    async categories(token){
+      await authorize(token);
+      return (await pool.execute('SELECT slug,label FROM gs_editorial_category WHERE site_id=? ORDER BY label,slug',[siteId]))[0];
+    },
+    async createCategory(token,id,label){
+      const actor=await authorize(token,['admin']);
+      input(slug(id)&&typeof label==='string'&&label.trim()&&label.length<=80,'Invalid category.');
+      return tx(async db=>{
+        await db.execute('INSERT INTO gs_editorial_category (site_id,slug,label,created_by) VALUES (?,?,?,?)',[siteId,id,label.trim(),actor.id]);
+        return {slug:id,label:label.trim()};
+      });
+    },
+    async list(token, {query='', state='', after='', category=''}={}){
       await authorize(token);
       input(typeof query==='string'&&query.length<=100&&
         (state===''||['draft','review','approved','published','archived'].includes(state))&&
-        (after===''||slug(after)),'Invalid newsroom filters.');
+        (after===''||slug(after))&&(category===''||slug(category)),'Invalid newsroom filters.');
       const params=[siteId];
       const where=['site_id=?'];
       if(state){where.push('state=?');params.push(state);}
       if(after){where.push('slug>?');params.push(after);}
+      if(category){where.push('EXISTS (SELECT 1 FROM gs_article_category c WHERE c.site_id=gs_article.site_id AND c.slug=gs_article.slug AND c.category_slug=?)');params.push(category);}
       if(query.trim()){
         const term='%'+query.trim().replace(/[=%_]/gu,ch=>'='+ch)+'%';
         where.push("(title LIKE ? ESCAPE '=' OR slug LIKE ? ESCAPE '=')");
@@ -84,7 +117,7 @@ export function createArticleDesk(pool,{siteId}={}){
     async get(token,id){
       await authorize(token);input(slug(id),'Invalid slug.');
       const [[row]]=await pool.execute('SELECT '+view+' FROM gs_article WHERE site_id=? AND slug=?',[siteId,id]);
-      return row??null;
+      return row?{...row,category:await currentCategory(pool,id)}:null;
     },
     async history(token,id){
       await authorize(token);input(slug(id),'Invalid slug.');
@@ -94,10 +127,11 @@ export function createArticleDesk(pool,{siteId}={}){
     },
     async create(token,id,payload){
       const actor=await authorize(token,writers);input(slug(id),'Invalid slug.');
-      const entry={slug:id,...content(payload),state:'draft',revision:1};
+      const entry={slug:id,category:null,...content(payload),state:'draft',revision:1};
       return tx(async db=>{
         await db.execute('INSERT INTO gs_article (site_id,slug,title,summary,body) VALUES (?,?,?,?,?)',
           [siteId,id,entry.title,entry.summary,entry.body]);
+        if(entry.category)await writeCategory(db,id,entry.category);
         await record(db,entry,'created',actor);
         return entry;
       });
@@ -114,7 +148,8 @@ export function createArticleDesk(pool,{siteId}={}){
         if(row.state!=='draft')fail('CONFLICT','Only drafts can be restored.');
         const [[snapshot]]=await db.execute('SELECT title,summary,body FROM gs_article_revision WHERE site_id=? AND slug=? AND revision=?',[siteId,id,from]);
         if(!snapshot)fail('NOT_FOUND','Earlier revision not found.');
-        return {next:{...row,...snapshot,revision:revision+1},event:'restored'};
+        const [[classification]]=await db.execute('SELECT category_slug FROM gs_article_revision_category WHERE site_id=? AND slug=? AND revision=?',[siteId,id,from]);
+        return {next:{...row,...snapshot,category:classification?.category_slug??null,revision:revision+1},event:'restored'};
       });
     },
     transition(token,id,revision,intent){

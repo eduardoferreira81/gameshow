@@ -11,6 +11,7 @@ const migrations = [
   ['007-console-citations.sql', ['gs_console_citation']],
   ['008-console-citation-audit.sql', ['gs_console_citation_audit']],
   ['009-article-revisions.sql', ['gs_article_revision']],
+  ['010-article-categories.sql',['gs_editorial_category','gs_article_category','gs_article_revision_category']],
 ];
 
 async function load() {
