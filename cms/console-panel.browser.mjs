@@ -364,10 +364,24 @@ test('isolated console panel edits, reviews and publishes with two real SQL acco
   await writer.getByLabel('Conteúdo do bloco 2').fill('Intertítulo novo');
   await writer.getByRole('button',{name:'Subir bloco 2'}).click();
   assert.equal(await writer.getByLabel('Tipo do bloco 1').inputValue(),'h2');
+  await writer.getByRole('button',{name:'Adicionar bloco'}).click();
+  await writer.getByLabel('Tipo do bloco 3').selectOption('table');
+  await writer.getByLabel('Legenda da tabela').fill('Características do protótipo');
+  const header=writer.getByRole('group',{name:'Cabeçalhos da tabela'});
+  await header.getByLabel('Coluna 1').fill('Característica');
+  await header.getByLabel('Coluna 2').fill('Valor');
+  await writer.getByRole('button',{name:'Adicionar linha'}).click();
+  const firstRow=writer.getByRole('group',{name:'Linha 1',exact:true});
+  await firstRow.getByLabel('Coluna 1').fill('Plataforma');
+  await firstRow.getByLabel('Coluna 2').fill('Console QA');
+  await writer.getByRole('button',{name:'Remover última linha'}).click();
+
   await writer.getByRole('button',{name:'Salvar matéria'}).click();
   await status(writer,'Matéria salva.');
   await writer.getByRole('button',{name:'Prévia privada'}).click();
   await writer.locator('#article-preview-body').getByRole('heading',{name:'Intertítulo novo'}).waitFor();
+  await writer.locator('#article-preview-body').getByRole('table',{name:'Características do protótipo'}).getByRole('cell',{name:'Console QA'}).waitFor();
+
   assert.equal((await writer.request.get(origin+'/noticias/fixture-visual/')).status(),404);
   for(const width of [390,1440]){
     await writer.setViewportSize({width,height:880});
@@ -375,6 +389,10 @@ test('isolated console panel edits, reviews and publishes with two real SQL acco
       await writer.getByRole('group',{name:'Tema da redação'}).getByRole('button',{name:label}).click();
       assert.equal(await writer.locator('html').getAttribute('data-theme'),theme);
       assert.equal(await writer.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+      const bg=locator=>locator.evaluate(node=>getComputedStyle(node).backgroundColor);
+      const saveBg=await bg(writer.getByRole('button',{name:'Salvar matéria'}));
+      assert.notEqual(await bg(writer.getByRole('button',{name:'Adicionar linha'})),saveBg);
+      assert.notEqual(await bg(writer.getByRole('button',{name:'Remover bloco 3'})),saveBg);
       await writer.getByLabel('Conteúdo do bloco 1').focus();
       assert.equal(await writer.getByLabel('Conteúdo do bloco 1').evaluate(node=>node===document.activeElement),true);
       if(process.env.GS_CMS_SCREENSHOTS)await writer.locator('#article-visual').screenshot({
@@ -394,6 +412,8 @@ test('isolated console panel edits, reviews and publishes with two real SQL acco
   await status(reviewer,'Situação da matéria atualizada.');
   assert.equal((await reader.goto(origin+'/noticias/fixture-visual/')).status(),200);
   await reader.locator('main').getByRole('heading',{name:'Intertítulo novo'}).waitFor();
+  await reader.getByRole('table',{name:'Características do protótipo'}).getByRole('columnheader',{name:'Característica'}).waitFor();
+
   await writer.getByLabel('Identificador da matéria',{exact:true}).fill('fixture-visual');
   await writer.getByRole('button',{name:'Abrir matéria',exact:true}).click();
   await status(writer,'Matéria carregada.');
@@ -405,6 +425,8 @@ test('isolated console panel edits, reviews and publishes with two real SQL acco
   await status(writer,'Matéria salva.');
   assert.equal((await reader.reload()).status(),200);
   await reader.locator('main').getByRole('heading',{name:'Intertítulo novo'}).waitFor();
+  await reader.getByRole('table',{name:'Características do protótipo'}).getByRole('columnheader',{name:'Característica'}).waitFor();
+
   assert.equal(await reader.getByRole('heading',{name:'Intertítulo corrigido'}).count(),0);
   await writer.getByRole('button',{name:'Enviar matéria para revisão'}).click();
   await status(writer,'Situação da matéria atualizada.');

@@ -49,12 +49,24 @@ export function articleBlocks(value){
 export const visualMarker='[editor-visual-v2]';
 const visualPrefix=visualMarker+'\n';
 const kinds=new Set(['p','h2','blockquote','ul']);
+export const editorialTableLimits=Object.freeze({columns:6,rows:13,caption:160,cell:240});
+const {columns:maxColumns,rows:maxRows,caption:maxCaption,cell:maxCell}=editorialTableLimits;
+const singleLine=(value,limit)=>typeof value==='string'&&value.length<=limit&&!/[\r\n]/u.test(value);
+const tableValid=row=>row&&row.kind==='table'&&Object.keys(row).length===3
+  &&singleLine(row.caption,maxCaption)&&row.caption.trim()
+  &&Array.isArray(row.cells)&&row.cells.length>=2&&row.cells.length<=maxRows
+  &&Array.isArray(row.cells[0])&&row.cells[0].length>=2&&row.cells[0].length<=maxColumns
+  &&row.cells.every(cells=>Array.isArray(cells)&&cells.length===row.cells[0].length
+    &&cells.every(cell=>singleLine(cell,maxCell)))
+  &&row.cells[0].every(cell=>cell.trim());
 const visualRowsValid=rows=>Array.isArray(rows)&&rows.length<=100&&rows.every(row=>
+  row?.kind==='table'?tableValid(row):
   row&&Object.keys(row).length===2&&kinds.has(row.kind)&&typeof row.text==='string'&&row.text.length<=10000
-  &&(row.kind==='ul'||!/[\r\n]/u.test(row.text)));
+  &&(row.kind==='ul'||!/\r|\n/u.test(row.text)));
+const populated=row=>row.kind==='table'||row.text.trim();
 
 export function parseVisualRows(value){
-  if(!value.startsWith(visualPrefix))return null;
+  if(!value.startsWith(visualPrefix)||value.length>24000)return null;
   try{
     const rows=JSON.parse(value.slice(visualPrefix.length));
     return visualRowsValid(rows)?rows:null;
@@ -63,13 +75,14 @@ export function parseVisualRows(value){
 
 export function serializeVisualRows(rows){
   if(!visualRowsValid(rows))return null;
-  const selected=rows.filter(row=>row.text.trim());
+  const selected=rows.filter(populated);
   const result=visualPrefix+JSON.stringify(selected);
   return selected.length&&result.length<=24000?result:null;
 }
 
 function renderVisualRows(rows){
-  return rows.filter(row=>row.text.trim()).map(({kind,text})=>kind==='ul'
-    ?{kind,items:text.split(/\r?\n/u).filter(line=>line.trim()).map(inline)}
-    :{kind,nodes:inline(text)});
+  return rows.filter(populated).map(({kind,text,caption,cells})=>kind==='table'
+    ?{kind,caption,cells}:kind==='ul'
+      ?{kind,items:text.split(/\r?\n/u).filter(line=>line.trim()).map(inline)}
+      :{kind,nodes:inline(text)});
 }

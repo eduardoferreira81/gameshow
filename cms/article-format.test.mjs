@@ -36,3 +36,23 @@ test('visual blocks round trip in order without treating markup as HTML',()=>{
  assert.equal(parseVisualRows(visualMarker+'\n{}'),null);
  assert.deepEqual(articleBlocks(visualMarker+'\n{}'),[]);
 });
+
+test('editorial tables are rectangular, bounded, captioned and escaped in SSR',()=>{
+ const table={kind:'table',caption:'Comparação QA',cells:[['Console','Estado'],['<b>Saturn</b>','Verificado']]};
+ const body=serializeVisualRows([table]);
+ assert.deepEqual(parseVisualRows(body),[table]);
+ assert.deepEqual(articleBlocks(body),[table]);
+ const html=renderPublishedArticle({slug:'tabela',title:'Tabela',summary:'QA',body});
+ assert.match(html,/<caption>Comparação QA<\/caption>/u);
+ assert.match(html,/<th scope="col">Console<\/th>/u);
+ assert.match(html,/<td>&lt;b&gt;Saturn&lt;\/b&gt;<\/td>/u);
+ assert.ok(html.includes('next-level/primitives.css'));
+ for(const invalid of [
+  {...table,caption:' '},{...table,cells:[['A',''],['X','Y']]},
+  {...table,cells:[['A','B'],['X']]},{...table,cells:[['A','B'],['X','x'.repeat(241)]]},
+  {...table,cells:Array.from({length:14},()=>['A','B'])},{...table,rawHtml:'not allowed'},
+ ]){
+  assert.equal(serializeVisualRows([invalid]),null);
+  assert.deepEqual(articleBlocks(visualMarker+'\n'+JSON.stringify([invalid])),[]);
+ }
+});

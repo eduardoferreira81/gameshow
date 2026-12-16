@@ -57,10 +57,14 @@ exatamente ao schema selecionado e a migração 013 precisa estar aplicada.
 
 ### Editor por blocos
 
-O modo por blocos oferece parágrafo, intertítulo, citação e lista com
+O modo por blocos oferece parágrafo, intertítulo, citação, lista e tabela com
 prévia por bloco, edição, reposicionamento por teclado ou mouse e remoção
 confirmada. É optativo para matéria existente: o conteúdo só muda ao salvar
 uma revisão. A aplicação não usa HTML arbitrário para renderizar o texto.
 O fluxo de prévia privada e publicação continua utilizando o mesmo
-interpretador. Tabelas, galeria, vídeos, edição inline totalmente visual
-e controles de formatação adicionais ainda não estão cobertos.
+interpretador. A tabela requer legenda e cabeçalhos de coluna, permite de
+duas a seis colunas e até doze linhas de dados. Cada célula aceita texto
+simples; a visualização usa o padrão DataTable do Design System. Campos
+preenchidos não são descartados ao trocar o tipo sem confirmação. Galeria,
+vídeos, edição inline totalmente visual e controles de formatação
+adicionais ainda não estão cobertos.

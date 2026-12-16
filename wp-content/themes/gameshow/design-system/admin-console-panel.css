@@ -36,3 +36,6 @@ body{margin:var(--sp-0);background:var(--bg);color:var(--ink);font:var(--weight-
 .ve-editor-theme button{min-block-size:var(--target-min);min-inline-size:var(--target-min);padding:var(--sp-2) var(--sp-3);font:inherit;font-size:var(--text-xs);font-weight:var(--weight-bold);border:var(--stroke) solid var(--gs-brand-border);border-radius:var(--nl-radius-medium);background:var(--nl-brand-secondary);color:var(--nl-on-brand);cursor:pointer}
 .ve-editor-theme button[aria-pressed=true]{background:var(--action);color:var(--on-action)}
 .ve-editor-theme button:focus-visible{outline:var(--stroke-focus) solid var(--nl-on-brand-focus);outline-offset:var(--sp-1)}
+
+/* A table row is a single editor field group, compact on narrow screens. */
+.ve-editor .ve-editor-table-row{margin-block:var(--sp-1);padding:var(--sp-3)}

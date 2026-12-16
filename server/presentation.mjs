@@ -1,4 +1,5 @@
 import { articleBlocks } from '../cms/article-format.mjs';
+import { DataTable as ArticleDataTable } from '../design-system/primitives.mjs';
 // React migration bridge. Only tracked, locally generated preview templates
 // enter this parser; CMS fields always enter as normal React text children.
 import React from 'react';
@@ -216,7 +217,7 @@ function SecureDocument({ raw, main, title, description, path = '/', kind = null
         sectionMeta(path)&&h('link',{rel:'stylesheet',href:nextLevelAssets+'editorial-section.css'}),
         isEditorialArticle&&h('link',{rel:'stylesheet',href:nextLevelAssets+'editorial-article.css'}),
         h('script',{defer:true,src:nextLevelAssets+'select.js'}),
-        path==='/design-system/'&&h('link',{rel:'stylesheet',href:nextLevelAssets+'primitives.css'}),
+        (path==='/design-system/'||isEditorialArticle)&&h('link',{rel:'stylesheet',href:nextLevelAssets+'primitives.css'}),
         path==='/design-system/'&&h('script',{defer:true,src:nextLevelAssets+'primitives.js'})),
       lang: node.attribs.lang, direction: node.attribs['data-direction'],
       className: body.attribs.class+' ve-foundations',
@@ -281,6 +282,9 @@ export function renderPublishedArticle(article) {
         const rich=nodes=>nodes.map((node,j)=>node.kind==='link'
           ?h('a',{key:j,href:node.href},node.text)
           :node.kind==='strong'?h('strong',{key:j},node.text):node.text);
+        if(block.kind==='table')return h(ArticleDataTable,{key:i,caption:block.caption,
+          columns:block.cells[0].map((label,index)=>({key:index,label})),
+          rows:block.cells.slice(1).map((cells,id)=>({id,cells}))});
         return block.kind==='ul'
           ?h('ul',{key:i},block.items.map((nodes,j)=>h('li',{key:j},rich(nodes))))
           :h(block.kind,{key:i},rich(block.nodes));
