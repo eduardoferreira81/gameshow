@@ -15,6 +15,9 @@ essa configuração, a prévia pública existente permanece estática.
 A configuração padrão só se aplica a uma instalação sem revisões, nunca
 a uma falha de leitura do banco.
 
-Esta etapa não ativa o painel ou altera o banco na Hostinger. Restauração
-de revisão via interface, destaques da homepage e gestão do rodapé
-continuam no escopo da rodada.
+O mesmo formulário permite restaurar uma das doze revisões anteriores
+listadas ou o menu original. A confirmação cria outra revisão, preserva
+a atual no histórico e bloqueia restauração sobre uma edição concorrente.
+O painel exibe seções e número da revisão, sem expor o identificador da
+conta. Não altera o banco nem ativa o painel na Hostinger. Destaques da
+homepage e gestão do rodapé continuam no escopo da rodada.

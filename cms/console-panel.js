@@ -152,6 +152,8 @@ function clearNavigation(){
  navigationRevision=null;
  byId('navigation-form').hidden=true;
  byId('navigation-fields').replaceChildren();
+ byId('navigation-history').hidden=true;
+ byId('navigation-source').replaceChildren();
 }
 function signedOut(){
  clearNavigation();
@@ -696,6 +698,10 @@ function showNavigation(value){
   return label;
  }));
  byId('navigation-form').hidden=false;
+ const history=value.history??[];
+ byId('navigation-source').replaceChildren(new Option('Selecione uma revisão',''),...history.map(row=>new Option(
+  (row.revision===0?'Menu original':'Revisão '+row.revision)+' · '+row.sections.map(key=>value.options[key]).join(' / '),String(row.revision))));
+ byId('navigation-history').hidden=!history.length;
 }
 byId('load-navigation').addEventListener('click',()=>{
  if(busy||!identity?.navigation)return;
@@ -716,6 +722,19 @@ byId('navigation-form').addEventListener('submit',event=>{
   try{showNavigation(await navigationAction({action:'save',revision:navigationRevision,sections}));}
   catch(error){if(error.message===faults.conflict)throw Error('O menu mudou em outra sessão. Clique em Carregar menu.');throw error;}
   status.textContent='Menu salvo.';
+  byId('navigation-fields').querySelector('select').focus();
+ });
+});
+byId('navigation-history').addEventListener('submit',event=>{
+ event.preventDefault();
+ const input=byId('navigation-source');
+ if(busy||!identity?.navigation||navigationRevision===null||input.value==='')return;
+ if(!window.confirm('Restaurar este menu como uma nova revisão?'))return;
+ const source=Number(input.value);
+ handle(async()=>{
+  try{showNavigation(await navigationAction({action:'restore',revision:navigationRevision,source}));}
+  catch(error){if(error.message===faults.conflict)throw Error('O menu mudou em outra sessão. Clique em Carregar menu.');throw error;}
+  status.textContent='Menu restaurado.';
   byId('navigation-fields').querySelector('select').focus();
  });
 });

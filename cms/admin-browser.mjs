@@ -104,6 +104,7 @@ export function createAdminBrowser({ auth, consoleEditorial = null, articleDesk 
         if(isNavigation){
           if(action==='get')result=await navigation.get(token);
           else if(action==='save')result=await navigation.save(token,revision,body.sections);
+          else if(action==='restore')result=await navigation.restore(token,revision,source);
           else return send(400,{error:'invalid_input'});
         }else if(isMedia){
           if(action==='list')result=await media.list(token,{after:body.after,state:body.state});

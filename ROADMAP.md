@@ -120,3 +120,5 @@ abaixo são critérios de aceite da mesma rodada, não novos marcos de entrega.
 Nenhum dado de edição real ou credencial foi usado; nenhum deploy nesta
 rodada até aqui. Consulte os procedimentos em `docs/article-desk.md`,
 `docs/article-media.md`, `docs/article-schedule.md`, `docs/article-corrections.md` e `docs/design-system.md`.
+
+- **Navegação:** restauração confirmada pelo administrador, com gravação em nova revisão e proteção contra edição concorrente. Em validação no draft; sem ativação na Hostinger.
