@@ -62,10 +62,24 @@ export function createArticleDesk(pool,{siteId}={}){
     });
   }
   return {
-    async list(token){
+    async list(token, {query='', state='', after=''}={}){
       await authorize(token);
-      const [rows]=await pool.execute('SELECT slug,title,state,revision FROM gs_article WHERE site_id=? ORDER BY updated_at DESC, slug LIMIT 30',[siteId]);
-      return rows;
+      input(typeof query==='string'&&query.length<=100&&
+        (state===''||['draft','review','approved','published','archived'].includes(state))&&
+        (after===''||slug(after)),'Invalid newsroom filters.');
+      const params=[siteId];
+      const where=['site_id=?'];
+      if(state){where.push('state=?');params.push(state);}
+      if(after){where.push('slug>?');params.push(after);}
+      if(query.trim()){
+        const term='%'+query.trim().replace(/[=%_]/gu,ch=>'='+ch)+'%';
+        where.push("(title LIKE ? ESCAPE '=' OR slug LIKE ? ESCAPE '=')");
+        params.push(term,term);
+      }
+      const [rows]=await pool.execute('SELECT slug,title,state,revision FROM gs_article WHERE '+where.join(' AND ')+' ORDER BY slug LIMIT 31',params);
+      const hasMore=rows.length===31;
+      if(hasMore)rows.pop();
+      return {rows,next:hasMore?rows.at(-1).slug:null};
     },
     async get(token,id){
       await authorize(token);input(slug(id),'Invalid slug.');

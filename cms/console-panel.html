@@ -123,7 +123,20 @@
    <section id="article-desk" aria-labelledby="article-title" hidden>
     <h2 id="article-title" tabindex="-1">Mesa de matérias</h2>
     <p>Rascunhos, edição, revisão e publicação na homologação.</p>
+    <form id="article-filter" role="search" aria-label="Buscar matérias">
+     <label>Buscar por título ou identificador <input type="search" name="query" maxlength="100"></label>
+     <label>Situação da matéria
+      <select name="state">
+       <option value="">Todas</option><option value="draft">Rascunho</option>
+       <option value="review">Em revisão</option><option value="approved">Aprovada</option>
+       <option value="published">Publicada</option><option value="archived">Arquivada</option>
+      </select>
+     </label>
+     <button type="submit">Filtrar matérias</button>
+    </form>
+    <p id="article-list-empty" hidden>Nenhuma matéria corresponde aos filtros.</p>
     <ul id="article-list" class="ve-record-list"></ul>
+    <button type="button" id="article-list-more" hidden>Carregar mais matérias</button>
     <button type="button" id="new-article" hidden>Nova matéria</button>
     <form id="article-lookup">
      <label>Identificador da matéria <input name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" required maxlength="120"></label>

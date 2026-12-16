@@ -73,7 +73,7 @@ export function createAdminBrowser({ auth, consoleEditorial = null, articleDesk 
         const { action,slug,revision,payload,source }=body;
         let result;
         if(isArticle) {
-          if(action==='list')result=await articleDesk.list(token);
+          if(action==='list')result=await articleDesk.list(token,{query:body.query,state:body.state,after:body.after});
           else if(action==='get')result=await articleDesk.get(token,slug);
           else if(action==='history')result=await articleDesk.history(token,slug);
           else if(action==='create')result=await articleDesk.create(token,slug,payload);
