@@ -11,6 +11,7 @@ import { consolePage, consoleArticle, consoleCatalog, consoleSqlDetail } from '.
 import { PrimitiveCatalog } from '../design-system/catalog.mjs';
 import { EditorialMasthead, LabDirectory, sectionMeta } from './editorial-section.mjs';
 import { EditorialArticle, articleTreatment } from './editorial-article.mjs';
+import { Action, actionVariants, actionSizes } from '../design-system/action.mjs';
 
 const h = React.createElement;
 export const originalAssets = '/wp-content/themes/gameshow/design-system/';
@@ -29,9 +30,9 @@ const sections = new Map([
 ]);
 function BrandLabel({compact=false}) {
   return h('a',{href:'/',className:'ve-signature'+(compact?' ve-signature--compact':''),
-    'aria-label':portalIdentity.displayName+' · Início'},
+    'aria-label':portalIdentity.temporarySignature+' · Início'},
     portalIdentity.logo && h('img',{src:portalIdentity.logo,alt:''}),
-    h('span',null,portalIdentity.displayName));
+    h('span',{className:'ve-signature-word'},portalIdentity.temporarySignature));
 }
 function sectionOf(path,label=null){
   const key=path.split('/')[1];
@@ -80,6 +81,17 @@ function singleCardLink(children){
   return matches.length===1 && matches[0].attribs.href.startsWith('/') ? matches[0] : null;
 }
 const knownMarkup = { replace(node) {
+  if (isClass(node,'gs-preview-notice')) return h(React.Fragment);
+  if (isClass(node,'nl-label')&&isClass(node.parent??{},'gs-hero-heading'))
+    return h('span',attributesToProps(node.attribs),domToReact(node.children), ' · Demonstração editorial');
+  if (['a','button'].includes(node.name)&&isClass(node,'nl-button')) {
+    const props=node.attribs;
+    const variant=isClass(node,'nl-button--outline')?'outline':isClass(node,'ve-button--danger')?'danger':isClass(node,'ve-button--tertiary')?'neutral':'primary';
+    return h(Action,{href:props.href,id:props.id,label:props['aria-label'],type:props.type,
+      disabled:Object.hasOwn(props,'disabled'),busy:props['aria-busy']==='true',variant},
+      domToReact(node.children,knownMarkup));
+  }
+
   if (node.type==='text' && node.data.includes('como o '+portalIdentity.codename+' distingue')) return h(React.Fragment,null,node.data.replace('como o '+portalIdentity.codename+' distingue','como o portal distingue'));
   if (node.type==='text' && node.data.trim()==='Newsletter '+portalIdentity.codename) return h(React.Fragment,null,'Newsletter editorial');
   if (node.name==='a' && isClass(node,'gs-brand')) return h(BrandLabel,{compact:isClass(node,'gs-brand--compact')});
@@ -132,21 +144,27 @@ function navMarkup(active) {
 function ComponentBench(){
   return h('section',{className:'gs-panel ve-bench','aria-labelledby':'ve-bench-label'},
     h('h2',{id:'ve-bench-label',className:'nl-section-title'},'Ações e estados'),
-    h('p',null,'Testes de navegação e acabamento dos botões, sem modificar dados.'),
-    h('div',{className:'gs-actions ve-bench-actions'},
-      h('a',{href:'/consoles/',className:'nl-button'},'Ação primária'),
-      h('a',{href:'/guias/',className:'nl-button nl-button--outline'},'Ação secundária'),
-      h('a',{href:'/creditos/',className:'nl-button ve-button--tertiary'},'Ação terciária'),
-      h('button',{type:'button',className:'nl-button gs-icon-button ve-button--icon','aria-label':'Estado de botão de ícone',disabled:true},'⋯'),
-      h('button',{type:'button',className:'nl-button ve-button--danger',disabled:true},'Perigo · desabilitado'),
-      h('button',{type:'button',className:'nl-button','aria-busy':true,disabled:true},'Carregando…')),
+    h('p',null,'Variantes e estados do mesmo componente usado no portal. Os exemplos não modificam dados.'),
+    h('div',{className:'ds-action-bench'},
+      ...actionVariants.map(variant=>h('section',{key:variant,'aria-label':'Variante '+variant},
+        h('h3',null,variant),
+        h('div',{className:'gs-actions'},...actionSizes.map(size=>h(Action,{key:size,variant,size},size.toUpperCase()))))),
+      h('section',{'aria-label':'Estados de interação'},
+        h('h3',null,'Estados de interação'),
+        h('div',{className:'gs-actions'},
+          h(Action,{href:'/consoles/',icon:'↗'},'Abrir biblioteca'),
+          h(Action,{demoState:'hover'},'Hover'),
+          h(Action,{demoState:'active'},'Pressionado'),
+          h(Action,{demoState:'focus'},'Foco'),
+          h(Action,{disabled:true},'Desabilitado'),
+          h(Action,{busy:true},'Carregando…')))),
     h('form',{className:'gs-console-filters',action:'/consoles/',method:'get','aria-label':'Exemplo de filtros'},
       h('label',{className:'gs-console-filter'},h('span',null,'Fabricante de exemplo'),
         h('select',{name:'fabricante','data-gs-select':'',defaultValue:''},
           h('option',{value:''},'Todos'),h('option',{value:'sega'},'Sega'),h('option',{value:'nintendo'},'Nintendo'))),
       h('label',{className:'gs-console-filter'},h('span',null,'Filtro desabilitado'),
         h('select',{disabled:true,'data-gs-select':''},h('option',null,'Sem alterações'))),
-      h('div',{className:'gs-actions'},h('button',{type:'submit',className:'nl-button'},'Abrir biblioteca filtrada'))));
+      h('div',{className:'gs-actions'},h(Action,{type:'submit'},'Abrir biblioteca filtrada'))));
 }
 function sectionMarkup(path){
   if(!sectionMeta(path)) return knownMarkup;
@@ -214,6 +232,7 @@ function SecureDocument({ raw, main, title, description, path = '/', kind = null
     layout = h(Layout, {
       top: h('head',null,domToReact(head.children,headOptions),description && h('meta',{name:'description',content:description}),
         h('link',{rel:'stylesheet',href:nextLevelAssets+'select.css'}),
+        h('link',{rel:'stylesheet',href:nextLevelAssets+'actions.css'}),
         sectionMeta(path)&&h('link',{rel:'stylesheet',href:nextLevelAssets+'editorial-section.css'}),
         isEditorialArticle&&h('link',{rel:'stylesheet',href:nextLevelAssets+'editorial-article.css'}),
         h('script',{defer:true,src:nextLevelAssets+'select.js'}),
@@ -248,7 +267,6 @@ export function renderPreview(path) {
 
 function editorialMain(...children) {
   return h('main',{id:'conteudo'},
-    h('div',{className:'gs-preview-notice'},h('span',{className:'nl-wrap'},'Homologação · Conteúdo de teste')),
     h('div',{className:'nl-wrap gs-internal'},...children));
 }
 

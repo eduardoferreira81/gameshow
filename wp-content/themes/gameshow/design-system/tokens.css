@@ -194,3 +194,18 @@
  --ve-card-detail-idle:var(--nl-violet-500);
  --ve-card-detail-active:var(--action);
 }
+
+/* Visual Excellence 2.1 · action silhouettes and removable wordmark. */
+@font-face{font-family:"Barlow Condensed";src:url(fonts/barlow-condensed-800.woff2) format("woff2");font-weight:800;font-display:swap}
+:root{
+ --ds-action-display:"Barlow Condensed",Barlow,Inter,system-ui,sans-serif;
+ --ds-action-leading:1.12;--ds-action-display-weight:800;--ds-action-tracking:.025em;
+ --ds-action-display-sm:1rem;--ds-action-display-md:1.125rem;--ds-action-display-lg:1.25rem;--ds-action-display-xl:1.5rem;
+ --ds-action-md:3rem;--ds-action-lg:3.5rem;--ds-action-xl:4rem;
+ --ds-action-depth:var(--sp-1);
+ --ds-action-cut:polygon(var(--sp-2) 0,100% 0,calc(100% - var(--sp-2)) 100%,0 100%);
+ --ds-action-lime-edge:var(--nl-lime-600);
+ --ds-action-violet-edge:var(--nl-violet-500);
+ --ds-signature-cut:polygon(28% 0,100% 0,72% 100%,0 100%);
+ --ds-signature-size:1.5rem;
+}
