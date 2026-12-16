@@ -76,6 +76,8 @@ descartável; MySQL remoto e habilitação do painel seguem pendentes.
 
 ### Visual Excellence · ciclos de refinamento
 
+A [revisão 2.1](docs/visual-excellence-2.1.md) registra o diagnóstico público, a nova API de ações e os critérios para consolidar os controles restantes.
+
 - Segundo ciclo: aberturas específicas para Notícias, Reviews e Retro Lab;
   variantes reutilizadas em Análises, Guias, Hardware e Lançamentos. Terceiro ciclo:
   aberturas e leitura de matérias, guias e resenhas em componentes reutilizados,
