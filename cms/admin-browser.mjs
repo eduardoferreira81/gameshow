@@ -26,7 +26,7 @@ async function readJson(req, limit = payloadMax) {
   return input;
 }
 
-export function createAdminBrowser({ auth, consoleEditorial = null, articleDesk = null, origin, csrfKey, now = () => performance.now() }) {
+export function createAdminBrowser({ auth, consoleEditorial = null, articleDesk = null, media = null, scheduler = null, origin, csrfKey, now = () => performance.now() }) {
   if (new URL(origin).origin !== origin || !origin.startsWith('https://') || !Buffer.isBuffer(csrfKey) || csrfKey.length < 32)
     throw new TypeError('Configuração de autenticação inválida');
   const csrf = token => createHmac('sha256', csrfKey).update(token).digest('hex');
@@ -38,13 +38,15 @@ export function createAdminBrowser({ auth, consoleEditorial = null, articleDesk 
     ['/admin/consoles/article-format.mjs', ['text/javascript; charset=utf-8',readFileSync(new URL('./article-format.mjs',import.meta.url))]],
     ['/admin/consoles/panel.js', ['text/javascript; charset=utf-8',readFileSync(new URL('./console-panel.js',import.meta.url))]],
   ]);
-  let inflight = false;
+  let inflight = false, uploadInflight = false;
   let attempts = [];
   return async function admin(req, res, path) {
     const isConsole = Boolean(consoleEditorial && path==='/api/cms/consoles');
     const isArticle = Boolean(articleDesk && path==='/api/cms/articles');
+    const isMedia = Boolean(media && ['/api/cms/media','/api/cms/media/upload'].includes(path));
+    const mediaImage=media&&/^\/api\/cms\/media\/([a-f0-9]{32})\/(full|thumb)\.webp$/u.exec(path);
     const staticPage = panel && panel.get(path);
-    if (!isConsole && !isArticle && !staticPage && !path.startsWith('/api/cms/auth/')) return false;
+    if (!isConsole && !isArticle && !isMedia && !mediaImage && !staticPage && !path.startsWith('/api/cms/auth/')) return false;
     const privateHeaders = { 'Cache-Control':'no-store', 'X-Robots-Tag':'noindex, nofollow',
       'X-Content-Type-Options':'nosniff', 'X-Frame-Options':'DENY', 'Referrer-Policy':'no-referrer',
       'Content-Security-Policy':"default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'" };
@@ -59,7 +61,19 @@ export function createAdminBrowser({ auth, consoleEditorial = null, articleDesk 
       res.end(req.method==='HEAD'?undefined:staticPage[1]);
       return true;
     }
-    if (isConsole || isArticle) {
+    if(mediaImage){
+      if(!['GET','HEAD'].includes(req.method))return send(405,{error:'method'},{Allow:'GET, HEAD'});
+      const token=session(req);
+      if(!token)return send(401,{error:'unauthenticated'});
+      try{
+        const image=await media.getPrivate(token,mediaImage[1],mediaImage[2]);
+        if(!image)return send(404,{error:'not_found'});
+        res.writeHead(200,{...privateHeaders,'Content-Type':image.contentType,'Content-Length':image.bytes.length});
+        res.end(req.method==='HEAD'?undefined:image.bytes);
+        return true;
+      }catch(error){return send(error?.code==='FORBIDDEN'?403:503,{error:'media_unavailable'});}
+    }
+    if (isConsole || isArticle || isMedia) {
       if (req.method !== 'POST') return send(405,{error:'method'},{Allow:'POST'});
       if (req.headers.origin !== origin) return send(403,{error:'origin'});
       if (req.headers['content-type']?.split(';')[0].trim() !== 'application/json')
@@ -68,16 +82,39 @@ export function createAdminBrowser({ auth, consoleEditorial = null, articleDesk 
         const token = session(req);
         if (!token || !await auth.authenticate(token)) return send(401,{error:'unauthenticated'});
         if (!checkCsrf(token, req.headers['x-csrf-token'])) return send(403,{error:'csrf'});
+        if(path==='/api/cms/media/upload'){
+          if(uploadInflight)return send(429,{error:'try_later'},{'Retry-After':'10'});
+          uploadInflight=true;
+          try{
+            let upload;
+            try{upload=await readJson(req,Math.ceil((4*1024*1024)/3)*4+8192);}
+            catch{return send(400,{error:'invalid_input'});}
+            const {encoded,...metadata}=upload;
+            if(typeof encoded!=='string'||encoded.length>Math.ceil((4*1024*1024)/3)*4||
+                !/^[A-Za-z0-9+/]+={0,2}$/u.test(encoded)||encoded.length%4!==0)
+              return send(400,{error:'invalid_input'});
+            return send(201,await media.upload(token,{...metadata,bytes:Buffer.from(encoded,'base64')}));
+          }finally{uploadInflight=false;}
+        }
         let body;
         try { body=await readJson(req,144*1024); } catch { return send(400,{error:'invalid_input'}); }
         const { action,slug,revision,payload,source }=body;
         let result;
-        if(isArticle) {
+        if(isMedia){
+          if(action==='list')result=await media.list(token,{after:body.after,state:body.state});
+          else if(action==='approve'||action==='retire')result=await media.moderate(token,body.id,action);
+          else if(action==='remove')result=await media.remove(token,body.id);
+          else return send(400,{error:'invalid_input'});
+        }else if(isArticle) {
           if(action==='list')result=await articleDesk.list(token,{query:body.query,state:body.state,after:body.after,category:body.category});
           else if(action==='categories')result=await articleDesk.categories(token);
           else if(action==='create-category')result=await articleDesk.createCategory(token,slug,body.label);
           else if(action==='get')result=await articleDesk.get(token,slug);
           else if(action==='history')result=await articleDesk.history(token,slug);
+          else if(scheduler&&action==='get-schedule')result={schedule:await scheduler.get(token,slug)};
+          else if(scheduler&&action==='schedule-history')result=await scheduler.history(token,slug);
+          else if(scheduler&&action==='schedule')result=await scheduler.schedule(token,slug,revision,{at:body.at,expectedVersion:body.version});
+          else if(scheduler&&action==='cancel-schedule')result=await scheduler.cancel(token,slug,body.version);
           else if(action==='create')result=await articleDesk.create(token,slug,payload);
           else if(action==='update')result=await articleDesk.edit(token,slug,revision,payload);
           else if(action==='restore')result=await articleDesk.restore(token,slug,revision,body.from);
@@ -134,7 +171,7 @@ export function createAdminBrowser({ auth, consoleEditorial = null, articleDesk 
       const token = session(req);
       const account = token && await auth.authenticate(token);
       if (!account) return send(401,{error:'unauthenticated'});
-      if (action === 'session') return send(200,{role:account.role,csrf:csrf(token)});
+      if (action === 'session') return send(200,{role:account.role,csrf:csrf(token),...(media?{media:true}:{}),...(scheduler?{schedule:true}:{})});
       const supplied = req.headers['x-csrf-token'];
       if (!checkCsrf(token,supplied)) return send(403,{error:'csrf'});
       await auth.logout(token);

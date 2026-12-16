@@ -12,6 +12,9 @@ const migrations = [
   ['008-console-citation-audit.sql', ['gs_console_citation_audit']],
   ['009-article-revisions.sql', ['gs_article_revision']],
   ['010-article-categories.sql',['gs_editorial_category','gs_article_category','gs_article_revision_category']],
+  ['011-article-media.sql',['gs_media_quota','gs_media_asset','gs_media_event','gs_article_revision_image']],
+  ['012-article-schedule.sql',['gs_article_schedule','gs_article_schedule_event']],
+  ['013-account-provisioning.sql',['gs_admin_account_event']],
 ];
 
 async function load() {

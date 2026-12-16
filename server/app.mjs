@@ -28,7 +28,7 @@ const headers = {'X-Robots-Tag':'noindex, nofollow, noarchive',
   'X-Gameshow-Renderer':'react-ssr',
   'Content-Security-Policy':"default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'"};
 
-export function createGameshow({editorial=null,qaWrites=false,revision=null,admin=null,consoleArticles=null,consoleLibrary=null}={}) {
+export function createGameshow({editorial=null,qaWrites=false,revision=null,admin=null,consoleArticles=null,consoleLibrary=null,media=null,ready=()=>true}={}) {
   if (revision !== null && !/^[a-f0-9]{40}$/.test(revision)) throw Error('Revisão inválida');
   return createServer(async (req,res)=>{
     const send = (status,type,body,more={}) => {
@@ -38,11 +38,24 @@ export function createGameshow({editorial=null,qaWrites=false,revision=null,admi
     try {
       const url = new URL(req.url,'http://gameshow.invalid');
       const path = url.pathname;
+      if (!ready()) {
+        if(path==='/healthz'&&(req.method==='GET'||req.method==='HEAD'))
+          return send(503,'application/json',JSON.stringify({status:'unavailable',renderer:'react-ssr',...(revision ? {revision} : {})}),{'Retry-After':'10'});
+        if(path==='/robots.txt'&&(req.method==='GET'||req.method==='HEAD'))
+          return send(200,'text/plain; charset=utf-8','User-agent: *\nDisallow: /\n');
+        return send(503,'text/plain; charset=utf-8','Redação temporariamente indisponível.',{'Retry-After':'10'});
+      }
       if (admin && await admin(req,res,path)) return;
       if (await handleEditorialRequest(req,res,{pathname:path,editorial,enabled:qaWrites})) return;
       if (req.method!=='GET' && req.method!=='HEAD')
         return send(405,'text/plain; charset=utf-8','Método não permitido.',{Allow:'GET, HEAD'});
       if (path==='/healthz') return send(200,'application/json',JSON.stringify({status:'ok',renderer:'react-ssr',...(revision ? {revision} : {})}));
+      const mediaMatch=media&&/^\/midia\/([a-f0-9]{32})\/(full|thumb)\.webp$/u.exec(path);
+      if(mediaMatch){
+        const image=await media.getPublished(mediaMatch[1],mediaMatch[2]);
+        if(image)return send(200,image.contentType,image.bytes,{'Content-Length':image.bytes.length});
+        return send(404,'text/plain; charset=utf-8','Imagem não encontrada.');
+      }
       if (path==='/api/public/articles' && editorial) {
         const articles = await editorial.listPublished();
         return send(200,'application/json; charset=utf-8',JSON.stringify(articles));
@@ -95,7 +108,10 @@ export function createGameshow({editorial=null,qaWrites=false,revision=null,admi
       const slug = /^\/noticias\/([a-z0-9]+(?:-[a-z0-9]+)*)\/$/.exec(path)?.[1];
       if (editorial && slug && slug.length <= 120) {
         const article = await editorial.getPublished(slug);
-        if (article) return send(200,'text/html; charset=utf-8',renderPublishedArticle(article));
+        if (article) {
+          const cover=media?await media.getPublishedCover(slug):null;
+          return send(200,'text/html; charset=utf-8',renderPublishedArticle({...article,cover}));
+        }
       }
       return send(404,'text/plain; charset=utf-8','Página não encontrada.');
     } catch {

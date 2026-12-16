@@ -3,13 +3,24 @@
 <head>
  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <meta name="robots" content="noindex,nofollow"><title>Editor de consoles · Homologação</title>
+ <script src="/assets/next-level/theme.js"></script>
  <link rel="stylesheet" href="/assets/next-level/tokens.css">
  <link rel="stylesheet" href="/assets/next-level/themes.css">
+ <link rel="stylesheet" href="/assets/next-level/primitives.css">
  <link rel="stylesheet" href="/assets/next-level/admin-console-panel.css">
  <script type="module" src="/admin/consoles/panel.js" defer></script>
 </head>
 <body>
- <header class="ve-editor-banner">Homologação interna · Biblioteca de consoles</header>
+ <header class="ve-editor-banner">
+  <div class="ve-editor-shell">
+   <p>Redação <span>Homologação interna</span></p>
+   <div class="ve-editor-theme ds-inline ds-gap-xs" role="group" aria-label="Tema da redação">
+    <button type="button" data-theme-choice="auto" aria-pressed="true">Sistema</button>
+    <button type="button" data-theme-choice="light" aria-pressed="false">Claro</button>
+    <button type="button" data-theme-choice="dark" aria-pressed="false">Escuro</button>
+   </div>
+  </div>
+ </header>
  <main class="ve-editor">
   <h1>Editor de consoles</h1>
   <p id="panel-status" role="status" aria-live="polite">Verificando sessão…</p>
@@ -148,6 +159,25 @@
      <label>Identificador da matéria <input name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" required maxlength="120"></label>
      <button type="submit">Abrir matéria</button>
     </form>
+    <details id="article-media" class="ve-record-history" hidden>
+      <summary>Biblioteca de mídia</summary>
+      <form id="article-media-upload">
+       <label>Arquivo de imagem <input type="file" name="file" accept="image/png,image/jpeg,image/webp" required></label>
+       <label>Texto alternativo <input name="alt" maxlength="250" required></label>
+       <label>Legenda <input name="caption" maxlength="600"></label>
+       <label>Crédito da imagem <input name="credit" maxlength="250" required></label>
+       <label>Origem HTTPS <input name="source" type="url" maxlength="1500" required></label>
+       <label>Licença da imagem <select name="license" required>
+        <option value="">Selecione</option><option value="cc0-1.0">CC0</option><option value="cc-by-4.0">CC BY 4.0</option>
+        <option value="cc-by-sa-4.0">CC BY-SA 4.0</option><option value="public-domain">Domínio público</option><option value="rights-cleared">Uso autorizado</option>
+       </select></label>
+       <label>Ponto focal horizontal (%) <input name="focalX" type="number" value="50" min="0" max="100" required></label>
+       <label>Ponto focal vertical (%) <input name="focalY" type="number" value="50" min="0" max="100" required></label>
+       <button type="submit">Enviar imagem privada</button>
+      </form>
+      <ul id="article-media-list" class="ve-record-list"></ul>
+      <button type="button" id="article-media-more" hidden>Carregar mais imagens</button>
+    </details>
     <p id="article-state"></p>
     <form id="article-form" hidden>
      <fieldset id="article-fields">
@@ -155,6 +185,7 @@
       <label>Identificador editorial <input name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" required maxlength="120"></label>
       <label>Título da matéria <input name="title" maxlength="200" required></label>
       <label>Categoria editorial <select name="category"><option value="">Sem categoria</option></select></label>
+      <label id="article-image-field" hidden>Imagem de capa <select name="image"><option value="">Sem imagem</option></select></label>
       <label>Subtítulo ou resumo <textarea name="summary" maxlength="600" rows="3"></textarea></label>
       <div class="ve-editor-actions" role="group" aria-label="Formatação da matéria">
        <button type="button" data-article-format="heading" class="ve-button-secondary">Intertítulo</button>
@@ -176,6 +207,22 @@
       <button type="button" id="article-preview-toggle" aria-expanded="false" aria-controls="article-preview" class="ve-button-secondary" hidden>Prévia privada</button>
      </div>
     </form>
+    <section id="article-schedule" aria-labelledby="article-schedule-heading" hidden>
+     <h3 id="article-schedule-heading">Agendamento editorial</h3>
+     <p id="article-schedule-state"></p>
+     <form id="article-schedule-form" hidden>
+      <label>Data e hora com fuso <input name="at" type="text" maxlength="35" required aria-describedby="article-schedule-help"></label>
+      <p id="article-schedule-help">Formato AAAA-MM-DDThh:mm:ss-03:00. Use o fuso pretendido.</p>
+      <div class="ve-editor-actions">
+       <button type="submit">Salvar agendamento</button>
+       <button type="button" id="article-schedule-cancel" class="ve-button-secondary" hidden>Cancelar agendamento</button>
+      </div>
+     </form>
+     <details id="article-schedule-history" class="ve-record-history" hidden>
+      <summary>Histórico de agendamento</summary>
+      <ul id="article-schedule-events" class="ve-record-list"></ul>
+     </details>
+    </section>
     <section id="article-preview" class="ve-record-card" aria-labelledby="article-preview-heading" hidden>
      <h3 id="article-preview-heading" tabindex="-1">Prévia privada</h3>
      <p>Somente a revisão salva. Esta prévia não publica a matéria.</p>

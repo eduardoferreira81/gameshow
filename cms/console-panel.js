@@ -149,7 +149,7 @@ function show(value){
 }
 function signedOut(){
  identity=null;current=null;article=null;articleListQuery={};articleListAfter=null;
- byId('article-filter').reset();byId('article-category-create').reset();byId('article-list').replaceChildren();showArticle(null);byId('article-form').hidden=true;editor.hidden=true;record.hidden=true;record.reset();lookup.reset();sources.hidden=true;renderExtras(null,false);addSource.reset();sourceList.replaceChildren();
+ mediaRows=[];mediaNext=null;byId('article-media-upload').reset();byId('article-media-list').replaceChildren();byId('article-filter').reset();byId('article-category-create').reset();byId('article-list').replaceChildren();showArticle(null);byId('article-form').hidden=true;editor.hidden=true;record.hidden=true;record.reset();lookup.reset();sources.hidden=true;renderExtras(null,false);addSource.reset();sourceList.replaceChildren();
  byId('record-state').textContent='';login.hidden=false;
 }
 async function request(url,body,withCsrf=false){
@@ -166,11 +166,63 @@ async function request(url,body,withCsrf=false){
  }
  return data;
 }
+const mediaAction=data=>request('/api/cms/media',data,true);
+let mediaRows=[],mediaNext=null;
+const mediaState={private:'Privada',approved:'Aprovada',retired:'Retirada'};
+function articleImageOptions(current){
+ const select=byId('article-form').elements.namedItem('image');
+ const rows=mediaRows.filter(row=>row.state!=='retired'||row.id===current);
+ const missing=current&&!rows.some(row=>row.id===current);
+ select.replaceChildren(new Option('Sem imagem',''),...rows.map(row=>new Option(row.alt+' · '+mediaState[row.state],row.id)));
+ if(missing)select.add(new Option('Imagem vinculada',current));
+ select.value=current??'';
+}
+async function refreshMedia(append=false){
+ if(!identity?.media)return;
+ const result=await mediaAction({action:'list',...(append?{after:mediaNext}:{})});
+ mediaRows=append?[...mediaRows,...result.rows]:result.rows;
+ mediaNext=result.next;
+ const list=byId('article-media-list');
+ list.replaceChildren(...mediaRows.map(row=>{
+  const li=document.createElement('li');li.className='ve-record-card';
+  const title=document.createElement('p');title.textContent=row.alt+' · '+mediaState[row.state];
+  const link=document.createElement('a');link.href='/api/cms/media/'+row.id+'/full.webp';link.textContent='Visualizar imagem privada';
+  li.append(title,link);
+  if(reviewable()&&row.state==='private')li.append(recordAction('Aprovar imagem','ve-button-secondary',
+    ()=>handle(async()=>{await mediaAction({action:'approve',id:row.id});await refreshMedia();status.textContent='Imagem aprovada.';})));
+  if(reviewable()&&row.state!=='retired')li.append(recordAction('Retirar imagem','ve-button-danger',
+    ()=>{if(!busy&&window.confirm('Retirar a imagem das matérias que a usam?'))handle(async()=>{
+      await mediaAction({action:'retire',id:row.id});await refreshMedia();status.textContent='Imagem retirada.';
+    });}));
+  return li;
+ }));
+ byId('article-media-more').hidden=!mediaNext;
+ articleImageOptions(byId('article-form').elements.namedItem('image').value);
+}
+byId('article-media-more').addEventListener('click',()=>{if(mediaNext&&!busy)handle(()=>refreshMedia(true));});
+byId('article-media-upload').addEventListener('submit',event=>{
+ event.preventDefault();
+ if(busy||!identity?.media||!writable())return;
+ const form=event.currentTarget;
+ const {file,focalX,focalY,...metadata}=Object.fromEntries(new FormData(form));
+ handle(async()=>{
+  if(!(file instanceof File)||!file.size||file.size>4*1024*1024)throw new Error('Selecione uma imagem de até 4 MiB.');
+  const bytes=new Uint8Array(await file.arrayBuffer());
+  let binary='';
+  for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+  const image=await request('/api/cms/media/upload',{...metadata,focalX:Number(focalX),focalY:Number(focalY),encoded:btoa(binary)},true);
+  form.reset();
+  await refreshMedia();
+  if(byId('article-media-list').childElementCount)byId('article-media-list').scrollIntoView({block:'nearest'});
+  status.textContent='Imagem privada enviada: '+image.alt;
+ });
+});
 const consoleAction=data=>request('/api/cms/consoles',data,true);
 async function establish(){
  identity=await request(endpoint+'session');
  loadOptions(await consoleAction({action:'options'}));
  login.hidden=true;editor.hidden=false;newEntry.hidden=!writable();
+ byId('article-media').hidden=!identity?.media;byId('article-image-field').hidden=!identity?.media;byId('article-media-upload').hidden=!writable();
  byId('new-article').hidden=!writable();
  status.textContent='Sessão ativa. Abra uma ficha pelo identificador.';
 }
@@ -252,11 +304,12 @@ const articleState={draft:'Rascunho',review:'Em revisão',approved:'Aprovada',pu
 const articleEvents={created:'Criação',edited:'Edição',submitted:'Envio para revisão',returned:'Devolução',
  approved:'Aprovação',published:'Publicação',archived:'Arquivamento',reopened:'Reabertura',restored:'Restauração'};
 function showArticle(value){
- article=value;
+ article=value;activeSchedule=null;
  const form=byId('article-form'),f=form.elements;
  form.hidden=false;
  f.namedItem('slug').readOnly=Boolean(value);
  for(const key of ['slug','title','summary','body','category'])f.namedItem(key).value=value?.[key]??'';
+ articleImageOptions(value?.image);
  byId('article-state').textContent=value?articleState[value.state]+' · revisão '+value.revision:'Nova matéria';
  const edit=writable()&&(!value||value.state==='draft');
  byId('article-fields').disabled=!edit;
@@ -273,7 +326,55 @@ function showArticle(value){
   button.hidden=!(a==='submit'&&writable()&&s==='draft'||reviewable()&&(
     ['return','approve'].includes(a)&&s==='review'||a==='publish'&&s==='approved'||a==='archive'&&s==='published'||a==='reopen'&&s==='archived'));
  }
+ byId('article-schedule-history').hidden=true;
+ byId('article-schedule-events').replaceChildren();
+ renderSchedule();
 }
+let activeSchedule=null;
+const scheduleStates={pending:'Agendada',cancelled:'Cancelada',published:'Publicada pelo agendamento',blocked:'Agendamento não executado'};
+const scheduleEvents={scheduled:'Agendada',rescheduled:'Reagendada',cancelled:'Cancelada',published:'Publicada',
+ article_changed:'Revisão alterada',publisher_ineligible:'Revisor indisponível',media_unavailable:'Mídia indisponível'};
+const scheduleTime=iso=>new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short',timeZone:'America/Sao_Paulo'}).format(new Date(iso))+' (Brasília)';
+function renderSchedule(){
+ const section=byId('article-schedule'),form=byId('article-schedule-form');
+ section.hidden=!(identity?.schedule&&article);
+ form.hidden=!(article?.state==='approved'&&reviewable());
+ byId('article-schedule-cancel').hidden=activeSchedule?.status!=='pending';
+ form.elements.namedItem('at').value=activeSchedule?.status==='pending'?activeSchedule.at.replace('.000Z','Z'):'';
+ byId('article-schedule-state').textContent=activeSchedule
+  ?scheduleStates[activeSchedule.status]+' · '+scheduleTime(activeSchedule.at)
+  :'Nenhum agendamento registrado.';
+ if(activeSchedule?.status==='pending')byId('article-form').querySelector('[data-article-action="publish"]').hidden=true;
+}
+async function refreshSchedule(){
+ if(!article||!identity?.schedule)return;
+ const slug=article.slug;
+ const result=await articleAction({action:'get-schedule',slug});
+ activeSchedule=result.schedule;
+ renderSchedule();
+ const events=await articleAction({action:'schedule-history',slug});
+ byId('article-schedule-history').hidden=!events.length;
+ byId('article-schedule-events').replaceChildren(...events.map(row=>{
+  const li=document.createElement('li');li.className='ve-record-card';
+  li.textContent=scheduleEvents[row.event]+' · '+scheduleTime(row.at);return li;
+ }));
+}
+byId('article-schedule-form').addEventListener('submit',event=>{
+ event.preventDefault();
+ if(!article||busy||!reviewable())return;
+ const at=event.currentTarget.elements.namedItem('at').value.trim();
+ handle(async()=>{
+  await articleAction({action:'schedule',slug:article.slug,revision:article.revision,at,version:activeSchedule?.version??0});
+  await refreshSchedule();status.textContent='Agendamento salvo.';
+ });
+});
+byId('article-schedule-cancel').addEventListener('click',()=>{
+ if(!article||busy||!activeSchedule||!window.confirm('Cancelar o agendamento desta matéria?'))return;
+ handle(async()=>{
+  await articleAction({action:'cancel-schedule',slug:article.slug,version:activeSchedule.version});
+  showArticle(article);await refreshSchedule();status.textContent='Agendamento cancelado.';
+ });
+});
 let articleListQuery={},articleListAfter=null;
 async function articleCategories(){
  const rows=await articleAction({action:'categories'});
@@ -335,7 +436,7 @@ async function articleHistory(){
     if(busy||!window.confirm('Restaurar o conteúdo desta revisão como um novo rascunho?'))return;
     handle(async()=>{
      showArticle(await articleAction({action:'restore',slug:article.slug,revision:article.revision,from:row.revision}));
-     await articleHistory();await articleList();status.textContent='Revisão restaurada como um novo rascunho.';
+     await articleHistory();await refreshSchedule();await articleList();status.textContent='Revisão restaurada como um novo rascunho.';
     });
    }));li.append(actions);
   }
@@ -344,14 +445,14 @@ async function articleHistory(){
 }
 async function loadArticle(slug){
  const result=await articleAction({action:'get',slug});
- showArticle(result);await articleHistory();status.textContent='Matéria carregada.';
+ showArticle(result);await articleHistory();await refreshSchedule();status.textContent='Matéria carregada.';
 }
 for(const button of byId('desk-navigation').querySelectorAll('button'))button.addEventListener('click',()=>{
  if(busy)return;
  const showArticles=button.dataset.desk==='articles';
  byId('console-desk').hidden=showArticles;byId('article-desk').hidden=!showArticles;
  for(const control of byId('desk-navigation').querySelectorAll('button'))control.setAttribute('aria-pressed',String(control===button));
- if(showArticles)handle(async()=>{await articleCategories();await articleList();status.textContent='Mesa de matérias aberta.';byId('article-title').focus();});
+ if(showArticles)handle(async()=>{await articleCategories();await articleList();await refreshMedia();status.textContent='Mesa de matérias aberta.';byId('article-title').focus();});
 });
 byId('article-preview-toggle').addEventListener('click',({currentTarget:button})=>{
  if(!article||busy)return;
@@ -377,6 +478,14 @@ byId('article-preview-toggle').addEventListener('click',({currentTarget:button})
   }else element.append(...renderInline(block.nodes));
   return element;
  });
+ if(identity?.media&&article.image){
+  const row=mediaRows.find(row=>row.id===article.image);
+  const img=document.createElement('img');
+  img.src='/api/cms/media/'+article.image+'/thumb.webp';
+  img.alt=row?.alt??'Imagem da revisão';
+  if(row){img.width=row.thumbWidth;img.height=row.thumbHeight;}
+  blocks.unshift(img);
+ }
  byId('article-preview-body').replaceChildren(...blocks);
  byId('article-preview-heading').focus();
 });
@@ -405,9 +514,10 @@ byId('article-lookup').addEventListener('submit',e=>{
 });
 byId('article-form').addEventListener('submit',e=>{
  e.preventDefault();const {slug,...payload}=Object.fromEntries(new FormData(e.target));
+ if(!identity?.media)delete payload.image;
  handle(async()=>{
   showArticle(await articleAction(article?{action:'update',slug:article.slug,revision:article.revision,payload}:{action:'create',slug,payload}));
-  await articleHistory();await articleList();status.textContent='Matéria salva.';
+  await articleHistory();await refreshSchedule();await articleList();status.textContent='Matéria salva.';
  });
 });
 for(const button of byId('article-form').querySelectorAll('[data-article-action]'))button.addEventListener('click',()=>{
@@ -415,7 +525,7 @@ for(const button of byId('article-form').querySelectorAll('[data-article-action]
  if(['publish','archive'].includes(button.dataset.articleAction)&&!window.confirm(button.textContent+'?'))return;
  handle(async()=>{
   showArticle(await articleAction({action:button.dataset.articleAction,slug:article.slug,revision:article.revision}));
-  await articleHistory();await articleList();status.textContent='Situação da matéria atualizada.';
+  await articleHistory();await refreshSchedule();await articleList();status.textContent='Situação da matéria atualizada.';
  });
 });
 handle(establish);

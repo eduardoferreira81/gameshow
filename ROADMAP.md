@@ -99,3 +99,22 @@ descartável; MySQL remoto e habilitação do painel seguem pendentes.
 4. Depois: composição editorial nas páginas internas, busca e páginas
    institucionais; medir regressões e métricas laboratoriais sem tratar
    esses números como métricas reais de usuários. Não remover noindex.
+
+### Rodada única: CMS e Design System (16/12/2026)
+
+O PR #18 é a área de integração, não uma entrega concluída. Manter o painel
+fora do entrypoint público, sem lançamento editorial e sem alterar a
+Hostinger até demonstrar as condições de segurança e recuperação. Os itens
+abaixo são critérios de aceite da mesma rodada, não novos marcos de entrega.
+
+| Área | Comprovado no ambiente isolado | Falta para fechar |
+|---|---|---|
+| Redação | Sessão e papéis; rascunho, formatação estruturada, classificação, fila com busca/filtros/paginação, prévia privada, revisão independente, histórico/restauração, publicação sem redeploy e retirada. | Editor visual WYSIWYG e todos os blocos editoriais; fluxo de correção agendada com a versão pública anterior preservada; gestão completa de tags, conteúdo, configurações, menus e destaques. |
+| Mídia e agenda | Upload limitado com reencodificação WebP e atribuição; aprovação independente, vínculo versionado, retirada e cobertura pública condicionada à publicação. Agendamento da revisão exata com CLI protegida, concorrência e trilha de auditoria. | Galerias, gestão de arquivos órfãos, enquadramento editorial completo por ponto focal, teste de capacidade/restauração e cron implantado na hospedagem. |
+| Operação | Login seguro, provisionamento e recuperação pelo operador, auditoria; Node aceita conexão antes da checagem SQL e não cai em demo quando o banco editorial está indisponível. | Validação na Hostinger com conta autorizada, migrações, credenciais, logs, backups, restauração, reinício, cron, teste de integração público e reversão. |
+| Design System | Biblioteca Next Level de primitivas e controles, catálogo SSR, identidade provisória e temas compartilhados com o painel; teclado, fallback sem JS e auditorias automatizadas. | Reutilizar componentes em todas as áreas legadas restantes, concluir padrões editoriais e administrativos exigidos, testar com leitores de tela e obter homologação visual do proprietário. |
+| Integração | Testes Node/Chromium e MariaDB descartável, inclusive publicação e retirada observadas por HTTP. | CI no MySQL 8.4 do hash final; automação e catálogo não equivalem a certificação WCAG nem a homologação. |
+
+Nenhum dado de edição real ou credencial foi usado; nenhum deploy nesta
+rodada até aqui. Consulte os procedimentos em `docs/article-desk.md`,
+`docs/article-media.md`, `docs/article-schedule.md` e `docs/design-system.md`.

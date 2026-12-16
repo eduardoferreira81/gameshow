@@ -28,3 +28,11 @@ body{margin:var(--sp-0);background:var(--bg);color:var(--ink);font:var(--weight-
  .ve-editor #record-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-3)}
  .ve-editor #record-fields label:has(textarea){grid-column:1/-1}
 }
+
+/* Admin is part of the same Next Level root and shares preference with /design-system/. */
+.ve-editor-shell{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--sp-3);max-inline-size:var(--nl-content);margin-inline:auto}
+.ve-editor-shell p{margin:var(--sp-0);font-family:var(--nl-font-display);font-size:var(--nl-subheading)}
+.ve-editor-shell p span{font-family:var(--nl-font-body);font-size:var(--text-xs);color:var(--nl-on-brand-muted);display:block}
+.ve-editor-theme button{min-block-size:var(--target-min);min-inline-size:var(--target-min);padding:var(--sp-2) var(--sp-3);font:inherit;font-size:var(--text-xs);font-weight:var(--weight-bold);border:var(--stroke) solid var(--gs-brand-border);border-radius:var(--nl-radius-medium);background:var(--nl-brand-secondary);color:var(--nl-on-brand);cursor:pointer}
+.ve-editor-theme button[aria-pressed=true]{background:var(--action);color:var(--on-action)}
+.ve-editor-theme button:focus-visible{outline:var(--stroke-focus) solid var(--nl-on-brand-focus);outline-offset:var(--sp-1)}

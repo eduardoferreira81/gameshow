@@ -1,3 +1,4 @@
+import { articleRevisionImageId, writeArticleRevisionImage } from './article-media.mjs';
 import { createAdminAuth } from './admin-auth.mjs';
 import { EditorialError } from './editorial.mjs';
 import { articleBlocks } from './article-format.mjs';
@@ -10,13 +11,15 @@ const fail=(code,message)=>{throw new EditorialError(code,message);};
 const input=(ok,message)=>{if(!ok)fail('INVALID_INPUT',message);};
 const view='slug,title,summary,body,state,revision';
 function content(payload){
-  input(payload&&Object.getPrototypeOf(payload)===Object.prototype&&Object.keys(payload).every(k=>['title','summary','body','category'].includes(k)),'Invalid fields.');
-  const {title,summary,body,category}=payload;
+  input(payload&&Object.getPrototypeOf(payload)===Object.prototype&&Object.keys(payload).every(k=>['title','summary','body','category','image'].includes(k)),'Invalid fields.');
+  const {title,summary,body,category,image}=payload;
   input(typeof title==='string'&&title.trim()&&title.length<=200&&
     typeof summary==='string'&&summary.length<=600&&typeof body==='string'&&body.length<=24000&&articleBlocks(body).length>0,
     'Invalid article content.');
   input(category===undefined||category===''||slug(category),'Invalid category.');
-  return {title:title.trim(),summary:summary.trim(),body,...(category===undefined?{}:{category:category||null})};
+  input(image===undefined||image===''||typeof image==='string'&&/^[a-f0-9]{32}$/u.test(image),'Invalid image.');
+  return {title:title.trim(),summary:summary.trim(),body,...(category===undefined?{}:{category:category||null}),
+    ...(image===undefined?{}:{image:image||null})};
 }
 const actions={
   submit:['draft','review','submitted',writers],
@@ -62,6 +65,7 @@ export function createArticleDesk(pool,{siteId}={}){
       [siteId,entry.slug,entry.revision,entry.state,event,actor.id,entry.title,entry.summary,entry.body]);
     if(entry.category)await db.execute('INSERT INTO gs_article_revision_category (site_id,slug,revision,category_slug) VALUES (?,?,?,?)',
       [siteId,entry.slug,entry.revision,entry.category]);
+    if(entry.image)await writeArticleRevisionImage(db,{siteId,slug:entry.slug,revision:entry.revision,assetId:entry.image,state:entry.state});
   }
   async function mutate(token,id,revision,roles,run){
     const actor=await authorize(token,roles);
@@ -71,6 +75,7 @@ export function createArticleDesk(pool,{siteId}={}){
       if(!row)fail('NOT_FOUND','Article not found.');
       if(row.revision!==revision)fail('CONFLICT','Reload the latest revision.');
       row.category=await currentCategory(db,id);
+      row.image=await articleRevisionImageId(db,{siteId,slug:id,revision});
       const {next,event}=await run(db,row,actor);
       const state=next.state;
       await db.execute(`UPDATE gs_article SET title=?,summary=?,body=?,state=?,revision=?,
@@ -116,8 +121,11 @@ export function createArticleDesk(pool,{siteId}={}){
     },
     async get(token,id){
       await authorize(token);input(slug(id),'Invalid slug.');
-      const [[row]]=await pool.execute('SELECT '+view+' FROM gs_article WHERE site_id=? AND slug=?',[siteId,id]);
-      return row?{...row,category:await currentCategory(pool,id)}:null;
+      const [[row]]=await pool.execute(`SELECT a.slug,title,summary,body,state,a.revision,c.category_slug AS category,i.asset_id AS image
+        FROM gs_article a LEFT JOIN gs_article_category c ON c.site_id=a.site_id AND c.slug=a.slug
+        LEFT JOIN gs_article_revision_image i ON i.site_id=a.site_id AND i.slug=a.slug AND i.revision=a.revision
+        WHERE a.site_id=? AND a.slug=?`,[siteId,id]);
+      return row??null;
     },
     async history(token,id){
       await authorize(token);input(slug(id),'Invalid slug.');
@@ -127,7 +135,7 @@ export function createArticleDesk(pool,{siteId}={}){
     },
     async create(token,id,payload){
       const actor=await authorize(token,writers);input(slug(id),'Invalid slug.');
-      const entry={slug:id,category:null,...content(payload),state:'draft',revision:1};
+      const entry={slug:id,category:null,image:null,...content(payload),state:'draft',revision:1};
       return tx(async db=>{
         await db.execute('INSERT INTO gs_article (site_id,slug,title,summary,body) VALUES (?,?,?,?,?)',
           [siteId,id,entry.title,entry.summary,entry.body]);
@@ -149,7 +157,7 @@ export function createArticleDesk(pool,{siteId}={}){
         const [[snapshot]]=await db.execute('SELECT title,summary,body FROM gs_article_revision WHERE site_id=? AND slug=? AND revision=?',[siteId,id,from]);
         if(!snapshot)fail('NOT_FOUND','Earlier revision not found.');
         const [[classification]]=await db.execute('SELECT category_slug FROM gs_article_revision_category WHERE site_id=? AND slug=? AND revision=?',[siteId,id,from]);
-        return {next:{...row,...snapshot,category:classification?.category_slug??null,revision:revision+1},event:'restored'};
+        return {next:{...row,...snapshot,category:classification?.category_slug??null,image:await articleRevisionImageId(db,{siteId,slug:id,revision:from}),revision:revision+1},event:'restored'};
       });
     },
     transition(token,id,revision,intent){

@@ -36,3 +36,21 @@ matéria publicada reutilizam o mesmo interpretador; a revisão preserva o
 texto original e a formatação. O marcador explícito mantém as matérias
 legadas como texto simples. Tabelas, galerias, embeds e edição WYSIWYG
 continuam pendentes; este checkpoint não conclui o CMS.
+
+### Operação de homologação
+
+A mesa permite criar categorias com uma conta administradora, atribuir uma
+categoria a uma revisão, recuperar a classificação original, pesquisar e
+paginar. Uma imagem precisa de revisão independente antes de aparecer no
+portal. Sem publicação, a mídia circula apenas em sessão autenticada.
+Agendamentos exigem a revisão aprovada exata, um revisor elegível e fuso
+explícito. O executor é separado do servidor, com plano somente leitura por
+padrão e confirmação explícita de schema ao aplicar.
+
+Em um ambiente autorizado e isolado, use a CLI
+`node scripts/manage-editorial-account.mjs create <site> <login> <papel>`
+com senha passada somente pela entrada protegida, nunca como argumento ou
+material público. As ações `recover <site> <login>` e
+`disable <site> <login>` revogam sessões; apenas o operador com acesso
+privilegiado deve usá-las. `GAMESHOW_ACCOUNT_CONFIRM` deve corresponder
+exatamente ao schema selecionado e a migração 013 precisa estar aplicada.

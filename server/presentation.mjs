@@ -7,6 +7,7 @@ import parse, { domToReact, attributesToProps } from 'html-react-parser';
 import { readFile } from 'node:fs/promises';
 import { consolePage, consoleArticle, consoleCatalog, consoleSqlDetail } from './console-presentation.mjs';
 
+import { PrimitiveCatalog } from '../design-system/catalog.mjs';
 import { EditorialMasthead, LabDirectory, sectionMeta } from './editorial-section.mjs';
 import { EditorialArticle, articleTreatment } from './editorial-article.mjs';
 
@@ -208,13 +209,15 @@ function SecureDocument({ raw, main, title, description, path = '/', kind = null
     const children=React.Children.toArray(renderedMain.props.children);
     const bodyWithBreadcrumb=React.cloneElement(renderedMain,undefined,...children.slice(0,1),
       h(Breadcrumbs,{key:'breadcrumb',path,title:pageTitle,kind}),...children.slice(1),
-      path==='/design-system/'&&h('div',{className:'nl-wrap'},h(ComponentBench)));
+      path==='/design-system/'&&h('div',{className:'nl-wrap ds-stack ds-gap-lg'},h(ComponentBench),h(PrimitiveCatalog)));
     layout = h(Layout, {
       top: h('head',null,domToReact(head.children,headOptions),description && h('meta',{name:'description',content:description}),
         h('link',{rel:'stylesheet',href:nextLevelAssets+'select.css'}),
         sectionMeta(path)&&h('link',{rel:'stylesheet',href:nextLevelAssets+'editorial-section.css'}),
         isEditorialArticle&&h('link',{rel:'stylesheet',href:nextLevelAssets+'editorial-article.css'}),
-        h('script',{defer:true,src:nextLevelAssets+'select.js'})),
+        h('script',{defer:true,src:nextLevelAssets+'select.js'}),
+        path==='/design-system/'&&h('link',{rel:'stylesheet',href:nextLevelAssets+'primitives.css'}),
+        path==='/design-system/'&&h('script',{defer:true,src:nextLevelAssets+'primitives.js'})),
       lang: node.attribs.lang, direction: node.attribs['data-direction'],
       className: body.attribs.class+' ve-foundations',
       main: bodyWithBreadcrumb,
@@ -264,7 +267,13 @@ export function renderConsolePublished(path,articles,pagination) {
 
 export function renderPublishedArticle(article) {
   const kind='Notícias';
-  const main = editorialMain(h(EditorialArticle,{kind,
+  const cover=article.cover;
+  const media=cover?h('figure',{className:'gs-figure'},
+    h('img',{src:'/midia/'+cover.id+'/full.webp',alt:cover.alt,width:cover.width,height:cover.height,fetchPriority:'high',
+      ...(cover.thumbWidth<cover.width?{srcSet:`/midia/${cover.id}/thumb.webp ${cover.thumbWidth}w, /midia/${cover.id}/full.webp ${cover.width}w`,sizes:'(max-width: 767px) 100vw, 960px'}:{})}),
+    h('figcaption',null,cover.caption?cover.caption+' · ':'',
+      h('a',{href:cover.source},cover.credit), ' · '+cover.license)):null;
+  const main = editorialMain(h(EditorialArticle,{kind,media,
     title:h('h1',{className:'nl-heading'},article.title),summary:h('p',{className:'gs-lede'},article.summary),
     tags:article.category?h('span',null,article.category):null},
     h('div',{className:'entry-content'},
