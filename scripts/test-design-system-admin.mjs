@@ -24,6 +24,8 @@ try{
     const r=await page.goto(base+'/admin/consoles/');
     assert.equal(r.status(),200);
     assert.equal(r.headers()['cache-control'],'no-store');
+    const controls=await page.locator('.ve-editor :is(input,select,textarea,button), .ve-editor-theme button').evaluateAll(nodes=>nodes.filter(node=>!node.classList.contains(node.tagName==='BUTTON'?'ds-button':'ds-control')).map(node=>node.outerHTML));
+    assert.deepEqual(controls,[], 'Campos e botões da redação usam as primitivas');
     const group=page.getByRole('group',{name:'Tema da redação'});
     const system=group.getByRole('button',{name:'Sistema'});
     const choose=group.getByRole('button',{name:colorScheme==='light'?'Escuro':'Claro'});

@@ -15,9 +15,9 @@
   <div class="ve-editor-shell">
    <p>Redação <span>Homologação interna</span></p>
    <div class="ve-editor-theme ds-inline ds-gap-xs" role="group" aria-label="Tema da redação">
-    <button type="button" data-theme-choice="auto" aria-pressed="true">Sistema</button>
-    <button type="button" data-theme-choice="light" aria-pressed="false">Claro</button>
-    <button type="button" data-theme-choice="dark" aria-pressed="false">Escuro</button>
+    <button class="ds-button ds-button--secondary" type="button" data-theme-choice="auto" aria-pressed="true">Sistema</button>
+    <button class="ds-button ds-button--secondary" type="button" data-theme-choice="light" aria-pressed="false">Claro</button>
+    <button class="ds-button ds-button--secondary" type="button" data-theme-choice="dark" aria-pressed="false">Escuro</button>
    </div>
   </div>
  </header>
@@ -26,41 +26,41 @@
   <p id="panel-status" role="status" aria-live="polite">Verificando sessão…</p>
   <form id="login" hidden>
    <h2>Entrar</h2>
-   <label>Usuário <input name="username" autocomplete="username" required maxlength="64"></label>
-   <label>Senha <input name="password" type="password" autocomplete="current-password" required maxlength="256"></label>
-   <button type="submit">Entrar</button>
+   <label>Usuário <input class="ds-control" name="username" autocomplete="username" required maxlength="64"></label>
+   <label>Senha <input class="ds-control" name="password" type="password" autocomplete="current-password" required maxlength="256"></label>
+   <button class="ds-button ds-button--primary" type="submit">Entrar</button>
   </form>
   <section id="editor" aria-labelledby="editor-title" hidden>
    <nav id="desk-navigation" aria-label="Áreas da redação" class="ve-editor-actions" hidden>
-    <button type="button" data-desk="consoles" aria-pressed="true">Consoles</button>
-    <button type="button" data-desk="articles" aria-pressed="false">Matérias</button>
+    <button class="ds-button ds-button--secondary" type="button" data-desk="consoles" aria-pressed="true">Consoles</button>
+    <button class="ds-button ds-button--secondary" type="button" data-desk="articles" aria-pressed="false">Matérias</button>
    </nav>
    <div id="console-desk">
    <h2 id="editor-title">Ficha e revisão</h2>
    <form id="lookup">
-    <label>Identificador de busca <input name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" required maxlength="120"></label>
-    <button type="submit">Abrir ficha</button>
-    <button type="button" id="new-entry" hidden>Nova ficha</button>
+    <label>Identificador de busca <input class="ds-control" name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" required maxlength="120"></label>
+    <button class="ds-button ds-button--primary" type="submit">Abrir ficha</button>
+    <button class="ds-button ds-button--secondary" type="button" id="new-entry" hidden>Nova ficha</button>
    </form>
    <p id="record-state"></p>
    <form id="record" hidden>
     <fieldset id="record-fields">
      <legend>Dados da ficha</legend>
-     <label>Identificador <input name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" required maxlength="120"></label>
-     <label>Nome <input name="name" required maxlength="180"></label>
-     <label>Fabricante <select name="manufacturerSlug" required></select></label>
-     <label>Geração <select name="generationSlug"></select></label>
-     <label>Tipo <select name="kind" required></select></label>
-     <label>Primeiro lançamento (ano) <input name="firstReleaseYear" type="number" min="1950" max="2200"></label>
-     <label>Resumo <textarea name="summary" required maxlength="2000" rows="3"></textarea></label>
-     <label>História <textarea name="history" maxlength="30000" rows="6"></textarea></label>
+     <label>Identificador <input class="ds-control" name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" required maxlength="120"></label>
+     <label>Nome <input class="ds-control" name="name" required maxlength="180"></label>
+     <label>Fabricante <select class="ds-control" name="manufacturerSlug" required></select></label>
+     <label>Geração <select class="ds-control" name="generationSlug"></select></label>
+     <label>Tipo <select class="ds-control" name="kind" required></select></label>
+     <label>Primeiro lançamento (ano) <input class="ds-control" name="firstReleaseYear" type="number" min="1950" max="2200"></label>
+     <label>Resumo <textarea class="ds-control" name="summary" required maxlength="2000" rows="3"></textarea></label>
+     <label>História <textarea class="ds-control" name="history" maxlength="30000" rows="6"></textarea></label>
     </fieldset>
     <div class="ve-editor-actions">
-     <button type="submit" id="save" hidden>Salvar rascunho</button>
-     <button type="button" data-intent="submit" hidden>Enviar para revisão</button>
-     <button type="button" data-intent="return" hidden>Devolver ao rascunho</button>
-     <button type="button" data-intent="publish" hidden>Publicar ficha</button>
-     <button type="button" data-intent="archive" hidden>Arquivar ficha</button>
+     <button class="ds-button ds-button--primary" type="submit" id="save" hidden>Salvar rascunho</button>
+     <button class="ds-button ds-button--secondary" type="button" data-intent="submit" hidden>Enviar para revisão</button>
+     <button class="ds-button ds-button--secondary" type="button" data-intent="return" hidden>Devolver ao rascunho</button>
+     <button class="ds-button ds-button--secondary" type="button" data-intent="publish" hidden>Publicar ficha</button>
+     <button class="ds-button ds-button--danger" type="button" data-intent="archive" hidden>Arquivar ficha</button>
     </div>
    </form>
    <section id="sources" aria-labelledby="sources-title" hidden>
@@ -73,19 +73,19 @@
     <form id="add-source" hidden>
      <fieldset>
       <legend id="source-form-title">Adicionar fonte consultada</legend>
-      <label>Título da fonte <input name="title" required maxlength="240"></label>
-      <label>Publicador da fonte <input name="publisher" required maxlength="180"></label>
-      <label>URL da fonte (HTTPS) <input name="url" type="url" required maxlength="2048"></label>
-      <label>Data da consulta <input name="consultedOn" type="date" required></label>
-      <label>Tipo de fonte <select name="kind">
+      <label>Título da fonte <input class="ds-control" name="title" required maxlength="240"></label>
+      <label>Publicador da fonte <input class="ds-control" name="publisher" required maxlength="180"></label>
+      <label>URL da fonte (HTTPS) <input class="ds-control" name="url" type="url" required maxlength="2048"></label>
+      <label>Data da consulta <input class="ds-control" name="consultedOn" type="date" required></label>
+      <label>Tipo de fonte <select class="ds-control" name="kind">
        <option value="manufacturer">Fabricante</option><option value="archive">Acervo</option>
        <option value="specialist">Publicação especializada</option><option value="community">Comunidade</option>
       </select></label>
-      <label>Página ou trecho <input name="locator" maxlength="180"></label>
+      <label>Página ou trecho <input class="ds-control" name="locator" maxlength="180"></label>
      </fieldset>
      <div class="ve-editor-actions">
-      <button type="submit" id="source-save">Adicionar fonte</button>
-      <button type="button" class="ve-button-secondary" id="source-cancel" hidden>Cancelar edição</button>
+      <button class="ds-button ds-button--primary" type="submit" id="source-save">Adicionar fonte</button>
+      <button class="ds-button ds-button--secondary" type="button" id="source-cancel" hidden>Cancelar edição</button>
      </div>
     </form>
    </section>
@@ -96,11 +96,11 @@
     <form id="add-image" hidden>
      <fieldset>
       <legend>Vincular imagem revisada</legend>
-      <label>Imagem do acervo <select name="asset" required></select></label>
-      <label>Descrição alternativa <input name="alt" required maxlength="220"></label>
-      <label>Data da consulta da imagem <input name="consultedOn" type="date" required></label>
+      <label>Imagem do acervo <select class="ds-control" name="asset" required></select></label>
+      <label>Descrição alternativa <input class="ds-control" name="alt" required maxlength="220"></label>
+      <label>Data da consulta da imagem <input class="ds-control" name="consultedOn" type="date" required></label>
      </fieldset>
-     <button type="submit">Vincular imagem</button>
+     <button class="ds-button ds-button--primary" type="submit">Vincular imagem</button>
     </form>
    </section>
    <section id="technical" aria-labelledby="technical-title" hidden>
@@ -111,23 +111,23 @@
     <form id="add-spec" hidden>
      <fieldset>
       <legend>Adicionar dado técnico com fonte</legend>
-      <label>Modelo de referência <input name="model" required maxlength="180"></label>
-      <label>Nome da característica <input name="label" required maxlength="160"></label>
-      <label>Fonte do dado <select name="source" required></select></label>
-      <label>Grau de certeza <select name="confidence">
+      <label>Modelo de referência <input class="ds-control" name="model" required maxlength="180"></label>
+      <label>Nome da característica <input class="ds-control" name="label" required maxlength="160"></label>
+      <label>Fonte do dado <select class="ds-control" name="source" required></select></label>
+      <label>Grau de certeza <select class="ds-control" name="confidence">
        <option value="unconfirmed">Não confirmado</option><option value="official">Oficial</option>
        <option value="estimate">Estimativa</option><option value="reverse-engineered">Engenharia reversa</option>
       </select></label>
-      <label>Formato do dado <select name="type"><option value="text">Texto</option><option value="number">Número com unidade</option></select></label>
-      <label>Valor descritivo <input name="text" maxlength="1000" required></label>
+      <label>Formato do dado <select class="ds-control" name="type"><option value="text">Texto</option><option value="number">Número com unidade</option></select></label>
+      <label>Valor descritivo <input class="ds-control" name="text" maxlength="1000" required></label>
       <fieldset id="numeric-spec" disabled hidden>
        <legend>Medição</legend>
-       <label>Valor numérico <input name="number" inputmode="decimal" required maxlength="14"></label>
-       <label>Unidade <input name="unit" maxlength="48" required></label>
-       <label>Data de referência <input name="referenceOn" type="date" required></label>
+       <label>Valor numérico <input class="ds-control" name="number" inputmode="decimal" required maxlength="14"></label>
+       <label>Unidade <input class="ds-control" name="unit" maxlength="48" required></label>
+       <label>Data de referência <input class="ds-control" name="referenceOn" type="date" required></label>
       </fieldset>
      </fieldset>
-     <button type="submit">Adicionar dado técnico</button>
+     <button class="ds-button ds-button--primary" type="submit">Adicionar dado técnico</button>
     </form>
    </section>
    </div>
@@ -135,100 +135,100 @@
     <h2 id="article-title" tabindex="-1">Mesa de matérias</h2>
     <p>Rascunhos, edição, revisão e publicação na homologação.</p>
     <form id="article-filter" role="search" aria-label="Buscar matérias">
-     <label>Buscar por título ou identificador <input type="search" name="query" maxlength="100"></label>
+     <label>Buscar por título ou identificador <input class="ds-control" type="search" name="query" maxlength="100"></label>
      <label>Situação da matéria
-      <select name="state">
+      <select class="ds-control" name="state">
        <option value="">Todas</option><option value="draft">Rascunho</option>
        <option value="review">Em revisão</option><option value="approved">Aprovada</option>
        <option value="published">Publicada</option><option value="archived">Arquivada</option>
       </select>
      </label>
-     <label>Categoria do filtro <select name="category"><option value="">Todas as categorias</option></select></label>
-     <button type="submit">Filtrar matérias</button>
+     <label>Categoria do filtro <select class="ds-control" name="category"><option value="">Todas as categorias</option></select></label>
+     <button class="ds-button ds-button--primary" type="submit">Filtrar matérias</button>
     </form>
     <form id="article-category-create" hidden>
-     <label>Identificador da categoria <input name="slug" maxlength="120" pattern="[a-z0-9]+(-[a-z0-9]+)*" required></label>
-     <label>Nome da categoria <input name="label" maxlength="80" required></label>
-     <button type="submit">Criar categoria</button>
+     <label>Identificador da categoria <input class="ds-control" name="slug" maxlength="120" pattern="[a-z0-9]+(-[a-z0-9]+)*" required></label>
+     <label>Nome da categoria <input class="ds-control" name="label" maxlength="80" required></label>
+     <button class="ds-button ds-button--primary" type="submit">Criar categoria</button>
     </form>
     <p id="article-list-empty" hidden>Nenhuma matéria corresponde aos filtros.</p>
     <ul id="article-list" class="ve-record-list"></ul>
-    <button type="button" id="article-list-more" hidden>Carregar mais matérias</button>
-    <button type="button" id="new-article" hidden>Nova matéria</button>
+    <button class="ds-button ds-button--secondary" type="button" id="article-list-more" hidden>Carregar mais matérias</button>
+    <button class="ds-button ds-button--secondary" type="button" id="new-article" hidden>Nova matéria</button>
     <form id="article-lookup">
-     <label>Identificador da matéria <input name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" required maxlength="120"></label>
-     <button type="submit">Abrir matéria</button>
+     <label>Identificador da matéria <input class="ds-control" name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" required maxlength="120"></label>
+     <button class="ds-button ds-button--primary" type="submit">Abrir matéria</button>
     </form>
     <details id="article-media" class="ve-record-history" hidden>
       <summary>Biblioteca de mídia</summary>
       <form id="article-media-upload">
-       <label>Arquivo de imagem <input type="file" name="file" accept="image/png,image/jpeg,image/webp" required></label>
-       <label>Texto alternativo <input name="alt" maxlength="250" required></label>
-       <label>Legenda <input name="caption" maxlength="600"></label>
-       <label>Crédito da imagem <input name="credit" maxlength="250" required></label>
-       <label>Origem HTTPS <input name="source" type="url" maxlength="1500" required></label>
-       <label>Licença da imagem <select name="license" required>
+       <label>Arquivo de imagem <input class="ds-control" type="file" name="file" accept="image/png,image/jpeg,image/webp" required></label>
+       <label>Texto alternativo <input class="ds-control" name="alt" maxlength="250" required></label>
+       <label>Legenda <input class="ds-control" name="caption" maxlength="600"></label>
+       <label>Crédito da imagem <input class="ds-control" name="credit" maxlength="250" required></label>
+       <label>Origem HTTPS <input class="ds-control" name="source" type="url" maxlength="1500" required></label>
+       <label>Licença da imagem <select class="ds-control" name="license" required>
         <option value="">Selecione</option><option value="cc0-1.0">CC0</option><option value="cc-by-4.0">CC BY 4.0</option>
         <option value="cc-by-sa-4.0">CC BY-SA 4.0</option><option value="public-domain">Domínio público</option><option value="rights-cleared">Uso autorizado</option>
        </select></label>
-       <label>Ponto focal horizontal (%) <input name="focalX" type="number" value="50" min="0" max="100" required></label>
-       <label>Ponto focal vertical (%) <input name="focalY" type="number" value="50" min="0" max="100" required></label>
-       <button type="submit">Enviar imagem privada</button>
+       <label>Ponto focal horizontal (%) <input class="ds-control" name="focalX" type="number" value="50" min="0" max="100" required></label>
+       <label>Ponto focal vertical (%) <input class="ds-control" name="focalY" type="number" value="50" min="0" max="100" required></label>
+       <button class="ds-button ds-button--primary" type="submit">Enviar imagem privada</button>
       </form>
       <ul id="article-media-list" class="ve-record-list"></ul>
-      <button type="button" id="article-media-more" hidden>Carregar mais imagens</button>
+      <button class="ds-button ds-button--secondary" type="button" id="article-media-more" hidden>Carregar mais imagens</button>
     </details>
     <p id="article-state"></p>
     <form id="article-form" hidden>
      <fieldset id="article-fields">
       <legend>Conteúdo da matéria</legend>
-      <label>Identificador editorial <input name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" required maxlength="120"></label>
-      <label>Título da matéria <input name="title" maxlength="200" required></label>
-      <label>Categoria editorial <select name="category"><option value="">Sem categoria</option></select></label>
-      <label id="article-image-field" hidden>Imagem de capa <select name="image"><option value="">Sem imagem</option></select></label>
-      <label>Subtítulo ou resumo <textarea name="summary" maxlength="600" rows="3"></textarea></label>
+      <label>Identificador editorial <input class="ds-control" name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" required maxlength="120"></label>
+      <label>Título da matéria <input class="ds-control" name="title" maxlength="200" required></label>
+      <label>Categoria editorial <select class="ds-control" name="category"><option value="">Sem categoria</option></select></label>
+      <label id="article-image-field" hidden>Imagem de capa <select class="ds-control" name="image"><option value="">Sem imagem</option></select></label>
+      <label>Subtítulo ou resumo <textarea class="ds-control" name="summary" maxlength="600" rows="3"></textarea></label>
       <details id="article-visual" class="ve-record-history">
        <summary>Editor por blocos</summary>
        <p id="visual-editor-help">Monte o texto em blocos. A prévia acompanha a edição. Para inserir uma tabela, escolha o tipo Tabela e preencha a legenda e os cabeçalhos. Matérias existentes continuam no editor de texto até você escolher importar.</p>
-       <button type="button" id="visual-import" class="ve-button-secondary">Importar texto para os blocos</button>
+       <button class="ds-button ds-button--secondary" type="button" id="visual-import">Importar texto para os blocos</button>
        <ol id="visual-blocks" class="ve-record-list"></ol>
        <div class="ve-editor-actions">
-        <button type="button" id="visual-add" class="ve-button-secondary">Adicionar bloco</button>
+        <button class="ds-button ds-button--secondary" type="button" id="visual-add">Adicionar bloco</button>
        </div>
       </details>
       <div id="article-source-editor">
       <div class="ve-editor-actions" role="group" aria-label="Formatação da matéria">
-       <button type="button" data-article-format="heading" class="ve-button-secondary">Intertítulo</button>
-       <button type="button" data-article-format="strong" class="ve-button-secondary">Negrito</button>
-       <button type="button" data-article-format="list" class="ve-button-secondary">Lista</button>
-       <button type="button" data-article-format="quote" class="ve-button-secondary">Citação</button>
+       <button class="ds-button ds-button--secondary" type="button" data-article-format="heading">Intertítulo</button>
+       <button class="ds-button ds-button--secondary" type="button" data-article-format="strong">Negrito</button>
+       <button class="ds-button ds-button--secondary" type="button" data-article-format="list">Lista</button>
+       <button class="ds-button ds-button--secondary" type="button" data-article-format="quote">Citação</button>
       </div>
-      <label>Texto da matéria <textarea name="body" maxlength="24000" rows="12" required aria-describedby="article-format-help"></textarea></label>
+      <label>Texto da matéria <textarea class="ds-control" name="body" maxlength="24000" rows="12" required aria-describedby="article-format-help"></textarea></label>
       <p id="article-format-help">Use os botões de formatação. Para links, escreva [rótulo](https://endereço). Confira o resultado na prévia da revisão salva.</p>
       </div>
      </fieldset>
      <div class="ve-editor-actions">
-      <button id="save-article" type="submit">Salvar matéria</button>
-      <button type="button" data-article-action="submit">Enviar matéria para revisão</button>
-      <button type="button" data-article-action="return" class="ve-button-secondary">Devolver matéria</button>
-      <button type="button" data-article-action="approve">Aprovar matéria</button>
-      <button type="button" data-article-action="publish">Publicar matéria</button>
-      <button type="button" data-article-action="correct" class="ds-button ds-button--secondary">Corrigir edição publicada</button>
-      <button type="button" data-article-action="discard-correction" class="ds-button ds-button--danger">Descartar correção</button>
-      <button type="button" data-article-action="archive" class="ve-button-danger">Arquivar matéria</button>
-      <button type="button" data-article-action="reopen" class="ve-button-secondary">Reabrir como rascunho</button>
-      <button type="button" id="article-preview-toggle" aria-expanded="false" aria-controls="article-preview" class="ve-button-secondary" hidden>Prévia privada</button>
+      <button class="ds-button ds-button--primary" id="save-article" type="submit">Salvar matéria</button>
+      <button class="ds-button ds-button--secondary" type="button" data-article-action="submit">Enviar matéria para revisão</button>
+      <button class="ds-button ds-button--secondary" type="button" data-article-action="return">Devolver matéria</button>
+      <button class="ds-button ds-button--secondary" type="button" data-article-action="approve">Aprovar matéria</button>
+      <button class="ds-button ds-button--secondary" type="button" data-article-action="publish">Publicar matéria</button>
+      <button class="ds-button ds-button--secondary" type="button" data-article-action="correct">Corrigir edição publicada</button>
+      <button class="ds-button ds-button--secondary" type="button" data-article-action="discard-correction">Descartar correção</button>
+      <button class="ds-button ds-button--danger" type="button" data-article-action="archive">Arquivar matéria</button>
+      <button class="ds-button ds-button--secondary" type="button" data-article-action="reopen">Reabrir como rascunho</button>
+      <button class="ds-button ds-button--secondary" type="button" id="article-preview-toggle" aria-expanded="false" aria-controls="article-preview" hidden>Prévia privada</button>
      </div>
     </form>
     <section id="article-schedule" aria-labelledby="article-schedule-heading" hidden>
      <h3 id="article-schedule-heading">Agendamento editorial</h3>
      <p id="article-schedule-state"></p>
      <form id="article-schedule-form" hidden>
-      <label>Data e hora com fuso <input name="at" type="text" maxlength="35" required aria-describedby="article-schedule-help"></label>
+      <label>Data e hora com fuso <input class="ds-control" name="at" type="text" maxlength="35" required aria-describedby="article-schedule-help"></label>
       <p id="article-schedule-help">Formato AAAA-MM-DDThh:mm:ss-03:00. Use o fuso pretendido.</p>
       <div class="ve-editor-actions">
-       <button type="submit">Salvar agendamento</button>
-       <button type="button" id="article-schedule-cancel" class="ve-button-secondary" hidden>Cancelar agendamento</button>
+       <button class="ds-button ds-button--primary" type="submit">Salvar agendamento</button>
+       <button class="ds-button ds-button--secondary" type="button" id="article-schedule-cancel" hidden>Cancelar agendamento</button>
       </div>
      </form>
      <details id="article-schedule-history" class="ve-record-history" hidden>
@@ -248,7 +248,7 @@
      <ul id="article-revisions" class="ve-record-list"></ul>
     </details>
    </section>
-   <button type="button" id="logout">Sair</button>
+   <button class="ds-button ds-button--secondary" type="button" id="logout">Sair</button>
   </section>
   <noscript>Ative JavaScript para usar este painel de homologação.</noscript>
  </main>

@@ -28,7 +28,7 @@ function sourceForm(value=null){
  byId('source-cancel').hidden=!value;
 }
 function recordAction(label,variant,run){
- const b=document.createElement('button');b.type='button';b.textContent=label;b.className=variant;
+ const b=document.createElement('button');b.type='button';b.textContent=label;b.className='ds-button ds-button--'+variant;
  b.addEventListener('click',run);return b;
 }
 function sourceCard(source,editable){
@@ -41,9 +41,9 @@ function sourceCard(source,editable){
  }
  if(editable){
   const actions=document.createElement('div');actions.className='ve-editor-actions';
-  actions.append(recordAction('Editar fonte','ve-button-secondary',()=>{
+  actions.append(recordAction('Editar fonte','secondary',()=>{
    if(!busy){sourceForm(source);addSource.elements.namedItem('title').focus();}
-  }),recordAction('Desvincular fonte','ve-button-danger',()=>{
+  }),recordAction('Desvincular fonte','danger',()=>{
    if(busy||!window.confirm('Desvincular esta fonte da ficha? O histórico será preservado.'))return;
    handle(async()=>{
     show(await consoleAction({action:'remove-citation',slug:current.slug,revision:current.revision,source:source.slug}));
@@ -188,9 +188,9 @@ async function refreshMedia(append=false){
   const title=document.createElement('p');title.textContent=row.alt+' · '+mediaState[row.state];
   const link=document.createElement('a');link.href='/api/cms/media/'+row.id+'/full.webp';link.textContent='Visualizar imagem privada';
   li.append(title,link);
-  if(reviewable()&&row.state==='private')li.append(recordAction('Aprovar imagem','ve-button-secondary',
+  if(reviewable()&&row.state==='private')li.append(recordAction('Aprovar imagem','secondary',
     ()=>handle(async()=>{await mediaAction({action:'approve',id:row.id});await refreshMedia();status.textContent='Imagem aprovada.';})));
-  if(reviewable()&&row.state!=='retired')li.append(recordAction('Retirar imagem','ve-button-danger',
+  if(reviewable()&&row.state!=='retired')li.append(recordAction('Retirar imagem','danger',
     ()=>{if(!busy&&window.confirm('Retirar a imagem das matérias que a usam?'))handle(async()=>{
       await mediaAction({action:'retire',id:row.id});await refreshMedia();status.textContent='Imagem retirada.';
     });}));
@@ -359,7 +359,7 @@ function tableEditor(row,paint,redraw){
   ['Remover última coluna',row.cells[0].length<=2,()=>row.cells.forEach(cells=>cells.pop()),()=>row.cells.some(cells=>cells.at(-1))],
  ];
  for(const [label,disabled,action,confirmDelete] of controls){
-  const button=recordAction(label,'ds-button ds-button--secondary ve-button-secondary',()=>{
+  const button=recordAction(label,'secondary',()=>{
    if(confirmDelete?.()&&!window.confirm('Remover as células preenchidas?'))return;
    action();redraw();
   });button.disabled=disabled;actions.append(button);
@@ -401,13 +401,13 @@ function drawVisual(focusIndex=null){
   text.addEventListener('blur',()=>{text.value=row.text;});
   const actions=document.createElement('div');actions.className='ve-editor-actions';
   for(const [dir,label] of [[-1,'Subir'],[1,'Descer']]){
-   const button=recordAction(label+' bloco '+(i+1),'ds-button ds-button--secondary ve-button-secondary',()=>{
+   const button=recordAction(label+' bloco '+(i+1),'secondary',()=>{
     const j=i+dir;if(j<0||j>=visualRows.length)return;
     [visualRows[i],visualRows[j]]=[visualRows[j],visualRows[i]];drawVisual(j);
    });
    button.disabled=i+dir<0||i+dir>=visualRows.length;actions.append(button);
   }
-  actions.append(recordAction('Remover bloco '+(i+1),'ds-button ds-button--danger ve-button-danger',()=>{
+  actions.append(recordAction('Remover bloco '+(i+1),'danger',()=>{
    if((row.kind==='table'?row.caption||row.cells.some(cells=>cells.some(Boolean)):row.text.trim())&&!window.confirm('Remover este bloco do rascunho?'))return;
    visualRows.splice(i,1);drawVisual(Math.min(i,visualRows.length-1));
   }));
@@ -539,7 +539,7 @@ async function articleList(append=false){
  const cards=result.rows.map(row=>{
   const li=document.createElement('li');li.className='ve-record-card';
   const meta=document.createElement('p');meta.textContent=articleState[row.state]+' · revisão '+row.revision;
-  li.append(recordAction(row.title,'ve-button-secondary',()=>handle(async()=>{
+  li.append(recordAction(row.title,'secondary',()=>handle(async()=>{
    await loadArticle(row.slug);byId('article-state').scrollIntoView({block:'nearest'});
   })),meta);return li;
  });
@@ -567,7 +567,7 @@ async function articleHistory(){
   li.textContent='Revisão '+row.revision+' · '+articleEvents[row.event]+' · '+row.title;
   if(writable()&&article.state==='draft'&&row.revision<article.revision){
    const actions=document.createElement('div');actions.className='ve-editor-actions';
-   actions.append(recordAction('Restaurar revisão '+row.revision,'ve-button-secondary',()=>{
+   actions.append(recordAction('Restaurar revisão '+row.revision,'secondary',()=>{
     if(busy||!window.confirm('Restaurar o conteúdo desta revisão como um novo rascunho?'))return;
     handle(async()=>{
      showArticle(await articleAction({action:'restore',slug:article.slug,revision:article.revision,from:row.revision}));

@@ -24,6 +24,7 @@
 .ds-button--tertiary{border-color:transparent}
 .ds-button--danger{color:var(--signal-error)}
 .ds-button--danger:hover:not(:disabled){background:var(--nl-secondary)}
+.ds-button[aria-pressed=true]:not(:disabled){background:var(--action);color:var(--on-action)}
 .ds-button:disabled,.ds-control:disabled,.ds-toggle input:disabled{color:var(--nl-disabled);background:var(--gs-field-disabled);cursor:not-allowed}
 .ds-button--icon{inline-size:var(--target-min);padding:var(--sp-2)}
 .ds-icon{inline-size:var(--gs-icon);block-size:var(--gs-icon);fill:none;stroke:currentColor;stroke-width:var(--stroke-bold)}
