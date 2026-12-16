@@ -3,6 +3,7 @@ import { DataTable as ArticleDataTable } from '../design-system/primitives.mjs';
 // React migration bridge. Only tracked, locally generated preview templates
 // enter this parser; CMS fields always enter as normal React text children.
 import React from 'react';
+import { navigationSections } from '../config/navigation.mjs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import parse, { domToReact, attributesToProps } from 'html-react-parser';
 import { readFile } from 'node:fs/promises';
@@ -120,11 +121,13 @@ const knownMarkup = { replace(node) {
     }
   }
 }};
-function navMarkup(active) {
+function navMarkup(active,menu) {
   return {replace(node){
     if(node.name==='a'&&isClass(node,'gs-brand'))return h(BrandLabel);
     if(node.type==='text' && node.data.trim()==='Jogos, cultura e memória dos videogames.')return h(React.Fragment,null,portalIdentity.institutionalLine);
     if(node.name==='nav' && (isClass(node,'nl-nav')||isClass(node,'gs-footer-nav'))){
+      if(menu&&isClass(node,'nl-nav'))return h('nav',attributesToProps(node.attribs),...menu.map(key=>
+        h('a',{key,href:'/'+key+'/',...(key===active?{'aria-current':'page'}:{})},navigationSections[key])));
       let inserted=false;
       const links=node.children.flatMap((child,index)=>{
         if(child.name!=='a')return [];
@@ -205,7 +208,7 @@ function articleMarkup(kind){
     return knownMarkup.replace(node);
   }};
 }
-function SecureDocument({ raw, main, title, description, path = '/', kind = null }) {
+function SecureDocument({ raw, main, title, description, path = '/', kind = null, menu = null }) {
   const isEditorialArticle=articleTreatment(kind)
     && (path.startsWith('/materias/') || path.startsWith('/noticias/'));
   const replacements = isEditorialArticle ? articleMarkup(kind) : sectionMarkup(path);
@@ -219,7 +222,7 @@ function SecureDocument({ raw, main, title, description, path = '/', kind = null
     if (i === -1) return;
     const originalTitle=head.children.find(child=>child.name==='title')?.children[0]?.data ?? portalIdentity.displayName;
     const pageTitle=title??(originalTitle.endsWith(' | '+portalIdentity.codename)?originalTitle.slice(0,-3-portalIdentity.codename.length):originalTitle);
-    const chrome=navMarkup(sectionOf(path,kind));
+    const chrome=navMarkup(sectionOf(path,kind),menu);
     const headOptions={replace(child) {
       if (child.name==='title') return h('title',null,pageTitle+' | '+portalIdentity.displayName);
       if (description && child.name==='meta' && child.attribs?.name==='description') return h(React.Fragment);
@@ -252,17 +255,19 @@ function render(element) {
   const html = renderToStaticMarkup(element);
   return /^<!doctype html>/i.test(html) ? html : '<!doctype html>\n'+html;
 }
-export function renderPreview(path) {
+export function renderPreview(path,menu=null) {
   if (!trusted.has(path)) {
-    if (elements.has(path)) return elements.get(path);
+    if (!menu && elements.has(path)) return elements.get(path);
     const page = consolePage(path,nextLevelAssets,rawContent.items) ?? consoleArticle(path);
     if (!page) return null;
-    const html = render(h(SecureDocument,{raw:trusted.get('/'),main:editorialMain(...page.children),title:page.title,description:page.description,path}));
-    elements.set(path,html);
+    const html = render(h(SecureDocument,{raw:trusted.get('/'),main:editorialMain(...page.children),title:page.title,description:page.description,path,menu}));
+    if(!menu)elements.set(path,html);
     return html;
   }
-  if (!elements.has(path)) elements.set(path,render(h(SecureDocument,{raw:trusted.get(path),path,kind:rawContent.items.find(item=>path==='/materias/'+item.id+'/')?.kind})));
-  return elements.get(path);
+  if (!menu && elements.has(path)) return elements.get(path);
+  const html=render(h(SecureDocument,{raw:trusted.get(path),path,menu,kind:rawContent.items.find(item=>path==='/materias/'+item.id+'/')?.kind}));
+  if(!menu)elements.set(path,html);
+  return html;
 }
 
 function editorialMain(...children) {
@@ -270,21 +275,21 @@ function editorialMain(...children) {
     h('div',{className:'nl-wrap gs-internal'},...children));
 }
 
-export function renderConsoleCatalog(filters,results) {
+export function renderConsoleCatalog(filters,results,menu=null) {
   const page=consoleCatalog(nextLevelAssets,filters,results);
-  return render(h(SecureDocument,{raw:trusted.get('/'),main:editorialMain(...page.children),title:page.title,description:page.description,path:'/consoles/'}));
+  return render(h(SecureDocument,{raw:trusted.get('/'),main:editorialMain(...page.children),title:page.title,description:page.description,path:'/consoles/',menu}));
 }
-export function renderLibraryRecord(path, row, linked) {
+export function renderLibraryRecord(path, row, linked,menu=null) {
   const page=consoleSqlDetail(row,nextLevelAssets,path,linked);
-  return render(h(SecureDocument,{raw:trusted.get('/'),main:editorialMain(...page.children),title:page.title,description:page.description,path}));
+  return render(h(SecureDocument,{raw:trusted.get('/'),main:editorialMain(...page.children),title:page.title,description:page.description,path,menu}));
 }
-export function renderConsolePublished(path,articles,pagination) {
+export function renderConsolePublished(path,articles,pagination,menu=null) {
   const page=consolePage(path,nextLevelAssets,rawContent.items,articles,pagination);
   if (!page) return null;
-  return render(h(SecureDocument,{raw:trusted.get('/'),main:editorialMain(...page.children),title:page.title,description:page.description,path}));
+  return render(h(SecureDocument,{raw:trusted.get('/'),main:editorialMain(...page.children),title:page.title,description:page.description,path,menu}));
 }
 
-export function renderPublishedArticle(article) {
+export function renderPublishedArticle(article,menu=null) {
   const kind='Notícias';
   const cover=article.cover;
   const media=cover?h('figure',{className:'gs-figure'},
@@ -307,14 +312,14 @@ export function renderPublishedArticle(article) {
           ?h('ul',{key:i},block.items.map((nodes,j)=>h('li',{key:j},rich(nodes))))
           :h(block.kind,{key:i},rich(block.nodes));
       }))));
-  return render(h(SecureDocument,{raw:trusted.get('/'),main,title:article.title,kind,path:'/noticias/'+article.slug+'/'}));
+  return render(h(SecureDocument,{raw:trusted.get('/'),main,title:article.title,kind,path:'/noticias/'+article.slug+'/',menu}));
 }
 
-export function renderPublishedNews(articles) {
+export function renderPublishedNews(articles,menu=null) {
   const main = editorialMain(h('section',{'aria-labelledby':'cms-news-title'},
     h(EditorialMasthead,{path:'/noticias/',headingId:'cms-news-title'}),
     articles.length===0 ? h('p',{className:'gs-panel'},'Nenhuma notícia publicada.') :
       h('ul',{className:'gs-panel'},...articles.map(article=>
         h('li',{key:article.slug},h('a',{className:'gs-editorial-link',href:'/noticias/'+encodeURIComponent(article.slug)+'/'},article.title))))));
-  return render(h(SecureDocument,{raw:trusted.get('/'),main,title:'Notícias',path:'/noticias/'}));
+  return render(h(SecureDocument,{raw:trusted.get('/'),main,title:'Notícias',path:'/noticias/',menu}));
 }

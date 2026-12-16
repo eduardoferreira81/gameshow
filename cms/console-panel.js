@@ -147,7 +147,15 @@ function show(value){
     reviewable()&&action==='archive'&&value?.state==='published');
  }
 }
+let navigationRevision=null;
+function clearNavigation(){
+ navigationRevision=null;
+ byId('navigation-form').hidden=true;
+ byId('navigation-fields').replaceChildren();
+}
 function signedOut(){
+ clearNavigation();
+ byId('navigation-desk').hidden=true;
  identity=null;current=null;article=null;articleListQuery={};articleListAfter=null;
  mediaRows=[];mediaNext=null;byId('article-media-upload').reset();byId('article-media-list').replaceChildren();byId('article-filter').reset();byId('article-category-create').reset();byId('article-tag-create').reset();byId('article-list').replaceChildren();showArticle(null);byId('article-form').hidden=true;editor.hidden=true;record.hidden=true;record.reset();lookup.reset();sources.hidden=true;renderExtras(null,false);addSource.reset();sourceList.replaceChildren();
  byId('record-state').textContent='';login.hidden=false;
@@ -224,6 +232,7 @@ async function establish(){
  login.hidden=true;editor.hidden=false;newEntry.hidden=!writable();
  byId('article-media').hidden=!identity?.media;byId('article-image-field').hidden=!identity?.media;byId('article-media-upload').hidden=!writable();
  byId('new-article').hidden=!writable();
+ byId('navigation-desk').hidden=!identity.navigation;
  status.textContent='Sessão ativa. Abra uma ficha pelo identificador.';
 }
 async function handle(work){
@@ -671,6 +680,43 @@ for(const button of byId('article-form').querySelectorAll('[data-article-action]
  handle(async()=>{
   showArticle(await articleAction({action:button.dataset.articleAction,slug:article.slug,revision:article.revision}));
   await articleHistory();await refreshSchedule();await articleList();status.textContent='Situação da matéria atualizada.';
+ });
+});
+const navigationAction=data=>request('/api/cms/navigation',data,true);
+function showNavigation(value){
+ navigationRevision=value.revision;
+ const options=Object.entries(value.options);
+ byId('navigation-fields').replaceChildren(...options.map((_,index)=>{
+  const label=document.createElement('label'),select=document.createElement('select');
+  label.append('Posição '+(index+1)+' ');
+  select.className='ds-control';select.name='section';
+  select.append(new Option('Sem seção',''),...options.map(([key,text])=>new Option(text,key)));
+  select.value=value.sections[index]??'';
+  label.append(select);
+  return label;
+ }));
+ byId('navigation-form').hidden=false;
+}
+byId('load-navigation').addEventListener('click',()=>{
+ if(busy||!identity?.navigation)return;
+ handle(async()=>{
+  showNavigation(await navigationAction({action:'get'}));
+  status.textContent='Menu carregado.';
+  byId('navigation-fields').querySelector('select').focus();
+ });
+});
+byId('navigation-form').addEventListener('submit',event=>{
+ event.preventDefault();
+ if(busy||!identity?.navigation||navigationRevision===null)return;
+ const sections=new FormData(event.currentTarget).getAll('section').filter(Boolean);
+ if(sections.length<2||new Set(sections).size!==sections.length){
+  status.textContent='Selecione pelo menos duas seções distintas.';return;
+ }
+ handle(async()=>{
+  try{showNavigation(await navigationAction({action:'save',revision:navigationRevision,sections}));}
+  catch(error){if(error.message===faults.conflict)throw Error('O menu mudou em outra sessão. Clique em Carregar menu.');throw error;}
+  status.textContent='Menu salvo.';
+  byId('navigation-fields').querySelector('select').focus();
  });
 });
 handle(establish);

@@ -26,7 +26,7 @@ async function readJson(req, limit = payloadMax) {
   return input;
 }
 
-export function createAdminBrowser({ auth, consoleEditorial = null, articleDesk = null, media = null, scheduler = null, origin, csrfKey, now = () => performance.now() }) {
+export function createAdminBrowser({ auth, consoleEditorial = null, articleDesk = null, media = null, scheduler = null, navigation = null, origin, csrfKey, now = () => performance.now() }) {
   if (new URL(origin).origin !== origin || !origin.startsWith('https://') || !Buffer.isBuffer(csrfKey) || csrfKey.length < 32)
     throw new TypeError('Configuração de autenticação inválida');
   const csrf = token => createHmac('sha256', csrfKey).update(token).digest('hex');
@@ -42,11 +42,12 @@ export function createAdminBrowser({ auth, consoleEditorial = null, articleDesk 
   let attempts = [];
   return async function admin(req, res, path) {
     const isConsole = Boolean(consoleEditorial && path==='/api/cms/consoles');
+    const isNavigation = Boolean(navigation && path==='/api/cms/navigation');
     const isArticle = Boolean(articleDesk && path==='/api/cms/articles');
     const isMedia = Boolean(media && ['/api/cms/media','/api/cms/media/upload'].includes(path));
     const mediaImage=media&&/^\/api\/cms\/media\/([a-f0-9]{32})\/(full|thumb)\.webp$/u.exec(path);
     const staticPage = panel && panel.get(path);
-    if (!isConsole && !isArticle && !isMedia && !mediaImage && !staticPage && !path.startsWith('/api/cms/auth/')) return false;
+    if (!isConsole && !isArticle && !isNavigation && !isMedia && !mediaImage && !staticPage && !path.startsWith('/api/cms/auth/')) return false;
     const privateHeaders = { 'Cache-Control':'no-store', 'X-Robots-Tag':'noindex, nofollow',
       'X-Content-Type-Options':'nosniff', 'X-Frame-Options':'DENY', 'Referrer-Policy':'no-referrer',
       'Content-Security-Policy':"default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'" };
@@ -73,7 +74,7 @@ export function createAdminBrowser({ auth, consoleEditorial = null, articleDesk 
         return true;
       }catch(error){return send(error?.code==='FORBIDDEN'?403:503,{error:'media_unavailable'});}
     }
-    if (isConsole || isArticle || isMedia) {
+    if (isConsole || isArticle || isMedia || isNavigation) {
       if (req.method !== 'POST') return send(405,{error:'method'},{Allow:'POST'});
       if (req.headers.origin !== origin) return send(403,{error:'origin'});
       if (req.headers['content-type']?.split(';')[0].trim() !== 'application/json')
@@ -100,7 +101,11 @@ export function createAdminBrowser({ auth, consoleEditorial = null, articleDesk 
         try { body=await readJson(req,144*1024); } catch { return send(400,{error:'invalid_input'}); }
         const { action,slug,revision,payload,source }=body;
         let result;
-        if(isMedia){
+        if(isNavigation){
+          if(action==='get')result=await navigation.get(token);
+          else if(action==='save')result=await navigation.save(token,revision,body.sections);
+          else return send(400,{error:'invalid_input'});
+        }else if(isMedia){
           if(action==='list')result=await media.list(token,{after:body.after,state:body.state});
           else if(action==='approve'||action==='retire')result=await media.moderate(token,body.id,action);
           else if(action==='remove')result=await media.remove(token,body.id);
@@ -173,7 +178,7 @@ export function createAdminBrowser({ auth, consoleEditorial = null, articleDesk 
       const token = session(req);
       const account = token && await auth.authenticate(token);
       if (!account) return send(401,{error:'unauthenticated'});
-      if (action === 'session') return send(200,{role:account.role,csrf:csrf(token),...(media?{media:true}:{}),...(scheduler?{schedule:true}:{})});
+      if (action === 'session') return send(200,{role:account.role,csrf:csrf(token),...(media?{media:true}:{}),...(scheduler?{schedule:true}:{}),...(navigation&&account.role==='admin'?{navigation:true}:{})});
       const supplied = req.headers['x-csrf-token'];
       if (!checkCsrf(token,supplied)) return send(403,{error:'csrf'});
       await auth.logout(token);

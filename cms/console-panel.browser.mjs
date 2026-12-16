@@ -17,6 +17,7 @@ import { createEditorialService } from './editorial.mjs';
 import { createConsoleEditorial } from './console-editorial.mjs';
 import { createConsoleLibrary } from './console-library.mjs';
 import { createAdminBrowser } from './admin-browser.mjs';
+import { createNavigation } from './navigation.mjs';
 import { migrateEditorial } from './migrate.mjs';
 import { createGameshow } from '../server/app.mjs';
 
@@ -51,8 +52,9 @@ test('isolated console panel edits, reviews and publishes with two real SQL acco
   const origin='https://127.0.0.1:'+https.address().port;
   const media=createArticleMedia(pool,{siteId:'gameshow'});
   const scheduler=createArticleSchedule(pool,{siteId:'gameshow'});
-  const admin=createAdminBrowser({auth,consoleEditorial,articleDesk,media,scheduler,origin,csrfKey:randomBytes(32)});
-  listener=createGameshow({admin,consoleLibrary,editorial,media}).listeners('request')[0];
+  const navigation=createNavigation(pool,{siteId:'gameshow'});
+  const admin=createAdminBrowser({auth,consoleEditorial,articleDesk,media,scheduler,navigation,origin,csrfKey:randomBytes(32)});
+  listener=createGameshow({admin,consoleLibrary,editorial,media,navigation}).listeners('request')[0];
   browser=await chromium.launch({executablePath:process.env.CHROME_EXECUTABLE});
   const context=()=>browser.newContext({ignoreHTTPSErrors:true,viewport:{width:1280,height:880}});
   const status=(p,msg)=>p.getByRole('status').filter({hasText:msg}).waitFor();
@@ -213,6 +215,34 @@ test('isolated console panel edits, reviews and publishes with two real SQL acco
   await status(reviewer,'Situação atualizada.');
   assert.equal(await consoleLibrary.get('saturn'),null);
   const taxonomy=await login('taxonomy');
+  assert.equal(await writer.getByRole('button',{name:'Carregar menu'}).count(),0);
+  await assert.rejects(navigation.get(account.token),{code:'FORBIDDEN'});
+  await taxonomy.getByRole('button',{name:'Carregar menu'}).click();
+  await status(taxonomy,'Menu carregado.');
+  const navForm=taxonomy.locator('#navigation-form');
+  const selects=navForm.locator('select');
+  for(let i=0;i<await selects.count();i++)await selects.nth(i).selectOption('');
+  await selects.nth(0).selectOption('consoles');
+  await selects.nth(1).selectOption('noticias');
+  await taxonomy.getByRole('button',{name:'Salvar menu'}).click();
+  await status(taxonomy,'Menu salvo.');
+  const navReader=await taxonomy.context().newPage();
+  const navResponse=await navReader.goto(origin+'/noticias/');
+  assert.equal(navResponse.headers()['cache-control'],'no-store');
+  for(const selector of ['nav.nl-desktop-nav','nav[aria-label="Navegação móvel"]']){
+   assert.deepEqual(await navReader.locator(selector+' a').allTextContents(),['Consoles','Notícias']);
+   assert.equal(await navReader.locator(selector+' [aria-current="page"]').textContent(),'Notícias');
+  }
+  await navReader.close();
+  const {token:adminToken}=await auth.login('taxonomy',password);
+  await assert.rejects(navigation.save(adminToken,0,['noticias','reviews']),{code:'CONFLICT'});
+  await assert.rejects(navigation.save(adminToken,1,['noticias','https://example.com']),{code:'INVALID_INPUT'});
+  const competing=await Promise.allSettled([navigation.save(adminToken,1,['noticias','guias']),navigation.save(adminToken,1,['guias','noticias'])]);
+  assert.equal(competing.filter(x=>x.status==='fulfilled').length,1);
+  assert.equal(competing.find(x=>x.status==='rejected').reason.code,'CONFLICT');
+  const [[menuAudit]]=await pool.execute('SELECT COUNT(*) AS total FROM gs_navigation_revision WHERE site_id=? AND actor_id=(SELECT id FROM gs_admin_account WHERE site_id=? AND login_name=?)',['gameshow','gameshow','taxonomy']);
+  assert.equal(Number(menuAudit.total),2);
+  assert.equal((await createNavigation(pool,{siteId:'other'}).publicSections()).length,9);
   await taxonomy.getByRole('button',{name:'Matérias',exact:true}).click();
   await status(taxonomy,'Mesa de matérias aberta.');
   await taxonomy.getByLabel('Identificador da categoria').fill('retro-qa');
