@@ -214,6 +214,15 @@ test('isolated console panel edits, reviews and publishes with two real SQL acco
   await writer.getByLabel('Título da matéria').fill('Notícia fictícia para homologação');
   await writer.getByLabel('Subtítulo ou resumo').fill('Texto de demonstração');
   await writer.getByLabel('Texto da matéria').fill('Primeiro texto de demonstração.');
+  await writer.getByLabel('Texto da matéria').press('End');
+  await writer.getByRole('button',{name:'Intertítulo',exact:true}).click();
+  await writer.getByLabel('Texto da matéria').press('ArrowRight');
+  await writer.getByLabel('Texto da matéria').press('End');
+  await writer.getByLabel('Texto da matéria').press('Enter');
+  await writer.getByLabel('Texto da matéria').pressSequentially('- primeiro item');
+  const originalFormatted=await writer.getByLabel('Texto da matéria').inputValue();
+  assert.match(originalFormatted,/## Intertítulo/);
+
   await writer.getByRole('button',{name:'Salvar matéria'}).click();
   await status(writer,'Matéria salva.');
   await writer.getByLabel('Texto da matéria').fill('Segundo texto de demonstração.');
@@ -223,9 +232,11 @@ test('isolated console panel edits, reviews and publishes with two real SQL acco
   writer.once('dialog',d=>d.accept());
   await writer.getByRole('button',{name:'Restaurar revisão 1'}).click();
   await status(writer,'Revisão restaurada');
-  assert.equal(await writer.getByLabel('Texto da matéria').inputValue(),'Primeiro texto de demonstração.');
+  assert.equal(await writer.getByLabel('Texto da matéria').inputValue(),originalFormatted);
   await writer.getByRole('button',{name:'Prévia privada'}).click();
   await writer.locator('#article-preview-body').filter({hasText:'Primeiro texto'}).waitFor({state:'visible'});
+  await writer.locator('#article-preview-body').getByRole('heading',{name:'Intertítulo'}).waitFor();
+  await writer.locator('#article-preview-body li').filter({hasText:'primeiro item'}).waitFor();
   assert.equal((await writer.request.get(origin+'/noticias/fixture-mesa-de-redacao/')).status(),404);
   await writer.getByRole('button',{name:'Prévia privada'}).click();
   await writer.getByRole('button',{name:'Enviar matéria para revisão'}).click();
@@ -247,6 +258,8 @@ test('isolated console panel edits, reviews and publishes with two real SQL acco
   const published=await reader.goto(origin+'/noticias/fixture-mesa-de-redacao/');
   assert.equal(published.status(),200);
   assert.match(await reader.locator('main').innerText(),/Primeiro texto de demonstração/);
+  await reader.locator('main').getByRole('heading',{level:2,name:'Intertítulo'}).waitFor();
+  assert.equal(await reader.locator('main li').filter({hasText:'primeiro item'}).count(),1);
   assert.match(published.headers()['x-robots-tag'],/noindex/);
   if(process.env.GS_CMS_SCREENSHOTS)
    await reviewer.locator('#article-desk').screenshot({path:join(process.env.GS_CMS_SCREENSHOTS,'mesa-de-materias.png')});

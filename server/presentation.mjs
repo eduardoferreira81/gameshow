@@ -1,3 +1,4 @@
+import { articleBlocks } from '../cms/article-format.mjs';
 // React migration bridge. Only tracked, locally generated preview templates
 // enter this parser; CMS fields always enter as normal React text children.
 import React from 'react';
@@ -266,7 +267,14 @@ export function renderPublishedArticle(article) {
   const main = editorialMain(h(EditorialArticle,{kind,
     title:h('h1',{className:'nl-heading'},article.title),summary:h('p',{className:'gs-lede'},article.summary)},
     h('div',{className:'entry-content'},
-      ...article.body.split('\n').filter(Boolean).map((line,i)=>h('p',{key:i},line)))));
+      ...articleBlocks(article.body).map((block,i)=>{
+        const rich=nodes=>nodes.map((node,j)=>node.kind==='link'
+          ?h('a',{key:j,href:node.href},node.text)
+          :node.kind==='strong'?h('strong',{key:j},node.text):node.text);
+        return block.kind==='ul'
+          ?h('ul',{key:i},block.items.map((nodes,j)=>h('li',{key:j},rich(nodes))))
+          :h(block.kind,{key:i},rich(block.nodes));
+      }))));
   return render(h(SecureDocument,{raw:trusted.get('/'),main,title:article.title,kind,path:'/noticias/'+article.slug+'/'}));
 }
 

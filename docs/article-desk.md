@@ -26,3 +26,13 @@ Chromium via TLS local, do rascunho até o arquivamento/reabertura. Não é
 homologação da Hostinger. Próximos blocos: blocos editoriais estruturados,
 classificação, mídia por matéria e agendamento; depois ensaio controlado
 no ambiente de homologação remoto.
+
+### Formatação estruturada na homologação
+
+A mesa oferece intertítulo, negrito, lista e citação no editor. Links em
+formato `[texto](https://...)` são renderizados somente com HTTPS e sem
+credenciais embutidas. Não se interpreta HTML do conteúdo. Prévia privada e
+matéria publicada reutilizam o mesmo interpretador; a revisão preserva o
+texto original e a formatação. O marcador explícito mantém as matérias
+legadas como texto simples. Tabelas, galerias, embeds e edição WYSIWYG
+continuam pendentes; este checkpoint não conclui o CMS.

@@ -6,7 +6,7 @@
  <link rel="stylesheet" href="/assets/next-level/tokens.css">
  <link rel="stylesheet" href="/assets/next-level/themes.css">
  <link rel="stylesheet" href="/assets/next-level/admin-console-panel.css">
- <script src="/admin/consoles/panel.js" defer></script>
+ <script type="module" src="/admin/consoles/panel.js" defer></script>
 </head>
 <body>
  <header class="ve-editor-banner">Homologação interna · Biblioteca de consoles</header>
@@ -122,7 +122,7 @@
    </div>
    <section id="article-desk" aria-labelledby="article-title" hidden>
     <h2 id="article-title" tabindex="-1">Mesa de matérias</h2>
-    <p>Rascunhos de texto, revisão e publicação na homologação.</p>
+    <p>Rascunhos, edição, revisão e publicação na homologação.</p>
     <ul id="article-list" class="ve-record-list"></ul>
     <button type="button" id="new-article" hidden>Nova matéria</button>
     <form id="article-lookup">
@@ -136,7 +136,14 @@
       <label>Identificador editorial <input name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" required maxlength="120"></label>
       <label>Título da matéria <input name="title" maxlength="200" required></label>
       <label>Subtítulo ou resumo <textarea name="summary" maxlength="600" rows="3"></textarea></label>
-      <label>Texto da matéria <textarea name="body" maxlength="24000" rows="12" required></textarea></label>
+      <div class="ve-editor-actions" role="group" aria-label="Formatação da matéria">
+       <button type="button" data-article-format="heading" class="ve-button-secondary">Intertítulo</button>
+       <button type="button" data-article-format="strong" class="ve-button-secondary">Negrito</button>
+       <button type="button" data-article-format="list" class="ve-button-secondary">Lista</button>
+       <button type="button" data-article-format="quote" class="ve-button-secondary">Citação</button>
+      </div>
+      <label>Texto da matéria <textarea name="body" maxlength="24000" rows="12" required aria-describedby="article-format-help"></textarea></label>
+      <p id="article-format-help">Use os botões de formatação. Para links, escreva [rótulo](https://endereço). Confira o resultado na prévia da revisão salva.</p>
      </fieldset>
      <div class="ve-editor-actions">
       <button id="save-article" type="submit">Salvar matéria</button>

@@ -35,6 +35,7 @@ export function createAdminBrowser({ auth, consoleEditorial = null, articleDesk 
     timingSafeEqual(Buffer.from(supplied,'hex'),Buffer.from(csrf(token),'hex'));
   const panel = consoleEditorial && new Map([
     ['/admin/consoles/', ['text/html; charset=utf-8',readFileSync(new URL('./console-panel.html',import.meta.url))]],
+    ['/admin/consoles/article-format.mjs', ['text/javascript; charset=utf-8',readFileSync(new URL('./article-format.mjs',import.meta.url))]],
     ['/admin/consoles/panel.js', ['text/javascript; charset=utf-8',readFileSync(new URL('./console-panel.js',import.meta.url))]],
   ]);
   let inflight = false;

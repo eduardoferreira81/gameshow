@@ -1,5 +1,6 @@
 import { createAdminAuth } from './admin-auth.mjs';
 import { EditorialError } from './editorial.mjs';
+import { articleBlocks } from './article-format.mjs';
 
 const writers=['editor','admin'];
 const reviewers=['publisher','admin'];
@@ -12,7 +13,7 @@ function content(payload){
   input(payload&&Object.getPrototypeOf(payload)===Object.prototype&&Object.keys(payload).length===3,'Invalid fields.');
   const {title,summary,body}=payload;
   input(typeof title==='string'&&title.trim()&&title.length<=200&&
-    typeof summary==='string'&&summary.length<=600&&typeof body==='string'&&body.trim()&&body.length<=24000,
+    typeof summary==='string'&&summary.length<=600&&typeof body==='string'&&body.length<=24000&&articleBlocks(body).length>0,
     'Invalid article content.');
   return {title:title.trim(),summary:summary.trim(),body};
 }

@@ -1,3 +1,4 @@
+import { articleBlocks, formatMarker } from './article-format.mjs';
 'use strict';
 const byId=id=>document.getElementById(id);
 const status=byId('panel-status'), login=byId('login'), editor=byId('editor'), record=byId('record');
@@ -321,11 +322,41 @@ byId('article-preview-toggle').addEventListener('click',({currentTarget:button})
  if(preview.hidden)return;
  byId('article-preview-title').textContent=article.title;
  byId('article-preview-summary').textContent=article.summary;
- const paragraphs=article.body.split('\n').filter(Boolean).map(line=>{
-  const p=document.createElement('p');p.textContent=line;return p;
+ const renderInline=nodes=>nodes.map(node=>{
+  if(node.kind==='text')return document.createTextNode(node.text);
+  const element=document.createElement(node.kind==='link'?'a':'strong');
+  element.textContent=node.text;
+  if(node.kind==='link')element.href=node.href;
+  return element;
  });
- byId('article-preview-body').replaceChildren(...paragraphs);
+ const blocks=articleBlocks(article.body).map(block=>{
+  const element=document.createElement(block.kind==='h2'?'h5':block.kind);
+  if(block.kind==='ul'){
+   for(const entry of block.items){
+    const item=document.createElement('li');item.append(...renderInline(entry));element.append(item);
+   }
+  }else element.append(...renderInline(block.nodes));
+  return element;
+ });
+ byId('article-preview-body').replaceChildren(...blocks);
  byId('article-preview-heading').focus();
+});
+for(const button of document.querySelectorAll('[data-article-format]'))button.addEventListener('click',()=>{
+ const body=byId('article-form').elements.namedItem('body');
+ const [start,end]=[body.selectionStart,body.selectionEnd];
+ const styles={heading:['## ','','Intertítulo'],strong:['**','**','Texto em negrito'],list:['- ','','Item'],quote:['> ','','Citação']};
+ const [before,after,example]=styles[button.dataset.articleFormat];
+ const line=button.dataset.articleFormat!=='strong';
+ const left=line&&start>0&&body.value[start-1]!=='\n'?'\n':'';
+ const right=line&&end<body.value.length&&body.value[end]!=='\n'?'\n':'';
+ const marker=body.value.startsWith(formatMarker+'\n')?'':formatMarker+'\n';
+ if(!marker&&start<formatMarker.length+1)return;
+ const value=(body.value.slice(start,end)||example);
+ const next=marker+body.value.slice(0,start)+left+before+value+after+right+body.value.slice(end);
+ if(next.length>body.maxLength)return;
+ body.value=next;
+ body.focus();
+ body.setSelectionRange(marker.length+start+left.length+before.length,marker.length+start+left.length+before.length+value.length);
 });
 byId('new-article').addEventListener('click',()=>{
  if(!busy){showArticle(null);byId('article-form').elements.namedItem('slug').focus();}
