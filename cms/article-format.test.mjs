@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { articleBlocks, formatMarker } from './article-format.mjs';
+import { articleBlocks, formatMarker, visualMarker, parseVisualRows, serializeVisualRows } from './article-format.mjs';
 import { renderPublishedArticle } from '../server/presentation.mjs';
 
 test('plain-text articles keep their original interpretation',()=>{
@@ -19,4 +19,20 @@ test('structured formatting produces only allowed elements and retains literal s
 test('only HTTPS URLs without embedded credentials are rendered as links',()=>{
   const body=[formatMarker,'[HTTP](http://example.org/)', '[relative](/noticia)', '[bad](https://editor@example.org/)'].join('\n');
   assert.ok(articleBlocks(body).every(block=>block.nodes.every(node=>node.kind==='text')));
+});
+
+
+test('visual blocks round trip in order without treating markup as HTML',()=>{
+ const rows=[{kind:'h2',text:'Abertura'},{kind:'p',text:'<b>literal</b>'},{kind:'ul',text:'Um\nDois'}];
+ const body=serializeVisualRows(rows);
+ assert.deepEqual(parseVisualRows(body),rows);
+ assert.deepEqual(articleBlocks(body).map(x=>x.kind),['h2','p','ul']);
+ const rendered=renderPublishedArticle({slug:'visual',title:'Visual',summary:'QA',body});
+ assert.match(rendered,/<h2>Abertura<\/h2>/u);
+ assert.match(rendered,/&lt;b&gt;literal&lt;\/b&gt;/u);
+ assert.match(rendered,/<ul><li>Um<\/li><li>Dois<\/li><\/ul>/u);
+ assert.equal(serializeVisualRows([{kind:'script',text:'invalid'}]),null);
+ assert.equal(serializeVisualRows([{kind:'p',text:'  '}]),null);
+ assert.equal(parseVisualRows(visualMarker+'\n{}'),null);
+ assert.deepEqual(articleBlocks(visualMarker+'\n{}'),[]);
 });

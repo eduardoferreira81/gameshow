@@ -76,13 +76,19 @@ export function createArticleDesk(pool,{siteId}={}){
       if(row.revision!==revision)fail('CONFLICT','Reload the latest revision.');
       row.category=await currentCategory(db,id);
       row.image=await articleRevisionImageId(db,{siteId,slug:id,revision});
+      const [[visible]]=await db.execute('SELECT public_revision AS publicRevision FROM gs_article_correction WHERE site_id=? AND slug=?',[siteId,id]);
+      row.publicRevision=visible?.publicRevision??null;
       const {next,event}=await run(db,row,actor);
       const state=next.state;
       await db.execute(`UPDATE gs_article SET title=?,summary=?,body=?,state=?,revision=?,
-        published_at=CASE WHEN ?='published' THEN UTC_TIMESTAMP(6) ELSE published_at END
-        WHERE site_id=? AND slug=?`,[next.title,next.summary,next.body,state,next.revision,state,siteId,id]);
+        published_at=CASE WHEN ?='published' AND ?<>'returned' THEN UTC_TIMESTAMP(6) ELSE published_at END
+        WHERE site_id=? AND slug=?`,[next.title,next.summary,next.body,state,next.revision,state,event,siteId,id]);
       if(next.category!==row.category)await writeCategory(db,id,next.category);
       await record(db,next,event,actor);
+      if(state==='published'){
+        await db.execute('DELETE FROM gs_article_correction WHERE site_id=? AND slug=?',[siteId,id]);
+        next.publicRevision=null;
+      }
       return next;
     });
   }
@@ -121,9 +127,10 @@ export function createArticleDesk(pool,{siteId}={}){
     },
     async get(token,id){
       await authorize(token);input(slug(id),'Invalid slug.');
-      const [[row]]=await pool.execute(`SELECT a.slug,title,summary,body,state,a.revision,c.category_slug AS category,i.asset_id AS image
+      const [[row]]=await pool.execute(`SELECT a.slug,title,summary,body,state,a.revision,c.category_slug AS category,i.asset_id AS image,p.public_revision AS publicRevision
         FROM gs_article a LEFT JOIN gs_article_category c ON c.site_id=a.site_id AND c.slug=a.slug
         LEFT JOIN gs_article_revision_image i ON i.site_id=a.site_id AND i.slug=a.slug AND i.revision=a.revision
+        LEFT JOIN gs_article_correction p ON p.site_id=a.site_id AND p.slug=a.slug
         WHERE a.site_id=? AND a.slug=?`,[siteId,id]);
       return row??null;
     },
@@ -161,6 +168,22 @@ export function createArticleDesk(pool,{siteId}={}){
       });
     },
     transition(token,id,revision,intent){
+      if(intent==='correct')return mutate(token,id,revision,writers,async(db,row)=>{
+        if(row.state!=='published'||row.publicRevision)fail('CONFLICT','Only a published article can be corrected.');
+        const [[snapshot]]=await db.execute("SELECT revision FROM gs_article_revision WHERE site_id=? AND slug=? AND revision=? AND state='published'",[siteId,id,revision]);
+        if(!snapshot)fail('CONFLICT','Legacy article has no publication snapshot.');
+        await db.execute('INSERT INTO gs_article_correction (site_id,slug,public_revision) VALUES (?,?,?)',[siteId,id,revision]);
+        return {next:{...row,state:'draft',revision:revision+1,publicRevision:revision},event:'edited'};
+      });
+      if(intent==='discard-correction')return mutate(token,id,revision,reviewers,async(db,row)=>{
+        if(!row.publicRevision||!['draft','review','approved'].includes(row.state))fail('CONFLICT','No correction to discard.');
+        const [[snapshot]]=await db.execute(`SELECT v.title,v.summary,v.body,c.category_slug AS category,CASE WHEN m.state='approved' THEN i.asset_id ELSE NULL END AS image
+          FROM gs_article_revision v LEFT JOIN gs_article_revision_category c ON c.site_id=v.site_id AND c.slug=v.slug AND c.revision=v.revision
+          LEFT JOIN gs_article_revision_image i ON i.site_id=v.site_id AND i.slug=v.slug AND i.revision=v.revision
+          LEFT JOIN gs_media_asset m ON m.site_id=i.site_id AND m.asset_id=i.asset_id
+          WHERE v.site_id=? AND v.slug=? AND v.revision=?`,[siteId,id,row.publicRevision]);
+        return {next:{...row,...snapshot,state:'published',revision:revision+1},event:'returned'};
+      });
       input(typeof intent==='string'&&Object.hasOwn(actions,intent),'Invalid action.');
       const [from,to,event,roles]=actions[intent];
       return mutate(token,id,revision,roles,async(db,row,actor)=>{

@@ -109,7 +109,7 @@ export function createGameshow({editorial=null,qaWrites=false,revision=null,admi
       if (editorial && slug && slug.length <= 120) {
         const article = await editorial.getPublished(slug);
         if (article) {
-          const cover=media?await media.getPublishedCover(slug):null;
+          const cover=media?await media.getPublishedCover(slug,article.publicRevision??null):null;
           return send(200,'text/html; charset=utf-8',renderPublishedArticle({...article,cover}));
         }
       }

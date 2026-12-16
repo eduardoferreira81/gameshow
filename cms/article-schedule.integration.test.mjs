@@ -35,7 +35,7 @@ test('real scheduler: approval, audited rescheduling, concurrent due runs and no
   try{
     await admin.query('CREATE DATABASE `'+database+'` CHARACTER SET utf8mb4');owned=true;
     await admin.query('USE `'+database+'`');
-    for(const file of ['001-editorial.sql','002-admin-auth.sql','009-article-revisions.sql','010-article-categories.sql','011-article-media.sql','012-article-schedule.sql']){
+    for(const file of ['001-editorial.sql','002-admin-auth.sql','009-article-revisions.sql','010-article-categories.sql','011-article-media.sql','012-article-schedule.sql','014-article-corrections.sql']){
       const sql=await readFile(new URL('./migrations/'+file,import.meta.url),'utf8');
       for(const ddl of sql.split(';').map(x=>x.trim()).filter(Boolean))await admin.query(ddl);
     }
@@ -103,6 +103,36 @@ test('real scheduler: approval, audited rescheduling, concurrent due runs and no
     assert.deepEqual(events.map(({event})=>event),['scheduled','rescheduled','cancelled','scheduled','published']);
     assert.deepEqual((await worker.history(writer,'mat-a')).map(({event})=>event),['published','scheduled','cancelled','rescheduled','scheduled']);
     await assert.rejects(worker.history(outsider,'mat-a'),{code:'FORBIDDEN'});
+
+    await desk.createCategory(writer,'correcao','Correção publicada');
+    const revisedCover=await media.upload(writer,{...payload,alt:'Capa da edição corrigida'});
+    await media.moderate(publisher,revisedCover.id,'approve');
+    assert.equal((await desk.transition(writer,'mat-a',4,'correct')).publicRevision,4);
+    assert.equal((await desk.get(writer,'mat-a')).publicRevision,4);
+    await desk.edit(writer,'mat-a',5,{title:'Título corrigido',summary:'Resumo revisto',body:'Texto corrigido',category:'correcao',image:revisedCover.id});
+    await assert.rejects(desk.transition(outsider,'mat-a',6,'discard-correction'),{code:'FORBIDDEN'});
+    assert.equal(await media.getPublished(revisedCover.id),null);
+    assert.equal((await media.getPublishedCover('mat-a')).id,cover.id);
+    const during=await (await article('mat-a')).text();
+    assert.match(during,/Retro homologação/u);
+    assert.doesNotMatch(during,/Texto corrigido|Correção publicada|Capa da edição corrigida/u);
+    await desk.transition(writer,'mat-a',6,'submit');
+    await desk.transition(publisher,'mat-a',7,'approve');
+    await worker.schedule(publisher,'mat-a',8,{...clock,expectedVersion:5});
+    await makeDue('mat-a');
+    assert.equal((await worker.runDue()).published,1);
+    const corrected=await (await article('mat-a')).text();
+    assert.match(corrected,/Texto corrigido/u);
+    assert.match(corrected,/Correção publicada/u);
+    assert.match(corrected,/Capa da edição corrigida/u);
+    assert.equal(await media.getPublishedCover('mat-a',4),null);
+    assert.equal(await media.getPublished(cover.id),null);
+    assert.equal((await desk.get(writer,'mat-a')).publicRevision,null);
+    await desk.transition(writer,'mat-a',9,'correct');
+    await desk.edit(writer,'mat-a',10,{title:'Descarte',summary:'Refazer',body:'Texto a descartar',category:'',image:''});
+    await desk.transition(publisher,'mat-a',11,'discard-correction');
+    assert.match(await (await article('mat-a')).text(),/Texto corrigido/u);
+    assert.equal((await media.getPublishedCover('mat-a')).id,revisedCover.id);
 
     await approved('mat-b');
     await worker.schedule(publisher,'mat-b',3,clock);

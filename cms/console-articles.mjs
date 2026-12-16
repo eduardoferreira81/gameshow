@@ -1,10 +1,11 @@
+import { publicJoins, publicClause, publicTitle, publicSummary } from './article-public-edition.mjs';
 import { EditorialError } from './editorial.mjs';
 
 const slug = value => typeof value === 'string' && value.length <= 120 &&
   /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
 const requireInput = (flag, reason) => { if (!flag) throw new EditorialError('INVALID_INPUT', reason); };
 
-export function createConsoleArticles(pool, { siteId, consoleIds, authFactory } = {}) {
+export function createConsoleArticles(pool, { siteId, consoleIds, authFactory, includePublicEditions=false } = {}) {
   requireInput(pool && typeof pool.execute === 'function' && slug(siteId) && siteId.length <= 63 &&
     Array.isArray(consoleIds) && consoleIds.every(slug), 'Console catalog configuration is invalid.');
   // The caller provides a site-scoped authentication factory, not a request-supplied role.
@@ -27,9 +28,10 @@ export function createConsoleArticles(pool, { siteId, consoleIds, authFactory } 
       // Bounded safe integers are interpolated to avoid MySQL prepared LIMIT
       // floating-point edge cases; all string values remain bound.
       const [rows] = await pool.execute(
-        `SELECT a.slug, a.title, a.summary, a.published_at FROM gs_console_article AS c
+        `SELECT a.slug, ${includePublicEditions?publicTitle:'a.title'} AS title, ${includePublicEditions?publicSummary:'a.summary'} AS summary, a.published_at FROM gs_console_article AS c
          INNER JOIN gs_article AS a ON a.site_id=c.site_id AND a.slug=c.article_slug
-         WHERE c.site_id=? AND c.console_slug=? AND a.state='published'
+         ${includePublicEditions?publicJoins:''}
+         WHERE c.site_id=? AND c.console_slug=? AND ${includePublicEditions?publicClause:"a.state='published'"}
          ORDER BY a.published_at DESC, a.slug ASC LIMIT ${size + Number(lookahead)} OFFSET ${(page - 1) * size}`,
         [siteId, consoleId],
       );

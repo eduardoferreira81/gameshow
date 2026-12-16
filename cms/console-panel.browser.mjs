@@ -353,6 +353,70 @@ test('isolated console panel edits, reviews and publishes with two real SQL acco
   const nextPage=await articleDesk.list(account.token,{query:'qa-pagina',after:firstPage.next});
   assert.deepEqual(nextPage.rows.map(({slug})=>slug),['qa-pagina-30']);
   assert.equal(nextPage.next,null);
+  await writer.getByRole('button',{name:'Nova matéria'}).click();
+  await writer.getByLabel('Identificador editorial').fill('fixture-visual');
+  await writer.getByLabel('Título da matéria').fill('Edição por blocos QA');
+  await writer.getByText('Editor por blocos',{exact:true}).click();
+  await writer.getByRole('button',{name:'Importar texto para os blocos'}).click();
+  await writer.getByLabel('Conteúdo do bloco 1').fill('Primeiro parágrafo.');
+  await writer.getByRole('button',{name:'Adicionar bloco'}).click();
+  await writer.getByLabel('Tipo do bloco 2').selectOption('h2');
+  await writer.getByLabel('Conteúdo do bloco 2').fill('Intertítulo novo');
+  await writer.getByRole('button',{name:'Subir bloco 2'}).click();
+  assert.equal(await writer.getByLabel('Tipo do bloco 1').inputValue(),'h2');
+  await writer.getByRole('button',{name:'Salvar matéria'}).click();
+  await status(writer,'Matéria salva.');
+  await writer.getByRole('button',{name:'Prévia privada'}).click();
+  await writer.locator('#article-preview-body').getByRole('heading',{name:'Intertítulo novo'}).waitFor();
+  assert.equal((await writer.request.get(origin+'/noticias/fixture-visual/')).status(),404);
+  for(const width of [390,1440]){
+    await writer.setViewportSize({width,height:880});
+    for(const [label,theme] of [['Claro','light'],['Escuro','dark']]){
+      await writer.getByRole('group',{name:'Tema da redação'}).getByRole('button',{name:label}).click();
+      assert.equal(await writer.locator('html').getAttribute('data-theme'),theme);
+      assert.equal(await writer.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+      await writer.getByLabel('Conteúdo do bloco 1').focus();
+      assert.equal(await writer.getByLabel('Conteúdo do bloco 1').evaluate(node=>node===document.activeElement),true);
+      if(process.env.GS_CMS_SCREENSHOTS)await writer.locator('#article-visual').screenshot({
+        path:join(process.env.GS_CMS_SCREENSHOTS,`editor-blocos-${width}-${theme}.png`),animations:'disabled'});
+    }
+  }
+
+  await writer.getByRole('button',{name:'Enviar matéria para revisão'}).click();
+  await status(writer,'Situação da matéria atualizada.');
+  await reviewer.getByLabel('Identificador da matéria',{exact:true}).fill('fixture-visual');
+  await reviewer.getByRole('button',{name:'Abrir matéria',exact:true}).click();
+  await status(reviewer,'Matéria carregada.');
+  await reviewer.getByRole('button',{name:'Aprovar matéria'}).click();
+  await status(reviewer,'Situação da matéria atualizada.');
+  reviewer.once('dialog',d=>d.accept());
+  await reviewer.getByRole('button',{name:'Publicar matéria'}).click();
+  await status(reviewer,'Situação da matéria atualizada.');
+  assert.equal((await reader.goto(origin+'/noticias/fixture-visual/')).status(),200);
+  await reader.locator('main').getByRole('heading',{name:'Intertítulo novo'}).waitFor();
+  await writer.getByLabel('Identificador da matéria',{exact:true}).fill('fixture-visual');
+  await writer.getByRole('button',{name:'Abrir matéria',exact:true}).click();
+  await status(writer,'Matéria carregada.');
+  await writer.getByRole('button',{name:'Corrigir edição publicada'}).click();
+  await status(writer,'Situação da matéria atualizada.');
+  await writer.locator('#article-state').filter({hasText:'edição pública 4 preservada'}).waitFor();
+  await writer.getByLabel('Conteúdo do bloco 1').fill('Intertítulo corrigido');
+  await writer.getByRole('button',{name:'Salvar matéria'}).click();
+  await status(writer,'Matéria salva.');
+  assert.equal((await reader.reload()).status(),200);
+  await reader.locator('main').getByRole('heading',{name:'Intertítulo novo'}).waitFor();
+  assert.equal(await reader.getByRole('heading',{name:'Intertítulo corrigido'}).count(),0);
+  await writer.getByRole('button',{name:'Enviar matéria para revisão'}).click();
+  await status(writer,'Situação da matéria atualizada.');
+  await reviewer.getByRole('button',{name:'Abrir matéria',exact:true}).click();
+  await status(reviewer,'Matéria carregada.');
+  await reviewer.getByRole('button',{name:'Aprovar matéria'}).click();
+  await status(reviewer,'Situação da matéria atualizada.');
+  reviewer.once('dialog',d=>d.accept());
+  await reviewer.getByRole('button',{name:'Publicar matéria'}).click();
+  await status(reviewer,'Situação da matéria atualizada.');
+  await reader.reload();
+  await reader.locator('main').getByRole('heading',{name:'Intertítulo corrigido'}).waitFor();
   await writer.getByRole('button',{name:'Sair'}).click();
   await status(writer,'Sessão encerrada.');
   const [rows]=await pool.query('SELECT event FROM gs_console_editorial_event ORDER BY revision');

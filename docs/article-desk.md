@@ -54,3 +54,13 @@ material público. As ações `recover <site> <login>` e
 `disable <site> <login>` revogam sessões; apenas o operador com acesso
 privilegiado deve usá-las. `GAMESHOW_ACCOUNT_CONFIRM` deve corresponder
 exatamente ao schema selecionado e a migração 013 precisa estar aplicada.
+
+### Editor por blocos
+
+O modo por blocos oferece parágrafo, intertítulo, citação e lista com
+prévia por bloco, edição, reposicionamento por teclado ou mouse e remoção
+confirmada. É optativo para matéria existente: o conteúdo só muda ao salvar
+uma revisão. A aplicação não usa HTML arbitrário para renderizar o texto.
+O fluxo de prévia privada e publicação continua utilizando o mesmo
+interpretador. Tabelas, galeria, vídeos, edição inline totalmente visual
+e controles de formatação adicionais ainda não estão cobertos.

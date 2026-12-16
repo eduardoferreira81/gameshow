@@ -1,3 +1,4 @@
+import { publicJoins, publicClause, publicRevision } from './article-public-edition.mjs';
 import { createHash, randomBytes } from 'node:crypto';
 import sharp from 'sharp';
 import { createAdminAuth } from './admin-auth.mjs';
@@ -20,8 +21,9 @@ const text = (value,max,min=1) => typeof value === 'string' && value.trim().leng
 const coord = value => Number.isSafeInteger(value) && value >= 0 && value <= 100;
 const fields = 'm.asset_id AS id,m.state,m.alt_text AS alt,m.caption,m.credit,m.license_code AS license,m.source_url AS source,m.focal_x AS focalX,m.focal_y AS focalY,m.width,m.height,m.thumb_width AS thumbWidth,m.thumb_height AS thumbHeight';
 const published = `m.state='approved' AND EXISTS (SELECT 1 FROM gs_article_revision_image AS i
-  JOIN gs_article AS a ON a.site_id=i.site_id AND a.slug=i.slug AND a.revision=i.revision
-  WHERE i.site_id=m.site_id AND i.asset_id=m.asset_id AND a.state='published')`;
+  JOIN gs_article AS a ON a.site_id=i.site_id AND a.slug=i.slug
+  ${publicJoins}
+  WHERE i.site_id=m.site_id AND i.asset_id=m.asset_id AND ${publicClause} AND i.revision=${publicRevision})`;
 
 function provenance(payload) {
   input(payload && typeof payload === 'object','Invalid media metadata.');
@@ -141,12 +143,13 @@ export function createArticleMedia(pool,{siteId}={}) {
       return readImage(pool,id,variant,false);
     },
     getPublished(id,variant='full') { return readImage(pool,id,variant,true); },
-    async getPublishedCover(slug) {
-      input(slugValid(slug),'Invalid article.');
+    async getPublishedCover(slug,revision=null) {
+      input(slugValid(slug)&&(revision===null||revValid(revision)),'Invalid article.');
       const [[row]]=await pool.execute(`SELECT ${fields} FROM gs_article AS a
-        JOIN gs_article_revision_image AS i ON i.site_id=a.site_id AND i.slug=a.slug AND i.revision=a.revision
+        ${publicJoins}
+        JOIN gs_article_revision_image AS i ON i.site_id=a.site_id AND i.slug=a.slug AND i.revision=${publicRevision}
         JOIN gs_media_asset AS m ON m.site_id=i.site_id AND m.asset_id=i.asset_id
-        WHERE a.site_id=? AND a.slug=? AND a.state='published' AND m.state='approved'`,[siteId,slug]);
+        WHERE a.site_id=? AND a.slug=? AND ${publicClause} AND m.state='approved' AND (? IS NULL OR i.revision=?)`,[siteId,slug,revision,revision]);
       return row??null;
     },
     async moderate(token,id,intent) {

@@ -173,6 +173,7 @@ export function createArticleSchedule(pool,{siteId}={}){
               await db.query('ROLLBACK TO SAVEPOINT gs_before_scheduled_publication');
               await finish(db,row,'blocked','media_unavailable',row.publisherId);return 'blocked';
             }
+            await db.execute('DELETE FROM gs_article_correction WHERE site_id=? AND slug=?',[siteId,slug]);
             await finish(db,row,'published','published',row.publisherId);
             return 'published';
           });

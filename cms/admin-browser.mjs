@@ -118,7 +118,7 @@ export function createAdminBrowser({ auth, consoleEditorial = null, articleDesk 
           else if(action==='create')result=await articleDesk.create(token,slug,payload);
           else if(action==='update')result=await articleDesk.edit(token,slug,revision,payload);
           else if(action==='restore')result=await articleDesk.restore(token,slug,revision,body.from);
-          else if(['submit','return','approve','publish','archive','reopen'].includes(action))
+          else if(['submit','return','approve','publish','archive','reopen','correct','discard-correction'].includes(action))
             result=await articleDesk.transition(token,slug,revision,action);
           else return send(400,{error:'invalid_input'});
         } else switch(action) {

@@ -12,7 +12,7 @@ function safeLink(value){
 
 function inline(line){
   const nodes=[];
-  const tokens=/\*\*([^*\n]+)\*\*|\[([^\]\n]+)\]\(([^)\s]+)\)/gu;
+  const tokens=/\*\*([^*\n]{1,300})\*\*|\[([^\[\]\n]{1,250})\]\(([^)\s]{1,1500})\)/gu;
   let at=0;
   for(const m of line.matchAll(tokens)){
     if(m.index>at)nodes.push({kind:'text',text:line.slice(at,m.index)});
@@ -28,6 +28,7 @@ function inline(line){
 }
 
 export function articleBlocks(value){
+  if(value===visualMarker||value.startsWith(visualPrefix))return renderVisualRows(parseVisualRows(value)??[]);
   const normalized=value.replace(/\r\n?/gu,'\n');
   const rich=normalized.startsWith(marker);
   const lines=(rich?normalized.slice(marker.length):normalized).split('\n');
@@ -43,4 +44,32 @@ export function articleBlocks(value){
     else blocks.push({kind:'p',nodes:inline(line)});
   }
   return blocks;
+}
+
+export const visualMarker='[editor-visual-v2]';
+const visualPrefix=visualMarker+'\n';
+const kinds=new Set(['p','h2','blockquote','ul']);
+const visualRowsValid=rows=>Array.isArray(rows)&&rows.length<=100&&rows.every(row=>
+  row&&Object.keys(row).length===2&&kinds.has(row.kind)&&typeof row.text==='string'&&row.text.length<=10000
+  &&(row.kind==='ul'||!/[\r\n]/u.test(row.text)));
+
+export function parseVisualRows(value){
+  if(!value.startsWith(visualPrefix))return null;
+  try{
+    const rows=JSON.parse(value.slice(visualPrefix.length));
+    return visualRowsValid(rows)?rows:null;
+  }catch{return null;}
+}
+
+export function serializeVisualRows(rows){
+  if(!visualRowsValid(rows))return null;
+  const selected=rows.filter(row=>row.text.trim());
+  const result=visualPrefix+JSON.stringify(selected);
+  return selected.length&&result.length<=24000?result:null;
+}
+
+function renderVisualRows(rows){
+  return rows.filter(row=>row.text.trim()).map(({kind,text})=>kind==='ul'
+    ?{kind,items:text.split(/\r?\n/u).filter(line=>line.trim()).map(inline)}
+    :{kind,nodes:inline(text)});
 }

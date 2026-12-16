@@ -15,6 +15,7 @@ const migrations = [
   ['011-article-media.sql',['gs_media_quota','gs_media_asset','gs_media_event','gs_article_revision_image']],
   ['012-article-schedule.sql',['gs_article_schedule','gs_article_schedule_event']],
   ['013-account-provisioning.sql',['gs_admin_account_event']],
+  ['014-article-corrections.sql',['gs_article_correction']],
 ];
 
 async function load() {

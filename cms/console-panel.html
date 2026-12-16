@@ -2,7 +2,7 @@
 <html lang="pt-BR" data-direction="next-level">
 <head>
  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
- <meta name="robots" content="noindex,nofollow"><title>Editor de consoles · Homologação</title>
+ <meta name="robots" content="noindex,nofollow"><title>Mesa editorial · Homologação</title>
  <script src="/assets/next-level/theme.js"></script>
  <link rel="stylesheet" href="/assets/next-level/tokens.css">
  <link rel="stylesheet" href="/assets/next-level/themes.css">
@@ -22,7 +22,7 @@
   </div>
  </header>
  <main class="ve-editor">
-  <h1>Editor de consoles</h1>
+  <h1>Mesa editorial</h1>
   <p id="panel-status" role="status" aria-live="polite">Verificando sessão…</p>
   <form id="login" hidden>
    <h2>Entrar</h2>
@@ -187,6 +187,16 @@
       <label>Categoria editorial <select name="category"><option value="">Sem categoria</option></select></label>
       <label id="article-image-field" hidden>Imagem de capa <select name="image"><option value="">Sem imagem</option></select></label>
       <label>Subtítulo ou resumo <textarea name="summary" maxlength="600" rows="3"></textarea></label>
+      <details id="article-visual" class="ve-record-history">
+       <summary>Editor por blocos</summary>
+       <p id="visual-editor-help">Monte o texto em blocos. A prévia de cada bloco acompanha a edição. Matérias existentes continuam no editor de texto até você escolher importar.</p>
+       <button type="button" id="visual-import" class="ve-button-secondary">Importar texto para os blocos</button>
+       <ol id="visual-blocks" class="ve-record-list"></ol>
+       <div class="ve-editor-actions">
+        <button type="button" id="visual-add" class="ve-button-secondary">Adicionar bloco</button>
+       </div>
+      </details>
+      <div id="article-source-editor">
       <div class="ve-editor-actions" role="group" aria-label="Formatação da matéria">
        <button type="button" data-article-format="heading" class="ve-button-secondary">Intertítulo</button>
        <button type="button" data-article-format="strong" class="ve-button-secondary">Negrito</button>
@@ -195,6 +205,7 @@
       </div>
       <label>Texto da matéria <textarea name="body" maxlength="24000" rows="12" required aria-describedby="article-format-help"></textarea></label>
       <p id="article-format-help">Use os botões de formatação. Para links, escreva [rótulo](https://endereço). Confira o resultado na prévia da revisão salva.</p>
+      </div>
      </fieldset>
      <div class="ve-editor-actions">
       <button id="save-article" type="submit">Salvar matéria</button>
@@ -202,6 +213,8 @@
       <button type="button" data-article-action="return" class="ve-button-secondary">Devolver matéria</button>
       <button type="button" data-article-action="approve">Aprovar matéria</button>
       <button type="button" data-article-action="publish">Publicar matéria</button>
+      <button type="button" data-article-action="correct" class="ds-button ds-button--secondary">Corrigir edição publicada</button>
+      <button type="button" data-article-action="discard-correction" class="ds-button ds-button--danger">Descartar correção</button>
       <button type="button" data-article-action="archive" class="ve-button-danger">Arquivar matéria</button>
       <button type="button" data-article-action="reopen" class="ve-button-secondary">Reabrir como rascunho</button>
       <button type="button" id="article-preview-toggle" aria-expanded="false" aria-controls="article-preview" class="ve-button-secondary" hidden>Prévia privada</button>
