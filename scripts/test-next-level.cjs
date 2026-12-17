@@ -4,7 +4,7 @@ const {mkdir,writeFile}=require('node:fs/promises');
 const {chromium}=require('playwright-core');
 const axeSource=require.resolve('axe-core/axe.min.js');
 const url=new URL(process.env.GS_TEST_URL||'http://127.0.0.1:43329');
-const widths=[360,390,430,768,1024,1280,1440,1920];
+const widths=[360,390,430,768,1024,1199,1280,1440,1920];
 const legacyStatic = process.env.GS_PREVIEW_KIND === 'legacy-static';
 const files=process.env.GS_CAPTURES||'/tmp/gs-v02-captures';
 const other={
@@ -20,7 +20,7 @@ const other={
  const evidence=[];
  try{
   for(const width of widths)for(const theme of ['light','dark']){
-   const height={360:800,390:844,430:932,768:1024,1024:768,1280:800,1440:900,1920:1080}[width];
+   const height={360:800,390:844,430:932,768:1024,1024:768,1199:1312,1280:800,1440:900,1920:1080}[width];
    const ctx=await browser.newContext({viewport:{width,height},colorScheme:theme,ignoreHTTPSErrors:url.protocol==='https:',bypassCSP:process.env.GS_TEST_CSP_BYPASS==='1',reducedMotion:'reduce'});
    await ctx.addInitScript(() => {
      window.gsLabVitals = {lcp_ms:null,cls:0};
@@ -87,6 +87,13 @@ const other={
           longConsoleShelf:!!document.getElementById('consoles-home-title'),
           decoration:css('.gs-story h3 a','text-decoration-line'),
           pbg:css('.gs-hero .gs-actions a:first-child','background-color',legacyStatic?'::before':'::after'),
+          railArtRight:railImage.left>rail.left,
+          hubLabel:document.querySelector('.gs-content-hub')?.getAttribute('aria-labelledby'),
+          hubIcons:[...document.querySelectorAll('.gs-content-card .nl-icon')].map(e=>e.getBoundingClientRect().width),
+          cover:!!document.querySelector('.gs-hero-actions [data-appearance=cover]'),
+          coverPrimaryArt:css('.gs-hero .gs-actions a:first-child','background-image','::before'),
+          coverSecondaryArt:css('.gs-hero .gs-actions a:nth-child(2)','background-image','::before'),
+          secondaryInk:css('.gs-hero .gs-actions a:nth-child(2)','color'),
           pfg:css('.gs-hero .gs-actions a:first-child','color'),
           adBox:box('.nl-home-sections>.nl-ad-slot'),
           adText:css('.nl-home-sections>.nl-ad-slot small','color'),
@@ -125,15 +132,27 @@ const other={
      }
      assert.equal(geometry.native,false);
      assert.equal(geometry.decoration,'none');
-     assert.equal(geometry.pbg,'rgb(197, 245, 42)');
-     assert(geometry.pcontrast>=4.5,JSON.stringify({width,theme,contrast:geometry.pcontrast,fg:geometry.pfg,bg:geometry.pbg}));
+     if (geometry.cover) {
+       assert.match(geometry.coverPrimaryArt,/hero-action-primary\.svg/);
+       assert.match(geometry.coverSecondaryArt,/hero-action-secondary\.svg/);
+       assert.equal(geometry.pfg,'rgb(23, 20, 47)');
+       assert.equal(geometry.secondaryInk,'rgb(244, 245, 250)');
+       assert.equal(geometry.a.left-geometry.hero.left,16);
+       assert.equal(geometry.hubLabel,'mais-conteudos');
+       assert.deepEqual(geometry.hubIcons,[42,42,42,42]);
+       if(width>=1024) assert(geometry.railArtRight);
+       assert.equal(await page.getByRole('link',{name:'Mais análises',exact:true}).getAttribute('href'),'/analises/');
+     } else {
+       assert.equal(geometry.pbg,'rgb(197, 245, 42)');
+       assert(geometry.pcontrast>=4.5,JSON.stringify({width,theme,contrast:geometry.pcontrast,fg:geometry.pfg,bg:geometry.pbg}));
+     }
      assert.equal(geometry.adText,'rgb(255, 255, 255)');
      assert.equal(geometry.adLabel,'rgb(255, 255, 255)');
      assert(geometry.adBg.includes('rgb(23, 20, 47)'));
      assert(geometry.adBox.left>=0 && geometry.adBox.right<=width,JSON.stringify({width,ad:geometry.adBox}));
      if(legacyStatic)assert.equal(geometry.sbg,theme==='light'?'rgb(255, 255, 255)':'rgba(0, 0, 0, 0)');
-     else assert.notEqual(geometry.sbg,geometry.pbg);
-     assert.equal(geometry.border,'1px');
+     else if(!geometry.cover) assert.notEqual(geometry.sbg,geometry.pbg);
+     if(!geometry.cover) assert.equal(geometry.border,'1px');
      assert(geometry.a.height>=44 && geometry.b.height>=44);
      assert(Math.max(geometry.b.left-geometry.a.right,geometry.b.top-geometry.a.bottom)>=11);
      assert.equal(geometry.picture,'cover');

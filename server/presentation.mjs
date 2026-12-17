@@ -85,7 +85,7 @@ const knownMarkup = { replace(node) {
     const props=node.attribs;
     const variant=isClass(node,'nl-button--outline')?'outline':isClass(node,'ve-button--danger')?'danger':isClass(node,'ve-button--tertiary')?'neutral':'primary';
     return h(Action,{href:props.href,id:props.id,label:props['aria-label'],type:props.type,
-      disabled:Object.hasOwn(props,'disabled'),busy:props['aria-busy']==='true',variant},
+      disabled:Object.hasOwn(props,'disabled'),busy:props['aria-busy']==='true',variant,appearance:isClass(node,'gs-hero-action')?'cover':'default'},
       domToReact(node.children,knownMarkup));
   }
 
