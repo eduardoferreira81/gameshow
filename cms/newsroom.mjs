@@ -1,0 +1,383 @@
+import { createHash } from 'node:crypto';
+import { hashAdminPassword } from './admin-auth.mjs';
+
+export class NewsroomError extends Error {
+  constructor(code,message=code) { super(message); this.code=code; }
+}
+const fail=(code,message)=>{throw new NewsroomError(code,message);};
+const check=(condition,message)=>{if(!condition)fail('INVALID',message);};
+const slug=s=>typeof s==='string' && s.length<=120 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s);
+const text=(s,n,empty=false)=>typeof s==='string' && s.length<=n && (empty||s.trim().length>0);
+const types=['news','review','analysis','guide','release','hardware','retro'];
+const facts=['rumor','confirmed','official','leak','denied','updated','investigating'];
+const kinds=['source','media','event','release','console','game','profile','settings','curation'];
+const parse=v=>typeof v==='string'?JSON.parse(v):v;
+const json=v=>JSON.stringify(v);
+export const fingerprint=s=>createHash('sha256').update(s).digest('hex');
+export function publicUrl(value) {
+  try {const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&
+    !/^(localhost|[\d.]+|\[.*\]|.*\.local|.*\.internal)$/i.test(u.hostname)?u.href:null;} catch{return null;}
+}
+function metadata(input={}) {
+  check(input && typeof input==='object'&&!Array.isArray(input),'Metadados inválidos.');
+  const sources=input.sources??[];
+  check(Array.isArray(sources)&&sources.length<=30,'Fontes inválidas.');
+  const normalized=sources.map(s=>{
+    check(s && publicUrl(s.url)&&text(s.name,180)&&['primary','secondary','discovery','licensed'].includes(s.kind)&&text(s.evidence??'',1500,true),'Fonte inválida.');
+    return {url:publicUrl(s.url),name:s.name,kind:s.kind,evidence:s.evidence??'',author:String(s.author??'').slice(0,180),
+      publishedOn:String(s.publishedOn??'').slice(0,32),checkedAt:String(s.checkedAt??'').slice(0,32)};
+  });
+  const refs=input.related??[];
+  check(Array.isArray(refs)&&refs.length<=30&&refs.every(slug),'Relações inválidas.');
+  const media=input.media??null;
+  check(media===null||slug(media),'Mídia inválida.');
+  const score=input.score??null;
+  check(score===null||typeof score==='number'&&Number.isFinite(score)&&score>=0&&score<=10,'Nota inválida.');
+  const result={sources:normalized,media,related:refs,score};
+  for(const key of ['platforms','tags']) {
+    const a=input[key]??[];
+    check(Array.isArray(a)&&a.length<=30&&a.every(v=>text(v,80)),'Lista inválida.');
+    result[key]=a;
+  }
+  for(const key of ['profile','event','game','console','evaluation','seoTitle','seoDescription','correction']) {
+    const v=input[key]??'';check(text(v,1000,true),'Campo inválido.');result[key]=v;
+  }
+  return result;
+}
+function articleInput(input) {
+  check(input&&slug(input.slug)&&text(input.title,200)&&text(input.summary??'',600,true)&&text(input.body,50000),'Matéria inválida.');
+  check(types.includes(input.type)&&facts.includes(input.factState),'Classificação inválida.');
+  return {slug:input.slug,title:input.title.trim(),summary:(input.summary??'').trim(),body:input.body,
+    type:input.type,factState:input.factState,metadata:metadata(input.metadata)};
+}
+function actorName(actor) {
+  if(!actor||!['admin','publisher','editor','contributor','agent'].includes(actor.role)||!text(actor.id,100))
+    fail('FORBIDDEN');
+  return actor.role+':'+actor.id;
+}
+function human(actor) {actorName(actor);if(actor.role!=='admin'&&actor.role!=='publisher')fail('FORBIDDEN','Aprovação exclusiva do editor-chefe.');}
+function writer(actor) {actorName(actor);if(actor.role==='agent'&&actor.id!=='writer')fail('FORBIDDEN');}
+function revision(n) {check(Number.isSafeInteger(n)&&n>=1&&n<4294967294,'Revisão inválida.');}
+
+export function createNewsroom(pool,{siteId='gameshow'}={}) {
+  check(pool&&typeof pool.getConnection==='function'&&slug(siteId)&&siteId.length<=63,'Configuração inválida.');
+  async function transaction(fn) {
+    const c=await pool.getConnection();
+    try {await c.beginTransaction();const result=await fn(c);await c.commit();return result;}
+    catch(e){await c.rollback().catch(()=>{});throw e;} finally{c.release();}
+  }
+  async function audit(c,actor,action,target,detail={}) {
+    await c.execute('INSERT INTO gs_newsroom_audit(site_id,actor,action,target,detail) VALUES(?,?,?,?,?)',
+      [siteId,actorName(actor),action,target,json(detail)]);
+  }
+  async function snapshot(c,slugValue,rev,value) {
+    await c.execute('INSERT INTO gs_newsroom_revision(site_id,slug,revision,snapshot) VALUES(?,?,?,?)',
+      [siteId,slugValue,rev,json(value)]);
+  }
+  async function load(c,key,lock=false) {
+    check(slug(key),'Slug inválido.');
+    const [rows]=await c.execute(`SELECT a.*,m.author_id,m.actor_kind,m.content_type,m.fact_state,m.metadata,m.review,m.approved_revision,m.scheduled_at
+      FROM gs_article a JOIN gs_newsroom_article m ON (a.site_id,a.slug)=(m.site_id,m.slug)
+      WHERE a.site_id=? AND a.slug=?`+(lock?' FOR UPDATE':''),[siteId,key]);
+    if(!rows[0])fail('NOT_FOUND');
+    const r=rows[0];return {...r,metadata:parse(r.metadata),review:parse(r.review),type:r.content_type,factState:r.fact_state};
+  }
+  function sameRevision(r,n) {revision(n);if(Number(r.revision)!==n)fail('CONFLICT','A matéria mudou. Recarregue.');}
+  function editable(r,actor) {
+    writer(actor);
+    if(actor.role==='agent' && r.actor_kind!=='agent')fail('FORBIDDEN');
+    if(actor.role==='contributor'&&String(r.author_id)!==actor.id)fail('FORBIDDEN');
+  }
+  async function publicationChecks(c,r) {
+    if(!r.metadata.sources.some(s=>s.kind==='primary'&&s.evidence.trim()) &&
+      !(['rumor','leak','denied'].includes(r.factState)&&r.metadata.sources.some(s=>s.kind!=='discovery'&&s.evidence.trim())))
+      fail('BLOCKED','Falta evidência de fonte primária ou atribuição verificável.');
+    if(r.type==='review'&&(r.metadata.score===null||!r.metadata.evaluation.trim()))
+      fail('BLOCKED','Review exige nota e avaliação documentada.');
+    if(r.metadata.media) {
+      const [rows]=await c.execute("SELECT payload FROM gs_newsroom_record WHERE site_id=? AND kind='media' AND slug=? AND state='published'",[siteId,r.metadata.media]);
+      const m=rows[0]&&parse(rows[0].payload);
+      if(!m?.verified||!m?.license||!m?.proof||!m?.assetPath)fail('BLOCKED','Mídia sem autorização verificada.');
+    }
+    if(!r.review?.passed)fail('BLOCKED','Revisão ainda não aprovada.');
+  }
+  function accountAdmin(actor) {actorName(actor);if(actor.role!=='admin')fail('FORBIDDEN');}
+  return {
+    siteId,
+    async accounts(actor) {
+      accountAdmin(actor);
+      const [rows]=await pool.execute('SELECT id,login_name,role,disabled_at FROM gs_admin_account WHERE site_id=? ORDER BY login_name',[siteId]);
+      return rows;
+    },
+    async createAccount(actor,login,password,role) {
+      accountAdmin(actor);
+      check(typeof login==='string'&&/^[a-z0-9][a-z0-9._-]{2,63}$/.test(login)&&['admin','publisher','editor','contributor'].includes(role)&&
+        typeof password==='string'&&password.length>=12&&Buffer.byteLength(password)<=256,'Conta inválida. Senha mínima de 12 caracteres.');
+      const hash=await hashAdminPassword(password);
+      return transaction(async c=>{
+        try {await c.execute('INSERT INTO gs_admin_account(site_id,login_name,password_hash,role) VALUES(?,?,?,?)',[siteId,login,hash,role]);}
+        catch(e){if(e.code==='ER_DUP_ENTRY')fail('CONFLICT','Usuário já existe.');throw e;}
+        await audit(c,actor,'account-created',login,{role});return {login,role};
+      });
+    },
+    async updateAccount(actor,id,role,disabled) {
+      accountAdmin(actor);
+      check(/^[0-9]{1,20}$/.test(String(id))&&['admin','publisher','editor','contributor'].includes(role)&&typeof disabled==='boolean','Conta inválida.');
+      if(String(id)===actor.id)fail('FORBIDDEN','Use outra conta administrativa para alterar seu acesso.');
+      return transaction(async c=>{
+        const [rows]=await c.execute('SELECT id,login_name FROM gs_admin_account WHERE site_id=? AND id=? FOR UPDATE',[siteId,id]);
+        if(!rows[0])fail('NOT_FOUND');
+        await c.execute('UPDATE gs_admin_account SET role=?,disabled_at=IF(?,UTC_TIMESTAMP(6),NULL) WHERE site_id=? AND id=?',[role,disabled,siteId,id]);
+        await c.execute('DELETE FROM gs_admin_session WHERE account_id=?',[id]);
+        await audit(c,actor,'account-updated',rows[0].login_name,{role,disabled});return {updated:true};
+      });
+    },
+    async create(actor,input) {
+      writer(actor);const a=articleInput(input);
+      return transaction(async c=>{
+        try {
+          await c.execute('INSERT INTO gs_article(site_id,slug,title,summary,body) VALUES(?,?,?,?,?)',[siteId,a.slug,a.title,a.summary,a.body]);
+          await c.execute('INSERT INTO gs_newsroom_article(site_id,slug,author_id,actor_kind,content_type,fact_state,metadata) VALUES(?,?,?,?,?,?,?)',
+            [siteId,a.slug,actor.role==='agent'?null:actor.id,actor.role==='agent'?'agent':'human',a.type,a.factState,json(a.metadata)]);
+        } catch(e){if(e.code==='ER_DUP_ENTRY')fail('CONFLICT','Slug já utilizado.');throw e;}
+        await snapshot(c,a.slug,1,{...a,state:'draft',actor:actorName(actor)});
+        await audit(c,actor,'create',a.slug);
+        return {slug:a.slug,revision:1,state:'draft'};
+      });
+    },
+    async edit(actor,key,input,n) {
+      const a=articleInput({...input,slug:key});
+      return transaction(async c=>{
+        const r=await load(c,key,true);editable(r,actor);sameRevision(r,n);
+        if(r.state!=='draft')fail('CONFLICT','Somente rascunhos podem ser editados.');
+        await c.execute('UPDATE gs_article SET title=?,summary=?,body=?,revision=revision+1 WHERE site_id=? AND slug=?',
+          [a.title,a.summary,a.body,siteId,key]);
+        await c.execute('UPDATE gs_newsroom_article SET content_type=?,fact_state=?,metadata=?,review=NULL,approved_revision=NULL,scheduled_at=NULL WHERE site_id=? AND slug=?',
+          [a.type,a.factState,json(a.metadata),siteId,key]);
+        await snapshot(c,key,n+1,{...a,state:'draft',actor:actorName(actor)});
+        await audit(c,actor,'edit',key,{revision:n+1});return {slug:key,revision:n+1,state:'draft'};
+      });
+    },
+    async action(actor,key,action,n,detail={}) {
+      actorName(actor);revision(n);
+      return transaction(async c=>{
+        const r=await load(c,key,true);sameRevision(r,n);
+        let state=r.state,review=r.review,approved=r.approved_revision,scheduled=null;
+        if(action==='submit') {
+          editable(r,actor);if(state!=='draft')fail('CONFLICT');state='review';
+        } else if(action==='review') {
+          if(!(actor.role==='admin'||actor.role==='editor'||actor.role==='publisher'||actor.role==='agent'&&actor.id==='reviewer'))fail('FORBIDDEN');
+          if(state!=='review')fail('CONFLICT');
+          if(actor.role==='agent'&&r.actor_kind!=='agent')fail('FORBIDDEN');
+          check(typeof detail.passed==='boolean'&&text(detail.notes,3000),'Parecer obrigatório.');
+          review={passed:detail.passed,notes:detail.notes,actor:actorName(actor),at:new Date().toISOString()};
+          if(!detail.passed)state='draft';
+        } else if(action==='return') {
+          human(actor);if(!['review','approved'].includes(state))fail('CONFLICT');
+          check(text(detail.reason,1000),'Informe o motivo.');state='draft';review=null;approved=null;
+        } else if(action==='approve') {
+          human(actor);if(state!=='review')fail('CONFLICT');await publicationChecks(c,r);state='approved';approved=n+1;
+        } else if(action==='publish'||action==='schedule') {
+          human(actor);if(state!=='approved'||Number(approved)!==n)fail('CONFLICT','Aprovação desatualizada.');
+          await publicationChecks(c,r);
+          if(action==='schedule') {
+            const when=new Date(detail.at);
+            check(Number.isFinite(when.getTime())&&when.getTime()>Date.now(),'Data futura inválida.');
+            scheduled=when.toISOString().slice(0,23).replace('T',' ');state='approved';approved=n+1;
+          } else {state='published';approved=n+1;}
+        } else if(action==='archive') {
+          human(actor);if(state!=='published')fail('CONFLICT');
+          check(text(detail.reason,1000),'Informe o motivo.');state='archived';
+        } else fail('INVALID','Ação inválida.');
+        await c.execute("UPDATE gs_article SET state=?,revision=revision+1,published_at=IF(?='published' AND published_at IS NULL,UTC_TIMESTAMP(6),published_at) WHERE site_id=? AND slug=?",
+          [state,state,siteId,key]);
+        await c.execute('UPDATE gs_newsroom_article SET review=?,approved_revision=?,scheduled_at=? WHERE site_id=? AND slug=?',
+          [review?json(review):null,approved,scheduled,siteId,key]);
+        await snapshot(c,key,n+1,{...r,state,review,approved,scheduled,action,detail,actor:actorName(actor)});
+        await audit(c,actor,action,key,{revision:n+1,...detail});return {slug:key,state,revision:n+1};
+      });
+    },
+    // Only a previously approved, unchanged revision may be released by the scheduler.
+    async publishDue() {
+      return transaction(async c=>{
+        const [rows]=await c.execute("SELECT slug FROM gs_newsroom_article WHERE site_id=? AND scheduled_at<=UTC_TIMESTAMP(6) ORDER BY scheduled_at LIMIT 1 FOR UPDATE SKIP LOCKED",[siteId]);
+        if(!rows[0])return null;
+        const r=await load(c,rows[0].slug,true);
+        if(r.state!=='approved'||Number(r.approved_revision)!==Number(r.revision)) {
+          await c.execute('UPDATE gs_newsroom_article SET scheduled_at=NULL WHERE site_id=? AND slug=?',[siteId,r.slug]);
+          return null;
+        }
+        await publicationChecks(c,r);
+        await c.execute("UPDATE gs_article SET state='published',published_at=COALESCE(published_at,UTC_TIMESTAMP(6)),revision=revision+1 WHERE site_id=? AND slug=?",[siteId,r.slug]);
+        await c.execute('UPDATE gs_newsroom_article SET scheduled_at=NULL WHERE site_id=? AND slug=?',[siteId,r.slug]);
+        await snapshot(c,r.slug,Number(r.revision)+1,{...r,state:'published',action:'scheduled-publication'});
+        await audit(c,{role:'agent',id:'scheduler'},'scheduled-publication',r.slug,{approvedRevision:r.revision});
+        return r.slug;
+      });
+    },
+    async propose(actor,key,input,n,reason) {
+      writer(actor);revision(n);check(text(reason,1000),'Motivo obrigatório.');
+      const a=articleInput({...input,slug:key});
+      return transaction(async c=>{
+        const r=await load(c,key,true);sameRevision(r,n);
+        if(r.state!=='published')fail('CONFLICT');
+        const [result]=await c.execute('INSERT INTO gs_newsroom_proposal(site_id,slug,base_revision,payload,reason,actor) VALUES(?,?,?,?,?,?)',
+          [siteId,key,n,json(a),reason,actorName(actor)]);
+        await audit(c,actor,'propose',key,{id:result.insertId,baseRevision:n});
+        return {id:result.insertId,state:'pending'};
+      });
+    },
+    async proposals(actor) {
+      actorName(actor);if(actor.role==='contributor')fail('FORBIDDEN');
+      const [rows]=await pool.execute("SELECT id,slug,base_revision,payload,reason,actor,created_at FROM gs_newsroom_proposal WHERE site_id=? AND state='pending' ORDER BY id DESC LIMIT 200",[siteId]);
+      return rows.map(r=>({...r,payload:parse(r.payload)}));
+    },
+    async decideProposal(actor,id,accept,notes) {
+      human(actor);check(Number.isSafeInteger(id)&&id>0&&typeof accept==='boolean'&&text(notes,3000),'Parecer inválido.');
+      return transaction(async c=>{
+        const [rows]=await c.execute("SELECT * FROM gs_newsroom_proposal WHERE site_id=? AND id=? AND state='pending' FOR UPDATE",[siteId,id]);
+        const p=rows[0];if(!p)fail('NOT_FOUND');
+        if(accept) {
+          const r=await load(c,p.slug,true);sameRevision(r,Number(p.base_revision));
+          if(r.state!=='published')fail('CONFLICT');
+          const a=articleInput(parse(p.payload));
+          await publicationChecks(c,{...a,review:{passed:true,notes}});
+          await c.execute('UPDATE gs_article SET title=?,summary=?,body=?,revision=revision+1 WHERE site_id=? AND slug=?',
+            [a.title,a.summary,a.body,siteId,p.slug]);
+          await c.execute('UPDATE gs_newsroom_article SET content_type=?,fact_state=?,metadata=?,review=?,approved_revision=?,scheduled_at=NULL WHERE site_id=? AND slug=?',
+            [a.type,a.factState,json(a.metadata),json({passed:true,notes,actor:actorName(actor)}),Number(r.revision)+1,siteId,p.slug]);
+          await snapshot(c,p.slug,Number(r.revision)+1,{...a,state:'published',action:'correction',notes,actor:actorName(actor)});
+        }
+        await c.execute('UPDATE gs_newsroom_proposal SET state=? WHERE site_id=? AND id=?',[accept?'accepted':'rejected',siteId,id]);
+        await audit(c,actor,accept?'correction-published':'proposal-rejected',p.slug,{id,notes});
+        return {id,accepted:accept};
+      });
+    },
+    async proposeRecord(actor,kind,key,payload) {
+      if(actor?.role!=='agent'||actor.id!=='writer'||!['event','release'].includes(kind))fail('FORBIDDEN');
+      check(slug(key)&&payload&&text(payload.title,200),'Registro inválido.');
+      if(kind==='event')check(Number.isFinite(Date.parse(payload.startsAt))&&publicUrl(payload.url),'Evento inválido.');
+      if(kind==='release')check(/^\d{4}-\d{2}-\d{2}$/.test(payload.date??'')&&Number.isFinite(Date.parse(payload.date)),'Data inválida.');
+      return transaction(async c=>{
+        const [r]=await c.execute('INSERT IGNORE INTO gs_newsroom_record(site_id,kind,slug,payload,state) VALUES(?,?,?,?,?)',
+          [siteId,kind,key,json(payload),'draft']);
+        if(r.affectedRows)await audit(c,actor,'record-proposed',kind+':'+key);
+        return {created:r.affectedRows===1};
+      });
+    },
+    async get(actor,key) {actorName(actor);const r=await load(pool,key);if(actor.role==='contributor'&&String(r.author_id)!==actor.id)fail('FORBIDDEN');return r;},
+    async list(actor) {
+      actorName(actor);
+      const [rows]=await pool.execute(`SELECT a.slug,a.title,a.summary,a.state,a.revision,a.updated_at,m.content_type,m.fact_state,m.author_id,m.actor_kind
+        FROM gs_article a JOIN gs_newsroom_article m ON (a.site_id,a.slug)=(m.site_id,m.slug)
+        WHERE a.site_id=?`+(actor.role==='contributor'?' AND m.author_id=?':'')+' ORDER BY a.updated_at DESC LIMIT 200',
+        actor.role==='contributor'?[siteId,actor.id]:[siteId]);return rows;
+    },
+    async publicList(type=null) {
+      check(type===null||types.includes(type),'Tipo inválido.');
+      const [rows]=await pool.execute(`SELECT a.slug,a.title,a.summary,a.body,a.published_at,a.updated_at,m.content_type,m.fact_state,m.metadata
+        FROM gs_article a JOIN gs_newsroom_article m ON (a.site_id,a.slug)=(m.site_id,m.slug)
+        WHERE a.site_id=? AND a.state='published'`+(type?' AND m.content_type=?':'')+' ORDER BY a.published_at DESC LIMIT 100',type?[siteId,type]:[siteId]);
+      return rows.map(r=>({...r,metadata:parse(r.metadata)}));
+    },
+    async sitemapPaths() {
+      const [articles]=await pool.execute("SELECT slug FROM gs_article WHERE site_id=? AND state='published' ORDER BY slug LIMIT 45000",[siteId]);
+      const [records]=await pool.execute("SELECT kind,slug FROM gs_newsroom_record WHERE site_id=? AND state='published' AND kind IN ('event','console') ORDER BY kind,slug LIMIT 4000",[siteId]);
+      return ['/',...['noticias','reviews','analises','guias','lancamentos','retro-lab','hardware','consoles','eventos'].map(s=>'/'+s+'/'),
+        ...articles.map(a=>'/materias/'+a.slug+'/'),...records.map(r=>'/'+(r.kind==='event'?'eventos':'consoles')+'/'+r.slug+'/')];
+    },
+    async publicGet(key) {
+      if(!slug(key))return null;
+      const [rows]=await pool.execute(`SELECT a.slug,a.title,a.summary,a.body,a.published_at,a.updated_at,m.content_type,m.fact_state,m.metadata
+        FROM gs_article a JOIN gs_newsroom_article m ON (a.site_id,a.slug)=(m.site_id,m.slug)
+        WHERE a.site_id=? AND a.slug=? AND a.state='published'`,[siteId,key]);
+      return rows[0]?{...rows[0],metadata:parse(rows[0].metadata)}:null;
+    },
+    async records(actor,kind) {
+      actorName(actor);check(kinds.includes(kind),'Tipo inválido.');
+      const [rows]=await pool.execute('SELECT slug,payload,state,revision FROM gs_newsroom_record WHERE site_id=? AND kind=? ORDER BY slug LIMIT 500',[siteId,kind]);
+      return rows.map(r=>({...r,payload:parse(r.payload)}));
+    },
+    async publicRecords(kind) {
+      check(kinds.includes(kind),'Tipo inválido.');
+      const [rows]=await pool.execute("SELECT slug,payload,revision FROM gs_newsroom_record WHERE site_id=? AND kind=? AND state='published' ORDER BY slug LIMIT 500",[siteId,kind]);
+      return rows.map(r=>({...r,payload:parse(r.payload)}));
+    },
+    async publicRecord(kind,key) {
+      check(kinds.includes(kind)&&slug(key),'Registro inválido.');
+      const [rows]=await pool.execute("SELECT slug,payload,revision FROM gs_newsroom_record WHERE site_id=? AND kind=? AND slug=? AND state='published'",[siteId,kind,key]);
+      return rows[0]?{...rows[0],payload:parse(rows[0].payload)}:null;
+    },
+    async saveRecord(actor,kind,key,payload,n=0,state='draft') {
+      human(actor);check(kinds.includes(kind)&&slug(key)&&payload&&typeof payload==='object'&&!Array.isArray(payload)&&json(payload).length<=16000,'Registro inválido.');
+      check(['draft','published','archived'].includes(state),'Estado inválido.');
+      if(kind==='source')check(publicUrl(payload.url)&&['primary','discovery','secondary','licensed'].includes(payload.kind)&&
+        text(payload.name,180)&&(!payload.feedUrl||publicUrl(payload.feedUrl)),'Fonte inválida.');
+      if(kind==='media')check(text(payload.assetPath,200)&&/^\/cms-media\/[a-f0-9]{64}\.(png|jpg|webp)$/.test(payload.assetPath)&&
+        text(payload.credit,240)&&text(payload.license,240)&&text(payload.proof,1000)&&text(payload.alt,220)&&typeof payload.verified==='boolean','Mídia inválida.');
+      if(kind==='event')check(text(payload.title,200)&&Number.isFinite(Date.parse(payload.startsAt))&&
+        /(?:Z|[+-]\d\d:\d\d)$/.test(payload.startsAt)&&(!payload.url||publicUrl(payload.url)),'Evento inválido.');
+      if(kind==='release')check(text(payload.title,200)&&/^\d{4}-\d{2}-\d{2}$/.test(payload.date??'')&&
+        Number.isFinite(Date.parse(payload.date)),'Lançamento inválido.');
+      if(['console','game','profile'].includes(kind))check(text(payload.title,200)&&text(payload.description??'',10000,true),'Registro editorial inválido.');
+      if(kind==='settings') {
+        for(const key of ['priorities','allowedSources','blockedSources']) {
+          if(payload[key]!==undefined)check(Array.isArray(payload[key])&&payload[key].length<=100&&payload[key].every(v=>text(v,120)),'Configuração inválida.');
+        }
+        if(payload.maxDailyTopics!==undefined)check(Number.isSafeInteger(payload.maxDailyTopics)&&payload.maxDailyTopics>=0&&payload.maxDailyTopics<=100,'Limite inválido.');
+        if(payload.paused!==undefined)check(typeof payload.paused==='boolean','Configuração inválida.');
+        if(payload.autoDraft!==undefined)check(typeof payload.autoDraft==='boolean','Configuração inválida.');
+      }
+      if(kind==='curation')check(Array.isArray(payload.slugs)&&payload.slugs.length<=20&&payload.slugs.every(slug),'Curadoria inválida.');
+      check(Number.isSafeInteger(n)&&n>=0,'Revisão inválida.');
+      return transaction(async c=>{
+        if(n===0) {
+          try {await c.execute('INSERT INTO gs_newsroom_record(site_id,kind,slug,payload,state) VALUES(?,?,?,?,?)',[siteId,kind,key,json(payload),state]);}
+          catch(e){if(e.code==='ER_DUP_ENTRY')fail('CONFLICT');throw e;}
+        } else {
+          const [r]=await c.execute('UPDATE gs_newsroom_record SET payload=?,state=?,revision=revision+1 WHERE site_id=? AND kind=? AND slug=? AND revision=?',
+            [json(payload),state,siteId,kind,key,n]);if(r.affectedRows!==1)fail('CONFLICT');
+        }
+        await audit(c,actor,'record:'+state,kind+':'+key,{revision:n+1});
+        return {slug:key,revision:n+1,state};
+      });
+    },
+    async auditLog(actor) {
+      human(actor);const [rows]=await pool.execute('SELECT id,actor,action,target,detail,occurred_at FROM gs_newsroom_audit WHERE site_id=? ORDER BY id DESC LIMIT 200',[siteId]);return rows;
+    },
+    async discoveries(actor) {
+      actorName(actor);if(actor.role==='contributor')fail('FORBIDDEN');
+      const [rows]=await pool.execute('SELECT fingerprint,payload,state,discovered_at FROM gs_newsroom_discovery WHERE site_id=? ORDER BY discovered_at DESC LIMIT 200',[siteId]);
+      return rows.map(r=>({...r,payload:parse(r.payload)}));
+    },
+    async enqueue(actor,kind,key,payload) {
+      actorName(actor);if(actor.role!=='admin'&&actor.role!=='publisher')fail('FORBIDDEN');
+      check(['scan','draft','monitor','publish'].includes(kind)&&text(key,160)&&/^[a-z0-9:.-]+$/.test(key)&&payload&&json(payload).length<=8000,'Tarefa inválida.');
+      const [r]=await pool.execute('INSERT IGNORE INTO gs_newsroom_task(site_id,task_key,kind,payload) VALUES(?,?,?,?)',[siteId,key,kind,json(payload)]);
+      await audit(pool,actor,'enqueue',key,{kind});return {created:r.affectedRows===1};
+    },
+    async history(actor,key) {
+      await this.get(actor,key);
+      const [rows]=await pool.execute('SELECT revision,snapshot FROM gs_newsroom_revision WHERE site_id=? AND slug=? ORDER BY revision DESC LIMIT 200',[siteId,key]);
+      return rows.map(r=>({...r,snapshot:parse(r.snapshot)}));
+    },
+    async operations(actor) {
+      human(actor);
+      const [tasks]=await pool.execute('SELECT state,COUNT(*) AS total FROM gs_newsroom_task WHERE site_id=? GROUP BY state',[siteId]);
+      const [budgets]=await pool.execute("SELECT period_key,reserved_microusd FROM gs_newsroom_budget WHERE site_id=? AND period_key NOT LIKE 'q%' ORDER BY period_key DESC LIMIT 40",[siteId]);
+      const [settings]=await pool.execute("SELECT payload,revision FROM gs_newsroom_record WHERE site_id=? AND kind='settings' AND slug='editorial' AND state='published'",[siteId]);
+      return {tasks,budgets,settings:settings[0]?parse(settings[0].payload):{},revision:settings[0]?.revision??0};
+    },
+    async retryTask(actor,id) {
+      human(actor);check(/^[0-9]{1,20}$/.test(String(id)),'Tarefa inválida.');
+      return transaction(async c=>{
+        const [r]=await c.execute("UPDATE gs_newsroom_task SET state='pending',attempts=0,available_at=UTC_TIMESTAMP(6),last_error=NULL,lease_token=NULL,lease_until=NULL WHERE site_id=? AND id=? AND state='failed'",[siteId,id]);
+        if(r.affectedRows!==1)fail('CONFLICT');
+        await audit(c,actor,'task-retry',String(id));return {retried:true};
+      });
+    },
+    async tasks(actor) {
+      human(actor);const [rows]=await pool.execute('SELECT id,task_key,kind,state,attempts,available_at,last_error FROM gs_newsroom_task WHERE site_id=? ORDER BY id DESC LIMIT 200',[siteId]);return rows;
+    },
+  };
+}

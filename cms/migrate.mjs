@@ -7,6 +7,7 @@ const migrations = [
   ["003-console-articles.sql", ["gs_console_article"]],
   ['004-console-library.sql', ['gs_console_manufacturer', 'gs_console_generation', 'gs_console_region', 'gs_console_source', 'gs_console', 'gs_console_model', 'gs_console_specification', 'gs_console_image']],
   ['005-article-submissions.sql', ['gs_article_submission', 'gs_article_transition_event']],
+  ['006-newsroom.sql', ['gs_newsroom_article','gs_newsroom_revision','gs_newsroom_audit','gs_newsroom_record','gs_newsroom_task','gs_newsroom_discovery','gs_newsroom_budget','gs_newsroom_proposal','gs_newsroom_login_limit']],
 ];
 
 async function load() {
