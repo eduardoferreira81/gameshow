@@ -9,6 +9,8 @@ import { consolePage, consoleArticle, consoleCatalog, consoleSqlDetail } from '.
 import { EditorialMasthead, LabDirectory, sectionMeta } from './editorial-section.mjs';
 import { EditorialArticle, articleTreatment } from './editorial-article.mjs';
 import { Action, actionVariants, actionSizes } from '../design-system/action.mjs';
+import { Icon } from '../design-system/editorial-ui.mjs';
+import { HomeEditorial, TeamPage, homeTeam, SamplePage, TeamDirectory } from './home-editorial.mjs';
 
 const h = React.createElement;
 export const originalAssets = '/wp-content/themes/gameshow/design-system/';
@@ -28,8 +30,7 @@ const sections = new Map([
 function BrandLabel({compact=false}) {
   return h('a',{href:'/',className:'ve-signature'+(compact?' ve-signature--compact':''),
     'aria-label':portalIdentity.temporarySignature+' · Início'},
-    portalIdentity.logo && h('img',{src:portalIdentity.logo,alt:''}),
-    h('span',{className:'ve-signature-word'},portalIdentity.temporarySignature));
+    h(Icon,{name:'gamepad'}),h('span',{className:'ve-signature-word'},portalIdentity.temporarySignature==='Gameshow'?['Game',h('em',{key:'show'},'Show')]:portalIdentity.temporarySignature));
 }
 function sectionOf(path,label=null){
   const key=path.split('/')[1];
@@ -47,7 +48,7 @@ function Breadcrumbs({path,title,kind}) {
         h(React.Fragment,null,h('li',null,h('a',{href:top},sections.get(key))),h('li',{'aria-current':'page'},title))));
 }
 function Layout({ main, top, bottom, lang, direction, className }) {
-  return h('html', {lang, 'data-direction': direction},
+  return h('html', {lang, 'data-direction': direction, 'data-default-theme':'dark'},
     top, h('body', {className}, ...bottom.before, main, ...bottom.after));
 }
 
@@ -134,6 +135,7 @@ function navMarkup(active) {
         return links;
       });
       if(!inserted)links.push(h('a',{key:'consoles',href:'/consoles/',...(active==='consoles'?{'aria-current':'page'}:{})},'Consoles'));
+      if(isClass(node,'nl-nav'))links.unshift(h('a',{key:'home',href:'/',...(active===null?{'aria-current':'page'}:{})},'Home'));
       return h('nav',attributesToProps(node.attribs),...links);
     }
   }};
@@ -215,13 +217,13 @@ function SecureDocument({ raw, main, title, description, path = '/', kind = null
     // Historical redirects and no-main pages remain on the verified adapter.
     if (i === -1) return;
     const originalTitle=head.children.find(child=>child.name==='title')?.children[0]?.data ?? portalIdentity.displayName;
-    const pageTitle=title??(originalTitle.endsWith(' | '+portalIdentity.codename)?originalTitle.slice(0,-3-portalIdentity.codename.length):originalTitle);
+    const pageTitle=title??(path==='/'?'Portal editorial':null)??(originalTitle.endsWith(' | '+portalIdentity.codename)?originalTitle.slice(0,-3-portalIdentity.codename.length):originalTitle);
     const chrome=navMarkup(sectionOf(path,kind));
     const headOptions={replace(child) {
       if (child.name==='title') return h('title',null,pageTitle+' | '+portalIdentity.displayName);
       if (description && child.name==='meta' && child.attribs?.name==='description') return h(React.Fragment);
     }};
-    const renderedMain=main ?? domToReact([body.children[i]],replacements);
+    const renderedMain=main ?? (path==='/' ? h(HomeEditorial,{assets:nextLevelAssets}) : domToReact([body.children[i]],replacements));
     const children=React.Children.toArray(renderedMain.props.children);
     const bodyWithBreadcrumb=React.cloneElement(renderedMain,undefined,...children.slice(0,1),
       h(Breadcrumbs,{key:'breadcrumb',path,title:pageTitle,kind}),...children.slice(1),
@@ -230,6 +232,7 @@ function SecureDocument({ raw, main, title, description, path = '/', kind = null
       top: h('head',null,domToReact(head.children,headOptions),description && h('meta',{name:'description',content:description}),
         h('link',{rel:'stylesheet',href:nextLevelAssets+'select.css'}),
         h('link',{rel:'stylesheet',href:nextLevelAssets+'actions.css'}),
+        h('link',{rel:'stylesheet',href:nextLevelAssets+'editorial-ui.css'}),
         sectionMeta(path)&&h('link',{rel:'stylesheet',href:nextLevelAssets+'editorial-section.css'}),
         isEditorialArticle&&h('link',{rel:'stylesheet',href:nextLevelAssets+'editorial-article.css'}),
         h('script',{defer:true,src:nextLevelAssets+'select.js'})),
@@ -248,6 +251,12 @@ function render(element) {
   return /^<!doctype html>/i.test(html) ? html : '<!doctype html>\n'+html;
 }
 export function renderPreview(path) {
+  if(path==='/redacao/')return render(h(SecureDocument,{raw:trusted.get('/'),main:h(TeamDirectory,{assets:nextLevelAssets}),title:'Equipe editorial',path}));
+  const sampleSlug=/^\/previa\/([a-z0-9-]+)\/$/.exec(path)?.[1];
+  const sample=sampleSlug && SamplePage({slug:sampleSlug,assets:nextLevelAssets});
+  if(sample)return render(h(SecureDocument,{raw:trusted.get('/'),main:sample.main,title:sample.title,path}));
+  const person=/^\/redacao\/([a-z]+)\/$/.exec(path)?.[1];
+  if(homeTeam.some(p=>p.slug===person))return render(h(SecureDocument,{raw:trusted.get('/'),main:h(TeamPage,{slug:person,assets:nextLevelAssets}),title:homeTeam.find(p=>p.slug===person).name,path}));
   if (!trusted.has(path)) {
     if (elements.has(path)) return elements.get(path);
     const page = consolePage(path,nextLevelAssets,rawContent.items) ?? consoleArticle(path);
@@ -296,3 +305,5 @@ export function renderPublishedNews(articles) {
         h('li',{key:article.slug},h('a',{className:'gs-editorial-link',href:'/noticias/'+encodeURIComponent(article.slug)+'/'},article.title))))));
   return render(h(SecureDocument,{raw:trusted.get('/'),main,title:'Notícias',path:'/noticias/'}));
 }
+
+export function renderHome(articles){return render(h(SecureDocument,{raw:trusted.get('/'),main:h(HomeEditorial,{assets:nextLevelAssets,published:articles}),path:'/'}));}

@@ -9,7 +9,7 @@ const base=process.env.GS_TEST_URL??'http://127.0.0.1:43504';
     const c=await b.newContext({viewport:{width,height:900},colorScheme:width%2?'dark':'light',reducedMotion:'reduce'});
     const p=await c.newPage();
     try{
-      for(const [route,variant] of [['/noticias/','story'],['/reviews/','review'],['/guias/','story'],['/retro-lab/','story'],['/','hardware']]){
+      for(const [route,variant] of [['/noticias/','story'],['/reviews/','review'],['/guias/','story'],['/retro-lab/','story']]){
         await p.goto(base+route,{waitUntil:'domcontentloaded'});
         const card=p.locator(`[data-ve-card="${variant}"]`).first();
         const primary=card.locator('[data-ve-card-link]');
