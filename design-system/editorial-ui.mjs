@@ -31,7 +31,7 @@ export function Media({name,assets,priority=false}){
  return h('img',{src:assets+'next-art/'+name+'.webp',alt:'',loading:priority?'eager':'lazy',decoding:'async',fetchPriority:priority?'high':undefined});
 }
 export function StoryCard({title,href,image,assets,meta,tag,variant='story'}){
- return h('article',{className:'ds-card','data-card':variant},
+ return h(Surface,{className:'ds-card','data-card':variant},
   h('a',{href,className:'ds-card__link'},h('div',{className:'ds-card__media'},image?h(Media,{name:image,assets}):h('span',{className:'ds-media-placeholder'},h(Icon,{name:'book'}))),
    h('div',{className:'ds-card__body'},h('h3',null,title),h('div',{className:'ds-card__meta'},meta&&h('small',null,meta),tag&&h(Tag,{children:tag})))));
 }
@@ -41,7 +41,7 @@ export function Tag({children}) {
  return h('span',{className:'ds-tag'},children);
 }
 export function Panel({children,className=''}) {
- return h('section',{className:'ds-panel '+className},children);
+ return h('section',{className:'ds-surface ds-panel '+className},children);
 }
 export function Score({value,caption='Nota'}) {
  if(value===null||value===undefined||String(value).trim()==='')throw new RangeError('Score is required');
@@ -58,4 +58,9 @@ export function Score({value,caption='Nota'}) {
 }
 export function NavLink({href,active,children}) {
  return h('a',{href,className:'ds-nav-link','aria-current':active?'page':undefined},children);
+}
+
+// Shared editorial surface for every card variant.
+export function Surface({as='article',className='',children,...props}) {
+ return h(as,{...props,className:'ds-surface '+className},children);
 }

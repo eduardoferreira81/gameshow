@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" fill="none">
+ <defs>
+  <filter id="grain" x="-15%" y="-15%" width="130%" height="130%">
+   <feTurbulence type="fractalNoise" baseFrequency=".045 .15" numOctaves="3" seed="12" result="n"/>
+   <feDisplacementMap in="SourceGraphic" in2="n" scale="12" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <linearGradient id="blue" x2="1" y2="1"><stop stop-color="#6877df" stop-opacity=".02"/><stop offset=".5" stop-color="#6674d9" stop-opacity=".10"/><stop offset="1" stop-color="#747de2" stop-opacity=".03"/></linearGradient>
+ </defs>
+ <g filter="url(#grain)">
+  <path fill="url(#blue)" d="M-80 284 184 14 257-25 204 55 12 283-68 350ZM232 563 581 178 646 126 577 229 317 526 211 624ZM680 478 943 183 1020 122 970 213 758 466 681 538Z"/>
+  <g fill="#a5e71d">
+   <path opacity=".13" d="m-29 222 78-91 71-70 27-17-39 53-62 70-63 69Z"/>
+   <path opacity=".08" d="m-11 231 63-76 65-64-18 27-52 64-56 62Z"/>
+   <path opacity=".10" d="m429 479 91-110 70-69 25-13-34 49-88 103-67 65Z"/>
+   <path opacity=".07" d="m448 473 79-91 57-55-30 42-76 90Z"/>
+   <path opacity=".13" d="m781 126 79-95 60-56 32-10-44 58-82 96-47 42Z"/>
+   <path opacity=".09" d="m793 143 78-91 50-47-25 40-74 83Z"/>
+  </g>
+ </g>
+</svg>

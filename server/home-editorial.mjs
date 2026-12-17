@@ -1,6 +1,6 @@
 import React from 'react';
 import {Action} from '../design-system/action.mjs';
-import {Icon,SectionHeading,Media,StoryCard,Panel,Score} from '../design-system/editorial-ui.mjs';
+import {Icon,SectionHeading,Media,StoryCard,Panel,Score,Surface} from '../design-system/editorial-ui.mjs';
 const h=React.createElement;
 const highlights=[
  ['Novidade','RPG épico ganha nova expansão','side-rpg','/previa/rpg-expansao/'],
@@ -42,7 +42,7 @@ export function HomeEditorial({assets,published=[]}){
      group('ds-actions',h(Action,{href:'/previa/expedition-33/',icon:h(Icon,{name:'play'})},'Ler análise ',h(Icon,{name:'arrow'})),h(Action,{href:'/previa/expedition-33/#detalhes',variant:'outline'},'Ver detalhes')),
      h('span',{className:'home-hero__dots','aria-hidden':true},h('i'),h('i'),h('i'))));
  const rail=h('aside',{className:'home-rail','aria-label':'Mais destaques'},...highlights.map(([tag,title,image,href])=>
-   h('a',{className:'ds-rail-card',href,key:tag},media(image),
+   h(Surface,{as:'a',className:'ds-rail-card',href,key:tag},media(image),
      h('div',null,h('span',{className:'ds-badge','data-tone':tag==='Hardware'?'lime':'violet'},tag),h('b',null,title)),h(Icon,{name:'arrow'}))));
  const stories=published.length?published.slice(0,3).map((a,i)=>({title:a.title,href:'/noticias/'+encodeURIComponent(a.slug)+'/',image:null,meta:'Publicada',tag:'Notícia'})):
    news.map(([title,image,href,meta],i)=>({title,image,href,meta,tag:['Notícia','Update','Indie'][i]}));
@@ -50,24 +50,24 @@ export function HomeEditorial({assets,published=[]}){
    group('home-news-cards',...stories.map(a=>h(StoryCard,{...a,assets,key:a.href}))));
  const reviewPanel=panel(heading('star','Reviews em Destaque','/reviews/'),
    group('home-reviews',...reviews.map(([title,image,score,platform,href])=>
-     h('article',{className:'ds-review-card',key:title},
+     h(Surface,{className:'ds-review-card',key:title},
        h('a',{href,className:'ds-review-card__link'},media(image),
          h('div',null,h('h3',null,title),h('small',null,platform)),
          h(Score,{value:score}))))));
  const calendar=panel(heading('calendar','Calendário de Lançamentos','/lancamentos/','Ver completo'),
-   h('ol',{className:'ds-calendar'},...releases.map(([day,month,title,image,platform,href])=>
+   h('ol',{className:'ds-surface ds-calendar'},...releases.map(([day,month,title,image,platform,href])=>
      h('li',{key:title},h('a',{href},h('time',null,h('b',null,day),h('small',null,month)),media(image),h('div',null,h('b',null,title),h('small',null,platform)))))));
  const retro=panel(heading('lab','Retro Lab','/retro-lab/','Conheça mais'),
-   h('article',{className:'ds-feature-card'},media('retro'),h('div',null,h('h3',null,'Sonic Megamix'),
+   h(Surface,{className:'ds-feature-card'},media('retro'),h('div',null,h('h3',null,'Sonic Megamix'),
      h('p',null,'O hack que expande o clássico no Mega Drive.'),h(Action,{href:'/previa/sonic-megamix/',size:'sm'},'Explorar ',h(Icon,{name:'arrow'})))));
  const hardware=panel(heading('chip','Hardware & Tecnologia','/hardware/','Ver mais'),
-   h('article',{className:'ds-hardware-card'},media('hardware'),h('div',null,h('h3',null,'Novo controle promete mais precisão e durabilidade.'),
+   h(Surface,{className:'ds-hardware-card'},media('hardware'),h('div',null,h('h3',null,'Novo controle promete mais precisão e durabilidade.'),
      h('p',null,'Conheça a tecnologia dos controles.'),h(Action,{href:'/previa/controle/',size:'sm',label:'Ver hardware'},h(Icon,{name:'arrow'})))));
  const teamPanel=panel(heading('team','Equipe Editorial','/redacao/','Conheça a equipe'),
-   group('ds-team-grid',...homeTeam.map(({name,area,image,slug})=>h('article',{className:'ds-team-card',key:slug},
+   group('ds-team-grid',...homeTeam.map(({name,area,image,slug})=>h(Surface,{className:'ds-team-card',key:slug},
      h('a',{href:'/redacao/'+slug+'/'},media(image),h('div',null,h('b',null,name),h('small',null,area)))))));
  const morePanel=panel(heading('layers','Mais Conteúdos'),
-   group('ds-more-grid',...more.map(([icon,title,href])=>h('a',{className:'ds-more-card',href,key:title},h(Icon,{name:icon}),h('span',null,title)))));
+   group('ds-more-grid',...more.map(([icon,title,href])=>h(Surface,{as:'a',className:'ds-more-card',href,key:title},h(Icon,{name:icon}),h('span',null,title)))));
  return h('main',{id:'conteudo',className:'editorial-home'},group('home-shell',
    h('section',{className:'home-lead','aria-label':'Destaques editoriais'},hero,rail),
    h('aside',{className:'home-ad','aria-label':'Espaço publicitário reservado'},h(Icon,{name:'gamepad'}),
@@ -103,7 +103,7 @@ export function TeamDirectory({assets}){
  return h('main',{id:'conteudo',className:'editorial-home'},h('div',{className:'home-shell'},
    h('section',{className:'ds-panel'},h('h1',null,'Equipe Editorial'),
      h('div',{className:'ds-team-grid'},...homeTeam.map(({name,area,image,slug})=>
-       h('article',{className:'ds-team-card',key:slug},h('a',{href:'/redacao/'+slug+'/'},h(Media,{name:image,assets}),
+       h(Surface,{className:'ds-team-card',key:slug},h('a',{href:'/redacao/'+slug+'/'},h(Media,{name:image,assets}),
          h('div',null,h('b',null,name),h('small',null,area)))))),
      h('p',null,h('a',{href:'/redacao/lia-vetor/'},'Lia Vetor'),' · ',h('a',{href:'/redacao/caio-bit/'},'Caio Bit')))));
 }
