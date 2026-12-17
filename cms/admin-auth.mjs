@@ -51,6 +51,7 @@ export function createAdminAuth(pool, { siteId, ttlSeconds = 1800 } = {}) {
   }
 
   return {
+    siteId,
     async recover(username, password) {
       if (typeof username !== 'string' || !loginShape.test(username)) return false;
       const replacement = await hashAdminPassword(password);
