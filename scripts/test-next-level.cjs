@@ -86,7 +86,6 @@ const other={
           legacyIconFill:legacyStatic ? css('.gs-brand-icon','fill') : null,
           longConsoleShelf:!!document.getElementById('consoles-home-title'),
           decoration:css('.gs-story h3 a','text-decoration-line'),
-          pbg:css('.gs-hero .gs-actions a:first-child','background-color',legacyStatic?'::before':'::after'),
           railArtRight:railImage.left>rail.left,
           hubLabel:document.querySelector('.gs-content-hub')?.getAttribute('aria-labelledby'),
           hubIcons:[...document.querySelectorAll('.gs-content-card .nl-icon')].map(e=>e.getBoundingClientRect().width),
@@ -99,22 +98,22 @@ const other={
           adText:css('.nl-home-sections>.nl-ad-slot small','color'),
           adLabel:css('.nl-home-sections>.nl-ad-slot b','color'),
           adBg:css('.nl-home-sections>.nl-ad-slot','background-image'),
-          pcontrast:(()=>{
-            const rgb=value=>value.match(/[\d.]+/g).slice(0,3).map(Number).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
-            const lum=value=>{const [r,g,b]=rgb(value);return .2126*r+.7152*g+.0722*b};
-            const fg=lum(css('.gs-hero .gs-actions a:first-child','color'));
-            const bg=lum(css('.gs-hero .gs-actions a:first-child','background-color',legacyStatic?'::before':'::after'));
-            return (Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05);
-          })(),
-          sbg:css('.gs-hero .gs-actions a:nth-child(2)','background-color',legacyStatic?'::before':'::after'),
-          border:css('.gs-hero .gs-actions a:nth-child(2)','border-top-width',legacyStatic?'::before':'::after'),
+          edition:box('.gs-edition-grid'),
+          noticeHeight:document.querySelector('.gs-preview-notice')?.getBoundingClientRect().height??0,
+          coverActions:[...document.querySelectorAll('.gs-hero-actions a')].map(link=>({
+            label:link.textContent.trim(),href:link.getAttribute('href'),
+            variant:link.dataset.variant??null,appearance:link.dataset.appearance??null,
+            icons:[...link.querySelectorAll('svg')].map(svg=>({
+               width:svg.getBoundingClientRect().width,hidden:svg.getAttribute('aria-hidden')
+            }))
+          })),
           picture:css('.gs-hero img','object-fit'), display:css('.gs-hero h1','font-family'),
           native:document.querySelector('.gs-mast select') !== null,
           layout:document.documentElement.dataset.heroLayout || 'overlay',
           fontLoaded:[...document.fonts].some(f=>f.family==='Barlow'&&f.status==='loaded'),
        };
      },legacyStatic);
-     assert.equal(geometry.header.height,width<1024?64:72);
+     assert.equal(geometry.header.height,64);
      if (legacyStatic) {
        // The pre-SSR rollback snapshot is intentionally immutable.
        assert.equal(geometry.legacyIcon.width,width<1024?26:34);
@@ -132,27 +131,33 @@ const other={
      }
      assert.equal(geometry.native,false);
      assert.equal(geometry.decoration,'none');
-     if (geometry.cover) {
-       assert.match(geometry.coverPrimaryArt,/hero-action-primary\.svg/);
-       assert.match(geometry.coverSecondaryArt,/hero-action-secondary\.svg/);
-       assert.equal(geometry.pfg,'rgb(23, 20, 47)');
-       assert.equal(geometry.secondaryInk,legacyStatic?'rgb(255, 255, 255)':'rgb(244, 245, 250)');
-       assert.equal(geometry.a.left-geometry.hero.left,16);
-       assert.equal(geometry.hubLabel,'mais-conteudos');
-       assert.deepEqual(geometry.hubIcons,[42,42,42,42]);
-       if(width>=1024) assert(geometry.railArtRight);
-       assert.equal(await page.getByRole('link',{name:'Mais análises',exact:true}).getAttribute('href'),'/analises/');
-     } else {
-       assert.equal(geometry.pbg,'rgb(197, 245, 42)');
-       assert(geometry.pcontrast>=4.5,JSON.stringify({width,theme,contrast:geometry.pcontrast,fg:geometry.pfg,bg:geometry.pbg}));
+     assert(geometry.cover,'Homepage must render the cover actions in both renderers');
+     assert.deepEqual(geometry.coverActions.map(x=>[x.label,x.href]),[
+       ['Ler análise','/materias/caminhos-da-antiguidade/'],['Mais análises','/analises/']
+     ]);
+     assert.deepEqual(geometry.coverActions.map(x=>x.icons.length),[2,0]);
+     assert(geometry.coverActions[0].icons.every(x=>x.hidden==='true'&&x.width>=16&&x.width<=20));
+     if(!legacyStatic) assert.deepEqual(geometry.coverActions.map(x=>[x.appearance,x.variant]),[
+       ['cover','primary'],['cover','outline']
+     ]);
+     assert.match(geometry.coverPrimaryArt,/hero-action-primary\.svg/);
+     assert.match(geometry.coverSecondaryArt,/hero-action-secondary\.svg/);
+     assert.equal(geometry.pfg,'rgb(23, 20, 47)');
+     assert.equal(geometry.secondaryInk,legacyStatic?'rgb(255, 255, 255)':'rgb(244, 245, 250)');
+     assert.equal(geometry.a.left-geometry.hero.left,16);
+     assert.equal(geometry.hubLabel,'mais-conteudos');
+     assert.deepEqual(geometry.hubIcons,[42,42,42,42]);
+     if(width>=1024) assert(geometry.railArtRight);
+     if(width===1199){
+       // The static renderer keeps its explicit preview notice above the cover.
+       const coverTop=geometry.hero.top-geometry.noticeHeight;
+       assert(coverTop>=64&&coverTop<=76,JSON.stringify(geometry.hero));
+       assert(geometry.edition.top-geometry.noticeHeight<=770,JSON.stringify(geometry.edition));
      }
      assert.equal(geometry.adText,'rgb(255, 255, 255)');
      assert.equal(geometry.adLabel,'rgb(255, 255, 255)');
      assert(geometry.adBg.includes('rgb(23, 20, 47)'));
      assert(geometry.adBox.left>=0 && geometry.adBox.right<=width,JSON.stringify({width,ad:geometry.adBox}));
-     if(legacyStatic&&!geometry.cover)assert.equal(geometry.sbg,theme==='light'?'rgb(255, 255, 255)':'rgba(0, 0, 0, 0)');
-     else if(!geometry.cover) assert.notEqual(geometry.sbg,geometry.pbg);
-     if(!geometry.cover) assert.equal(geometry.border,'1px');
      assert(geometry.a.height>=44 && geometry.b.height>=44);
      assert(Math.max(geometry.b.left-geometry.a.right,geometry.b.top-geometry.a.bottom)>=11);
      assert.equal(geometry.picture,'cover');

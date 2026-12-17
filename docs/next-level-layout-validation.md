@@ -15,3 +15,9 @@ Compare o PNG aprovado pelo proprietário (1199 × 1312, 16/12/2026) com uma cap
 Em 1199 px, a capa mede aproximadamente 834 × 312 px. O CTA primário começa em x48 (cerca de x49 na referência) e as três matérias secundárias têm imagens à direita. O rótulo demo continua explícito e as imagens são as do catálogo existente, não o conteúdo ilustrativo do print. O contraste do secundário é independente do tema.
 
 Ainda falta aproximar a composição do cabeçalho, os deslocamentos verticais, a área de anúncios, os blocos inferiores e a geometria fina das faixas. Testes funcionais não substituem a conferência visual. Não há homologação ou publicação desta etapa.
+
+### Rodada de ritmo vertical
+
+Em React SSR (1199 × 1312, tema escuro), a altura do cabeçalho da home passou de 72 px para 64 px, o topo da capa de y80 para y72, o CTA primário de y316 para y308, e a linha de calendário/Retro Lab de y815 para cerca de y758. No PNG, os alvos correspondentes são aproximadamente y69, y302 e y709. Não houve mudança de altura do cabeçalho nas páginas internas.
+
+A captura original mostra o ícone de reprodução e a seta no CTA primário e nenhum ícone no secundário. A suíte agora exige as duas ações, seus destinos e a variante oficial React; o cenário estático preserva a apresentação equivalente. Os 44 px de área interativa não devem ser confundidos com a altura visível da arte do botão.

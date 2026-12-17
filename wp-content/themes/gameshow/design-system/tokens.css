@@ -243,3 +243,12 @@
  --nl-cover-hardware-height:12rem;
  --nl-cover-retro-image:clamp(6rem,10.2vw,10rem);
 }
+
+/* Compact rhythm applies only to the editorial home at desktop widths. */
+:root{
+ --nl-cover-compact-header:var(--v3-header);
+ --nl-cover-ad-height:var(--v3-header);
+ --nl-cover-review-art:5.875rem;
+ --nl-cover-news-art:6.5rem;
+ --nl-cover-meta-leading:1.25;
+}
