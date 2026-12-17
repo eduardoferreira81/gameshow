@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" fill="none">
+ <defs>
+  <linearGradient id="ink" x1="25" y1="405" x2="420" y2="35" gradientUnits="userSpaceOnUse">
+   <stop stop-color="#91c616" stop-opacity=".66"/>
+   <stop offset=".48" stop-color="#b9f51c"/>
+   <stop offset="1" stop-color="#c4ff38" stop-opacity=".74"/>
+  </linearGradient>
+  <filter id="rough" x="-12%" y="-12%" width="124%" height="124%">
+   <feTurbulence type="fractalNoise" baseFrequency=".055 .16" numOctaves="3" seed="7" result="noise"/>
+   <feDisplacementMap in="SourceGraphic" in2="noise" scale="8" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+ </defs>
+ <g filter="url(#rough)" fill="url(#ink)">
+  <path d="M-34 355 13 301 51 250 104 192 140 142 187 97 232 39 260 19 239 57 205 101 182 133 160 170 117 221 79 275 41 315 9 356-25 388Z"/>
+  <path d="m-14 310 49-66 46-50 37-44 51-51 38-43 29-24-14 23-46 55-45 44-32 47-48 54-39 49Z" opacity=".66"/>
+  <path d="m18 356 41-55 44-44 33-48 31-31-11 23-33 48-47 53-29 39Z" opacity=".56"/>
+  <path d="m164 106 27-37 34-36 27-19-13 20-20 17-29 35Z" opacity=".85"/>
+  <path d="m48 229 36-48 34-32 27-33-13 27-41 47-32 36Z" opacity=".7"/>
+ </g>
+ <g stroke="#b9f51c" stroke-linecap="round" opacity=".55">
+  <path d="m-4 373 44-53m13-16 48-63m16-24 27-37M29 282l34-43m15-19 32-40m23-28 37-42m15-18 24-31" stroke-width="2"/>
+  <path d="m14 339 27-39m48-59 35-45m27-44 35-44m27-39 21-27" stroke-width="1"/>
+ </g>
+</svg>
