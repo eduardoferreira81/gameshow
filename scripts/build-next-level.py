@@ -129,8 +129,15 @@ def dates():
     return '<ol class="gs-releases">'+''.join(rows)+'</ol>'
 def editorial_profile_card(r):
     return f'<article class="gs-persona">{art(r)}<div><h3>{editorial_link(r)}</h3><p>{e(r["summary"])}</p><small>Identidade provisória · demonstração</small></div></article>'
-def retro():
+def retro(compact=False):
     links=[('ROM Hacks','rom-hacks'),('Homebrews','homebrews'),('Traduções','traducoes'),('Projetos em andamento','em-andamento')]
+    if compact:
+        return f'''<section class="nl-retro gs-retro gs-retro-panel" aria-labelledby="retro-titulo">
+        {section_header("Retro Lab",mark="game",heading_id="retro-titulo")}
+        <div class="gs-retro-stage">{tile(ROWS["arquivo-pixel"])}
+        <div class="gs-retro-copy"><p>ROM hacks, homebrews e traduções.</p>
+        {button("Explorar →","/retro-lab/")}</div></div>
+        <ul class="nl-retro-links">{''.join(f'<li>{link(n,"/retro-lab/#"+slug)}</li>' for n,slug in links)}</ul></section>'''
     return f'''<section class="nl-retro gs-retro" aria-labelledby="retro-titulo">{tile(ROWS["arquivo-pixel"])}
         <div class="gs-retro-copy"><h2 class="nl-minor-title" id="retro-titulo">{icon("game")} Retro Lab</h2>
         <p>ROM hacks, homebrews, traduções e projetos da comunidade retrô.</p>{button("Explorar Retro Lab →","/retro-lab/")}</div>
@@ -177,7 +184,7 @@ def home():
       </div>
       <div class="gs-edition-grid">
         <section class="gs-calendar">{section_header("Calendário de lançamentos","/lancamentos/",mark="calendar")}{dates()}</section>
-        {retro()}
+        {retro(compact=True)}
         <section class="gs-hardware-section">{section_header("Hardware e tecnologia","/hardware/",mark="chip")}{hardware(ROWS["o-que-observar-num-controle"])}</section>
       </div>
       <div class="gs-extra-hub">

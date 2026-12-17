@@ -21,3 +21,7 @@ Ainda falta aproximar a composição do cabeçalho, os deslocamentos verticais, 
 Em React SSR (1199 × 1312, tema escuro), a altura do cabeçalho da home passou de 72 px para 64 px, o topo da capa de y80 para y72, o CTA primário de y316 para y308, e a linha de calendário/Retro Lab de y815 para cerca de y758. No PNG, os alvos correspondentes são aproximadamente y69, y302 e y709. Não houve mudança de altura do cabeçalho nas páginas internas.
 
 A captura original mostra o ícone de reprodução e a seta no CTA primário e nenhum ícone no secundário. A suíte agora exige as duas ações, seus destinos e a variante oficial React; o cenário estático preserva a apresentação equivalente. Os 44 px de área interativa não devem ser confundidos com a altura visível da arte do botão.
+
+### Painéis do segundo bloco
+
+Na home, o painel Retro Lab agora usa cabeçalho, arte, texto e CTA num único cartão com área de links independente. A medição SSR em 1199 × 1312 no tema escuro caiu de cerca de 404 px para 302 px de altura; o topo permanece em y758. A rota Retro Lab conserva a apresentação e o conteúdo próprios. Os painéis de redação e mais conteúdos ganharam o mesmo contorno e superfície, sem alterar os links ou o tamanho dos ícones já calibrados. A suíte garante heading/nome da região, quatro destinos, acesso ao catálogo e área interativa do CTA. Estas verificações não equivalem à aprovação visual ou publicação.

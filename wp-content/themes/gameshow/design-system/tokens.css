@@ -252,3 +252,14 @@
  --nl-cover-news-art:6.5rem;
  --nl-cover-meta-leading:1.25;
 }
+
+/* Compact editorial panels share a theme-specific rim and an unthemed media scrim. */
+:root{
+ --nl-cover-panel-cap:light-dark(var(--nl-secondary),var(--nl-brand));
+ --nl-cover-panel-rim:light-dark(var(--line),var(--nl-indigo-800));
+ --nl-cover-panel-bold:light-dark(var(--ink),var(--nl-on-brand));
+ --nl-cover-stage-height:8.75rem;
+ --nl-cover-stage-scrim:linear-gradient(to top,var(--v3-veil-strong) 0%,var(--v3-veil-strong) 28%,transparent 86%);
+ --nl-cover-stage-gap:var(--sp-2);
+ --nl-cover-extra-ratio:1.38fr;
+}

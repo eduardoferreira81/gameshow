@@ -65,6 +65,13 @@ const other={
      assert.deepEqual(await page.locator('.gs-edition-grid > section').evaluateAll(nodes=>nodes.map(node=>
        node.classList.contains('gs-calendar')?'calendar':node.classList.contains('gs-retro')?'retro':node.classList.contains('gs-hardware-section')?'hardware':'unexpected')),
        ['calendar','retro','hardware']);
+     const retroPanel=page.getByRole('region',{name:'Retro Lab',exact:true});
+     assert.equal(await retroPanel.getByRole('link',{name:'Explorar →'}).getAttribute('href'),'/retro-lab/');
+     assert.deepEqual(await retroPanel.locator('.nl-retro-links a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),[
+       '/retro-lab/#rom-hacks','/retro-lab/#homebrews','/retro-lab/#traducoes','/retro-lab/#em-andamento'
+     ]);
+     assert((await retroPanel.getByRole('link',{name:'Explorar →'}).boundingBox()).height>=44);
+     if(width===1199) assert((await retroPanel.boundingBox()).height<=330);
      const ad=await page.locator('.nl-home-sections > .nl-ad-slot').boundingBox();
      assert(ad && ad.width<=width+1 && ad.x>=-1 && ad.x+ad.width<=width+1,JSON.stringify({width,ad}));
      if(width>=1440){
