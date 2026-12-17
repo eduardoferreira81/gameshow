@@ -61,6 +61,16 @@ const other={
      assert.equal(await page.locator('.nl-stories .nl-news').count(),3);
      assert.equal(await page.locator('.nl-reviews .nl-review').count(),2);
      assert.equal(await page.locator('.gs-releases > li').count(),3);
+     assert.equal(await page.locator('.gs-content-grid .gs-content-card').count(),4);
+     assert.deepEqual(await page.locator('.gs-edition-grid > section').evaluateAll(nodes=>nodes.map(node=>
+       node.classList.contains('gs-calendar')?'calendar':node.classList.contains('gs-retro')?'retro':node.classList.contains('gs-hardware-section')?'hardware':'unexpected')),
+       ['calendar','retro','hardware']);
+     const ad=await page.locator('.nl-home-sections > .nl-ad-slot').boundingBox();
+     assert(ad && ad.width<=width+1 && ad.x>=-1 && ad.x+ad.width<=width+1,JSON.stringify({width,ad}));
+     if(width>=1440){
+       const content=await page.locator('.nl-home-sections').boundingBox();
+       assert(content.width<width,JSON.stringify({width,content}));
+     }
      assert.equal(await page.locator('.nl-hero-art img').evaluate(img=>img.complete&&img.naturalWidth>0),true);
      const geometry=await page.evaluate(legacyStatic=>{
        const box=s=>document.querySelector(s).getBoundingClientRect().toJSON();
@@ -77,6 +87,18 @@ const other={
           longConsoleShelf:!!document.getElementById('consoles-home-title'),
           decoration:css('.gs-story h3 a','text-decoration-line'),
           pbg:css('.gs-hero .gs-actions a:first-child','background-color',legacyStatic?'::before':'::after'),
+          pfg:css('.gs-hero .gs-actions a:first-child','color'),
+          adBox:box('.nl-home-sections>.nl-ad-slot'),
+          adText:css('.nl-home-sections>.nl-ad-slot small','color'),
+          adLabel:css('.nl-home-sections>.nl-ad-slot b','color'),
+          adBg:css('.nl-home-sections>.nl-ad-slot','background-image'),
+          pcontrast:(()=>{
+            const rgb=value=>value.match(/[\d.]+/g).slice(0,3).map(Number).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
+            const lum=value=>{const [r,g,b]=rgb(value);return .2126*r+.7152*g+.0722*b};
+            const fg=lum(css('.gs-hero .gs-actions a:first-child','color'));
+            const bg=lum(css('.gs-hero .gs-actions a:first-child','background-color',legacyStatic?'::before':'::after'));
+            return (Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05);
+          })(),
           sbg:css('.gs-hero .gs-actions a:nth-child(2)','background-color',legacyStatic?'::before':'::after'),
           border:css('.gs-hero .gs-actions a:nth-child(2)','border-top-width',legacyStatic?'::before':'::after'),
           picture:css('.gs-hero img','object-fit'), display:css('.gs-hero h1','font-family'),
@@ -104,6 +126,11 @@ const other={
      assert.equal(geometry.native,false);
      assert.equal(geometry.decoration,'none');
      assert.equal(geometry.pbg,'rgb(197, 245, 42)');
+     assert(geometry.pcontrast>=4.5,JSON.stringify({width,theme,contrast:geometry.pcontrast,fg:geometry.pfg,bg:geometry.pbg}));
+     assert.equal(geometry.adText,'rgb(255, 255, 255)');
+     assert.equal(geometry.adLabel,'rgb(255, 255, 255)');
+     assert(geometry.adBg.includes('rgb(23, 20, 47)'));
+     assert(geometry.adBox.left>=0 && geometry.adBox.right<=width,JSON.stringify({width,ad:geometry.adBox}));
      if(legacyStatic)assert.equal(geometry.sbg,theme==='light'?'rgb(255, 255, 255)':'rgba(0, 0, 0, 0)');
      else assert.notEqual(geometry.sbg,geometry.pbg);
      assert.equal(geometry.border,'1px');
