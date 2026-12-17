@@ -9,7 +9,7 @@ import { consolePage, consoleArticle, consoleCatalog, consoleSqlDetail } from '.
 import { EditorialMasthead, LabDirectory, sectionMeta } from './editorial-section.mjs';
 import { EditorialArticle, articleTreatment } from './editorial-article.mjs';
 import { Action, actionVariants, actionSizes } from '../design-system/action.mjs';
-import { Icon } from '../design-system/editorial-ui.mjs';
+import { Icon, NavLink } from '../design-system/editorial-ui.mjs';
 import { HomeEditorial, TeamPage, homeTeam, SamplePage, TeamDirectory } from './home-editorial.mjs';
 
 const h = React.createElement;
@@ -118,7 +118,7 @@ const knownMarkup = { replace(node) {
     }
   }
 }};
-function navMarkup(active) {
+function navMarkup(active,path) {
   return {replace(node){
     if(node.name==='a'&&isClass(node,'gs-brand'))return h(BrandLabel);
     if(node.type==='text' && node.data.trim()==='Jogos, cultura e memória dos videogames.')return h(React.Fragment,null,portalIdentity.institutionalLine);
@@ -127,15 +127,15 @@ function navMarkup(active) {
       const links=node.children.flatMap((child,index)=>{
         if(child.name!=='a')return [];
         const href=child.attribs.href;
-        const links=[h('a',{...attributesToProps(child.attribs),key:href+index,...(active&&href==='/'+active+'/'?{'aria-current':'page'}:{})},domToReact(child.children))];
+        const links=[isClass(node,'nl-nav')?h(NavLink,{href,key:href+index,active:active===href.split('/')[1]},domToReact(child.children)):h('a',{...attributesToProps(child.attribs),key:href+index},domToReact(child.children))];
         if(href==='/hardware/'||isClass(node,'gs-footer-nav')&&href==='/retro-lab/'){
           inserted=true;
-          links.push(h('a',{key:'consoles',href:'/consoles/',...(active==='consoles'?{'aria-current':'page'}:{})},'Consoles'));
+          links.push(isClass(node,'nl-nav')?h(NavLink,{key:'consoles',href:'/consoles/',active:active==='consoles'},'Consoles'):h('a',{key:'consoles',href:'/consoles/'},'Consoles'));
         }
         return links;
       });
-      if(!inserted)links.push(h('a',{key:'consoles',href:'/consoles/',...(active==='consoles'?{'aria-current':'page'}:{})},'Consoles'));
-      if(isClass(node,'nl-nav'))links.unshift(h('a',{key:'home',href:'/',...(active===null?{'aria-current':'page'}:{})},'Home'));
+      if(!inserted)links.push(isClass(node,'nl-nav')?h(NavLink,{key:'consoles',href:'/consoles/',active:active==='consoles'},'Consoles'):h('a',{key:'consoles',href:'/consoles/'},'Consoles'));
+      if(isClass(node,'nl-nav'))links.unshift(h(NavLink,{key:'home',href:'/',active:path==='/'},'Home'));
       return h('nav',attributesToProps(node.attribs),...links);
     }
   }};
@@ -218,7 +218,7 @@ function SecureDocument({ raw, main, title, description, path = '/', kind = null
     if (i === -1) return;
     const originalTitle=head.children.find(child=>child.name==='title')?.children[0]?.data ?? portalIdentity.displayName;
     const pageTitle=title??(path==='/'?'Portal editorial':null)??(originalTitle.endsWith(' | '+portalIdentity.codename)?originalTitle.slice(0,-3-portalIdentity.codename.length):originalTitle);
-    const chrome=navMarkup(sectionOf(path,kind));
+    const chrome=navMarkup(sectionOf(path,kind),path);
     const headOptions={replace(child) {
       if (child.name==='title') return h('title',null,pageTitle+' | '+portalIdentity.displayName);
       if (description && child.name==='meta' && child.attribs?.name==='description') return h(React.Fragment);
@@ -233,6 +233,7 @@ function SecureDocument({ raw, main, title, description, path = '/', kind = null
         h('link',{rel:'stylesheet',href:nextLevelAssets+'select.css'}),
         h('link',{rel:'stylesheet',href:nextLevelAssets+'actions.css'}),
         h('link',{rel:'stylesheet',href:nextLevelAssets+'editorial-ui.css'}),
+        h('link',{rel:'stylesheet',href:nextLevelAssets+'editorial-refinement.css'}),
         sectionMeta(path)&&h('link',{rel:'stylesheet',href:nextLevelAssets+'editorial-section.css'}),
         isEditorialArticle&&h('link',{rel:'stylesheet',href:nextLevelAssets+'editorial-article.css'}),
         h('script',{defer:true,src:nextLevelAssets+'select.js'})),

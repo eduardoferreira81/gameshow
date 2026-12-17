@@ -30,8 +30,32 @@ export function Media({name,assets,priority=false}){
  if(!/^[a-z-]+$/.test(name))throw new TypeError('Invalid image');
  return h('img',{src:assets+'next-art/'+name+'.webp',alt:'',loading:priority?'eager':'lazy',decoding:'async',fetchPriority:priority?'high':undefined});
 }
-export function StoryCard({title,href,image,assets,meta,variant='story'}){
+export function StoryCard({title,href,image,assets,meta,tag,variant='story'}){
  return h('article',{className:'ds-card','data-card':variant},
   h('a',{href,className:'ds-card__link'},h('div',{className:'ds-card__media'},image?h(Media,{name:image,assets}):h('span',{className:'ds-media-placeholder'},h(Icon,{name:'book'}))),
-   h('div',{className:'ds-card__body'},h('h3',null,title),meta&&h('small',null,meta))));
+   h('div',{className:'ds-card__body'},h('h3',null,title),h('div',{className:'ds-card__meta'},meta&&h('small',null,meta),tag&&h(Tag,{children:tag})))));
+}
+
+
+export function Tag({children}) {
+ return h('span',{className:'ds-tag'},children);
+}
+export function Panel({children,className=''}) {
+ return h('section',{className:'ds-panel '+className},children);
+}
+export function Score({value,caption='Nota'}) {
+ if(value===null||value===undefined||String(value).trim()==='')throw new RangeError('Score is required');
+ const numeric=Number(String(value).replace(',','.'));
+ if(!Number.isFinite(numeric)||numeric<0||numeric>10)throw new RangeError('Score must be between 0 and 10');
+ const percent=numeric*10;
+ const display=numeric.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
+ return h('div',{className:'ds-score',role:'img','aria-label':caption+' '+display+' de 10'},
+   h('span',{className:'ds-score__dial','aria-hidden':true},
+     h('svg',{viewBox:'0 0 64 64',focusable:'false'},
+       h('circle',{cx:32,cy:32,r:27,className:'ds-score__track'}),
+       percent>0&&h('circle',{cx:32,cy:32,r:27,className:'ds-score__progress',pathLength:100,strokeDasharray:percent===100?undefined:percent+' 100',transform:'rotate(-90 32 32)'})),
+     h('b',null,display)));
+}
+export function NavLink({href,active,children}) {
+ return h('a',{href,className:'ds-nav-link','aria-current':active?'page':undefined},children);
 }
