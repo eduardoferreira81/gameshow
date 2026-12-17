@@ -26,9 +26,22 @@ export function Icon({name,className=''}) {
 export function SectionHeading({icon,title,href,linkText='Ver todas'}){
  return h('header',{className:'ds-section-heading'},h('span',{className:'ds-section-icon'},h(Icon,{name:icon})),h('h2',null,title),href&&h('a',{className:'ds-text-link',href},linkText,h(Icon,{name:'arrow'})));
 }
+// Original, decorative illustrations already shipped by Gameshow. A mockup
+// is a composition reference, not a source of production image assets.
+const illustrations=Object.freeze({
+ hero:'summit', 'side-rpg':'orbit', 'side-hardware':'console', 'side-retro':'lab',
+ 'news-city':'orbit', 'news-pad':'console', 'news-game':'summit',
+ 'review-rpg':'orbit', 'review-car':'summit',
+ 'calendar-action':'lab', 'calendar-car':'console', 'calendar-rpg':'orbit',
+ hardware:'console', retro:'lab', pixel:'orbit', kika:'summit',
+ ryuji:'lab', byte:'console'
+});
+export function editorialIllustration(name){
+ if(!Object.hasOwn(illustrations,name))throw new TypeError('Unknown editorial illustration');
+ return 'art/'+illustrations[name]+'.svg';
+}
 export function Media({name,assets,priority=false}){
- if(!/^[a-z-]+$/.test(name))throw new TypeError('Invalid image');
- return h('img',{src:assets+'next-art/'+name+'.webp',alt:'',loading:priority?'eager':'lazy',decoding:'async',fetchPriority:priority?'high':undefined});
+ return h('img',{src:assets+editorialIllustration(name),alt:'',loading:priority?'eager':'lazy',decoding:'async',fetchPriority:priority?'high':undefined});
 }
 export function StoryCard({title,href,image,assets,meta,tag,variant='story'}){
  return h(Surface,{className:'ds-card','data-card':variant},
