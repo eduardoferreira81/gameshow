@@ -48,7 +48,7 @@ function Breadcrumbs({path,title,kind}) {
         h(React.Fragment,null,h('li',null,h('a',{href:top},sections.get(key))),h('li',{'aria-current':'page'},title))));
 }
 function Layout({ main, top, bottom, lang, direction, className }) {
-  return h('html', {lang, 'data-direction': direction},
+  return h('html', {lang, 'data-direction': direction, 'data-default-theme':'dark'},
     top, h('body', {className}, ...bottom.before, main, ...bottom.after));
 }
 

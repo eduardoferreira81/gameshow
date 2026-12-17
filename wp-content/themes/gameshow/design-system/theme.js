@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   const options = new Set(['auto', 'light', 'dark']);
-  let current = 'dark';
+  let current = document.documentElement.dataset.defaultTheme === 'dark' ? 'dark' : 'auto';
   try { const stored = localStorage.getItem('gs-theme'); if (options.has(stored)) current = stored; } catch {}
   function paint() {
     if (current === 'auto') document.documentElement.removeAttribute('data-theme');
