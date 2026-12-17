@@ -308,3 +308,8 @@ export function renderPublishedNews(articles) {
 }
 
 export function renderHome(articles){return render(h(SecureDocument,{raw:trusted.get('/'),main:h(HomeEditorial,{assets:nextLevelAssets,published:articles}),path:'/'}));}
+
+// Newsroom content is rendered as escaped React children.
+export function renderNewsroom(path,main,title) {
+  return render(h(SecureDocument,{raw:trusted.get('/'),main,title,path}));
+}

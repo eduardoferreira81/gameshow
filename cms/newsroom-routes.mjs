@@ -1,0 +1,35 @@
+import React from 'react';
+import { renderNewsroom } from '../server/presentation.mjs';
+import { newsroomHome, newsroomSection, newsroomArticle, newsroomRecord, newsroomRecords } from '../server/newsroom-public.mjs';
+const h=React.createElement;
+const sections={'/noticias/':'news','/reviews/':'review','/analises/':'analysis','/guias/':'guide','/hardware/':'hardware','/retro-lab/':'retro'};
+export async function renderNewsroomRoute(newsroom,path) {
+  if(!newsroom)return null;
+  if(path==='/') {
+    const [articles,curation,events,media,releases,profiles]=await Promise.all([newsroom.publicList(),newsroom.publicRecord('curation','home'),newsroom.publicRecords('event'),newsroom.publicRecords('media'),newsroom.publicRecords('release'),newsroom.publicRecords('profile')]);
+    const assets=new Map(media.filter(m=>m.payload.verified&&m.payload.proof&&m.payload.license).map(m=>[m.slug,m.payload]));
+    return renderNewsroom(path,newsroomHome(articles.map(a=>({...a,media:assets.get(a.metadata.media)})),curation,events,{releases:releases.sort((a,b)=>a.payload.date.localeCompare(b.payload.date)),profiles}),'Gameshow');
+  }
+  if(sections[path]) {
+    const [articles,media]=await Promise.all([newsroom.publicList(sections[path]),newsroom.publicRecords('media')]);
+    const assets=new Map(media.filter(m=>m.payload.verified&&m.payload.proof&&m.payload.license).map(m=>[m.slug,m.payload]));
+    return renderNewsroom(path,newsroomSection(path,articles.map(a=>({...a,media:assets.get(a.metadata.media)}))),path.split('/')[1]);
+  }
+  const article=/^\/materias\/([a-z0-9-]+)\/$/.exec(path);
+  if(article) {
+    const a=await newsroom.publicGet(article[1]);if(!a)return null;
+    const media=a.metadata.media?await newsroom.publicRecord('media',a.metadata.media):null;
+    return renderNewsroom(path,newsroomArticle(a,media?.payload?.verified?media.payload:null),a.title);
+  }
+  const record=/^\/(eventos|consoles|equipe)\/([a-z0-9-]+)\/(?:ficha\/)?$/.exec(path);
+  if(record) {
+    const kind=record[1]==='eventos'?'event':record[1]==='equipe'?'profile':'console',r=await newsroom.publicRecord(kind,record[2]);
+    if(r)return renderNewsroom(path,newsroomRecord(kind,r),r.payload.title);
+  }
+  if(['/eventos/','/lancamentos/','/consoles/'].includes(path)) {
+    const kind=path==='/eventos/'?'event':path==='/lancamentos/'?'release':'console';
+    const records=await newsroom.publicRecords(kind);
+    if(records.length||kind==='event')return renderNewsroom(path,newsroomRecords(kind,records),kind);
+  }
+  return null;
+}

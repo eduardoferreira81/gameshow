@@ -1,0 +1,127 @@
+import { createHmac, timingSafeEqual, createHash } from 'node:crypto';
+import { mkdir, writeFile, readFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { renderToStaticMarkup } from 'react-dom/server';
+import React from 'react';
+import { NewsroomError } from './newsroom.mjs';
+
+const h=React.createElement;
+const cookie='__Host-gs-admin';
+function tokenFrom(req) {
+  const values=(req.headers.cookie??'').split(';').map(s=>s.trim()).filter(s=>s.startsWith(cookie+'='));
+  const token=values.length===1?values[0].slice(cookie.length+1):'';
+  return /^[a-f0-9]{64}$/.test(token)?token:null;
+}
+async function jsonBody(req,max=5*1024*1024) {
+  if(req.headers['content-type']?.split(';')[0].trim()!=='application/json')throw new NewsroomError('INVALID');
+  let size=0;const chunks=[];
+  for await(const b of req.iterator({destroyOnReturn:false})) {
+    size+=b.length;if(size>max)throw new NewsroomError('TOO_LARGE');chunks.push(b);
+  }
+  try {const o=JSON.parse(Buffer.concat(chunks).toString('utf8'));if(!o||typeof o!=='object'||Array.isArray(o))throw Error();return o;}
+  catch {throw new NewsroomError('INVALID');}
+}
+function adminPage(assets) {
+  return '<!doctype html>'+renderToStaticMarkup(h('html',{lang:'pt-BR','data-direction':'next-level'},
+    h('head',null,h('meta',{charSet:'utf-8'}),h('meta',{name:'viewport',content:'width=device-width, initial-scale=1'}),
+      h('meta',{name:'robots',content:'noindex,nofollow'}),h('title',null,'Redação · Gameshow'),
+      h('link',{rel:'stylesheet',href:assets+'editorial-ui.css'}),h('link',{rel:'stylesheet',href:assets+'newsroom.css'}),
+      h('script',{src:assets+'newsroom.js',defer:true})),
+    h('body',{className:'newsroom'},h('header',{className:'nr-header'},h('strong',null,'Gameshow · Redação'),h('a',{href:'/'},'Ver portal')),
+      h('main',{id:'nr-main'},h('section',{id:'nr-login'},h('h1',null,'Acessar redação'),
+        h('form',{id:'nr-login-form'},h('label',null,'Usuário',h('input',{name:'username',autoComplete:'username',required:true})),
+          h('label',null,'Senha',h('input',{name:'password',type:'password',autoComplete:'current-password',required:true})),
+          h('button',{type:'submit'},'Entrar'))),
+        h('div',{id:'nr-workspace',hidden:true},h('nav',{id:'nr-nav','aria-label':'Módulos da redação'}),
+          h('section',{id:'nr-content'})),h('p',{id:'nr-status',role:'status','aria-live':'polite'})))));
+}
+export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,assets,mediaDir=null,pool}) {
+  if(!auth||!newsroom||!authBrowser||new URL(origin).origin!==origin||!origin.startsWith('https://')||
+    !Buffer.isBuffer(csrfKey)||csrfKey.length<32)throw Error('Configuração inválida.');
+  const csrf=token=>createHmac('sha256',csrfKey).update(token).digest('hex');
+  const validCsrf=(value,token)=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value)&&
+    timingSafeEqual(Buffer.from(value,'hex'),Buffer.from(csrf(token),'hex'));
+  const actor=a=>({id:String(a.id),role:a.role});
+  const send=(res,status,body,type='application/json; charset=utf-8',extra={})=>{
+    res.writeHead(status,{'Content-Type':type,'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow',
+      'X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",...extra});
+    res.end(typeof body==='string'||Buffer.isBuffer(body)?body:JSON.stringify(body));return true;
+  };
+  return async (req,res,path)=>{
+    if(path==='/api/cms/auth/login'&&req.method==='POST') {
+      if(req.headers.origin!==origin)return send(res,403,{error:'ORIGIN'});
+      try {
+        const bucket=Math.floor(Date.now()/60000);
+        await pool.execute('INSERT INTO gs_newsroom_login_limit(site_id,minute_bucket,attempts) VALUES(?,?,1) ON DUPLICATE KEY UPDATE attempts=attempts+1',['gameshow',bucket]);
+        const [[limit]]=await pool.execute('SELECT attempts FROM gs_newsroom_login_limit WHERE site_id=? AND minute_bucket=?',['gameshow',bucket]);
+        if(Number(limit.attempts)>20)return send(res,429,{error:'RATE_LIMIT'});
+        await pool.execute('DELETE FROM gs_newsroom_login_limit WHERE site_id=? AND minute_bucket<?',['gameshow',bucket-60]);
+      } catch{return send(res,503,{error:'UNAVAILABLE'});}
+    }
+    if(path.startsWith('/api/cms/auth/'))return authBrowser(req,res,path);
+    if(path==='/redacao/admin/'||path==='/redacao/admin') {
+      if(req.method!=='GET')return send(res,405,{error:'METHOD'});
+      return send(res,200,adminPage(assets),'text/html; charset=utf-8');
+    }
+    const media=/^\/cms-media\/([a-f0-9]{64}\.(?:png|jpg|webp))$/.exec(path);
+    if(media) {
+      if(req.method!=='GET'||!mediaDir)return send(res,404,{error:'NOT_FOUND'});
+      const records=await newsroom.publicRecords('media');
+      const match=records.some(r=>r.payload.verified===true&&r.payload.assetPath===path&&r.payload.proof&&r.payload.license);
+      if(!match)return send(res,404,{error:'NOT_FOUND'});
+      try {
+        const ext=media[1].split('.').pop(),mime={png:'image/png',jpg:'image/jpeg',webp:'image/webp'}[ext];
+        return send(res,200,await readFile(join(resolve(mediaDir),media[1])),mime);
+      } catch{return send(res,404,{error:'NOT_FOUND'});}
+    }
+    if(!path.startsWith('/api/cms/workspace/'))return false;
+    try {
+      const token=tokenFrom(req),account=token&&await auth.authenticate(token);
+      if(!account)return send(res,401,{error:'UNAUTHENTICATED'});
+      const who=actor(account),op=path.slice('/api/cms/workspace/'.length);
+      if(req.headers.origin&&req.headers.origin!==origin)return send(res,403,{error:'FORBIDDEN'});
+      if(req.method==='GET') {
+        const url=new URL(req.url,origin);
+        const key=url.searchParams.get('key'),kind=url.searchParams.get('kind');
+        const data=op==='articles'?await newsroom.list(who):op==='article'?await newsroom.get(who,key):
+          op==='records'?await newsroom.records(who,kind):op==='audit'?await newsroom.auditLog(who):
+          op==='discoveries'?await newsroom.discoveries(who):op==='tasks'?await newsroom.tasks(who):
+          op==='proposals'?await newsroom.proposals(who):op==='accounts'?await newsroom.accounts(who):
+          op==='history'?await newsroom.history(who,key):op==='operations'?await newsroom.operations(who):null;
+        return data===null?send(res,404,{error:'NOT_FOUND'}):send(res,200,data);
+      }
+      if(req.method!=='POST')return send(res,405,{error:'METHOD'});
+      if(req.headers.origin!==origin||!validCsrf(req.headers['x-csrf-token'],token))return send(res,403,{error:'CSRF'});
+      const b=await jsonBody(req);
+      let result;
+      if(op==='create')result=await newsroom.create(who,b.article);
+      else if(op==='edit')result=await newsroom.edit(who,b.slug,b.article,b.revision);
+      else if(op==='action')result=await newsroom.action(who,b.slug,b.action,b.revision,b.detail??{});
+      else if(op==='propose')result=await newsroom.propose(who,b.slug,b.article,b.revision,b.reason);
+      else if(op==='decide')result=await newsroom.decideProposal(who,b.id,b.accept,b.notes);
+      else if(op==='task-retry')result=await newsroom.retryTask(who,b.id);
+      else if(op==='account-create')result=await newsroom.createAccount(who,b.login,b.password,b.role);
+      else if(op==='account-update')result=await newsroom.updateAccount(who,b.id,b.role,b.disabled);
+      else if(op==='record')result=await newsroom.saveRecord(who,b.kind,b.slug,b.payload,b.revision??0,b.state??'draft');
+      else if(op==='enqueue')result=await newsroom.enqueue(who,b.kind,b.key,b.payload);
+      else if(op==='upload') {
+        if(!['admin','publisher'].includes(who.role)||!mediaDir)return send(res,403,{error:'MEDIA_DISABLED'});
+        if(typeof b.base64!=='string'||b.base64.length>4200000||!/^[A-Za-z0-9+/]+={0,2}$/.test(b.base64))throw new NewsroomError('INVALID');
+        const bytes=Buffer.from(b.base64,'base64');
+        const ext=bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))?'png':
+          bytes[0]===255&&bytes[1]===216&&bytes[2]===255?'jpg':
+          bytes.toString('ascii',0,4)==='RIFF'&&bytes.toString('ascii',8,12)==='WEBP'?'webp':null;
+        if(!ext||bytes.length>3*1024*1024)throw new NewsroomError('INVALID');
+        const name=createHash('sha256').update(bytes).digest('hex')+'.'+ext;
+        await mkdir(resolve(mediaDir),{recursive:true,mode:0o700});
+        await writeFile(join(resolve(mediaDir),name),bytes,{flag:'wx',mode:0o600}).catch(e=>{if(e.code!=='EEXIST')throw e;});
+        result={assetPath:'/cms-media/'+name};
+      } else return send(res,404,{error:'NOT_FOUND'});
+      return send(res,200,result);
+    } catch(e) {
+      const code=e instanceof NewsroomError?e.code:'UNAVAILABLE';
+      return send(res,({INVALID:400,FORBIDDEN:403,NOT_FOUND:404,CONFLICT:409,BLOCKED:422,TOO_LARGE:413})[code]??503,
+        {error:code,...(e instanceof NewsroomError?{message:e.message}:{})},undefined,code==='TOO_LARGE'?{Connection:'close'}:{});
+    }
+  };
+}

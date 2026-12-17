@@ -1,0 +1,149 @@
+'use strict';
+(() => {
+ const el=id=>document.getElementById(id);
+ const node=(tag,txt,attrs={})=>{const n=document.createElement(tag);if(txt!==null)n.textContent=txt;for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n;};
+ const button=(label,fn)=>{const b=node('button',label,{type:'button'});b.onclick=()=>run(fn);return b;};
+ const status=message=>{el('nr-status').textContent=message;};
+ let csrf='',role='',current='Matérias';
+ async function request(path,body) {
+  const r=await fetch('/api/cms/workspace/'+path,{method:body?'POST':'GET',credentials:'same-origin',
+   headers:body?{'Content-Type':'application/json','X-CSRF-Token':csrf}:{},body:body?JSON.stringify(body):undefined});
+  const data=await r.json();if(!r.ok)throw Error(data.message||data.error||'Falha na operação');return data;
+ }
+ async function run(fn){try{status('');await fn();}catch(e){status('Erro: '+e.message);}}
+ function field(form,label,name,value='',type='text',choices=[]) {
+  const wrap=node('label',label),input=node(type==='textarea'?'textarea':type==='select'?'select':'input',null,{name});
+  if(type==='select')for(const [v,t] of choices)input.append(node('option',t,{value:v}));
+  else if(type!=='textarea')input.type=type;
+  input.value=value??'';wrap.append(input);form.append(wrap);return input;
+ }
+ const types=[['news','Notícia'],['review','Review'],['analysis','Análise'],['guide','Guia'],['release','Lançamento'],['hardware','Hardware'],['retro','Retro Lab']];
+ const facts=[['rumor','Rumor'],['confirmed','Confirmado'],['official','Anúncio oficial'],['leak','Vazamento'],['denied','Desmentido'],['updated','Atualizado'],['investigating','Em apuração']];
+ const modules=['Operação','Matérias','Correções','Radar','Tarefas','Fontes','Mídia','Eventos','Lançamentos','Consoles','Jogos','Equipe','Curadoria','Configurações','Usuários','Auditoria'];
+ const kinds={'Fontes':'source','Mídia':'media','Eventos':'event','Lançamentos':'release','Consoles':'console','Jogos':'game','Equipe':'profile','Curadoria':'curation','Configurações':'settings'};
+ const examples={
+  source:{name:'',url:'https://',kind:'primary',feedUrl:'',enabled:false},
+  media:{assetPath:'',credit:'',license:'',proof:'',alt:'',verified:false},
+  event:{title:'',startsAt:'',url:'',description:'',announcements:[]},
+  release:{title:'',date:'',platforms:[],event:'',url:''},
+  console:{title:'',description:'',history:'',specifications:{},sales:[],games:[],sources:[]},
+  game:{title:'',description:'',platforms:[],sources:[]},
+  profile:{title:'',description:'',specialties:[]},
+  curation:{slugs:[]},
+  settings:{autoDraft:false,priorities:[],allowedSources:[],blockedSources:[],maxDailyTopics:10}
+ };
+ function content(title){const c=el('nr-content');c.replaceChildren(node('h1',title));return c;}
+ function nav(){const n=el('nr-nav');n.replaceChildren();
+  for(const m of modules){if(m==='Usuários'&&role!=='admin')continue;const b=button(m,()=>show(m));if(m===current)b.setAttribute('aria-current','true');n.append(b);}
+  n.append(button('Sair',async()=>{const r=await fetch('/api/cms/auth/logout',{method:'POST',headers:{'X-CSRF-Token':csrf}});if(!r.ok)throw Error('Logout falhou');location.reload();}));
+ }
+ async function show(m) {
+  current=m;nav();const c=content(m);
+  if(m==='Matérias'){
+   c.append(button('Nova matéria',()=>articleForm()));
+   const list=node('div',null,{class:'nr-list'});c.append(list);
+   for(const a of await request('articles')){const row=node('div',null,{class:'nr-item'});row.append(node('span',a.title+' · '+a.state+' · r'+a.revision),button('Abrir',()=>articleForm(a.slug)));list.append(row);}return;
+  }
+  if(m==='Operação'){
+   const op=await request('operations');c.append(node('pre',JSON.stringify({tarefas:op.tasks,reservasMicroUSD:op.budgets},null,2)));
+   c.append(button(op.settings.paused?'Retomar worker':'Pausar worker',async()=>{
+    await request('record',{kind:'settings',slug:'editorial',payload:{...op.settings,paused:!op.settings.paused},state:'published',revision:op.revision});
+    await show(m);
+   }));return;
+  }
+  if(m==='Usuários'){
+   c.append(button('Criar usuário',()=>accountForm()));
+   for(const a of await request('accounts')){const row=node('div',null,{class:'nr-item'});row.append(node('span',a.login_name+' · '+a.role+(a.disabled_at?' · desativado':'')),button('Alterar acesso',()=>accountForm(a)));c.append(row);}return;
+  }
+  if(m==='Correções'){
+   for(const p of await request('proposals')){const box=node('section',null,{class:'nr-item'});
+    box.append(node('pre',JSON.stringify(p,null,2)));
+    for(const accept of [true,false])box.append(button(accept?'Aceitar e publicar':'Rejeitar',async()=>{
+      const notes=prompt('Justificativa da decisão');if(!notes)return;
+      await request('decide',{id:Number(p.id),accept,notes});await show(m);
+    }));c.append(box);
+   }return;
+  }
+  if(m==='Radar'||m==='Tarefas'||m==='Auditoria'){
+   if(m==='Tarefas')c.append(button('Consultar fontes agora',async()=>{await request('enqueue',{kind:'scan',key:'scan:'+Date.now(),payload:{}});await show(m);}));
+   const rows=await request(m==='Radar'?'discoveries':m==='Tarefas'?'tasks':'audit');
+   const list=node('div',null,{class:'nr-list'});c.append(list);
+   for(const row of rows){const box=node('div',null,{class:'nr-item'});box.append(node('pre',JSON.stringify(row,null,2)));
+    if(m==='Tarefas'&&row.state==='failed')box.append(button('Tentar novamente',async()=>{await request('task-retry',{id:String(row.id)});await show(m);}));
+    if(m==='Radar'&&row.payload?.relatedPublished)for(const key of row.payload.relatedPublished)
+      box.append(button('Conferir matéria: '+key,()=>articleForm(key)));
+    if(m==='Radar'&&row.state==='new')box.append(button('Preparar matéria',async()=>{await request('enqueue',{kind:'draft',key:'draft:'+row.fingerprint,payload:{fingerprint:row.fingerprint}});status('Tarefa incluída na fila.');}));
+    list.append(box);}return;
+  }
+  const kind=kinds[m];if(!kind)return;
+  if(kind==='media') {
+   const upload=node('input',null,{type:'file',accept:'image/png,image/jpeg,image/webp'});
+   c.append(upload,button('Enviar imagem',async()=>{const f=upload.files[0];if(!f||f.size>3*1024*1024)throw Error('Selecione imagem até 3 MB.');
+    const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result.split(',')[1]);r.onerror=reject;r.readAsDataURL(f);});
+    const v=await request('upload',{base64:data});await recordForm(kind,null,v);}));
+  }
+  c.append(button('Novo registro',()=>recordForm(kind)));
+  const list=node('div',null,{class:'nr-list'});c.append(list);
+  for(const r of await request('records?kind='+kind)){const row=node('div',null,{class:'nr-item'});row.append(node('span',r.slug+' · '+r.state+' · r'+r.revision),button('Editar',()=>recordForm(kind,r)));list.append(row);}
+ }
+ function accountForm(a=null) {
+  const c=content(a?'Alterar acesso':'Criar usuário'),f=node('form',null);
+  const login=field(f,'Usuário','login',a?.login_name??'');if(a)login.readOnly=true;
+  const password=a?null:field(f,'Senha (mínimo 12 caracteres)','password','','password');
+  const r=field(f,'Papel','role',a?.role??'contributor','select',[['contributor','Colaborador'],['editor','Editor'],['publisher','Editor-chefe'],['admin','Administrador']]);
+  const disabled=a?field(f,'Acesso','disabled',a.disabled_at?'yes':'no','select',[['no','Ativo'],['yes','Desativado']]):null;
+  f.append(node('button','Salvar',{type:'submit'}));f.onsubmit=e=>{e.preventDefault();run(async()=>{
+   await request(a?'account-update':'account-create',a?{id:String(a.id),role:r.value,disabled:disabled.value==='yes'}:{login:login.value,password:password.value,role:r.value});
+   await show('Usuários');status('Conta salva.');});};c.append(f,button('Voltar',()=>show('Usuários')));
+ }
+ function recordForm(kind,record=null,seed={}) {
+  const c=content('Registro · '+kind),form=node('form',null);
+  const key=field(form,'Identificador','slug',record?.slug??'');if(record)key.readOnly=true;
+  const data=field(form,'Dados do registro (JSON)','payload',JSON.stringify(record?.payload??{...examples[kind],...seed},null,2),'textarea');data.className='nr-json';
+  const state=field(form,'Estado','state',record?.state??'draft','select',[['draft','Rascunho'],['published','Ativo / publicado'],['archived','Arquivado']]);
+  form.append(node('button','Salvar',{type:'submit'}));form.onsubmit=e=>{e.preventDefault();run(async()=>{await request('record',{kind,slug:key.value,payload:JSON.parse(data.value),state:state.value,revision:record?.revision??0});await show(current);status('Registro salvo.');});};
+  c.append(form,button('Voltar',()=>show(current)));
+ }
+ async function articleForm(key=null) {
+  const a=key?await request('article?key='+encodeURIComponent(key)):null;
+  const c=content(a?'Editar matéria':'Nova matéria'),form=node('form',null);
+  const slug=field(form,'Slug','slug',a?.slug??'');if(a)slug.readOnly=true;
+  const title=field(form,'Título','title',a?.title??'');
+  const summary=field(form,'Resumo','summary',a?.summary??'','textarea');
+  const body=field(form,'Texto (parágrafos separados por linha)','body',a?.body??'','textarea');body.className='nr-body';
+  const type=field(form,'Tipo','type',a?.type??'news','select',types);
+  const fact=field(form,'Estado da informação','fact',a?.factState??'investigating','select',facts);
+  const meta=field(form,'Fontes, mídia, relações e SEO (JSON)','metadata',JSON.stringify(a?.metadata??{sources:[],media:null,platforms:[],tags:[],related:[],score:null,evaluation:''},null,2),'textarea');meta.className='nr-json';
+  const save=node('button','Salvar rascunho',{type:'submit'});form.append(save);if(a&&a.state!=='draft'&&a.state!=='published')save.disabled=true;
+  if(a?.state==='published')save.textContent='Propor correção';
+  form.onsubmit=e=>{e.preventDefault();run(async()=>{const article={slug:slug.value,title:title.value,summary:summary.value,body:body.value,type:type.value,factState:fact.value,metadata:JSON.parse(meta.value)};
+   if(a?.state==='published'){
+    const reason=prompt('Motivo da correção');if(!reason)return;
+    await request('propose',{article,slug:slug.value,revision:a.revision,reason});status('Correção enviada para decisão.');return;
+   }
+   const result=await request(a?'edit':'create',{article,slug:slug.value,revision:a?.revision});await articleForm(result.slug);status('Rascunho salvo.');});};
+  c.append(form);
+  if(a){
+   c.append(node('p','Estado: '+a.state+' · revisão '+a.revision));
+   c.append(button('Histórico',async()=>{const hist=await request('history?key='+encodeURIComponent(a.slug));c.append(node('pre',JSON.stringify(hist,null,2)));}));
+   const actions=node('div',null,{class:'nr-actions'});
+   const available={draft:[['submit','Enviar à revisão']],review:[['review','Registrar parecer'],['return','Devolver'],['approve','Aprovar']],approved:[['publish','Publicar'],['schedule','Agendar'],['return','Devolver']],published:[['archive','Arquivar']]}[a.state]??[];
+   for(const [action,label] of available)actions.append(button(label,async()=>{
+    let detail={};
+    if(action==='review'){const notes=prompt('Parecer editorial');if(!notes)return;detail={passed:confirm('O conteúdo passou na revisão?'),notes};}
+    if(action==='return'||action==='archive'){const reason=prompt('Motivo');if(!reason)return;detail={reason};}
+    if(action==='schedule'){const at=prompt('Data e hora ISO com fuso, ex. 2027-01-10T12:00:00-03:00');if(!at)return;detail={at};}
+    if((action==='approve'||action==='publish')&&!confirm(label+' esta revisão?'))return;
+    await request('action',{slug:a.slug,action,revision:a.revision,detail});await articleForm(a.slug);status('Ação registrada.');
+   }));c.append(actions);
+  }
+  c.append(button('Voltar',()=>show('Matérias')));
+ }
+ async function session(){const r=await fetch('/api/cms/auth/session');if(!r.ok)return;const data=await r.json();csrf=data.csrf;role=data.role;
+  el('nr-login').hidden=true;el('nr-workspace').hidden=false;await show('Matérias');}
+ el('nr-login-form').onsubmit=e=>{e.preventDefault();run(async()=>{
+  const f=new FormData(e.target),r=await fetch('/api/cms/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(f))});
+  if(!r.ok)throw Error('Acesso negado ou temporariamente limitado.');e.target.reset();await session();
+ });};
+ run(session);
+})();
