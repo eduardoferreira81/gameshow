@@ -1,9 +1,22 @@
+import { publicJoins, publicClause, publicRevision, publicTitle, publicSummary } from './article-public-edition.mjs';
 // Private service boundary. No runtime fallback and no public mutation route.
 import { createHash, timingSafeEqual } from 'node:crypto';
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const hash = value => createHash('sha256').update(value).digest();
-const publicFields = 'slug, title, summary, body, published_at';
+const basePublicFields = 'slug, title, summary, body, published_at';
+const categoryField = `(SELECT c.label FROM gs_editorial_category c
+ WHERE c.site_id=a.site_id AND c.slug=CASE WHEN v.revision IS NOT NULL THEN
+ (SELECT r.category_slug FROM gs_article_revision_category r WHERE r.site_id=a.site_id AND r.slug=a.slug AND r.revision=v.revision)
+ ELSE (SELECT r.category_slug FROM gs_article_category r WHERE r.site_id=a.site_id AND r.slug=a.slug) END) AS category`;
+const tagField = `(SELECT JSON_ARRAYAGG(t.label) FROM gs_article_revision_tag r
+ JOIN gs_editorial_tag t ON t.site_id=r.site_id AND t.slug=r.tag_slug
+ WHERE r.site_id=a.site_id AND r.slug=a.slug AND r.revision=${publicRevision}) AS tags`;
+const readTags=row=>{
+  if(!row||!Object.hasOwn(row,'tags'))return row;
+  const tags=typeof row.tags==='string'?JSON.parse(row.tags):row.tags;
+  return {...row,tags:(tags??[]).sort((a,b)=>a.localeCompare(b,'pt-BR'))};
+};
 const transitions = {
   review: ['draft', 'contributor'],
   approved: ['review', 'editor'],
@@ -34,9 +47,14 @@ function accountId(actor, role) {
   return id;
 }
 
-export function createEditorialService(pool, { siteId, contributorToken, editorToken, publisherToken }) {
+export function createEditorialService(pool, { siteId, contributorToken, editorToken, publisherToken, includeCategories=false }) {
   input(pool && typeof pool.execute === 'function', 'A MySQL pool is required.');
   input(slugIsValid(siteId) && siteId.length <= 63, 'Invalid site ID.');
+  const publicFields = includeCategories
+    ? `a.slug,${publicTitle} AS title,${publicSummary} AS summary,COALESCE(v.body,a.body) AS body,a.published_at,${publicRevision} AS publicRevision,${categoryField},${tagField}`
+    : basePublicFields;
+  const publicFrom = 'gs_article a '+(includeCategories?publicJoins:'');
+  const publiclyVisible = includeCategories?publicClause:"a.state='published'";
   const tokens = [contributorToken, editorToken, publisherToken];
   const privateEnabled = tokens.some(token => token !== undefined);
   input(!privateEnabled || (tokens.every(token => validText(token, 256) && token.length >= 32) &&
@@ -68,18 +86,18 @@ export function createEditorialService(pool, { siteId, contributorToken, editorT
       input(Number.isSafeInteger(page) && page >= 1 && page <= 10000 &&
         Number.isSafeInteger(size) && size >= 1 && size <= 50, 'Invalid pagination.');
       const [rows] = await pool.execute(
-        `SELECT ${publicFields} FROM gs_article WHERE site_id = ? AND state = 'published' ORDER BY published_at DESC, slug ASC LIMIT ? OFFSET ?`,
+        `SELECT ${publicFields} FROM ${publicFrom} WHERE a.site_id = ? AND ${publiclyVisible} ORDER BY a.published_at DESC, a.slug ASC LIMIT ? OFFSET ?`,
         [siteId, size, (page - 1) * size],
       );
-      return rows;
+      return rows.map(readTags);
     },
     async getPublished(slug) {
       input(slugIsValid(slug), 'Invalid slug.');
       const [rows] = await pool.execute(
-        `SELECT ${publicFields} FROM gs_article WHERE site_id = ? AND slug = ? AND state = 'published'`,
+        `SELECT ${publicFields} FROM ${publicFrom} WHERE a.site_id = ? AND a.slug = ? AND ${publiclyVisible}`,
         [siteId, slug],
       );
-      return rows[0] ?? null;
+      return readTags(rows[0] ?? null);
     },
     async createDraft(token, article) {
       requireRole(token, 'contributor');

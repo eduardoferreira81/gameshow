@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="pt-BR" data-direction="next-level">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="robots" content="noindex,nofollow"><title>Mesa editorial · Homologação</title>
+ <script src="/assets/next-level/theme.js"></script>
+ <link rel="stylesheet" href="/assets/next-level/tokens.css">
+ <link rel="stylesheet" href="/assets/next-level/themes.css">
+ <link rel="stylesheet" href="/assets/next-level/primitives.css">
+ <link rel="stylesheet" href="/assets/next-level/admin-console-panel.css">
+ <script type="module" src="/admin/consoles/panel.js" defer></script>
+</head>
+<body>
+ <header class="ve-editor-banner">
+  <div class="ve-editor-shell">
+   <p>Redação <span>Homologação interna</span></p>
+   <div class="ve-editor-theme ds-inline ds-gap-xs" role="group" aria-label="Tema da redação">
+    <button class="ds-button ds-button--secondary" type="button" data-theme-choice="auto" aria-pressed="true">Sistema</button>
+    <button class="ds-button ds-button--secondary" type="button" data-theme-choice="light" aria-pressed="false">Claro</button>
+    <button class="ds-button ds-button--secondary" type="button" data-theme-choice="dark" aria-pressed="false">Escuro</button>
+   </div>
+  </div>
+ </header>
+ <main class="ve-editor">
+  <h1>Mesa editorial</h1>
+  <p id="panel-status" role="status" aria-live="polite">Verificando sessão…</p>
+  <form id="login" hidden>
+   <h2>Entrar</h2>
+   <label>Usuário <input class="ds-control" name="username" autocomplete="username" required maxlength="64"></label>
+   <label>Senha <input class="ds-control" name="password" type="password" autocomplete="current-password" required maxlength="256"></label>
+   <button class="ds-button ds-button--primary" type="submit">Entrar</button>
+  </form>
+  <section id="editor" aria-labelledby="editor-title" hidden>
+   <nav id="desk-navigation" aria-label="Áreas da redação" class="ve-editor-actions" hidden>
+    <button class="ds-button ds-button--secondary" type="button" data-desk="consoles" aria-pressed="true">Consoles</button>
+    <button class="ds-button ds-button--secondary" type="button" data-desk="articles" aria-pressed="false">Matérias</button>
+   </nav>
+   <div id="console-desk">
+   <h2 id="editor-title">Ficha e revisão</h2>
+   <form id="lookup">
+    <label>Identificador de busca <input class="ds-control" name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" required maxlength="120"></label>
+    <button class="ds-button ds-button--primary" type="submit">Abrir ficha</button>
+    <button class="ds-button ds-button--secondary" type="button" id="new-entry" hidden>Nova ficha</button>
+   </form>
+   <p id="record-state"></p>
+   <form id="record" hidden>
+    <fieldset id="record-fields">
+     <legend>Dados da ficha</legend>
+     <label>Identificador <input class="ds-control" name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" required maxlength="120"></label>
+     <label>Nome <input class="ds-control" name="name" required maxlength="180"></label>
+     <label>Fabricante <select class="ds-control" name="manufacturerSlug" required></select></label>
+     <label>Geração <select class="ds-control" name="generationSlug"></select></label>
+     <label>Tipo <select class="ds-control" name="kind" required></select></label>
+     <label>Primeiro lançamento (ano) <input class="ds-control" name="firstReleaseYear" type="number" min="1950" max="2200"></label>
+     <label>Resumo <textarea class="ds-control" name="summary" required maxlength="2000" rows="3"></textarea></label>
+     <label>História <textarea class="ds-control" name="history" maxlength="30000" rows="6"></textarea></label>
+    </fieldset>
+    <div class="ve-editor-actions">
+     <button class="ds-button ds-button--primary" type="submit" id="save" hidden>Salvar rascunho</button>
+     <button class="ds-button ds-button--secondary" type="button" data-intent="submit" hidden>Enviar para revisão</button>
+     <button class="ds-button ds-button--secondary" type="button" data-intent="return" hidden>Devolver ao rascunho</button>
+     <button class="ds-button ds-button--secondary" type="button" data-intent="publish" hidden>Publicar ficha</button>
+     <button class="ds-button ds-button--danger" type="button" data-intent="archive" hidden>Arquivar ficha</button>
+    </div>
+   </form>
+   <section id="sources" aria-labelledby="sources-title" hidden>
+    <h2 id="sources-title">Fontes da ficha</h2>
+    <ul id="source-list" class="ve-record-list"></ul>
+    <details id="source-history" class="ve-record-history" hidden>
+     <summary>Histórico recente das fontes</summary>
+     <ol id="source-changes"></ol>
+    </details>
+    <form id="add-source" hidden>
+     <fieldset>
+      <legend id="source-form-title">Adicionar fonte consultada</legend>
+      <label>Título da fonte <input class="ds-control" name="title" required maxlength="240"></label>
+      <label>Publicador da fonte <input class="ds-control" name="publisher" required maxlength="180"></label>
+      <label>URL da fonte (HTTPS) <input class="ds-control" name="url" type="url" required maxlength="2048"></label>
+      <label>Data da consulta <input class="ds-control" name="consultedOn" type="date" required></label>
+      <label>Tipo de fonte <select class="ds-control" name="kind">
+       <option value="manufacturer">Fabricante</option><option value="archive">Acervo</option>
+       <option value="specialist">Publicação especializada</option><option value="community">Comunidade</option>
+      </select></label>
+      <label>Página ou trecho <input class="ds-control" name="locator" maxlength="180"></label>
+     </fieldset>
+     <div class="ve-editor-actions">
+      <button class="ds-button ds-button--primary" type="submit" id="source-save">Adicionar fonte</button>
+      <button class="ds-button ds-button--secondary" type="button" id="source-cancel" hidden>Cancelar edição</button>
+     </div>
+    </form>
+   </section>
+   <section id="media" aria-labelledby="media-title" hidden>
+    <h2 id="media-title">Imagem principal</h2>
+    <div id="media-card" class="ve-record-card" hidden></div>
+    <p id="media-empty">Ainda não há imagem vinculada.</p>
+    <form id="add-image" hidden>
+     <fieldset>
+      <legend>Vincular imagem revisada</legend>
+      <label>Imagem do acervo <select class="ds-control" name="asset" required></select></label>
+      <label>Descrição alternativa <input class="ds-control" name="alt" required maxlength="220"></label>
+      <label>Data da consulta da imagem <input class="ds-control" name="consultedOn" type="date" required></label>
+     </fieldset>
+     <button class="ds-button ds-button--primary" type="submit">Vincular imagem</button>
+    </form>
+   </section>
+   <section id="technical" aria-labelledby="technical-title" hidden>
+    <h2 id="technical-title">Dados técnicos</h2>
+    <ul id="technical-list" class="ve-record-list"></ul>
+    <p id="technical-empty">Nenhum dado técnico cadastrado.</p>
+    <p id="technical-need-source" hidden>Adicione uma fonte à ficha para cadastrar um dado técnico.</p>
+    <form id="add-spec" hidden>
+     <fieldset>
+      <legend>Adicionar dado técnico com fonte</legend>
+      <label>Modelo de referência <input class="ds-control" name="model" required maxlength="180"></label>
+      <label>Nome da característica <input class="ds-control" name="label" required maxlength="160"></label>
+      <label>Fonte do dado <select class="ds-control" name="source" required></select></label>
+      <label>Grau de certeza <select class="ds-control" name="confidence">
+       <option value="unconfirmed">Não confirmado</option><option value="official">Oficial</option>
+       <option value="estimate">Estimativa</option><option value="reverse-engineered">Engenharia reversa</option>
+      </select></label>
+      <label>Formato do dado <select class="ds-control" name="type"><option value="text">Texto</option><option value="number">Número com unidade</option></select></label>
+      <label>Valor descritivo <input class="ds-control" name="text" maxlength="1000" required></label>
+      <fieldset id="numeric-spec" disabled hidden>
+       <legend>Medição</legend>
+       <label>Valor numérico <input class="ds-control" name="number" inputmode="decimal" required maxlength="14"></label>
+       <label>Unidade <input class="ds-control" name="unit" maxlength="48" required></label>
+       <label>Data de referência <input class="ds-control" name="referenceOn" type="date" required></label>
+      </fieldset>
+     </fieldset>
+     <button class="ds-button ds-button--primary" type="submit">Adicionar dado técnico</button>
+    </form>
+   </section>
+   </div>
+   <section id="article-desk" aria-labelledby="article-title" hidden>
+    <h2 id="article-title" tabindex="-1">Mesa de matérias</h2>
+    <p>Rascunhos, edição, revisão e publicação na homologação.</p>
+    <form id="article-filter" role="search" aria-label="Buscar matérias">
+     <label>Buscar por título ou identificador <input class="ds-control" type="search" name="query" maxlength="100"></label>
+     <label>Situação da matéria
+      <select class="ds-control" name="state">
+       <option value="">Todas</option><option value="draft">Rascunho</option>
+       <option value="review">Em revisão</option><option value="approved">Aprovada</option>
+       <option value="published">Publicada</option><option value="archived">Arquivada</option>
+      </select>
+     </label>
+     <label>Categoria do filtro <select class="ds-control" name="category"><option value="">Todas as categorias</option></select></label>
+     <label>Etiqueta do filtro <select class="ds-control" name="tag"><option value="">Todas as etiquetas</option></select></label>
+     <button class="ds-button ds-button--primary" type="submit">Filtrar matérias</button>
+    </form>
+    <form id="article-category-create" hidden>
+     <label>Identificador da categoria <input class="ds-control" name="slug" maxlength="120" pattern="[a-z0-9]+(-[a-z0-9]+)*" required></label>
+     <label>Nome da categoria <input class="ds-control" name="label" maxlength="80" required></label>
+     <button class="ds-button ds-button--primary" type="submit">Criar categoria</button>
+    </form>
+    <form id="article-tag-create" hidden>
+     <label>Identificador da etiqueta <input class="ds-control" name="slug" maxlength="120" pattern="[a-z0-9]+(-[a-z0-9]+)*" required></label>
+     <label>Nome da etiqueta <input class="ds-control" name="label" maxlength="80" required></label>
+     <button class="ds-button ds-button--primary" type="submit">Criar etiqueta</button>
+    </form>
+    <p id="article-list-empty" hidden>Nenhuma matéria corresponde aos filtros.</p>
+    <ul id="article-list" class="ve-record-list"></ul>
+    <button class="ds-button ds-button--secondary" type="button" id="article-list-more" hidden>Carregar mais matérias</button>
+    <button class="ds-button ds-button--secondary" type="button" id="new-article" hidden>Nova matéria</button>
+    <form id="article-lookup">
+     <label>Identificador da matéria <input class="ds-control" name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" required maxlength="120"></label>
+     <button class="ds-button ds-button--primary" type="submit">Abrir matéria</button>
+    </form>
+    <details id="article-media" class="ve-record-history" hidden>
+      <summary>Biblioteca de mídia</summary>
+      <form id="article-media-upload">
+       <label>Arquivo de imagem <input class="ds-control" type="file" name="file" accept="image/png,image/jpeg,image/webp" required></label>
+       <label>Texto alternativo <input class="ds-control" name="alt" maxlength="250" required></label>
+       <label>Legenda <input class="ds-control" name="caption" maxlength="600"></label>
+       <label>Crédito da imagem <input class="ds-control" name="credit" maxlength="250" required></label>
+       <label>Origem HTTPS <input class="ds-control" name="source" type="url" maxlength="1500" required></label>
+       <label>Licença da imagem <select class="ds-control" name="license" required>
+        <option value="">Selecione</option><option value="cc0-1.0">CC0</option><option value="cc-by-4.0">CC BY 4.0</option>
+        <option value="cc-by-sa-4.0">CC BY-SA 4.0</option><option value="public-domain">Domínio público</option><option value="rights-cleared">Uso autorizado</option>
+       </select></label>
+       <label>Ponto focal horizontal (%) <input class="ds-control" name="focalX" type="number" value="50" min="0" max="100" required></label>
+       <label>Ponto focal vertical (%) <input class="ds-control" name="focalY" type="number" value="50" min="0" max="100" required></label>
+       <button class="ds-button ds-button--primary" type="submit">Enviar imagem privada</button>
+      </form>
+      <ul id="article-media-list" class="ve-record-list"></ul>
+      <button class="ds-button ds-button--secondary" type="button" id="article-media-more" hidden>Carregar mais imagens</button>
+    </details>
+    <p id="article-state"></p>
+    <form id="article-form" hidden>
+     <fieldset id="article-fields">
+      <legend>Conteúdo da matéria</legend>
+      <label>Identificador editorial <input class="ds-control" name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" required maxlength="120"></label>
+      <label>Título da matéria <input class="ds-control" name="title" maxlength="200" required></label>
+      <label>Etiquetas editoriais (até 8) <select class="ds-control" name="tags" multiple size="4" aria-describedby="article-tag-help"></select></label>
+      <p id="article-tag-help">Use Ctrl ou Command para selecionar mais de uma etiqueta.</p>
+      <label>Categoria editorial <select class="ds-control" name="category"><option value="">Sem categoria</option></select></label>
+      <label id="article-image-field" hidden>Imagem de capa <select class="ds-control" name="image"><option value="">Sem imagem</option></select></label>
+      <label>Subtítulo ou resumo <textarea class="ds-control" name="summary" maxlength="600" rows="3"></textarea></label>
+      <details id="article-visual" class="ve-record-history">
+       <summary>Editor por blocos</summary>
+       <p id="visual-editor-help">Monte o texto em blocos. A prévia acompanha a edição. Para inserir uma tabela, escolha o tipo Tabela e preencha a legenda e os cabeçalhos. Matérias existentes continuam no editor de texto até você escolher importar.</p>
+       <button class="ds-button ds-button--secondary" type="button" id="visual-import">Importar texto para os blocos</button>
+       <ol id="visual-blocks" class="ve-record-list"></ol>
+       <div class="ve-editor-actions">
+        <button class="ds-button ds-button--secondary" type="button" id="visual-add">Adicionar bloco</button>
+       </div>
+      </details>
+      <div id="article-source-editor">
+      <div class="ve-editor-actions" role="group" aria-label="Formatação da matéria">
+       <button class="ds-button ds-button--secondary" type="button" data-article-format="heading">Intertítulo</button>
+       <button class="ds-button ds-button--secondary" type="button" data-article-format="strong">Negrito</button>
+       <button class="ds-button ds-button--secondary" type="button" data-article-format="list">Lista</button>
+       <button class="ds-button ds-button--secondary" type="button" data-article-format="quote">Citação</button>
+      </div>
+      <label>Texto da matéria <textarea class="ds-control" name="body" maxlength="24000" rows="12" required aria-describedby="article-format-help"></textarea></label>
+      <p id="article-format-help">Use os botões de formatação. Para links, escreva [rótulo](https://endereço). Confira o resultado na prévia da revisão salva.</p>
+      </div>
+     </fieldset>
+     <div class="ve-editor-actions">
+      <button class="ds-button ds-button--primary" id="save-article" type="submit">Salvar matéria</button>
+      <button class="ds-button ds-button--secondary" type="button" data-article-action="submit">Enviar matéria para revisão</button>
+      <button class="ds-button ds-button--secondary" type="button" data-article-action="return">Devolver matéria</button>
+      <button class="ds-button ds-button--secondary" type="button" data-article-action="approve">Aprovar matéria</button>
+      <button class="ds-button ds-button--secondary" type="button" data-article-action="publish">Publicar matéria</button>
+      <button class="ds-button ds-button--secondary" type="button" data-article-action="correct">Corrigir edição publicada</button>
+      <button class="ds-button ds-button--secondary" type="button" data-article-action="discard-correction">Descartar correção</button>
+      <button class="ds-button ds-button--danger" type="button" data-article-action="archive">Arquivar matéria</button>
+      <button class="ds-button ds-button--secondary" type="button" data-article-action="reopen">Reabrir como rascunho</button>
+      <button class="ds-button ds-button--secondary" type="button" id="article-preview-toggle" aria-expanded="false" aria-controls="article-preview" hidden>Prévia privada</button>
+     </div>
+    </form>
+    <section id="article-schedule" aria-labelledby="article-schedule-heading" hidden>
+     <h3 id="article-schedule-heading">Agendamento editorial</h3>
+     <p id="article-schedule-state"></p>
+     <form id="article-schedule-form" hidden>
+      <label>Data e hora com fuso <input class="ds-control" name="at" type="text" maxlength="35" required aria-describedby="article-schedule-help"></label>
+      <p id="article-schedule-help">Formato AAAA-MM-DDThh:mm:ss-03:00. Use o fuso pretendido.</p>
+      <div class="ve-editor-actions">
+       <button class="ds-button ds-button--primary" type="submit">Salvar agendamento</button>
+       <button class="ds-button ds-button--secondary" type="button" id="article-schedule-cancel" hidden>Cancelar agendamento</button>
+      </div>
+     </form>
+     <details id="article-schedule-history" class="ve-record-history" hidden>
+      <summary>Histórico de agendamento</summary>
+      <ul id="article-schedule-events" class="ve-record-list"></ul>
+     </details>
+    </section>
+    <section id="article-preview" class="ve-record-card" aria-labelledby="article-preview-heading" hidden>
+     <h3 id="article-preview-heading" tabindex="-1">Prévia privada</h3>
+     <p>Somente a revisão salva. Esta prévia não publica a matéria.</p>
+     <h4 id="article-preview-title"></h4>
+     <p id="article-preview-summary"></p>
+     <div id="article-preview-body"></div>
+    </section>
+    <details id="article-history" class="ve-record-history" hidden>
+     <summary>Histórico da matéria</summary>
+     <ul id="article-revisions" class="ve-record-list"></ul>
+    </details>
+   </section>
+   <section id="navigation-desk" aria-labelledby="navigation-title" hidden>
+    <h2 id="navigation-title">Navegação do portal</h2>
+    <p>A ordem vale para o cabeçalho em telas grandes e pequenas. Deixe posições vazias para ocultar seções deste menu.</p>
+    <button class="ds-button ds-button--secondary" type="button" id="load-navigation">Carregar menu</button>
+    <form id="navigation-form" hidden>
+     <fieldset>
+      <legend>Ordem das seções</legend>
+      <p>Selecione pelo menos duas seções distintas.</p>
+      <div id="navigation-fields"></div>
+     </fieldset>
+     <button class="ds-button ds-button--primary" type="submit">Salvar menu</button>
+    </form>
+    <form id="navigation-history" hidden>
+     <fieldset>
+      <legend>Histórico do menu</legend>
+      <p>Restaurar cria uma nova revisão. A atual continua guardada no histórico.</p>
+      <label>Revisão anterior <select class="ds-control" id="navigation-source" required></select></label>
+      <button class="ds-button ds-button--secondary" type="submit">Restaurar menu</button>
+     </fieldset>
+    </form>
+   </section>
+   <button class="ds-button ds-button--secondary" type="button" id="logout">Sair</button>
+  </section>
+  <noscript>Ative JavaScript para usar este painel de homologação.</noscript>
+ </main>
+</body>
+</html>

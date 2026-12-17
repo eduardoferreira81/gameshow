@@ -67,3 +67,42 @@ test('SQL admin credentials and opaque sessions', {
     }
   }
 });
+
+test('operator provisions and disables isolated newsroom accounts with an audit trail',{
+  skip:process.env.GS_TEST_SQL_DISPOSABLE!=='yes',
+},async()=>{
+  const {createPool,createConnection}=await import('mysql2/promise');
+  const {createAdminOperator}=await import('./admin-operator.mjs');
+  const database='gs_operator_'+randomBytes(8).toString('hex');
+  const config={host:'127.0.0.1',port:Number(process.env.GS_TEST_SQL_PORT),
+    user:process.env.GS_TEST_SQL_USER||'root',password:process.env.GS_TEST_SQL_PASSWORD||''};
+  assert.ok(config.port>=1024&&config.port<=65535);
+  if(process.env.GS_TEST_SQL_PUBLIC_KEY_FILE)config.serverPublicKey=await readFile(process.env.GS_TEST_SQL_PUBLIC_KEY_FILE,'utf8');
+  const connection=await createConnection(config);
+  let pool,owned=false;
+  try{
+    await connection.query('CREATE DATABASE `'+database+'`');
+    owned=true;
+    pool=createPool({...config,database,multipleStatements:true});
+    for(const file of ['002-admin-auth.sql','013-account-provisioning.sql'])
+      await pool.query(await readFile(new URL('./migrations/'+file,import.meta.url),'utf8'));
+    const a=createAdminOperator(pool,{siteId:'gameshow'}),b=createAdminOperator(pool,{siteId:'other'});
+    const editor=createAdminAuth(pool,{siteId:'gameshow'}),password=randomBytes(18).toString('hex');
+    await assert.rejects(a.provision('new.editor','root',password),TypeError);
+    assert.equal(await a.provision('new.editor','editor',password),true);
+    await assert.rejects(a.provision('new.editor','admin',password),{code:'ER_DUP_ENTRY'});
+    const session=await editor.login('new.editor',password);
+    assert.equal((await editor.authenticate(session.token)).role,'editor');
+    assert.equal(await b.disable('new.editor'),false);
+    assert.equal(await a.disable('new.editor'),true);
+    assert.equal(await a.disable('new.editor'),false);
+    assert.equal(await editor.authenticate(session.token),null);
+    assert.equal(await editor.login('new.editor',password),null);
+    const [rows]=await pool.query('SELECT site_id,event,role FROM gs_admin_account_event ORDER BY id');
+    assert.deepEqual(rows,[{site_id:'gameshow',event:'provisioned',role:'editor'},{site_id:'gameshow',event:'disabled',role:'editor'}]);
+  }finally{
+    await pool?.end();
+    try{if(owned)await connection.query('DROP DATABASE `'+database+'`');}
+    finally{await connection.end();}
+  }
+});

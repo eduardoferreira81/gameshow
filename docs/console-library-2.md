@@ -53,3 +53,27 @@ decodificadas e alfa em canvas, teclado, URLs de filtro e ausência de
 overflow. O axe é executado nas vistas representativas. A integração SQL
 de Saturn verifica resultado publicado, pausa após arquivamento,
 separação entre instalações, specs com valor/unidade/fonte e filtros reais.
+
+## Segunda fatia: domínio editorial e enciclopédia normalizada
+
+As migrações aditivas 005–006 acrescentam a trilha editorial e dados
+de revisões, vendas/remessas, acessórios, jogos e edições por plataforma.
+O serviço interno da ficha permite gravar identidade/história em
+rascunho, editar com controle de revisão, enviar para avaliação,
+publicar por outra conta autorizada e arquivar. Auditoria e mudança
+acontecem na mesma transação. Após publicar, a consulta SQL já retorna
+o registro sem reiniciar o processo; o mesmo teste verifica o sumiço
+do registro após arquivar. A base ignora jogos em rascunho e não oferece
+a capa sem a marca de verificação, crédito, licença e fonte.
+
+Ainda não há rota/painel para esse serviço nem seed na Hostinger.
+O formulário protegido, alteração de ficha publicada com nova revisão,
+edição das relações e tratamento de mídia são a próxima entrega; não
+ativar por variável nem ligar endpoints públicos antes da validação.
+
+Os números comerciais têm data de referência independente da data da
+fonte. Corte desconhecido permanece nulo; corte mensal ou anual guarda
+a precisão e nunca deve ser exibido como dia exato. O relatório de
+remessas da JIPDEC, o piso doméstico divulgado retrospectivamente pela
+Sega e os recortes fiscais da Sega para Dreamcast são registros distintos,
+não números reconciliados por soma.

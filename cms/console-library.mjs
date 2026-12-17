@@ -1,3 +1,4 @@
+import { consoleCitations } from './console-editorial.mjs';
 import { EditorialError } from './editorial.mjs';
 
 const slug = value => typeof value === 'string' && value.length <= 120 &&
@@ -52,13 +53,13 @@ export function createConsoleLibrary(pool, { siteId } = {}) {
       if (!console) return null;
       const inputs=[siteId,consoleSlug];
       const published="JOIN gs_console c ON (c.site_id,c.slug)=(v.site_id,v.console_slug) AND c.state='published'";
-      const [[models],[specifications],[images]]=await Promise.all([
+      const [[models],[specifications],[images],[revisions],[sales],[accessories],[games],citations]=await Promise.all([
         pool.execute(`SELECT v.slug,v.name,v.model_code,r.label AS region,v.release_on,v.release_precision,s.title AS source_title,s.url AS source_url
           FROM gs_console_model v ${published}
           JOIN gs_console_source s ON (s.site_id,s.slug)=(v.site_id,v.source_slug)
           LEFT JOIN gs_console_region r ON (r.site_id,r.slug)=(v.site_id,v.region_slug)
           WHERE v.site_id=? AND v.console_slug=? ORDER BY v.release_on IS NULL,v.release_on,v.slug`,inputs),
-        pool.execute(`SELECT v.model_slug,v.spec_key,v.label,v.value_text,v.value_number,v.unit,v.reference_on,v.confidence,v.source_locator,s.title AS source_title,s.url AS source_url,s.consulted_on
+        pool.execute(`SELECT v.model_slug,v.spec_key,v.label,v.value_text,v.value_number,v.unit,DATE_FORMAT(v.reference_on,'%Y-%m-%d') AS reference_on,v.confidence,v.source_locator,s.title AS source_title,s.url AS source_url,s.consulted_on
           FROM gs_console_specification v ${published}
           JOIN gs_console_source s ON (s.site_id,s.slug)=(v.site_id,v.source_slug)
           WHERE v.site_id=? AND v.console_slug=? ORDER BY v.model_slug,v.spec_key,v.source_slug`,inputs),
@@ -67,8 +68,35 @@ export function createConsoleLibrary(pool, { siteId } = {}) {
           JOIN gs_console_source s ON (s.site_id,s.slug)=(v.site_id,v.source_slug)
           WHERE v.site_id=? AND v.console_slug=? AND v.alpha_verified_at IS NOT NULL
           ORDER BY v.slot`,inputs),
+        pool.execute(`SELECT v.model_slug,v.label,v.revision_type,v.notes,s.title AS source_title,s.url AS source_url
+          FROM gs_console_revision v ${published}
+          JOIN gs_console_source s ON (s.site_id,s.slug)=(v.site_id,v.source_slug)
+          WHERE v.site_id=? AND v.console_slug=? ORDER BY v.model_slug,v.slug`,inputs),
+        pool.execute(`SELECT v.market_label,CAST(v.units AS CHAR) AS units,v.metric,v.product_kind,v.qualifier,v.scope,
+          v.market_reference_on,v.cutoff_precision,v.source_locator,v.notes,s.title AS source_title,s.url AS source_url
+          FROM gs_console_sales v ${published}
+          JOIN gs_console_source s ON (s.site_id,s.slug)=(v.site_id,v.source_slug)
+          WHERE v.site_id=? AND v.console_slug=? ORDER BY v.market_reference_on IS NULL,v.market_reference_on DESC,v.slug`,inputs),
+        pool.execute(`SELECT v.name,v.accessory_type,v.manufacturer,v.official,v.model_scope,v.notes,s.title AS source_title,s.url AS source_url
+          FROM gs_console_accessory v ${published}
+          JOIN gs_console_source s ON (s.site_id,s.slug)=(v.site_id,v.source_slug)
+          WHERE v.site_id=? AND v.console_slug=? ORDER BY v.name,v.slug`,inputs),
+        pool.execute(`SELECT g.slug,g.title,g.developer,g.publisher,g.genre,g.summary,r.label AS region,v.release_year,v.selection_reason,
+          CASE WHEN g.cover_verified_at IS NOT NULL THEN g.cover_path END AS verified_cover,
+          CASE WHEN g.cover_verified_at IS NOT NULL THEN g.cover_credit END AS verified_cover_credit,
+          CASE WHEN g.cover_verified_at IS NOT NULL THEN g.cover_license END AS verified_cover_license,
+          CASE WHEN g.cover_verified_at IS NOT NULL THEN csrc.url END AS verified_cover_source,
+          s.title AS source_title,s.url AS source_url
+          FROM gs_game_platform v ${published}
+          JOIN gs_game g ON (g.site_id,g.slug)=(v.site_id,v.game_slug) AND g.state='published'
+          JOIN gs_console_source s ON (s.site_id,s.slug)=(v.site_id,v.source_slug)
+          LEFT JOIN gs_console_source csrc ON (csrc.site_id,csrc.slug)=(g.site_id,g.cover_source_slug)
+          LEFT JOIN gs_console_region r ON (r.site_id,r.slug)=(v.site_id,v.region_slug)
+          WHERE v.site_id=? AND v.console_slug=? AND v.featured_position IS NOT NULL
+          ORDER BY v.featured_position,v.release_year,v.game_slug,v.edition_slug`,inputs),
+        consoleCitations(pool,siteId,consoleSlug,{publicOnly:true}),
       ]);
-      return {...console,models,specifications,images};
+      return {...console,models,specifications,images,revisions,sales,accessories,games,citations};
     },
   };
 }

@@ -43,6 +43,16 @@ jobs:
           GS_TEST_SQL_PORT: ${{ job.services.mysql.ports[3306] }}
           GS_TEST_SQL_PASSWORD: ci-disposable-root
       - run: npx playwright-core install chromium --with-deps
+      - name: Exercise the isolated editorial panel over TLS
+        run: |
+          export GS_TEST_SQL_PUBLIC_KEY_FILE="$RUNNER_TEMP/gameshow-ci-mysql-public.pem"
+          GS_CMS_SCREENSHOTS=/tmp/gameshow-react-captures/admin node --test cms/console-panel.browser.mjs
+        env:
+          GS_TEST_SQL_DISPOSABLE: 'yes'
+          GS_TEST_SQL_PORT: ${{ job.services.mysql.ports[3306] }}
+          GS_TEST_SQL_PASSWORD: ci-disposable-root
+      - name: Verify the admin theme on the protected QA shell
+        run: node scripts/test-design-system-admin.mjs
       - name: Verify routes and Next Level in React SSR
         run: |
           PORT=43331 node server/index.mjs > /tmp/gameshow-ssr.log 2>&1 &
@@ -52,6 +62,7 @@ jobs:
           GS_TEST_URL=http://127.0.0.1:43331 GS_TEST_CSP_BYPASS=1 GS_CAPTURES=/tmp/gameshow-react-captures npm run test:preview
           GS_TEST_URL=http://127.0.0.1:43331 GS_CAPTURES=/tmp/gameshow-react-captures node scripts/test-consoles.cjs
           GS_TEST_URL=http://127.0.0.1:43331 node scripts/test-visual-interactions.cjs
+          GS_TEST_URL=http://127.0.0.1:43331 GS_DS_EVIDENCE=/tmp/gameshow-react-captures/design-system node scripts/test-design-system.cjs
           GS_TEST_URL=http://127.0.0.1:43331 node scripts/test-action-system.cjs
       - uses: actions/upload-artifact@v7
         if: always()

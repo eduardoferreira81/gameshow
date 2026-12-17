@@ -26,6 +26,8 @@ dinâmicos de homepage, em paralelo com a validação da configuração Hostinge
 | ID | Estado | Entrega e evidência de aceitação | Pendente |
 |---|---|---|---|
 | CMS-AUTH-01 | Em validação | Núcleo de login e sessões SQL, auditoria e revogação no logout e na recuperação; testes de SQL isolado e de contrato HTTP | Habilitação de ambiente autenticado, provisionamento de contas, GUI, papéis aplicados ao painel e auditoria operacional |
+| CMS-SOURCE-01 | Em validação | Inclusão, correção e desvinculação de fontes com histórico no painel isolado; SSR só após publicação | CI MySQL 8.4 do PR #18, mídia e dados técnicos ainda pendentes |
+| CMS-CONSOLE-01 | Em validação | Vincular imagem principal verificada e cadastrar dados técnicos com fonte; revisão e renderização SSR. | Testes MySQL e fluxo de correção/remoção. Upload continua bloqueado até persistência e restauração verificadas. |
 | CMS-OPS-01 | Em validação | Build verificável, identidade de revisão, smoke HTTPS e procedimento de migração/rollback no PR #12 | Reserva autenticada, conexão MySQL real, restart, logs e rollback na hospedagem; não publicado |
 | CMS-OPS-02 | Planejado | Teste de upload com arquivo fictício, reinício/redeploy/rollback e restauração | Diretório privado e esquema de mídia verificados; uploads desativados |
 | CMS-OPS-03 | Bloqueado | Corte de domínio com inventário e rollback comprovados | Homologação anterior e consulta ao mecanismo do hPanel; site atual preservado |
@@ -99,3 +101,24 @@ A [revisão 2.1](docs/visual-excellence-2.1.md) registra o diagnóstico público
 4. Depois: composição editorial nas páginas internas, busca e páginas
    institucionais; medir regressões e métricas laboratoriais sem tratar
    esses números como métricas reais de usuários. Não remover noindex.
+
+### Rodada única: CMS e Design System (16/12/2026)
+
+O PR #18 é a área de integração, não uma entrega concluída. Manter o painel
+fora do entrypoint público, sem lançamento editorial e sem alterar a
+Hostinger até demonstrar as condições de segurança e recuperação. Os itens
+abaixo são critérios de aceite da mesma rodada, não novos marcos de entrega.
+
+| Área | Comprovado no ambiente isolado | Falta para fechar |
+|---|---|---|
+| Redação | Sessão e papéis; rascunho, editor por blocos com prévia e tabela acessível, classificação, fila com busca/filtros/paginação, prévia privada, revisão independente, histórico/restauração, publicação sem redeploy e retirada. Correção privada preserva a edição pública até a troca; publicação imediata pelo painel e troca agendada pelo executor testadas. | Edição inline WYSIWYG e demais blocos editoriais; homologar a criação, atribuição, busca e projeção de etiquetas versionadas (015, em CI); validar menu do cabeçalho com trilha (016, em CI); gestão de conteúdo, configurações, restauração do menu e destaques. |
+| Mídia e agenda | Upload limitado com reencodificação WebP e atribuição; aprovação independente, vínculo versionado, retirada e cobertura pública condicionada à publicação. Agendamento da revisão exata com CLI protegida, concorrência e trilha de auditoria. | Galerias, gestão de arquivos órfãos, enquadramento editorial completo por ponto focal, teste de capacidade/restauração e cron implantado na hospedagem. |
+| Operação | Login seguro, provisionamento e recuperação pelo operador, auditoria; Node aceita conexão antes da checagem SQL e não cai em demo quando o banco editorial está indisponível. | Validação na Hostinger com conta autorizada, migrações, credenciais, logs, backups, restauração, reinício, cron, teste de integração público e reversão. |
+| Design System | Biblioteca Next Level de primitivas e controles, catálogo SSR, identidade provisória e temas compartilhados com o painel. Campos e ações da redação (incluindo controles adicionados pelo editor) usam as primitivas do DS; validação automatizada em 12 combinações de viewport/tema, além dos fluxos reais em MariaDB. | Reutilizar componentes em todas as áreas legadas restantes, concluir padrões editoriais e administrativos exigidos, testar com leitores de tela e obter homologação visual do proprietário. |
+| Integração | Testes Node/Chromium e MariaDB descartável, inclusive publicação e retirada observadas por HTTP. | CI no MySQL 8.4 do hash final; automação e catálogo não equivalem a certificação WCAG nem a homologação. |
+
+Nenhum dado de edição real ou credencial foi usado; nenhum deploy nesta
+rodada até aqui. Consulte os procedimentos em `docs/article-desk.md`,
+`docs/article-media.md`, `docs/article-schedule.md`, `docs/article-corrections.md` e `docs/design-system.md`.
+
+- **Navegação:** restauração confirmada pelo administrador, com gravação em nova revisão e proteção contra edição concorrente. Em validação no draft; sem ativação na Hostinger.

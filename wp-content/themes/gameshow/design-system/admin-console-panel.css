@@ -1,0 +1,33 @@
+[hidden]{display:none!important}
+body{margin:var(--sp-0);background:var(--bg);color:var(--ink);font:var(--weight-body) var(--text-base)/var(--nl-body-leading) var(--nl-font-body)}
+.ve-editor-banner{padding:var(--sp-3) var(--gutters);color:var(--nl-on-brand);background:var(--nl-brand);font-weight:var(--weight-bold)}
+.ve-editor{max-inline-size:var(--reading-width);padding:var(--sp-6) var(--sp-4);margin-inline:auto;overflow-wrap:anywhere}
+.ve-editor :is(h1,h2){font-family:var(--nl-font-display);line-height:var(--nl-display-line)}
+.ve-editor form,.ve-editor fieldset,.ve-editor label{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-2)}
+.ve-editor form,.ve-editor fieldset{margin:var(--sp-3) var(--sp-0);min-inline-size:0}
+.ve-editor fieldset{border:var(--stroke) solid var(--line);border-radius:var(--nl-radius-medium);padding:var(--sp-4);background:var(--panel)}
+.ve-editor-actions{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
+.ve-editor [role="status"]{min-block-size:var(--target-min)}
+.ve-record-list{display:grid;gap:var(--sp-3);padding:var(--sp-0);list-style:none}
+.ve-record-card,.ve-record-history{min-inline-size:0;padding:var(--sp-4);background:var(--panel);border:var(--stroke) solid var(--line);border-radius:var(--nl-radius-medium)}
+.ve-record-card p{margin:var(--sp-1) var(--sp-0);color:var(--muted)}
+.ve-record-card a{color:var(--alt)}
+.ve-record-media{display:block;inline-size:100%;max-inline-size:var(--reading-width);block-size:auto;object-fit:contain}
+.ve-record-card .ve-editor-actions{margin-block-start:var(--sp-3)}
+.ve-record-history summary{cursor:pointer;font-weight:var(--weight-bold);min-block-size:var(--target-min);align-content:center}
+@media(min-width:768px){
+ .ve-editor #lookup{grid-template-columns:minmax(0,1fr) auto auto;align-items:end}
+ .ve-editor #record-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-3)}
+ .ve-editor #record-fields label:has(textarea){grid-column:1/-1}
+}
+
+/* Admin is part of the same Next Level root and shares preference with /design-system/. */
+.ve-editor-shell{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--sp-3);max-inline-size:var(--nl-content);margin-inline:auto}
+.ve-editor-shell p{margin:var(--sp-0);font-family:var(--nl-font-display);font-size:var(--nl-subheading)}
+.ve-editor-shell p span{font-family:var(--nl-font-body);font-size:var(--text-xs);color:var(--nl-on-brand-muted);display:block}
+
+/* A table row is a single editor field group, compact on narrow screens. */
+.ve-editor .ve-editor-table-row{margin-block:var(--sp-1);padding:var(--sp-3)}
+/* The shell supplies contrast tokens; the controls keep the shared primitive states. */
+.ve-editor :is(.ds-button,.ds-control){justify-self:start}
+.ve-editor-theme{--panel:var(--nl-brand-secondary);--nl-secondary:var(--nl-brand);--alt:var(--nl-on-brand);--focus:var(--nl-on-brand-focus);--nl-field-border:var(--gs-brand-border);font-size:var(--text-xs)}

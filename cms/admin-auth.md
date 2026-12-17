@@ -25,3 +25,31 @@ SQL test only on an isolated loopback database server:
 `GS_TEST_SQL_DISPOSABLE=yes GS_TEST_SQL_PORT=<disposable-port> node --test cms/admin-auth.integration.test.mjs`.
 It creates and removes an isolated, randomized schema. The database account
 used by that test is not the production runtime account.
+
+
+## Isolated console panel (not mounted in production)
+
+The staging adapter accepts an explicit `consoleEditorial` service alongside
+`auth`, a same-origin HTTPS origin and a generated CSRF key. Only this explicit
+attachment exposes `/admin/consoles/` and its browser program. The production
+entry still supplies none of these objects; there is no production flag that
+publishes a login or writes to the catalog. Do not change that until the
+independent access, throttling and session-lifecycle gates above are met.
+
+The inner panel reuses database-backed sessions and roles: the editor creates,
+edits and submits a draft; a different publishing identity reviews it, can
+return it, or publishes or archives it. Saves include the observed revision.
+The app does not store authentication or CSRF values in local storage.
+The stage covers only base console facts; sources, media and release/sales
+tables are not editable here.
+
+Run the disposable database suite, including the real browser panel:
+
+```sh
+GS_TEST_SQL_DISPOSABLE=yes GS_TEST_SQL_PORT=<loopback-fixture-port>   node --test cms/console-panel.browser.mjs
+```
+
+The panel test creates two throwaway accounts, a random test schema and an
+ephemeral loopback TLS certificate. It runs in Chromium, removes its schema
+and certificate afterwards, and checks publication/archive and public
+visibility without a restart. Never use a production database with this test.
