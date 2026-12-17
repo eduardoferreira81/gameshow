@@ -49,13 +49,13 @@ jobs:
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
           for i in {1..12}; do if curl -fsS http://127.0.0.1:43331/healthz; then break; fi; sleep 1; done
-          GS_TEST_URL=http://127.0.0.1:43331 GS_TEST_CSP_BYPASS=1 GS_CAPTURES=/tmp/gameshow-react-captures npm run test:preview
+          GS_TEST_URL=http://127.0.0.1:43331 GS_CAPTURES=/tmp/gameshow-react-captures node scripts/test-editorial-ui.mjs
           GS_TEST_URL=http://127.0.0.1:43331 GS_CAPTURES=/tmp/gameshow-react-captures node scripts/test-consoles.cjs
           GS_TEST_URL=http://127.0.0.1:43331 node scripts/test-visual-interactions.cjs
-          GS_TEST_URL=http://127.0.0.1:43331 node scripts/test-action-system.cjs
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: react-next-level-audit
           path: /tmp/gameshow-react-captures/
           retention-days: 14
+

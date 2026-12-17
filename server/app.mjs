@@ -6,7 +6,7 @@ import { consoleTileFromSql } from './console-presentation.mjs';
 import { parseConsoleQuery, sqlConsoleFilters } from '../catalog/console-query.mjs';
 import { consoleById } from '../catalog/consoles.mjs';
 import { handleEditorialRequest } from '../cms/http.mjs';
-import { nextLevelAssets, originalAssets, renderPreview, renderPublishedArticle, renderPublishedNews, renderConsolePublished, renderConsoleCatalog, renderLibraryRecord } from './presentation.mjs';
+import { nextLevelAssets, originalAssets, renderPreview, renderPublishedArticle, renderPublishedNews, renderConsolePublished, renderConsoleCatalog, renderLibraryRecord, renderHome } from './presentation.mjs';
 
 const root = new URL('../', import.meta.url);
 const mime = {'.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8',
@@ -43,6 +43,7 @@ export function createGameshow({editorial=null,qaWrites=false,revision=null,admi
       if (req.method!=='GET' && req.method!=='HEAD')
         return send(405,'text/plain; charset=utf-8','Método não permitido.',{Allow:'GET, HEAD'});
       if (path==='/healthz') return send(200,'application/json',JSON.stringify({status:'ok',renderer:'react-ssr',...(revision ? {revision} : {})}));
+      if (path==='/' && editorial) return send(200,'text/html; charset=utf-8',renderHome(await editorial.listPublished()));
       if (path==='/api/public/articles' && editorial) {
         const articles = await editorial.listPublished();
         return send(200,'application/json; charset=utf-8',JSON.stringify(articles));
