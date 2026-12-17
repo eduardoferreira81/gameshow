@@ -40,6 +40,12 @@ function slugIsValid(slug) {
 function validText(value, limit, optional = false) {
   return typeof value === 'string' && value.length <= limit && (optional || value.trim().length > 0);
 }
+function accountId(actor, role) {
+  const id = actor?.id === undefined || actor?.id === null ? '' : String(actor.id);
+  if (!/^[1-9][0-9]{0,19}$/.test(id) || actor?.role !== role)
+    throw new EditorialError('FORBIDDEN', 'Editorial permission required.');
+  return id;
+}
 
 export function createEditorialService(pool, { siteId, contributorToken, editorToken, publisherToken, includeCategories=false }) {
   input(pool && typeof pool.execute === 'function', 'A MySQL pool is required.');
@@ -60,7 +66,22 @@ export function createEditorialService(pool, { siteId, contributorToken, editorT
     const granted = digests.map(digest => timingSafeEqual(supplied, digest)).indexOf(true);
     if (granted !== roles.indexOf(role)) throw new EditorialError('FORBIDDEN', 'Editorial permission required.');
   }
+  async function transaction(work) {
+    const connection = await pool.getConnection();
+    try {
+      await connection.beginTransaction();
+      const result = await work(connection);
+      await connection.commit();
+      return result;
+    } catch (error) {
+      await connection.rollback().catch(() => {});
+      throw error;
+    } finally {
+      connection.release();
+    }
+  }
   return {
+    siteId,
     async listPublished({ page = 1, size = 20 } = {}) {
       input(Number.isSafeInteger(page) && page >= 1 && page <= 10000 &&
         Number.isSafeInteger(size) && size >= 1 && size <= 50, 'Invalid pagination.');
@@ -92,8 +113,34 @@ export function createEditorialService(pool, { siteId, contributorToken, editorT
       }
       return { slug, state: 'draft', revision: 1 };
     },
+    async createDraftForAccount(actor, article) {
+      accountId(actor, 'contributor');
+      const { slug, title, summary = '', body } = article ?? {};
+      input(slugIsValid(slug) && validText(title, 200) && validText(summary, 600, true) &&
+        validText(body, 50000), 'Invalid article.');
+      try {
+        await pool.execute('INSERT INTO gs_article (site_id, slug, title, summary, body) VALUES (?, ?, ?, ?, ?)',
+          [siteId, slug, title.trim(), summary.trim(), body]);
+      } catch (error) {
+        if (error?.code === 'ER_DUP_ENTRY') throw new EditorialError('CONFLICT', 'Slug already exists.');
+        throw error;
+      }
+      return { slug, state: 'draft', revision: 1 };
+    },
     async editDraft(token, slug, { title, summary = '', body } = {}, revision) {
       requireRole(token, 'contributor');
+      input(slugIsValid(slug) && Number.isInteger(revision) && revision >= 1 &&
+        revision < 4294967295 && validText(title, 200) && validText(summary, 600, true) &&
+        validText(body, 50000), 'Invalid draft update.');
+      const [result] = await pool.execute(
+        "UPDATE gs_article SET title = ?, summary = ?, body = ?, revision = revision + 1 WHERE site_id = ? AND slug = ? AND state = 'draft' AND revision = ?",
+        [title.trim(), summary.trim(), body, siteId, slug, revision],
+      );
+      if (result.affectedRows !== 1) throw new EditorialError('CONFLICT', 'Draft state or revision changed.');
+      return { slug, state: 'draft', revision: revision + 1 };
+    },
+    async editDraftForAccount(actor, slug, { title, summary = '', body } = {}, revision) {
+      accountId(actor, 'contributor');
       input(slugIsValid(slug) && Number.isInteger(revision) && revision >= 1 &&
         revision < 4294967295 && validText(title, 200) && validText(summary, 600, true) &&
         validText(body, 50000), 'Invalid draft update.');
@@ -116,6 +163,48 @@ export function createEditorialService(pool, { siteId, contributorToken, editorT
       );
       if (result.affectedRows !== 1) throw new EditorialError('CONFLICT', 'Article state or revision changed.');
       return { slug, state: to, revision: revision + 1 };
+    },
+    async transitionForAccount(actor, slug, to, revision) {
+      input(typeof to === 'string' && Object.hasOwn(transitions, to), 'Unknown editorial state.');
+      const [from, role] = transitions[to];
+      const submittedBy = accountId(actor, role);
+      input(slugIsValid(slug) && Number.isInteger(revision) && revision >= 1 &&
+        revision < 4294967295, 'Invalid slug or revision.');
+      return transaction(async connection => {
+        const [rows] = await connection.execute(
+          'SELECT state, revision FROM gs_article WHERE site_id = ? AND slug = ? FOR UPDATE',
+          [siteId, slug],
+        );
+        const current = rows[0];
+        if (!current || current.state !== from || Number(current.revision) !== revision)
+          throw new EditorialError('CONFLICT', 'Article state or revision changed.');
+        if (to === 'approved') {
+          const [submissions] = await connection.execute(
+            'SELECT submitted_by_account_id FROM gs_article_submission WHERE site_id = ? AND slug = ? AND revision = ? FOR UPDATE',
+            [siteId, slug, revision],
+          );
+          if (!submissions[0]) throw new EditorialError('CONFLICT', 'Submission record is missing.');
+          if (String(submissions[0].submitted_by_account_id) === submittedBy)
+            throw new EditorialError('FORBIDDEN', 'The submitter cannot approve their own submission.');
+        }
+        const nextRevision = revision + 1;
+        const [result] = await connection.execute(
+          'UPDATE gs_article SET state = ?, revision = ?, published_at = IF(? = \'published\', UTC_TIMESTAMP(6), published_at) WHERE site_id = ? AND slug = ? AND state = ? AND revision = ?',
+          [to, nextRevision, to, siteId, slug, from, revision],
+        );
+        if (result.affectedRows !== 1) throw new EditorialError('CONFLICT', 'Article state or revision changed.');
+        if (to === 'review') {
+          await connection.execute(
+            'INSERT INTO gs_article_submission (site_id, slug, revision, submitted_by_account_id) VALUES (?, ?, ?, ?)',
+            [siteId, slug, nextRevision, submittedBy],
+          );
+        }
+        await connection.execute(
+          'INSERT INTO gs_article_transition_event (site_id, slug, revision, from_state, to_state, actor_account_id) VALUES (?, ?, ?, ?, ?, ?)',
+          [siteId, slug, nextRevision, from, to, submittedBy],
+        );
+        return { slug, state: to, revision: nextRevision };
+      });
     },
   };
 }

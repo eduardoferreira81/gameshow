@@ -151,7 +151,7 @@
 .nl-brand-zone .gs-tags,.nl-review .gs-tags{--gs-tag-surface:var(--nl-indigo-800);--gs-tag-text:var(--nl-white)}
 .gs-section-header h2{font:800 var(--gs-title)/var(--gs-title-line) var(--font-sans);margin:0;letter-spacing:var(--nl-letter-tight)}
 .gs-more{color:var(--alt);font-size:var(--gs-small);font-weight:var(--weight-bold);padding-block:var(--sp-2)}
-.gs-v2 .nl-ad-slot{width:100%;grid-template-columns:auto minmax(0,1fr);text-align:start;gap:var(--sp-3);place-items:center start;padding:var(--sp-2) var(--sp-4);min-height:var(--nl-ad-s)}
+.gs-v2 .nl-ad-slot{width:min(100%,var(--nl-ad-sm-width));grid-template-columns:auto minmax(0,1fr);text-align:start;gap:var(--sp-3);place-items:center start;padding:var(--sp-2) var(--sp-4);min-height:var(--nl-ad-s)}
 .gs-v2 .nl-ad-slot small{display:block}.gs-v2 .nl-ad-slot b{color:var(--ink);text-transform:uppercase}.gs-v2 .nl-ad-slot[hidden]{display:none}
 .gs-retro .nl-minor-title{font:800 var(--nl-display)/1 var(--headline);text-transform:uppercase}
 .gs-retro .nl-icon{color:var(--action);width:var(--gs-icon-brand);height:var(--gs-icon-brand)}
@@ -251,7 +251,13 @@
 .gs-v3 .nl-button::before{transform:skewX(var(--v3-secondary-angle));border-radius:var(--radius-s)}
 .gs-v3 .nl-button--outline::before{background:transparent;border:var(--stroke) solid var(--nl-on-brand-muted)}
 .gs-v3 .nl-button--outline:hover::before{background:var(--nl-brand-secondary)}
-.gs-v3 .gs-hero .nl-button--outline{color:var(--nl-white)}
+.gs-v3 .gs-hero .nl-button--outline{color:var(--ink)}
+:root[data-theme="light"] .gs-v3 .gs-hero .nl-button--outline::before{background:var(--nl-white)}
+:root[data-theme="light"] .gs-v3 .gs-hero .nl-button--outline:hover{color:var(--nl-white)}
+@media (prefers-color-scheme:light){
+ :root:not([data-theme]) .gs-v3 .gs-hero .nl-button--outline::before{background:var(--nl-white)}
+ :root:not([data-theme]) .gs-v3 .gs-hero .nl-button--outline:hover{color:var(--nl-white)}
+}
 .gs-v3 .gs-internal .nl-button--outline::before{border-color:var(--alt)}
 .gs-v3 .gs-story{position:relative;border-radius:var(--nl-radius-medium);min-height:var(--v3-card-min)}
 .gs-v3 .nl-feature .nl-tile-art{border-start-start-radius:var(--nl-radius-medium);border-end-start-radius:var(--nl-radius-medium)}

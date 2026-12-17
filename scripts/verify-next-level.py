@@ -41,7 +41,9 @@ for filename in ('components.css','layouts.css','editorial-section.css','editori
     text=(DS/filename).read_text()
     if filename in ('components.css','layouts.css'): text=text.split('/* Next Level 0.2',1)[1]
     text=re.sub(r'/\*.*?\*/','',text,flags=re.S)
-    assert set(re.findall(r'@media\s*\([^)]*?(\d+)px',text)) <= {'768','1024','1440'}
+    # Keep this allowlist aligned with the intentional content-grid breakpoint
+    # that reserves the desktop ad rail at 1120px.
+    assert set(re.findall(r'@media\s*\([^)]*?(\d+)px',text)) <= {'768','1024','1120','1440'}
     for value in re.findall(r'(?<=[;{])\s*[\w-]+\s*:\s*([^{};]+)',text):
         assert not re.search(r'#[\da-f]{3,8}\b|(?:rgb|hsl)a?\(',value,re.I),value
         assert not re.search(r'(?<![\w-])-?\d+(?:\.\d+)?(?:px|rem|em|ms|vw|vh|deg)\b',value),value

@@ -9,10 +9,10 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 DS = '/wp-content/themes/gameshow/design-system/'
 ASSETS = ROOT / DS.lstrip('/')
-DATA = json.loads((ROOT/'review-preview/content.json').read_text())['items']
+DATA = json.loads((ROOT/'review-preview/content.json').read_text(encoding='utf-8'))['items']
 ROWS = {x['id']: x for x in DATA}
 MEDIA_FILE = ROOT/'review-preview/media.json'
-MEDIA = json.loads(MEDIA_FILE.read_text()) if MEDIA_FILE.exists() else {}
+MEDIA = json.loads(MEDIA_FILE.read_text(encoding='utf-8')) if MEDIA_FILE.exists() else {}
 NAV = [('Notícias','noticias'),('Reviews','reviews'),('Análises','analises'),('Guias','guias'),
        ('Lançamentos','lancamentos'),('Retro Lab','retro-lab'),('Hardware','hardware'),('Redação','redacao')]
 MONTHS = 'JAN FEV MAR ABR MAI JUN JUL AGO SET OUT NOV DEZ'.split()
@@ -124,6 +124,14 @@ def retro():
         <ul class="nl-retro-links">{''.join(f'<li>{link(n,"/retro-lab/#"+s)}</li>' for n,s in links)}</ul></section>'''
 def hardware(r):
     return f'''<article class="gs-hardware">{tile(r)}<div><span class="gs-category">Hardware</span><h3>{editorial_link(r)}</h3></div></article>'''
+def content_hub():
+    cards=[
+      ('<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21V5.5Z"/><path d="M4 6h12M8 9h8m-8 3h8"/>','Guias e detonados','/guias/'),
+      ('<path d="M4 3h16v18H4z"/><path d="M8 7h8m-8 4h8m-8 4h5"/>','AnÃ¡lises tÃ©cnicas','/analises/'),
+      ('<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2"/><path d="M3 20c0-4 2-6 6-6s6 2 6 6m1-5c3 0 5 2 5 5"/>','Comunidade','/noticias/'),
+      ('<path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1 3-6Z"/>','Especiais e coleÃ§Ãµes','/retro-lab/')]
+    links=''.join(f'<a class="gs-content-card" href="{target}"><svg viewBox="0 0 24 24" aria-hidden="true" class="nl-icon">{paths}</svg><span>{label}</span></a>' for paths,label,target in cards)
+    return f'<section class="gs-content-hub" aria-labelledby="mais-conteudos">{section_header("Mais conteÃºdos") }<div class="gs-content-grid">{links}</div></section>'
 def newsletter():
     return f'''<section class="nl-brand-zone gs-newsletter" aria-label="Newsletter">
         <h2>{icon("mail")} Newsletter Gameshow</h2><p>Notícias, reviews e lançamentos em uma edição por e-mail.</p>
@@ -154,16 +162,16 @@ def home():
         <section class="nl-stories" id="ultimas">{section_header("Últimas notícias","/noticias/")}<div class="nl-news-grid">{''.join(news_card(r) for r in news)}</div></section>
         <section class="nl-reviews">{section_header("Reviews em destaque","/reviews/")}<div class="nl-review-list">{''.join(review_card(r) for r in reviews)}</div></section>
       </div>
-      {retro()}
       <div class="gs-edition-grid">
         <section class="gs-calendar">{section_header("Calendário de lançamentos","/lancamentos/")}{dates()}</section>
+        {retro()}
         <section class="gs-hardware-section">{section_header("Hardware e tecnologia","/hardware/")}{hardware(ROWS["o-que-observar-num-controle"])}</section>
-        {newsletter()}
       </div>
       <div class="gs-extra-hub">
       <section class="gs-people">{section_header("Nossa redação","/redacao/")}<div class="gs-persona-grid">{''.join(editorial_profile_card(r) for r in DATA if "profile" in r)}</div></section>
-      <section class="gs-guide">{section_header("Retrogaming e guias","/guias/")}{news_card(ROWS["guias-da-comunidade"])}</section>
+      {content_hub()}
       </div>
+      {newsletter()}
     </div>'''
 def listing(name):
     if name=="Retro Lab":
@@ -225,9 +233,9 @@ def catalog():
 def write(path,text):
     p=ROOT/path
     if '--check' in sys.argv:
-        if not p.exists() or p.read_text()!=text: raise SystemExit(f'Output is not current: {path}')
+        if not p.exists() or p.read_text(encoding='utf-8')!=text: raise SystemExit(f'Output is not current: {path}')
         return
-    p.parent.mkdir(parents=True,exist_ok=True);p.write_text(text)
+    p.parent.mkdir(parents=True,exist_ok=True);p.write_text(text,encoding='utf-8')
 write(Path('index.html'),document("Prévia editorial Next Level",home()))
 for name,slug in NAV:
     write(Path(slug)/'index.html',document(name,f'<div class="nl-wrap gs-internal">{intro(name)}{listing(name)}</div>'))

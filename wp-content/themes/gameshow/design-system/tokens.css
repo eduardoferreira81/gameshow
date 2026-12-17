@@ -113,12 +113,14 @@
  --nl-font-body:Inter,system-ui,sans-serif;--nl-font-display:Barlow,system-ui,sans-serif;
  --nl-s40:2.5rem;--nl-s80:5rem;--nl-s96:6rem;--nl-header-mobile:4rem;--nl-header:4.5rem;
  --nl-radius-medium:.5rem;--nl-radius-large:.75rem;--nl-radius-pill:9999px;
- --nl-cut:-12deg;--nl-cut-positive:12deg;--nl-angle-hero:90deg;--nl-overlay-stop:45%;
+ --nl-cut:-12deg;--nl-cut-positive:12deg;--nl-angle-hero:90deg;--nl-angle-ad-slot:110deg;--nl-angle-ad-stripe:128deg;--nl-overlay-stop:45%;
  --nl-external:90rem;--nl-content:85rem;--nl-hero-height:clamp(22.5rem,30vw,26.25rem);
  --nl-display:clamp(2rem,4.2vw,3.5rem);--nl-display-line:1.075;--nl-heading:clamp(1.5rem,2vw,2.25rem);
  --nl-body-leading:1.625;--nl-subheading:1.25rem;--nl-meta-leading:1.5;--nl-review-size:3.25rem;
  --nl-hero-measure:34ch;--nl-media-ratio:16/9;--nl-news-ratio:4/3;--nl-letter-tight:-.02em;
  --nl-ad-s:3.125rem;--nl-ad-m:5.625rem;--nl-ad-xs-width:20rem;--nl-ad-sm-width:45.5rem;--nl-ad-lg-width:60.625rem;
+ --nl-ad-slash-width:clamp(2.5rem,10vw,9rem);
+ --nl-link-underline-gap:.2em;
  --nl-rail-image:42%;--nl-card-image-mobile:30%;--nl-hero-opacity:100%;--nl-avatar:3.5rem;
 }
 

@@ -1,11 +1,13 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 
+const submissionMigration = '005-article-submissions.sql';
 const migrations = [
   ['001-editorial.sql', ['gs_article']],
   ['002-admin-auth.sql', ['gs_admin_account', 'gs_admin_session', 'gs_admin_auth_event']],
   ["003-console-articles.sql", ["gs_console_article"]],
   ['004-console-library.sql', ['gs_console_manufacturer', 'gs_console_generation', 'gs_console_region', 'gs_console_source', 'gs_console', 'gs_console_model', 'gs_console_specification', 'gs_console_image']],
+  [submissionMigration, ['gs_article_submission', 'gs_article_transition_event']],
   ['005-console-editorial.sql', ['gs_console_editorial_event']],
   ['006-console-reference.sql', ['gs_console_revision', 'gs_console_sales', 'gs_console_accessory', 'gs_game', 'gs_game_platform']],
   ['007-console-citations.sql', ['gs_console_citation']],
@@ -51,11 +53,21 @@ export async function migrateEditorial(connection, { apply = false } = {}) {
     const applied=tables.has('gs_schema_migration')
       ? (await connection.query('SELECT filename, sha256 FROM gs_schema_migration ORDER BY filename'))[0]
       : [];
-    if (applied.some((entry,index)=>entry.filename!==files[index]?.name ||
-      entry.sha256!==files[index]?.hash || files[index].tables.some(table=>!tables.has(table)))) {
+    function matchesPrefix(lineage) {
+      return applied.every((entry,index)=>{
+        const file=lineage[index];
+        return file && entry.filename===file.name && entry.sha256===file.hash &&
+          file.tables.every(table=>tables.has(table));
+      });
+    }
+    // Accept both exact historical lineages. Adding the missing submissions
+    // migration first converts a draft lineage to the canonical ordering.
+    if (!matchesPrefix(files) &&
+      !matchesPrefix(files.filter(file=>file.name!==submissionMigration))) {
       throw Error('Histórico de schema não corresponde aos arquivos versionados');
     }
-    const pending=files.slice(applied.length);
+    const appliedNames=new Set(applied.map(entry=>entry.filename));
+    const pending=files.filter(file=>!appliedNames.has(file.name));
     if (apply && pending.length) {
       await connection.query(`CREATE TABLE IF NOT EXISTS gs_schema_migration (
         filename VARCHAR(90) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
