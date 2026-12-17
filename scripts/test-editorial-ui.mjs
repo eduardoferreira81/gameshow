@@ -27,6 +27,21 @@ try {
    assert.equal(await page.locator('.ds-team-card').count(),4);
    assert.equal(await page.locator('.ds-calendar li').count(),3);
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'overflow '+width);
+   const finish=await page.evaluate(async()=>{
+    const hero=document.querySelector('.home-hero__art');
+    const panel=document.querySelector('.editorial-home .ds-panel');
+    const more=document.querySelector('.ds-more-card');
+    const brush=await fetch('/assets/next-level/editorial-brush.svg');
+    return {hero:getComputedStyle(hero).clipPath,glass:getComputedStyle(panel).backdropFilter,
+      more:getComputedStyle(more).boxShadow,brush:brush.ok};
+   });
+   assert.equal(finish.brush,true);
+   assert.match(finish.glass,/blur/);
+   assert.notEqual(finish.more,'none');
+   if(width>=768) assert.match(finish.hero,/polygon/);
+   const active=page.locator('.nl-desktop-nav [aria-current="page"]');
+   if(await active.isVisible()) assert.notEqual(await active.evaluate(el=>getComputedStyle(el,'::before').backgroundColor),'rgba(0, 0, 0, 0)');
+
    if(await page.locator('.gs-theme-menu summary').isVisible()) await page.locator('.gs-theme-menu summary').click();
    await page.getByRole('button',{name:'Claro',exact:true}).click();
    assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
