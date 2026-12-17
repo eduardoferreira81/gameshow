@@ -27,12 +27,12 @@ try {
    assert.equal(await page.locator('.ds-team-card').count(),4);
    assert.equal(await page.locator('.ds-calendar li').count(),3);
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'overflow '+width);
-   if(width<1024) await page.locator('.gs-theme-menu summary').click();
+   if(await page.locator('.gs-theme-menu summary').isVisible()) await page.locator('.gs-theme-menu summary').click();
    await page.getByRole('button',{name:'Claro',exact:true}).click();
    assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
    await page.reload();
    assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
-   if(width<1024) await page.locator('.gs-theme-menu summary').click();
+   if(await page.locator('.gs-theme-menu summary').isVisible()) await page.locator('.gs-theme-menu summary').click();
    await page.getByRole('button',{name:'Escuro',exact:true}).click();
    assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
    const links=await page.locator('main a[href^="/previa/"],main .ds-team-card a').evaluateAll(xs=>xs.map(x=>x.getAttribute('href')));
