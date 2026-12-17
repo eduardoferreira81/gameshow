@@ -253,6 +253,11 @@
 .gs-v3 .nl-button--outline:hover::before{background:var(--nl-brand-secondary)}
 .gs-v3 .gs-hero .nl-button--outline{color:var(--ink)}
 :root[data-theme="light"] .gs-v3 .gs-hero .nl-button--outline::before{background:var(--nl-white)}
+:root[data-theme="light"] .gs-v3 .gs-hero .nl-button--outline:hover{color:var(--nl-white)}
+@media (prefers-color-scheme:light){
+ :root:not([data-theme]) .gs-v3 .gs-hero .nl-button--outline::before{background:var(--nl-white)}
+ :root:not([data-theme]) .gs-v3 .gs-hero .nl-button--outline:hover{color:var(--nl-white)}
+}
 .gs-v3 .gs-internal .nl-button--outline::before{border-color:var(--alt)}
 .gs-v3 .gs-story{position:relative;border-radius:var(--nl-radius-medium);min-height:var(--v3-card-min)}
 .gs-v3 .nl-feature .nl-tile-art{border-start-start-radius:var(--nl-radius-medium);border-end-start-radius:var(--nl-radius-medium)}

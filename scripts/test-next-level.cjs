@@ -104,7 +104,7 @@ const other={
      assert.equal(geometry.native,false);
      assert.equal(geometry.decoration,'none');
      assert.equal(geometry.pbg,'rgb(197, 245, 42)');
-     if(legacyStatic)assert.equal(geometry.sbg,'rgba(0, 0, 0, 0)');
+     if(legacyStatic)assert.equal(geometry.sbg,theme==='light'?'rgb(255, 255, 255)':'rgba(0, 0, 0, 0)');
      else assert.notEqual(geometry.sbg,geometry.pbg);
      assert.equal(geometry.border,'1px');
      assert(geometry.a.height>=44 && geometry.b.height>=44);
