@@ -204,7 +204,7 @@ function articleMarkup(kind){
     return knownMarkup.replace(node);
   }};
 }
-function SecureDocument({ raw, main, title, description, path = '/', kind = null }) {
+function SecureDocument({ raw, main, title, description, path = '/', kind = null, structuredData = null }) {
   const isEditorialArticle=articleTreatment(kind)
     && (path.startsWith('/materias/') || path.startsWith('/noticias/'));
   const replacements = isEditorialArticle ? articleMarkup(kind) : sectionMarkup(path);
@@ -230,6 +230,9 @@ function SecureDocument({ raw, main, title, description, path = '/', kind = null
       path==='/design-system/'&&h('div',{className:'nl-wrap'},h(ComponentBench)));
     layout = h(Layout, {
       top: h('head',null,domToReact(head.children,headOptions),description && h('meta',{name:'description',content:description}),
+        description && h('meta',{property:'og:description',content:description}),
+        structuredData && h('meta',{property:'og:title',content:pageTitle}),
+        structuredData && h('script',{type:'application/ld+json',dangerouslySetInnerHTML:{__html:JSON.stringify(structuredData).replace(/</g,'\\u003c')}}),
         h('link',{rel:'stylesheet',href:nextLevelAssets+'select.css'}),
         h('link',{rel:'stylesheet',href:nextLevelAssets+'actions.css'}),
         h('link',{rel:'stylesheet',href:nextLevelAssets+'editorial-ui.css'}),
@@ -310,6 +313,6 @@ export function renderPublishedNews(articles) {
 export function renderHome(articles){return render(h(SecureDocument,{raw:trusted.get('/'),main:h(HomeEditorial,{assets:nextLevelAssets,published:articles}),path:'/'}));}
 
 // Newsroom content is rendered as escaped React children.
-export function renderNewsroom(path,main,title) {
-  return render(h(SecureDocument,{raw:trusted.get('/'),main,title,path}));
+export function renderNewsroom(path,main,title,options={}) {
+  return render(h(SecureDocument,{raw:trusted.get('/'),main,title,path,...options}));
 }

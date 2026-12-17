@@ -19,7 +19,10 @@ export async function renderNewsroomRoute(newsroom,path) {
   if(article) {
     const a=await newsroom.publicGet(article[1]);if(!a)return null;
     const media=a.metadata.media?await newsroom.publicRecord('media',a.metadata.media):null;
-    return renderNewsroom(path,newsroomArticle(a,media?.payload?.verified?media.payload:null),a.title);
+    return renderNewsroom(path,newsroomArticle(a,media?.payload?.verified&&media.payload.proof&&media.payload.license?media.payload:null),a.metadata.seoTitle||a.title,
+      {description:a.metadata.seoDescription||a.summary,structuredData:{'@context':'https://schema.org','@type':'Article',
+        headline:a.title,description:a.summary,datePublished:a.published_at,dateModified:a.updated_at,
+        publisher:{'@type':'Organization',name:'Gameshow'}}});
   }
   const record=/^\/(eventos|consoles|equipe)\/([a-z0-9-]+)\/(?:ficha\/)?$/.exec(path);
   if(record) {

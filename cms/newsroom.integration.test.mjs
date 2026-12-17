@@ -54,6 +54,18 @@ test('isolated MySQL newsroom: human approval, corrections, scheduling, roles an
     const worker=createNewsroomWorker(pool,n,{fetchSource:async()=>'<rss><item><title>Rockstar anuncia GTA VI</title><link>https://www.rockstargames.com/news/gta</link><description>Informação oficial verificada.</description></item></rss>'});
     await worker.scheduleScans();assert.equal(await worker.tick(),true);
     assert.equal((await n.discoveries(admin)).length,1);
+    const [discovery]=await n.discoveries(admin);
+    await n.enqueue(admin,'draft','draft:'+discovery.fingerprint,{fingerprint:discovery.fingerprint});
+    let calls=0;
+    const ai=createNewsroomWorker(pool,n,{maxCallMicrousd:10,dailyMicrousd:20,monthlyMicrousd:20,
+      provider:async()=>++calls===1?{title:'Rockstar anuncia GTA VI',summary:'Resumo verificado',body:'Texto novo e independente.',type:'news',factState:'official'}:
+        {passed:true,notes:'Evidência conferida.'}});
+    assert.equal(await ai.tick(),true);
+    const generated=await n.get(admin,'pauta-'+discovery.fingerprint.slice(0,32));
+    assert.equal(generated.state,'review');
+    assert.equal(await n.publicGet(generated.slug),null);
+    assert.equal(calls,2);
+    await assert.rejects(n.action(writer,generated.slug,'approve',generated.revision),{code:'FORBIDDEN'});
     assert.ok((await n.auditLog(admin)).length>5);
   } finally {
     if(pool)await pool.end();
