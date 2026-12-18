@@ -99,6 +99,21 @@ export function createAdminAuth(pool, { siteId, ttlSeconds = 1800 } = {}) {
       );
       return rows[0] ?? null;
     },
+    async changePassword(token,currentPassword,newPassword) {
+      if(typeof token!=='string'||!sessionShape.test(token)||!passwordInput(currentPassword)||!passwordInput(newPassword)||currentPassword===newPassword)return false;
+      return transaction(async conn=>{
+        const [rows]=await conn.execute(
+          'SELECT a.id,a.password_hash FROM gs_admin_account a JOIN gs_admin_session s ON s.account_id=a.id WHERE a.site_id=? AND a.disabled_at IS NULL AND s.token_hash=? AND s.expires_at>UTC_TIMESTAMP(6) FOR UPDATE',
+          [siteId,digest(token)]);
+        const account=rows[0];
+        if(!account||!(await matchesPassword(currentPassword,account.password_hash)))return false;
+        const replacement=await hashAdminPassword(newPassword);
+        await conn.execute('UPDATE gs_admin_account SET password_hash=? WHERE site_id=? AND id=?',[replacement,siteId,account.id]);
+        await conn.execute('DELETE FROM gs_admin_session WHERE account_id=?',[account.id]);
+        await audit(conn,account.id,'recovery');
+        return true;
+      });
+    },
     async logout(token) {
       if (typeof token !== 'string' || !sessionShape.test(token)) return;
       await transaction(async conn => {
