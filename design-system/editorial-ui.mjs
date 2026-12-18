@@ -23,8 +23,8 @@ export function Icon({name,className=''}) {
  if(!paths[name])throw new TypeError('Unknown icon');
  return h('svg',{className:'ds-icon '+className,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true,focusable:'false'},h('path',{d:paths[name]}));
 }
-export function SectionHeading({icon,title,href,linkText='Ver todas'}){
- return h('header',{className:'ds-section-heading'},h('span',{className:'ds-section-icon'},h(Icon,{name:icon})),h('h2',null,title),href&&h('a',{className:'ds-text-link',href},linkText,h(Icon,{name:'arrow'})));
+export function SectionHeading({icon,title,href,linkText='Ver todas',stretch=false}){
+ return h('header',{className:'ds-section-heading'},h('span',{className:'ds-section-icon'},h(Icon,{name:icon})),h('h2',null,title),href&&h('a',{className:'ds-text-link'+(stretch?' ds-card-destination':''),href},linkText,h(Icon,{name:'arrow'})));
 }
 export function Media({name,assets,priority=false}){
  if(!/^[a-z-]+$/.test(name))throw new TypeError('Invalid image');

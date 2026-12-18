@@ -37,11 +37,11 @@ export async function renderNewsroomRoute(newsroom,path) {
         publisher:{'@type':'Organization',name:'Gameshow'}}});
   }
   const record=/^\/(eventos|consoles|equipe)\/([a-z0-9-]+)\/(?:ficha\/)?$/.exec(path);
-  if(record) {
+  if(record && record[1]!=='consoles') {
     const kind=record[1]==='eventos'?'event':record[1]==='equipe'?'profile':'console',r=await newsroom.publicRecord(kind,record[2]);
     if(r)return renderNewsroom(path,newsroomRecord(kind,r),r.payload.title);
   }
-  if(['/eventos/','/lancamentos/','/consoles/'].includes(path)) {
+  if(['/eventos/','/lancamentos/'].includes(path)) {
     const kind=path==='/eventos/'?'event':path==='/lancamentos/'?'release':'console';
     const records=kind==='release'?await calendarRecords(newsroom):await newsroom.publicRecords(kind);
     if(records.length||kind==='event')return renderNewsroom(path,newsroomRecords(kind,records),kind);

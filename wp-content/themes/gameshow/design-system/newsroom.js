@@ -100,6 +100,11 @@
     list.append(box);}return;
   }
   const kind=kinds[m];if(!kind)return;
+  if(kind==='console'&&['admin','publisher'].includes(role))
+   c.append(button('Importar e publicar catálogo inicial',async()=>{
+    if(!confirm('Publicar consoles ainda ausentes a partir do catálogo editorial? Registros existentes serão preservados.'))return;
+    const result=await request('console-import',{});await show(m);status(result.created+' consoles publicados.');
+   }));
   if(kind==='media') {
    const upload=node('input',null,{type:'file',accept:'image/png,image/jpeg,image/webp'});
    c.append(upload,button('Enviar imagem',async()=>{const f=upload.files[0];if(!f||f.size>3*1024*1024)throw Error('Selecione imagem até 3 MB.');
@@ -120,7 +125,34 @@
    await request(a?'account-update':'account-create',a?{id:String(a.id),role:r.value,disabled:disabled.value==='yes'}:{login:login.value,password:password.value,role:r.value});
    await show('Usuários');status('Conta salva.');});};c.append(f,button('Voltar',()=>show('Usuários')));
  }
+ async function consoleForm(record=null) {
+  const c=content(record?'Editar console':'Novo console'),form=node('form',null),p=record?.payload??{};
+  const key=field(form,'Identificador','slug',record?.slug??'');if(record)key.readOnly=true;
+  const fields={};
+  for(const [k,label,type] of [['title','Nome','text'],['description','Resumo','textarea'],['maker','Fabricante','text'],
+   ['makerId','Identificador do fabricante','text'],['year','Ano de estreia','number'],['generation','Geração','number'],['sales','Vendas e remessas','textarea']])
+   fields[k]=field(form,label,k,p[k]??'',type);
+  fields.kind=field(form,'Tipo','kind',p.kind??'home','select',[['home','Doméstico'],['handheld','Portátil'],['hybrid','Híbrido'],['microconsole','Microconsole'],['special','Especial']]);
+  const lists={};
+  for(const [k,label] of [['history','História (lista de parágrafos JSON)'],['specs','Ficha técnica (pares nome e valor JSON)'],
+   ['games','Jogos (objetos com name e reason JSON)'],['accessories','Acessórios (pares JSON)'],
+   ['revisions','Modelos e revisões (pares JSON)'],['sources','Fontes (pares título e URL JSON)']])
+   lists[k]=field(form,label,k,JSON.stringify(p[k]??[],null,2),'textarea');
+  const media=await request('records?kind=media');
+  const image=field(form,'Imagem autorizada do CMS','imageMedia',p.imageMedia??'','select',[['','Manter imagem do catálogo'],...media.filter(r=>r.state==='published'&&r.payload.verified).map(r=>[r.slug,r.slug])]);
+  const state=field(form,'Estado','state',record?.state??'draft','select',[['draft','Rascunho'],['published','Publicado'],['archived','Arquivado']]);
+  form.append(node('button','Salvar console',{type:'submit'}));
+  form.onsubmit=e=>{e.preventDefault();run(async()=>{
+   const payload={...p};for(const [k,f] of Object.entries(fields))payload[k]=['year','generation'].includes(k)?(k==='year'?Number(f.value):f.value):f.value;
+   for(const [k,f] of Object.entries(lists))payload[k]=JSON.parse(f.value);
+   payload.imageMedia=image.value||null;
+   await request('record',{kind:'console',slug:key.value,payload,state:state.value,revision:record?.revision??0});
+   await show('Consoles');status('Console salvo.');
+  });};
+  c.append(form,button('Voltar',()=>show('Consoles')));
+ }
  function recordForm(kind,record=null,seed={}) {
+  if(kind==='console')return consoleForm(record);
   const c=content('Registro · '+kind),form=node('form',null);
   const key=field(form,'Identificador','slug',record?.slug??'');if(record)key.readOnly=true;
   const data=field(form,'Dados do registro (JSON)','payload',JSON.stringify(record?.payload??{...examples[kind],...seed},null,2),'textarea');data.className='nr-json';
@@ -176,11 +208,15 @@
   }
   for(const item of a?.metadata?.releaseEvents??[])addRelease(item);
   calendarBox.append(button('Vincular lançamento',async()=>addRelease()));
+  const consoleRecords=await request('records?kind=console');
+  const consoleLink=field(form,'Console relacionado','consoleLink',a?.metadata?.console??'','select',
+    [['','Nenhum'],...consoleRecords.filter(r=>r.state==='published').map(r=>[r.slug,r.payload.title])]);
   const meta=field(form,'Fontes, relações e SEO (JSON)','metadata',JSON.stringify(a?.metadata??{sources:[],platforms:[],tags:[],related:[],score:null,evaluation:''},null,2),'textarea');meta.className='nr-json';
   function readMetadata(){
    const m=JSON.parse(meta.value);
    m.releaseEvents=releaseRows.map(r=>({key:r.key.value.trim(),title:r.title.value.trim(),date:r.date.value,status:r.state.value,
     platforms:r.platforms.value.split(',').map(v=>v.trim()).filter(Boolean),sourceUrl:r.source.value.trim()}));
+   m.console=consoleLink.value;
    m.media=null;m.mediaLayout=layout.value;
    m.mediaItems=rows.filter(r=>r.select.value).map(r=>({media:r.select.value,after:r.after.value===''?null:Number(r.after.value)-1}));
    return m;
