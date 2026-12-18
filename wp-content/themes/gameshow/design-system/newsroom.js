@@ -19,7 +19,7 @@
  }
  const types=[['news','Notícia'],['review','Review'],['analysis','Análise'],['guide','Guia'],['release','Lançamento'],['hardware','Hardware'],['retro','Retro Lab']];
  const facts=[['rumor','Rumor'],['confirmed','Confirmado'],['official','Anúncio oficial'],['leak','Vazamento'],['denied','Desmentido'],['updated','Atualizado'],['investigating','Em apuração']];
- const modules=['Operação','Matérias','Correções','Radar','Tarefas','Fontes','Mídia','Autorizações de mídia','Eventos','Lançamentos','Consoles','Jogos','Equipe','Curadoria','Configurações','Usuários','Auditoria'];
+ const modules=['Operação','Matérias','Correções','Radar','Tarefas','Fontes','Mídia','Autorizações de mídia','Assessorias','Eventos','Lançamentos','Consoles','Jogos','Equipe','Curadoria','Configurações','Usuários','Auditoria'];
  const kinds={'Fontes':'source','Mídia':'media','Eventos':'event','Lançamentos':'release','Consoles':'console','Jogos':'game','Equipe':'profile','Curadoria':'curation','Configurações':'settings'};
  const examples={
   source:{name:'',url:'https://',kind:'primary',feedUrl:'',enabled:false},
@@ -99,6 +99,7 @@
     if(m==='Radar'&&row.state==='new')box.append(button('Preparar matéria',async()=>{await request('enqueue',{kind:'draft',key:'draft:'+row.fingerprint,payload:{fingerprint:row.fingerprint}});status('Tarefa incluída na fila.');}));
     list.append(box);}return;
   }
+  if(m==='Assessorias')return pressPage(c);
   if(m==='Autorizações de mídia')return rightsPage(c);
   const kind=kinds[m];if(!kind)return;
   if(kind==='console'&&['admin','publisher'].includes(role))
@@ -151,6 +152,53 @@
    await show('Consoles');status('Console salvo.');
   });};
   c.append(form,button('Voltar',()=>show('Consoles')));
+ }
+ async function pressPage(c) {
+  const data=await request('press');
+  c.append(node('p',data.enabled?'Integração de e-mail habilitada.':'Envio e recebimento desativados até configurar o provedor e o remetente.'));
+  c.append(button('Cadastrar assessoria',()=>pressContact()));
+  c.append(button('Preparar contato Capcom',()=>pressContact(true)));
+  const contacts=data.contacts.filter(r=>r.payload.verified);
+  if(contacts.length)c.append(button('Preparar solicitação',async()=>{
+   const articles=await request('articles'),box=content('Preparar solicitação'),f=node('form',null);
+   const contact=field(f,'Assessoria','contact','','select',contacts.map(r=>[r.slug,r.payload.name]));
+   const article=field(f,'Matéria','article','','select',articles.map(a=>[a.slug,a.title]));
+   f.append(node('button','Criar rascunho',{type:'submit'}));f.onsubmit=e=>{e.preventDefault();run(async()=>{
+    await request('press-draft',{contact:contact.value,article:article.value});await show('Assessorias');status('Pedido preparado.');
+   });};box.append(f,button('Voltar',()=>show('Assessorias')));
+  }));
+  for(const r of data.contacts){
+   const box=node('div',null,{class:'nr-item'});box.append(node('b',r.payload.name+' · '+r.payload.email),
+    node('p',r.payload.verified?(r.payload.autoSend?'Envio automático autorizado':'Revisão antes do envio'):'Desativada'));
+   if(r.payload.verified)box.append(button('Desativar contato',async()=>{
+    if(!confirm('Desativar este contato?'))return;await request('press-disable',{key:r.slug});await show('Assessorias');
+   }));c.append(box);
+  }
+  for(const r of data.requests){
+   const p=r.payload,box=node('section',null,{class:'nr-item'});
+   box.append(node('h2',p.subject),node('p',p.recipient+' · '+p.status),node('pre',p.text));
+   if(p.reply)box.append(node('h3','Resposta recebida · revisar autenticidade e condições'),node('pre',p.reply.from+' · '+(p.reply.classification??'unclear')+'\n'+p.reply.text));
+   if(p.status==='draft')for(const [label,decision] of [['Aprovar envio','approve'],['Cancelar','cancel']])
+    box.append(button(label,async()=>{if(!confirm(label+'?'))return;await request('press-decision',{key:r.slug,decision});await show('Assessorias');}));
+   c.append(box);
+  }
+ }
+ function pressContact(capcom=false) {
+  const c=content('Cadastrar assessoria'),f=node('form',null);
+  const key=field(f,'Identificador','key',capcom?'capcom':''),
+   name=field(f,'Nome da assessoria','name',capcom?'Capcom Brasil':''),
+   address=field(f,'E-mail oficial','email',capcom?'imprensa-brasil@capcom.com':'','email'),
+   scope=field(f,'URL de origem coberta para descoberta','scope',capcom?'https://captown.capcom.com/':'','url'),
+   source=field(f,'Página oficial que confirma o contato','source',capcom?'https://press.capcom.com/AboutCapcom':'','url'),
+   language=field(f,'Idioma','language','pt','select',[['pt','Português'],['en','Inglês']]),
+   verified=field(f,'Conferi o contato oficial','verified','','checkbox'),
+   auto=field(f,'Autorizo envio automático deste modelo a este contato','auto','','checkbox');
+  f.append(node('button','Salvar contato',{type:'submit'}));f.onsubmit=e=>{e.preventDefault();run(async()=>{
+   if(!verified.checked)throw Error('Confirme a origem do contato.');
+   await request('press-contact',{key:key.value,payload:{name:name.value,email:address.value,scopeUrl:scope.value,
+    contactSource:source.value,language:language.value,verified:true,autoSend:auto.checked}});
+   await show('Assessorias');status('Contato cadastrado.');
+  });};c.append(f,button('Voltar',()=>show('Assessorias')));
  }
  async function rightsPage(c) {
   c.append(node('p','Registre somente permissões comprovadas para publicação editorial na web, inclusive com anúncios. O escopo limita a origem e o caminho dos arquivos.'));
