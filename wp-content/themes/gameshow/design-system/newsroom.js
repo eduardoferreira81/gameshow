@@ -137,10 +137,38 @@
   const body=field(form,'Texto (parágrafos separados por linha)','body',a?.body??'','textarea');body.className='nr-body';
   const type=field(form,'Tipo','type',a?.type??'news','select',types);
   const fact=field(form,'Estado da informação','fact',a?.factState??'investigating','select',facts);
-  const meta=field(form,'Fontes, mídia, relações e SEO (JSON)','metadata',JSON.stringify(a?.metadata??{sources:[],media:null,platforms:[],tags:[],related:[],score:null,evaluation:''},null,2),'textarea');meta.className='nr-json';
+  const mediaBox=node('fieldset',null), mediaList=node('div',null);
+  mediaBox.append(node('legend','Imagens da matéria'));
+  const layout=field(mediaBox,'Exibição','mediaLayout',a?.metadata?.mediaLayout??'auto','select',
+   [['auto','Automática por tipo'],['cover','Somente capa'],['gallery','Carrossel'],['inline','Ao longo do texto']]);
+  mediaBox.append(mediaList);form.append(mediaBox);
+  const rows=[];
+  const available=await request('records?kind=media');
+  const choices=available.filter(r=>r.state==='published'&&r.payload.verified&&r.payload.proof&&r.payload.license)
+    .map(r=>[r.slug,r.slug+' · '+r.payload.credit]);
+  function addImage(item={}) {
+   if(rows.length>=12)return;
+   const box=node('div',null,{class:'nr-item'});mediaList.append(box);
+   const select=field(box,'Imagem autorizada','image',item.media??'','select',[['','Selecionar'],...choices]);
+   const after=field(box,'Após parágrafo (opcional, começa em 1)','after',item.after==null?'':item.after+1,'number');
+   after.min='1';after.max='500';
+   const row={box,select,after};rows.push(row);
+   box.append(button('Remover',async()=>{rows.splice(rows.indexOf(row),1);box.remove();}));
+  }
+  const initial=a?.metadata?.mediaItems??[];
+  if(initial.length)initial.forEach(addImage);
+  if(a?.metadata?.media&&!initial.some(v=>v.media===a.metadata.media))addImage({media:a.metadata.media});
+  mediaBox.append(button('Adicionar imagem',async()=>addImage()));
+  const meta=field(form,'Fontes, relações e SEO (JSON)','metadata',JSON.stringify(a?.metadata??{sources:[],platforms:[],tags:[],related:[],score:null,evaluation:''},null,2),'textarea');meta.className='nr-json';
+  function readMetadata(){
+   const m=JSON.parse(meta.value);
+   m.media=null;m.mediaLayout=layout.value;
+   m.mediaItems=rows.filter(r=>r.select.value).map(r=>({media:r.select.value,after:r.after.value===''?null:Number(r.after.value)-1}));
+   return m;
+  }
   const save=node('button','Salvar rascunho',{type:'submit'});form.append(save);if(a&&a.state!=='draft'&&a.state!=='published')save.disabled=true;
   if(a?.state==='published')save.textContent='Propor correção';
-  form.onsubmit=e=>{e.preventDefault();run(async()=>{const article={slug:slug.value,title:title.value,summary:summary.value,body:body.value,type:type.value,factState:fact.value,metadata:JSON.parse(meta.value)};
+  form.onsubmit=e=>{e.preventDefault();run(async()=>{const article={slug:slug.value,title:title.value,summary:summary.value,body:body.value,type:type.value,factState:fact.value,metadata:readMetadata()};
    if(a?.state==='published'){
     const reason=prompt('Motivo da correção');if(!reason)return;
     await request('propose',{article,slug:slug.value,revision:a.revision,reason});status('Correção enviada para decisão.');return;
