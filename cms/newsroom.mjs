@@ -1,3 +1,4 @@
+import { consoleSeed, isCatalogImage } from './console-seed.mjs';
 import { createHash } from 'node:crypto';
 import { hashAdminPassword } from './admin-auth.mjs';
 
@@ -313,6 +314,17 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
     async proposeRecord(actor,kind,key,payload) {
       if(actor?.role!=='agent'||actor.id!=='writer'||!['event','release'].includes(kind))fail('FORBIDDEN');
       check(slug(key)&&payload&&text(payload.title,200),'Registro inválido.');
+      if(kind==='console'&&state==='published'){
+        check(text(payload.maker,80)&&slug(payload.makerId)&&Number.isInteger(payload.year)&&payload.year>=1950&&payload.year<=2200&&
+          /^[2-9]$/.test(payload.generation??'')&&['home','handheld','hybrid','microconsole','special'].includes(payload.kind)&&
+          Array.isArray(payload.history)&&payload.history.length>0&&payload.history.every(v=>text(v,2000))&&
+          Array.isArray(payload.specs)&&payload.specs.every(v=>Array.isArray(v)&&v.length===2&&v.every(x=>text(x,1000)))&&
+          Array.isArray(payload.games)&&payload.games.every(v=>v&&text(v.name,200))&&
+          text(payload.sales,3000)&&Array.isArray(payload.sources)&&payload.sources.length>0&&
+          payload.sources.every(v=>Array.isArray(v)&&v.length===2&&text(v[0],200)&&publicUrl(v[1]))&&
+          (isCatalogImage(payload.image?.path)&&text(payload.image.credit,240)&&text(payload.image.license,120)&&publicUrl(payload.image.source)||slug(payload.imageMedia)),
+          'Ficha de console incompleta ou imagem sem origem autorizada.');
+      }
       if(kind==='event')check(Number.isFinite(Date.parse(payload.startsAt))&&publicUrl(payload.url),'Evento inválido.');
       if(kind==='release')check(/^\d{4}-\d{2}-\d{2}$/.test(payload.date??'')&&Number.isFinite(Date.parse(payload.date)),'Data inválida.');
       return transaction(async c=>{
@@ -342,6 +354,13 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       const [records]=await pool.execute("SELECT kind,slug FROM gs_newsroom_record WHERE site_id=? AND state='published' AND kind IN ('event','console') ORDER BY kind,slug LIMIT 4000",[siteId]);
       return ['/',...['noticias','reviews','analises','guias','lancamentos','retro-lab','hardware','consoles','eventos'].map(s=>'/'+s+'/'),
         ...articles.map(a=>'/materias/'+a.slug+'/'),...records.map(r=>'/'+(r.kind==='event'?'eventos':'consoles')+'/'+r.slug+'/')];
+    },
+    async publicConsoleArticles(key) {
+      check(slug(key),'Console inválido.');
+      const [rows]=await pool.execute(`SELECT a.slug,a.title FROM gs_article a JOIN gs_newsroom_article m
+        ON (a.site_id,a.slug)=(m.site_id,m.slug) WHERE a.site_id=? AND a.state='published'
+        AND JSON_UNQUOTE(JSON_EXTRACT(m.metadata,'$.console'))=? ORDER BY a.published_at DESC LIMIT 100`,[siteId,key]);
+      return rows;
     },
     async publicCalendar() {
       const [rows]=await pool.execute(`SELECT a.slug,m.metadata FROM gs_article a JOIN gs_newsroom_article m
@@ -374,6 +393,17 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       const [rows]=await pool.execute("SELECT slug,payload,revision FROM gs_newsroom_record WHERE site_id=? AND kind=? AND slug=? AND state='published'",[siteId,kind,key]);
       return rows[0]?{...rows[0],payload:parse(rows[0].payload)}:null;
     },
+    async importConsoleCatalog(actor) {
+      human(actor);
+      let created=0;
+      for(const entry of consoleSeed()){
+        const [existing]=await pool.execute("SELECT slug FROM gs_newsroom_record WHERE site_id=? AND kind='console' AND slug=?",[siteId,entry.slug]);
+        if(existing.length)continue;
+        try{await this.saveRecord(actor,'console',entry.slug,entry.payload,0,'published');created++;}
+        catch(e){if(e.code!=='CONFLICT')throw e;}
+      }
+      return {created};
+    },
     async saveRecord(actor,kind,key,payload,n=0,state='draft') {
       human(actor);check(kinds.includes(kind)&&slug(key)&&payload&&typeof payload==='object'&&!Array.isArray(payload)&&json(payload).length<=16000,'Registro inválido.');
       check(['draft','published','archived'].includes(state),'Estado inválido.');
@@ -397,6 +427,11 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       if(kind==='curation')check(Array.isArray(payload.slugs)&&payload.slugs.length<=20&&payload.slugs.every(slug),'Curadoria inválida.');
       check(Number.isSafeInteger(n)&&n>=0,'Revisão inválida.');
       return transaction(async c=>{
+        if(kind==='console'&&state==='published'&&payload.imageMedia){
+          const [media]=await c.execute("SELECT payload FROM gs_newsroom_record WHERE site_id=? AND kind='media' AND slug=? AND state='published'",[siteId,payload.imageMedia]);
+          const image=media[0]&&parse(media[0].payload);
+          check(image?.verified===true&&image.proof&&image.license&&image.assetPath,'Imagem do console sem autorização verificada.');
+        }
         if(n===0) {
           try {await c.execute('INSERT INTO gs_newsroom_record(site_id,kind,slug,payload,state) VALUES(?,?,?,?,?)',[siteId,kind,key,json(payload),state]);}
           catch(e){if(e.code==='ER_DUP_ENTRY')fail('CONFLICT');throw e;}
