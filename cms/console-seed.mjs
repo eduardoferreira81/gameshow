@@ -55,6 +55,7 @@ export function consoleSeed() {
       license:c.license}
   }})).concat(expandedConsoles()).map(entry=>({...entry,payload:{...entry.payload,
     ...(timeline.knownReleases[entry.slug]?{releaseDates:timeline.knownReleases[entry.slug]}:{}),
+    ...(timeline.knownVariants[entry.slug]?{variants:timeline.knownVariants[entry.slug]}:{}),
     ...(timeline.marks[entry.slug]?{logoKey:entry.slug}:{})}}));
 }
 export function isCatalogImage(path) {
