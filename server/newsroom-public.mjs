@@ -33,7 +33,7 @@ export function newsroomHome(articles,curation,events,{releases=[],profiles=[]}=
     hero&&h('section',{className:'home-lead','aria-label':'Destaques editoriais'},
       h('article',{className:'home-hero'},h('a',{className:'home-hero__link',href:href(hero),'aria-label':'Ler matéria: '+hero.title},art(hero)&&h('div',{className:'home-hero__art'},h('img',{src:art(hero),alt:''})),
         h('div',{className:'home-hero__copy'},h(Tag,null,labels[hero.content_type]),h('h1',null,hero.title),
-          h('p',{className:'home-hero__subtitle'},hero.summary),h('div',{className:'ds-actions'},h('span',{className:'ds-action','data-variant':'primary','data-size':'md'},h('span',{className:'ds-action__content'},'Ler matéria')))))),
+          h('p',{className:'home-hero__subtitle'},hero.summary)))),
       h('aside',{className:'home-rail'},...rest.slice(0,3).map(a=>h(Surface,{as:'a',className:'ds-rail-card',key:a.slug,href:href(a)},
         art(a)&&h('img',{src:art(a),alt:''}),h('div',null,h(Tag,null,labels[a.content_type]),h('b',null,a.title)),h(Icon,{name:'arrow'}))))),
     !hero&&h(Panel,null,h('h1',null,'Gameshow'),h('p',null,'Nenhuma matéria publicada.')),
