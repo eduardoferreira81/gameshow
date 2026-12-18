@@ -102,6 +102,7 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
       else if(op==='task-retry')result=await newsroom.retryTask(who,b.id);
       else if(op==='account-create')result=await newsroom.createAccount(who,b.login,b.password,b.role);
       else if(op==='account-update')result=await newsroom.updateAccount(who,b.id,b.role,b.disabled);
+      else if(op==='console-import')result=await newsroom.importConsoleCatalog(who);
       else if(op==='record')result=await newsroom.saveRecord(who,b.kind,b.slug,b.payload,b.revision??0,b.state??'draft');
       else if(op==='enqueue')result=await newsroom.enqueue(who,b.kind,b.key,b.payload);
       else if(op==='upload') {
