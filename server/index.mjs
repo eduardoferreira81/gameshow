@@ -1,3 +1,4 @@
+import { setupNewsroom } from '../cms/setup.mjs';
 import { createAdminAuth } from '../cms/admin-auth.mjs';
 import { createAdminBrowser } from '../cms/admin-browser.mjs';
 import { createNewsroom } from '../cms/newsroom.mjs';
@@ -25,6 +26,11 @@ if (mode === 'editorial') {
   let stage='connection';
   try {
     await pool.query('SELECT 1');
+    if(process.env.GAMESHOW_SETUP==='yes') {
+      stage='setup';
+      const result=await setupNewsroom(pool);
+      console.log('Gameshow setup completed: admin='+result.account+'; remove setup variables');
+    }
     if(process.env.GAMESHOW_CONSOLE_LIBRARY==='mysql') {
       stage='console-library';
       consoleLibrary=createConsoleLibrary(pool,{siteId:'gameshow'});
