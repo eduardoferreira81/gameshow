@@ -10,7 +10,7 @@ const knownReleases={
 };
 const marks={
  'sega-saturn':{file:'sega-saturn.png',source:'https://commons.wikimedia.org/wiki/File:Sega_Saturn_USA_logo.svg',label:'Sega Saturn · marca dos EUA'},
- 'nintendo-64':{file:'nintendo-64.svg',source:'https://www.ssbwiki.com/File:Nintendo_64_logo.svg',label:'Nintendo 64 · símbolo colorido'},
+ 'nintendo-64':{file:'nintendo-64.svg',source:'https://www.nintendo.com/en-gb/Hardware/Nintendo-History/Nintendo-History-625945.html',label:'Nintendo 64 · ilustração geométrica Gameshow'},
  playstation:{file:'playstation.svg',source:'https://commons.wikimedia.org/wiki/File:Playstation_logo_colour.svg',label:'PlayStation · símbolo colorido'}
 };
 const knownVariants={
