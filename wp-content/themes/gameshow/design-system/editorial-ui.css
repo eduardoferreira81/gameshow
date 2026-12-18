@@ -490,3 +490,43 @@ a.ds-calendar-list__row:hover{background:#d8e4b3}
 :root[data-direction="next-level"]:not([data-theme]) .ds-platform-mark--xbox .ds-icon{color:#91df91}
 :root[data-direction="next-level"]:not([data-theme]) .ds-platform-mark--nintendo .ds-icon{color:#ff9aa4}
 }
+
+/* Shared release logos use the full available column. */
+[data-direction="next-level"] :is(.ds-release-grid .ds-calendar-release,.ds-release-directory .ds-calendar-list__row){
+ grid-template-columns:3.5rem 7rem minmax(9rem,1fr) minmax(24rem,1.25fr)!important;
+ gap:clamp(10px,1.2vw,22px)!important;
+}
+[data-direction="next-level"] :is(.ds-release-grid .ds-calendar-release__platforms,.ds-release-directory .ds-calendar-list__platforms){
+ display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
+ width:100%;max-width:none!important;min-width:0;align-items:center;
+ gap:clamp(6px,.8vw,16px)!important;overflow:visible!important;
+}
+[data-direction="next-level"] :is(.ds-release-grid .platform-mark,.ds-release-directory .ds-platform-mark){
+ display:flex!important;align-items:center;justify-content:center;
+ width:100%!important;min-width:0!important;max-width:none!important;
+ height:clamp(38px,4vw,58px)!important;padding:0!important;
+ background:transparent!important;border:0!important;box-shadow:none!important;
+}
+[data-direction="next-level"] :is(.ds-release-grid .platform-mark img,.ds-release-directory .ds-platform-mark img){
+ display:block;width:100%!important;height:100%!important;
+ max-width:none!important;max-height:none!important;object-fit:contain;
+}
+[data-direction="next-level"] [data-directory-display="grid"] .ds-release-grid .ds-calendar-release{
+ grid-template-columns:3rem 4.5rem minmax(0,1fr)!important;
+}
+[data-direction="next-level"] [data-directory-display="grid"] .ds-release-grid .ds-calendar-release__platforms{
+ grid-column:1/-1;grid-auto-columns:minmax(0,1fr);
+}
+@media(max-width:1050px){
+ [data-direction="next-level"] :is(.ds-release-grid .ds-calendar-release,.ds-release-directory .ds-calendar-list__row){
+  grid-template-columns:3.2rem 6rem minmax(0,1fr)!important;
+ }
+ [data-direction="next-level"] :is(.ds-release-grid .ds-calendar-release__platforms,.ds-release-directory .ds-calendar-list__platforms){
+  grid-column:1/-1;
+ }
+}
+@media(max-width:480px){
+ [data-direction="next-level"] :is(.ds-release-grid .ds-calendar-release__platforms,.ds-release-directory .ds-calendar-list__platforms){
+  grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px!important;
+ }
+}
