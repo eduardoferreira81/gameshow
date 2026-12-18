@@ -603,7 +603,7 @@ a.ds-calendar-list__row:hover{background:#d8e4b3}
 :root[data-direction="next-level"][data-theme="light"] .home-hero :is(h1,p,.home-hero__subtitle,.home-hero__description) {color:#191a36!important}
 :root[data-direction="next-level"][data-theme="light"] .home-hero__eyebrow {color:#436500!important}
 :root[data-direction="next-level"][data-theme="light"] .home-hero__art::after {
- background:linear-gradient(90deg,#f0f3fb 0%,#f0f3fbf5 18%,#f0f3fb9c 35%,transparent 65%)!important;
+ background:linear-gradient(90deg,#f0f3fb 0%,#f0f3fbfa 42%,#f0f3fbc9 62%,transparent 90%)!important;
 }
 :root[data-direction="next-level"][data-theme="light"] .ds-action[data-variant="outline"] {
  --ds-action-fill:#e4e9f6;--ds-action-ink:#222745;--ds-action-edge:#aab4ce;
@@ -665,7 +665,7 @@ a.ds-calendar-list__row:hover{background:#d8e4b3}
 :root[data-direction="next-level"]:not([data-theme]) .home-hero :is(h1,p,.home-hero__subtitle,.home-hero__description) {color:#191a36!important}
 :root[data-direction="next-level"]:not([data-theme]) .home-hero__eyebrow {color:#436500!important}
 :root[data-direction="next-level"]:not([data-theme]) .home-hero__art::after {
- background:linear-gradient(90deg,#f0f3fb 0%,#f0f3fbf5 18%,#f0f3fb9c 35%,transparent 65%)!important;
+ background:linear-gradient(90deg,#f0f3fb 0%,#f0f3fbfa 42%,#f0f3fbc9 62%,transparent 90%)!important;
 }
 :root[data-direction="next-level"]:not([data-theme]) .ds-action[data-variant="outline"] {
  --ds-action-fill:#e4e9f6;--ds-action-ink:#222745;--ds-action-edge:#aab4ce;
