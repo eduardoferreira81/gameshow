@@ -35,7 +35,23 @@
  function content(title){const c=el('nr-content');c.replaceChildren(node('h1',title));return c;}
  function nav(){const n=el('nr-nav');n.replaceChildren();
   for(const m of modules){if(m==='Usuários'&&role!=='admin')continue;const b=button(m,()=>show(m));if(m===current)b.setAttribute('aria-current','true');n.append(b);}
+  n.append(button('Alterar senha',()=>passwordForm()));
   n.append(button('Sair',async()=>{const r=await fetch('/api/cms/auth/logout',{method:'POST',headers:{'X-CSRF-Token':csrf}});if(!r.ok)throw Error('Logout falhou');location.reload();}));
+ }
+ function passwordForm() {
+  const c=content('Alterar senha'),f=node('form',null);
+  const old=field(f,'Senha atual','currentPassword','','password');
+  const next=field(f,'Nova senha (mínimo 12 caracteres)','newPassword','','password');
+  const repeat=field(f,'Repita a nova senha','repeat','','password');
+  f.append(node('button','Salvar senha',{type:'submit'}));
+  f.onsubmit=e=>{e.preventDefault();run(async()=>{
+   if(next.value!==repeat.value||next.value.length<12)throw Error('Confira a nova senha.');
+   const r=await fetch('/api/cms/auth/password',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},
+    body:JSON.stringify({currentPassword:old.value,newPassword:next.value})});
+   if(!r.ok)throw Error('Não foi possível alterar. Confira a senha atual e a nova senha.');
+   location.reload();
+  });};
+  c.append(f,button('Voltar',()=>show('Matérias')));
  }
  async function show(m) {
   current=m;nav();const c=content(m);
