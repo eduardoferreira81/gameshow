@@ -284,3 +284,25 @@
 .ds-gallery__dialog img{max-height:75vh;object-fit:contain}
 .ds-gallery__dialog button{padding:.65rem 1rem;cursor:pointer}
 .ds-article-dates{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;font-size:.875rem;opacity:.85;margin:.5rem 0 1rem}
+
+/* One destination across a card; explicit child links retain their own targets. */
+.home-hero,.ds-calendar-panel{position:relative}
+.ds-card-destination::after{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;cursor:pointer}
+.home-hero:focus-within,.ds-calendar-panel:focus-within{outline:2px solid var(--ed-accent,#b8f527);outline-offset:2px}
+.ds-calendar-panel{display:flex;flex-direction:column;min-width:0}
+.ds-calendar-list{display:grid;grid-auto-rows:1fr;gap:6px;list-style:none;padding:6px;margin:0;flex:1;border-radius:10px;background:#e5e8f4;color:#171a36}
+.ds-calendar-list li{min-width:0;display:flex}
+.ds-calendar-list__row{display:grid;grid-template-columns:2.4rem minmax(48px,25%) minmax(0,1fr);align-items:center;gap:8px;padding:5px;width:100%;color:#171a36;border-radius:7px;background:#f4f5fb}
+a.ds-calendar-list__row{position:relative;z-index:2;text-decoration:none}
+a.ds-calendar-list__row:hover{background:#d8e4b3}
+.ds-calendar-list__row time{display:grid;text-align:center;font-family:var(--ed-display);line-height:1}
+.ds-calendar-list__row time b{font-size:1.5rem}
+.ds-calendar-list__row small{font-size:.72rem;color:#464962}
+.ds-calendar-list__art{display:grid;place-items:center;min-height:44px;border-radius:6px;background:#cbd2e8;color:#4c5180}
+.ds-calendar-list__copy{display:grid;gap:4px;overflow-wrap:anywhere}
+[data-theme="dark"] .ds-calendar-list,[data-theme="dark"] .ds-calendar-list__row{background:#191d3a;color:#f4f5ff}
+[data-theme="dark"] .ds-calendar-list__row{background:#252b4c}
+[data-theme="dark"] .ds-calendar-list__row small{color:#c6c9dd}
+.home-hero__link{display:block;color:inherit;text-decoration:none;min-height:inherit}
+.home-hero__link:focus-visible{outline:3px solid var(--ed-accent);outline-offset:-4px}
+.home-hero__link:hover .ds-action__content{transform:translateY(-2px)}
