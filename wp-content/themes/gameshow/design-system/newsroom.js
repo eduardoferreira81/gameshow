@@ -25,7 +25,7 @@
   source:{name:'',url:'https://',kind:'primary',feedUrl:'',enabled:false},
   media:{assetPath:'',sourceUrl:'',policyId:'',credit:'',license:'',proof:'',alt:'',verified:false},
   event:{title:'',startsAt:'',url:'',description:'',announcements:[]},
-  release:{title:'',date:'',platforms:[],event:'',url:''},
+  release:{title:'',date:'',platforms:[],gameSlug:'',imageMedia:'',event:'',url:''},
   console:{title:'',description:'',history:'',specifications:{},sales:[],games:[],sources:[]},
   game:{title:'',description:'',platforms:[],sources:[]},
   profile:{title:'',description:'',specialties:[]},
@@ -342,7 +342,8 @@
    const state=field(box,'Estado','releaseStatus',item.status??'confirmed','select',[['confirmed','Confirmado'],['rumor','Rumor']]);
    const platforms=field(box,'Plataformas (separadas por vírgula)','releasePlatforms',(item.platforms??[]).join(', '));
    const source=field(box,'Fonte oficial ou evidência (HTTPS)','releaseSource',item.sourceUrl??'','url');
-   const row={key,title,date,state,platforms,source};releaseRows.push(row);
+   const gameSlug=field(box,'Identificador do jogo no catálogo (opcional)','releaseGame',item.gameSlug??'');
+   const row={key,title,date,state,platforms,source,gameSlug};releaseRows.push(row);
    box.append(button('Remover lançamento',async()=>{releaseRows.splice(releaseRows.indexOf(row),1);box.remove();}));
   }
   for(const item of a?.metadata?.releaseEvents??[])addRelease(item);
@@ -360,7 +361,7 @@
   function readMetadata(){
    const m=JSON.parse(meta.value);
    m.releaseEvents=releaseRows.map(r=>({key:r.key.value.trim(),title:r.title.value.trim(),date:r.date.value,status:r.state.value,
-    platforms:r.platforms.value.split(',').map(v=>v.trim()).filter(Boolean),sourceUrl:r.source.value.trim()}));
+    platforms:r.platforms.value.split(',').map(v=>v.trim()).filter(Boolean),sourceUrl:r.source.value.trim(),gameSlug:r.gameSlug.value.trim()}));
    m.console=consoleLink.value;m.profile=profileLink.value;m.game=gameLink.value;
    m.media=null;m.mediaLayout=layout.value;
    m.mediaItems=rows.filter(r=>r.select.value).map(r=>({media:r.select.value,after:r.after.value===''?null:Number(r.after.value)-1}));
