@@ -267,3 +267,19 @@
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
  [data-direction="next-level"] .gs-console-card:hover{border-color:var(--ed-accent);transform:translateY(-3px);box-shadow:var(--ed-shadow)}
 }
+
+/* Editorial article media */
+.ds-article-image{margin:1.5rem 0;min-width:0}
+.ds-article-image img{display:block;width:100%;height:auto;border-radius:12px}
+.ds-article-image figcaption{margin:.5rem 0;color:inherit;opacity:.8;font-size:.85rem}
+.ds-gallery{margin:1.5rem 0;min-width:0}
+.ds-gallery .ds-article-image{margin:0}
+.ds-gallery__controls{display:flex;align-items:center;justify-content:center;gap:1rem;margin-top:.75rem}
+.ds-gallery__controls[hidden],.ds-gallery [hidden]{display:none}
+.ds-gallery__controls button{border:0;border-radius:10px;background:#b8f527;color:#13152d;min-width:44px;min-height:44px;font-size:1.25rem;cursor:pointer}
+.ds-gallery__controls button:hover{background:#d3ff65}
+.ds-gallery__controls button:focus-visible{outline:3px solid #7956e8;outline-offset:3px}
+.ds-gallery__dialog{max-width:min(94vw,1500px);max-height:94vh;border:0;border-radius:12px;background:#17182e;color:#fff;padding:1rem}
+.ds-gallery__dialog::backdrop{background:#08091bd9}
+.ds-gallery__dialog img{max-height:75vh;object-fit:contain}
+.ds-gallery__dialog button{padding:.65rem 1rem;cursor:pointer}

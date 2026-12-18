@@ -1,3 +1,4 @@
+import { ArticleImage, ArticleGallery, mediaLayoutFor, safeMediaPath } from '../design-system/article-media.mjs';
 import React from 'react';
 import { Action } from '../design-system/action.mjs';
 import { Icon, Panel, SectionHeading, Score, Surface, Tag } from '../design-system/editorial-ui.mjs';
@@ -58,13 +59,23 @@ export function newsroomSection(path,articles) {
     h('div',{className:'home-news-cards'},...articles.map(a=>h(Card,{key:a.slug,article:a}))):
     h('p',null,'Nenhuma matéria publicada.')));
 }
-export function newsroomArticle(a,media=null) {
+export function newsroomArticle(a,media=null,items=[]) {
   const m=a.metadata??{};
+  const images=items.length?items.map(v=>v.image):media?[media]:[];
+  const layout=mediaLayoutFor(a.content_type,m.mediaLayout,images.length);
+  const paragraphs=a.body.split('\n').filter(Boolean);
+  const inline=new Map();
+  if(layout==='inline')items.forEach((item,i)=>{
+    const after=Math.min(Math.max(0,item.after??Math.floor((i+1)*paragraphs.length/(items.length+1))-1),Math.max(0,paragraphs.length-1));
+    inline.set(after,[...(inline.get(after)??[]),item.image]);
+  });
   return shell(h(Panel,null,h('article',{className:'ve-article'},
     h('p',null,labels[a.content_type]),h(Tag,null,factLabels[a.fact_state]),h('h1',null,a.title),h('p',{className:'gs-lede'},a.summary),
     m.score!==null&&m.score!==undefined&&h(Score,{value:m.score}),
-    media&&mediaPath(media.assetPath)&&h('figure',null,h('img',{src:media.assetPath,alt:media.alt??''}),h('figcaption',null,media.credit)),
-    h('div',{className:'entry-content'},...a.body.split('\n').filter(Boolean).map((s,i)=>h('p',{key:i},s))),
+    layout==='gallery'?h(ArticleGallery,{images}):layout==='cover'&&images[0]?h(ArticleImage,{image:images[0],priority:true}):null,
+    h('div',{className:'entry-content'},...paragraphs.flatMap((s,i)=>[
+      h('p',{key:'p'+i},s),...(inline.get(i)??[]).map((image,j)=>h(ArticleImage,{key:'i'+i+'-'+j,image}))
+    ])),
     m.correction&&h('aside',null,h('h2',null,'Correção'),h('p',null,m.correction)),
     h('footer',null,h('h2',null,'Fontes e créditos'),h('ul',null,...(m.sources??[]).filter(s=>/^https:\/\//.test(s.url)).map(s=>
       h('li',{key:s.url},h('a',{href:s.url,rel:'noopener noreferrer'},s.name))))))));
