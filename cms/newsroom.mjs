@@ -101,6 +101,32 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
     }
     if(!r.review?.passed)fail('BLOCKED','Revisão ainda não aprovada.');
   }
+  // Human account IDs remain stable when their role changes.
+  const identity=actor=>actor.role==='agent'?'agent:'+actor.id:'human:'+actor.id;
+  const storedIdentity=value=>{
+    if(typeof value!=='string')return null;
+    const match=/^(admin|publisher|editor|contributor|agent):(.+)$/.exec(value);
+    return match?(match[1]==='agent'?'agent:':'human:')+match[2]:null;
+  };
+  async function authors(c,r) {
+    const ids=new Set(r.author_id!=null?['human:'+String(r.author_id)]:[]);
+    if(r.actor_kind==='agent')ids.add('agent:writer');
+    const [rows]=await c.execute('SELECT snapshot FROM gs_newsroom_revision WHERE site_id=? AND slug=?',[siteId,r.slug]);
+    for(const row of rows) {
+      const snap=parse(row.snapshot);
+      if(snap?.state==='draft'&&!snap.action) {
+        const id=storedIdentity(snap.actor);if(id)ids.add(id);
+      }
+    }
+    return ids;
+  }
+  function separation(actor,conflict,reason) {
+    if(!conflict)return null;
+    if(actor.role!=='admin')fail('FORBIDDEN','A autoria exige uma pessoa diferente nesta etapa.');
+    if(typeof reason!=='string'||reason.trim().length<12||reason.length>1000)
+      fail('SEPARATION','Esta etapa exige uma pessoa independente. O administrador pode registrar uma exceção justificada.');
+    return reason.trim();
+  }
   function accountAdmin(actor) {actorName(actor);if(actor.role!=='admin')fail('FORBIDDEN');}
   return {
     siteId,
@@ -170,16 +196,28 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
           if(state!=='review')fail('CONFLICT');
           if(actor.role==='agent'&&r.actor_kind!=='agent')fail('FORBIDDEN');
           check(typeof detail.passed==='boolean'&&text(detail.notes,3000),'Parecer obrigatório.');
-          review={passed:detail.passed,notes:detail.notes,actor:actorName(actor),at:new Date().toISOString()};
+          const override=separation(actor,(await authors(c,r)).has(identity(actor)),detail.overrideReason);
+          review={passed:detail.passed,notes:detail.notes,actor:actorName(actor),at:new Date().toISOString(),
+            ...(override?{reviewOverride:override}:{})};
           if(!detail.passed)state='draft';
         } else if(action==='return') {
           human(actor);if(!['review','approved'].includes(state))fail('CONFLICT');
           check(text(detail.reason,1000),'Informe o motivo.');state='draft';review=null;approved=null;
         } else if(action==='approve') {
-          human(actor);if(state!=='review')fail('CONFLICT');await publicationChecks(c,r);state='approved';approved=n+1;
+          human(actor);if(state!=='review')fail('CONFLICT');await publicationChecks(c,r);
+          const reviewer=storedIdentity(review?.actor);
+          if(!reviewer)fail('BLOCKED','Registre um novo parecer identificado.');
+          const authorIds=await authors(c,r);
+          if(authorIds.has(reviewer)&&!review?.reviewOverride)
+            fail('BLOCKED','O parecer foi feito pelo autor. Devolva a matéria para nova revisão.');
+          const conflict=authorIds.has(identity(actor))||reviewer===identity(actor);
+          const override=separation(actor,conflict,detail.overrideReason);
+          review={...review,approvedBy:actorName(actor),...(override?{approvalOverride:override}:{})};
+          state='approved';approved=n+1;
         } else if(action==='publish'||action==='schedule') {
           human(actor);if(state!=='approved'||Number(approved)!==n)fail('CONFLICT','Aprovação desatualizada.');
           await publicationChecks(c,r);
+          if(!storedIdentity(review?.approvedBy))fail('BLOCKED','Devolva e aprove novamente para registrar a separação editorial.');
           if(action==='schedule') {
             const when=new Date(detail.at);
             check(Number.isFinite(when.getTime())&&when.getTime()>Date.now(),'Data futura inválida.');
@@ -207,6 +245,11 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
           await c.execute('UPDATE gs_newsroom_article SET scheduled_at=NULL WHERE site_id=? AND slug=?',[siteId,r.slug]);
           return null;
         }
+        if(!storedIdentity(r.review?.approvedBy)) {
+          await c.execute('UPDATE gs_newsroom_article SET scheduled_at=NULL WHERE site_id=? AND slug=?',[siteId,r.slug]);
+          await audit(c,{role:'agent',id:'scheduler'},'scheduled-blocked',r.slug,{reason:'Separação editorial precisa ser renovada.'});
+          return null;
+        }
         await publicationChecks(c,r);
         await c.execute("UPDATE gs_article SET state='published',published_at=COALESCE(published_at,UTC_TIMESTAMP(6)),revision=revision+1 WHERE site_id=? AND slug=?",[siteId,r.slug]);
         await c.execute('UPDATE gs_newsroom_article SET scheduled_at=NULL WHERE site_id=? AND slug=?',[siteId,r.slug]);
@@ -232,11 +275,12 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       const [rows]=await pool.execute("SELECT id,slug,base_revision,payload,reason,actor,created_at FROM gs_newsroom_proposal WHERE site_id=? AND state='pending' ORDER BY id DESC LIMIT 200",[siteId]);
       return rows.map(r=>({...r,payload:parse(r.payload)}));
     },
-    async decideProposal(actor,id,accept,notes) {
+    async decideProposal(actor,id,accept,notes,overrideReason) {
       human(actor);check(Number.isSafeInteger(id)&&id>0&&typeof accept==='boolean'&&text(notes,3000),'Parecer inválido.');
       return transaction(async c=>{
         const [rows]=await c.execute("SELECT * FROM gs_newsroom_proposal WHERE site_id=? AND id=? AND state='pending' FOR UPDATE",[siteId,id]);
         const p=rows[0];if(!p)fail('NOT_FOUND');
+        const override=accept?separation(actor,storedIdentity(p.actor)===identity(actor),overrideReason):null;
         if(accept) {
           const r=await load(c,p.slug,true);sameRevision(r,Number(p.base_revision));
           if(r.state!=='published')fail('CONFLICT');
@@ -249,7 +293,7 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
           await snapshot(c,p.slug,Number(r.revision)+1,{...a,state:'published',action:'correction',notes,actor:actorName(actor)});
         }
         await c.execute('UPDATE gs_newsroom_proposal SET state=? WHERE site_id=? AND id=?',[accept?'accepted':'rejected',siteId,id]);
-        await audit(c,actor,accept?'correction-published':'proposal-rejected',p.slug,{id,notes});
+        await audit(c,actor,accept?'correction-published':'proposal-rejected',p.slug,{id,notes,...(override?{overrideReason:override}:{})});
         return {id,accepted:accept};
       });
     },
