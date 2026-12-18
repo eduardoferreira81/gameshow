@@ -33,7 +33,7 @@ export function HomeEditorial({assets,published=[]}){
  const panel=(head,...children)=>h(Panel,null,head,...children);
  const group=(name,...children)=>h('div',{className:name},...children);
  const hero=h('article',{className:'home-hero'},
-   h('a',{className:'home-hero__link',href:'/previa/expedition-33/','aria-label':'Expedition 33'},
+   h('a',{className:'home-hero__link',href:'/previa/expedition-33/'},
    group('home-hero__art',media('hero',true)),
    group('home-hero__copy',
      h('span',{className:'ds-badge'},'Análise'),
