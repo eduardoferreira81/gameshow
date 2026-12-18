@@ -144,8 +144,9 @@
   function addDate(value={}){
    const row=node('div',null,{class:'nr-item'}),region=field(row,'Região','region',value.region??''),
     date=field(row,'Data (AAAA, AAAA-MM ou AAAA-MM-DD)','date',value.date??''),
+    price=field(row,'Preço de lançamento e moeda (opcional)','launchPrice',value.launchPrice??''),
     source=field(row,'Fonte HTTPS','sourceUrl',value.sourceUrl??'','url');
-   const entry={row,region,date,source};dateRows.push(entry);
+   const entry={row,region,date,price,source};dateRows.push(entry);
    row.append(button('Remover data',()=>{row.remove();dateRows.splice(dateRows.indexOf(entry),1);}));datesBox.append(row);
   }
   for(const date of p.releaseDates??[])addDate(date);
@@ -155,7 +156,7 @@
   const lists={};
   for(const [k,label] of [['history','História (lista de parágrafos JSON)'],['specs','Ficha técnica (pares nome e valor JSON)'],
    ['games','Jogos (objetos com name e reason JSON)'],['accessories','Acessórios (pares JSON)'],
-   ['revisions','Modelos e revisões (pares JSON)'],['sources','Fontes (pares título e URL JSON)']])
+   ['revisions','Modelos e revisões (pares JSON)'],['variants','Variações (JSON com name, description e imageMedia opcional)'],['sources','Fontes (pares título e URL JSON)']])
    lists[k]=field(form,label,k,JSON.stringify(p[k]??[],null,2),'textarea');
   const media=await request('records?kind=media');
   const image=field(form,'Imagem autorizada do CMS','imageMedia',p.imageMedia??'','select',[['','Manter imagem do catálogo'],...media.filter(r=>r.state==='published'&&r.payload.verified).map(r=>[r.slug,r.slug])]);
@@ -164,7 +165,7 @@
   form.onsubmit=e=>{e.preventDefault();run(async()=>{
    const payload={...p};for(const [k,f] of Object.entries(fields))payload[k]=['year','generation'].includes(k)?(k==='year'?Number(f.value):f.value):f.value;
    for(const [k,f] of Object.entries(lists))payload[k]=JSON.parse(f.value);
-   payload.releaseDates=dateRows.map(r=>({region:r.region.value.trim(),date:r.date.value.trim(),sourceUrl:r.source.value.trim()}));
+   payload.releaseDates=dateRows.map(r=>({region:r.region.value.trim(),date:r.date.value.trim(),sourceUrl:r.source.value.trim(),launchPrice:r.price.value.trim()}));
    payload.logoKey=mark.value||null;
    payload.imageMedia=image.value||null;
    await request('record',{kind:'console',slug:key.value,payload,state:state.value,revision:record?.revision??0});
