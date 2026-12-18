@@ -85,7 +85,7 @@ export function createGameshow({publicSiteOrigin=null,editorial=null,qaWrites=fa
         }
       }
       if(newsroom && (req.method==='GET'||req.method==='HEAD')) {
-        const page=await renderNewsroomRoute(newsroom,path);
+        const page=await renderNewsroomRoute(newsroom,path,url.searchParams);
         if(page!==null)return send(200,'text/html; charset=utf-8',indexOrigin?indexableHtml(page,indexOrigin,path):page,
           indexOrigin?{'X-Robots-Tag':'index, follow'}:{});
       }
