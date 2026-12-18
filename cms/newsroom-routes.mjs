@@ -1,6 +1,6 @@
 import React from 'react';
 import { renderNewsroom } from '../server/presentation.mjs';
-import { newsroomHome, newsroomSection, newsroomArticle, newsroomRecord, newsroomRecords } from '../server/newsroom-public.mjs';
+import { newsroomHome, newsroomSection, newsroomArticle, newsroomRecord, newsroomRecords, newsroomSearch } from '../server/newsroom-public.mjs';
 const h=React.createElement;
 const withIllustration=(_a,media)=>media??null;
 const sections={'/noticias/':'news','/reviews/':'review','/analises/':'analysis','/guias/':'guide','/hardware/':'hardware','/retro-lab/':'retro'};
@@ -10,8 +10,13 @@ async function calendarRecords(newsroom) {
   for(const r of linked)if(!byKey.has(r.slug))byKey.set(r.slug,r);
   return [...byKey.values()].sort((a,b)=>a.payload.date.localeCompare(b.payload.date));
 }
-export async function renderNewsroomRoute(newsroom,path) {
+export async function renderNewsroomRoute(newsroom,path,searchParams=new URLSearchParams()) {
   if(!newsroom)return null;
+  if(path==='/busca/') {
+    const query=(searchParams.get('q')??'').slice(0,100);
+    const [articles,consoles,profiles]=query.trim()?await Promise.all([newsroom.publicList(),newsroom.publicRecords('console'),newsroom.publicRecords('profile')]):[[],[],[]];
+    return renderNewsroom(path,newsroomSearch(query,articles,consoles,profiles),'Busca');
+  }
   if(path==='/') {
     const [articles,curation,events,media,releases,profiles]=await Promise.all([newsroom.publicList(),newsroom.publicRecord('curation','home'),newsroom.publicRecords('event'),newsroom.publicRecords('media'),calendarRecords(newsroom),newsroom.publicRecords('profile')]);
     const assets=new Map(media.filter(m=>m.payload.verified&&m.payload.proof&&m.payload.license).map(m=>[m.slug,m.payload]));
