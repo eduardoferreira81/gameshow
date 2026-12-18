@@ -1,3 +1,4 @@
+import { fullPreviewHtml, fullPreviewCsp } from './full-preview.mjs';
 import { cmsConsoleItems, cmsConsoleCatalog, cmsConsoleDetail, cmsConsoleMain } from './cms-console.mjs';
 import { renderNewsroom } from './presentation.mjs';
 import { renderNewsroomRoute } from '../cms/newsroom-routes.mjs';
@@ -56,6 +57,10 @@ export function createGameshow({publicSiteOrigin=null,editorial=null,qaWrites=fa
       if (await handleEditorialRequest(req,res,{pathname:path,editorial,enabled:qaWrites})) return;
       if (req.method!=='GET' && req.method!=='HEAD')
         return send(405,'text/plain; charset=utf-8','Método não permitido.',{Allow:'GET, HEAD'});
+      // This branch serves the complete visual preview for review. CMS routes remain available.
+      if (path==='/' || path==='/homologacao/') {
+        return send(200,'text/html; charset=utf-8',await fullPreviewHtml(),{'Content-Security-Policy':fullPreviewCsp});
+      }
       if (path==='/healthz') return send(200,'application/json',JSON.stringify({status:'ok',renderer:'react-ssr',...(revision ? {revision} : {})}));
       const indexOrigin=newsroom&&publicOrigin(publicSiteOrigin);
       if(indexOrigin&&path==='/sitemap.xml') {
