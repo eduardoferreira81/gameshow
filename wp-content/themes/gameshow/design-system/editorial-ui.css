@@ -532,3 +532,33 @@ a.ds-calendar-list__row:hover{background:#d8e4b3}
 }
 
 [data-direction="next-level"] .ds-release-directory .ds-platform-mark span{font-size:clamp(.95rem,1.2vw,1.4rem);font-weight:750}
+
+/* Match the logo canvas to the cover thumbnail's full available height. */
+[data-direction="next-level"] :is(.ds-release-grid .ds-calendar-release,.ds-release-directory .ds-calendar-list__row){
+ grid-template-columns:3.5rem 7rem minmax(10rem,max-content) minmax(0,1fr)!important;
+}
+[data-direction="next-level"] :is(.ds-release-grid .ds-calendar-release__platforms,.ds-release-directory .ds-calendar-list__platforms){
+ align-self:stretch;grid-auto-columns:minmax(0,1fr);gap:clamp(4px,.5vw,10px)!important;
+}
+[data-direction="next-level"] :is(.ds-release-grid .platform-mark,.ds-release-directory .ds-platform-mark){
+ height:70px!important;align-self:stretch;
+}
+[data-direction="next-level"] :is(.ds-release-grid .platform-mark img,.ds-release-directory .ds-platform-mark img){
+ width:100%!important;height:100%!important;object-fit:contain!important;
+}
+@media(max-width:1100px){
+ [data-direction="next-level"] :is(.ds-release-grid .ds-calendar-release,.ds-release-directory .ds-calendar-list__row){
+  grid-template-columns:3.2rem 6rem minmax(0,1fr)!important;
+ }
+ [data-direction="next-level"] :is(.ds-release-grid .ds-calendar-release__platforms,.ds-release-directory .ds-calendar-list__platforms){grid-column:1/-1}
+}
+[data-direction="next-level"] [data-directory-display="grid"] .ds-release-grid .ds-calendar-release{grid-template-columns:3rem 4.5rem minmax(0,1fr)!important}
+[data-direction="next-level"] [data-directory-display="grid"] .ds-release-grid .ds-calendar-release__platforms{grid-column:1/-1}
+
+[data-direction="next-level"] .ds-release-directory .ds-calendar-list__platforms{grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(min(90px,100%),1fr))}
+:root[data-direction="next-level"][data-theme="dark"] .ds-platform-mark--playstation img{filter:invert(1)}
+:root[data-direction="next-level"][data-theme="dark"] .ds-platform-mark[title="Xbox One"] img{filter:brightness(1.65)}
+@media(prefers-color-scheme:dark){
+ :root[data-direction="next-level"]:not([data-theme]) .ds-platform-mark--playstation img{filter:invert(1)}
+ :root[data-direction="next-level"]:not([data-theme]) .ds-platform-mark[title="Xbox One"] img{filter:brightness(1.65)}
+}
