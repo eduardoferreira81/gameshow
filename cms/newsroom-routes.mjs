@@ -3,10 +3,16 @@ import { renderNewsroom } from '../server/presentation.mjs';
 import { newsroomHome, newsroomSection, newsroomArticle, newsroomRecord, newsroomRecords } from '../server/newsroom-public.mjs';
 const h=React.createElement;
 const sections={'/noticias/':'news','/reviews/':'review','/analises/':'analysis','/guias/':'guide','/hardware/':'hardware','/retro-lab/':'retro'};
+async function calendarRecords(newsroom) {
+  const [manual,linked]=await Promise.all([newsroom.publicRecords('release'),newsroom.publicCalendar?newsroom.publicCalendar():[]]);
+  const byKey=new Map(manual.map(r=>[r.slug,r]));
+  for(const r of linked)if(!byKey.has(r.slug))byKey.set(r.slug,r);
+  return [...byKey.values()].sort((a,b)=>a.payload.date.localeCompare(b.payload.date));
+}
 export async function renderNewsroomRoute(newsroom,path) {
   if(!newsroom)return null;
   if(path==='/') {
-    const [articles,curation,events,media,releases,profiles]=await Promise.all([newsroom.publicList(),newsroom.publicRecord('curation','home'),newsroom.publicRecords('event'),newsroom.publicRecords('media'),newsroom.publicRecords('release'),newsroom.publicRecords('profile')]);
+    const [articles,curation,events,media,releases,profiles]=await Promise.all([newsroom.publicList(),newsroom.publicRecord('curation','home'),newsroom.publicRecords('event'),newsroom.publicRecords('media'),calendarRecords(newsroom),newsroom.publicRecords('profile')]);
     const assets=new Map(media.filter(m=>m.payload.verified&&m.payload.proof&&m.payload.license).map(m=>[m.slug,m.payload]));
     return renderNewsroom(path,newsroomHome(articles.map(a=>({...a,media:assets.get(a.metadata.media)})),curation,events,{releases:releases.sort((a,b)=>a.payload.date.localeCompare(b.payload.date)),profiles}),'Gameshow');
   }
@@ -37,7 +43,7 @@ export async function renderNewsroomRoute(newsroom,path) {
   }
   if(['/eventos/','/lancamentos/','/consoles/'].includes(path)) {
     const kind=path==='/eventos/'?'event':path==='/lancamentos/'?'release':'console';
-    const records=await newsroom.publicRecords(kind);
+    const records=kind==='release'?await calendarRecords(newsroom):await newsroom.publicRecords(kind);
     if(records.length||kind==='event')return renderNewsroom(path,newsroomRecords(kind,records),kind);
   }
   return null;
