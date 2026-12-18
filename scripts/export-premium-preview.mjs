@@ -8,7 +8,7 @@ const media=new Map(editorialMedia.map(m=>[m.slug,m]));
 const articles=collectionArticles.map(a=>({...a,content_type:a.type,fact_state:a.factState,
  published_at:'2026-12-18T12:00:00Z',updated_at:'2026-12-18T12:00:00Z'}));
 articles.sort((a,b)=>Number(b.slug==='factorio-automacao')-Number(a.slug==='factorio-automacao'));
-const records={media:editorialMedia,profile:critics,release:[],event:[]};
+const records={media:editorialMedia,profile:critics,release:[{slug:'mega-man-dual-override',payload:{title:'Mega Man: Dual Override',date:'2027-04-23',platforms:['Nintendo Switch 2','Nintendo Switch','PS5','PS4','Xbox Series X|S','Xbox One','PC']}}],event:[]};
 const newsroom={
  publicList:async type=>(type?articles.filter(a=>a.content_type===type):articles).map(a=>({...a,media:media.get(a.metadata.media)?.payload??null})),
  publicGet:async slug=>articles.find(a=>a.slug===slug)??null,
