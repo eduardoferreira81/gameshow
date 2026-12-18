@@ -4,7 +4,7 @@ import { newsroomHome, newsroomSection, newsroomArticle, newsroomRecord, newsroo
 const h=React.createElement;
 const withIllustration=(_a,media)=>media??null;
 const sections={'/noticias/':'news','/reviews/':'review','/analises/':'analysis','/guias/':'guide','/hardware/':'hardware','/retro-lab/':'retro'};
-async function calendarRecords(newsroom) {
+export async function calendarRecords(newsroom) {
   const [manual,linked,games,media]=await Promise.all([newsroom.publicRecords('release'),newsroom.publicCalendar?newsroom.publicCalendar():[],
     newsroom.publicRecords('game'),newsroom.publicRecords('media')]);
   const byKey=new Map(manual.map(r=>[r.slug,r]));
