@@ -338,3 +338,155 @@ a.ds-calendar-list__row:hover{background:#d8e4b3}
 .home-hero__link{display:block;color:inherit;text-decoration:none;min-height:inherit}
 .home-hero__link:focus-visible{outline:3px solid var(--ed-accent);outline-offset:-4px}
 .home-hero__link:hover .ds-action__content{transform:translateY(-2px)}
+
+/* Shared light theme and platform mark contrast */
+:root[data-direction="next-level"][data-theme="light"] {
+ --ed-bg:#f1f3fa;--ed-surface:#fff;--ed-raised:#e7e9f5;--ed-line:#b7bdd3;
+ --ed-ink:#191a36;--ed-muted:#454b65;--ed-edge:#527900;--ed-accent-ink:#17210b;
+ --ed-shadow:0 4px 14px #27365a20;--alt:#503193;--nav-bg:#fff;--focus:#4e6511;
+ --ed-glass:rgba(255,255,255,.95);--ed-glass-top:rgba(232,236,250,.94);
+ --ed-glow:#6576a32b;--ed-stripe:#6f9e122b;
+ --ds-card-item-fill:linear-gradient(135deg,#fff,#edf0fa);
+ --ds-card-panel-fill:linear-gradient(135deg,#fff,#e8ecf8);
+ --ds-card-item-glow:0 3px 12px #394c7824,inset 0 1px 0 #fff;
+ --ds-card-hover-glow:0 0 0 1px #69852d,0 4px 16px #394c7833;
+}
+:root[data-direction="next-level"][data-theme="light"] :is(.gs-mast,.nl-brand-zone,.gs-site-footer,.nl-footer) {
+ background:#fff!important;color:var(--ed-ink)!important;border-color:var(--ed-line)!important;
+}
+:root[data-direction="next-level"][data-theme="light"] :is(.nl-nav .ds-nav-link,.nl-search-link,.gs-icon-button,.ve-signature,.footer-word,.gs-site-footer a,.nl-footer a) {
+ color:var(--ed-ink)!important;
+}
+:root[data-direction="next-level"][data-theme="light"] :is(.nl-nav .ds-nav-link,.nl-search-link,.gs-icon-button):hover {
+ background:#e2e8f7!important;color:#263b69!important;box-shadow:none!important;
+}
+:root[data-direction="next-level"][data-theme="light"] .nl-nav .ds-nav-link[aria-current="page"],
+:root[data-direction="next-level"][data-theme="light"] .gs-theme-desk [aria-pressed="true"] {
+ background:#b8f51c!important;color:#17210b!important;
+}
+:root[data-direction="next-level"][data-theme="light"] .ve-signature-word em,:root[data-direction="next-level"][data-theme="light"] .ve-signature .ds-icon,:root[data-direction="next-level"][data-theme="light"] .ve-signature .nl-icon {color:#487200!important}
+:root[data-direction="next-level"][data-theme="light"] :is(.ds-panel,.gs-panel,.ds-card,.ds-review-card,.ds-feature-card,.ds-team-card,.ds-more-card,.ds-rail-card,.ds-calendar-release,.ds-home-release-compact,.ds-console-showcase-card,.gs-console-card,.console-profile-main,.console-facts-card,.console-variant-card,.ds-card-surface) {
+ color:var(--ed-ink);border-color:var(--ed-line);
+}
+:root[data-direction="next-level"][data-theme="light"] :is(.ds-card__link,.ds-review-card__link,.ds-team-card a,.ds-feature-card,.ds-more-card,.ds-console-showcase-card,.gs-console-card,.ds-rail-card,.ds-home-release-compact,.ds-calendar-release) {
+ color:var(--ed-ink)!important;
+}
+:root[data-direction="next-level"][data-theme="light"] :is(.ds-card small,.ds-review-card small,.ds-team-card small,.ds-console-showcase-card small,.gs-console-maker,.ds-home-release-compact small,.ds-calendar-release small,.ds-article-image figcaption,.gs-console-credit,.console-mark-credit,.console-nav-context) {
+ color:var(--ed-muted)!important;opacity:1;
+}
+:root[data-direction="next-level"][data-theme="light"] :is(.ds-card-surface--item,.ds-card-surface--panel,.ds-panel,.ds-more-card,.ds-review-card,.ds-team-card,.ds-feature-card,.ds-rail-card,.gs-panel,.gs-console-card,.console-profile-main,.console-facts-card,.console-variant-card) {
+ background:linear-gradient(135deg,#fff,#eaf0fb)!important;
+ border-color:#b7bdd3!important;
+}
+:root[data-direction="next-level"][data-theme="light"] :is(.ds-card-surface--item,.ds-interactive-card,.ds-console-showcase-card,.gs-console-card):is(:hover,:focus-visible) {
+ box-shadow:0 0 0 1px #69852d,0 5px 16px #394c7833!important;
+}
+:root[data-direction="next-level"][data-theme="light"] :is(.gs-control-popover,.gs-choice__list,.gs-theme-menu,.ds-gallery__dialog,.ds-gallery__dialog button,.gs-console-filters,.ds-calendar-list,.ds-calendar-list__row) {
+ background:#fff!important;color:var(--ed-ink)!important;border-color:var(--ed-line)!important;
+}
+:root[data-direction="next-level"][data-theme="light"] :is(input,select,textarea,.gs-console-filter select,.gs-choice__option) {
+ background-color:#fff;color:var(--ed-ink);border-color:#aab2ca;
+}
+:root[data-direction="next-level"][data-theme="light"] :is(.ds-text-link,.gs-editorial-link,.console-timeline-nav a,.console-step-pair a,.ds-article-image a,.gs-console-credit a) {color:#46318b}
+:root[data-direction="next-level"][data-theme="light"] :is(.ds-section-icon,.ds-score__dial b,.ds-review-card__link,.ds-team-card a) {color:var(--ed-ink)!important}
+:root[data-direction="next-level"][data-theme="light"] .ds-score__track {stroke:#c3c8dc}
+:root[data-direction="next-level"][data-theme="light"] .ds-score__progress {stroke:#547700}
+:root[data-direction="next-level"][data-theme="light"] .ds-tag {color:#342367;background:#e6dfff}
+:root[data-direction="next-level"][data-theme="light"] .ds-tag[data-content-type="news"] {color:#273d82;background:#dce6ff}
+:root[data-direction="next-level"][data-theme="light"] .ds-tag[data-content-type="review"] {color:#32520b;background:#e3f2c8}
+:root[data-direction="next-level"][data-theme="light"] .ds-tag[data-content-type="analysis"] {color:#653472;background:#f2dcf6}
+:root[data-direction="next-level"][data-theme="light"] .ds-tag[data-content-type="guide"] {color:#664214;background:#f8e9c9}
+:root[data-direction="next-level"][data-theme="light"] .home-hero {background:#0c102f!important;color:#fff!important}
+:root[data-direction="next-level"][data-theme="light"] .home-hero :is(h1,p,.home-hero__subtitle,.home-hero__description) {color:#fff!important}
+:root[data-direction="next-level"][data-theme="light"] .home-ad {color:#fff!important}
+:root[data-direction="next-level"][data-theme="light"] .platform-mark,:root[data-direction="next-level"][data-theme="light"] .ds-platform-mark {background:transparent!important;color:var(--ed-ink)!important;box-shadow:none!important;border:0!important}
+:root[data-direction="next-level"][data-theme="light"] .ds-platform-mark--nintendo .ds-icon {color:#b82030}
+:root[data-direction="next-level"][data-theme="light"] .ds-platform-mark--xbox .ds-icon {color:#237c32}
+:root[data-direction="next-level"][data-theme="light"] .ds-platform-mark--playstation .ds-icon {color:#2454a2}
+
+@media(prefers-color-scheme:light){
+:root[data-direction="next-level"]:not([data-theme]) {
+ --ed-bg:#f1f3fa;--ed-surface:#fff;--ed-raised:#e7e9f5;--ed-line:#b7bdd3;
+ --ed-ink:#191a36;--ed-muted:#454b65;--ed-edge:#527900;--ed-accent-ink:#17210b;
+ --ed-shadow:0 4px 14px #27365a20;--alt:#503193;--nav-bg:#fff;--focus:#4e6511;
+ --ed-glass:rgba(255,255,255,.95);--ed-glass-top:rgba(232,236,250,.94);
+ --ed-glow:#6576a32b;--ed-stripe:#6f9e122b;
+ --ds-card-item-fill:linear-gradient(135deg,#fff,#edf0fa);
+ --ds-card-panel-fill:linear-gradient(135deg,#fff,#e8ecf8);
+ --ds-card-item-glow:0 3px 12px #394c7824,inset 0 1px 0 #fff;
+ --ds-card-hover-glow:0 0 0 1px #69852d,0 4px 16px #394c7833;
+}
+:root[data-direction="next-level"]:not([data-theme]) :is(.gs-mast,.nl-brand-zone,.gs-site-footer,.nl-footer) {
+ background:#fff!important;color:var(--ed-ink)!important;border-color:var(--ed-line)!important;
+}
+:root[data-direction="next-level"]:not([data-theme]) :is(.nl-nav .ds-nav-link,.nl-search-link,.gs-icon-button,.ve-signature,.footer-word,.gs-site-footer a,.nl-footer a) {
+ color:var(--ed-ink)!important;
+}
+:root[data-direction="next-level"]:not([data-theme]) :is(.nl-nav .ds-nav-link,.nl-search-link,.gs-icon-button):hover {
+ background:#e2e8f7!important;color:#263b69!important;box-shadow:none!important;
+}
+:root[data-direction="next-level"]:not([data-theme]) .nl-nav .ds-nav-link[aria-current="page"],
+:root[data-direction="next-level"]:not([data-theme]) .gs-theme-desk [aria-pressed="true"] {
+ background:#b8f51c!important;color:#17210b!important;
+}
+:root[data-direction="next-level"]:not([data-theme]) .ve-signature-word em,:root[data-direction="next-level"]:not([data-theme]) .ve-signature .ds-icon,:root[data-direction="next-level"]:not([data-theme]) .ve-signature .nl-icon {color:#487200!important}
+:root[data-direction="next-level"]:not([data-theme]) :is(.ds-panel,.gs-panel,.ds-card,.ds-review-card,.ds-feature-card,.ds-team-card,.ds-more-card,.ds-rail-card,.ds-calendar-release,.ds-home-release-compact,.ds-console-showcase-card,.gs-console-card,.console-profile-main,.console-facts-card,.console-variant-card,.ds-card-surface) {
+ color:var(--ed-ink);border-color:var(--ed-line);
+}
+:root[data-direction="next-level"]:not([data-theme]) :is(.ds-card__link,.ds-review-card__link,.ds-team-card a,.ds-feature-card,.ds-more-card,.ds-console-showcase-card,.gs-console-card,.ds-rail-card,.ds-home-release-compact,.ds-calendar-release) {
+ color:var(--ed-ink)!important;
+}
+:root[data-direction="next-level"]:not([data-theme]) :is(.ds-card small,.ds-review-card small,.ds-team-card small,.ds-console-showcase-card small,.gs-console-maker,.ds-home-release-compact small,.ds-calendar-release small,.ds-article-image figcaption,.gs-console-credit,.console-mark-credit,.console-nav-context) {
+ color:var(--ed-muted)!important;opacity:1;
+}
+:root[data-direction="next-level"]:not([data-theme]) :is(.ds-card-surface--item,.ds-card-surface--panel,.ds-panel,.ds-more-card,.ds-review-card,.ds-team-card,.ds-feature-card,.ds-rail-card,.gs-panel,.gs-console-card,.console-profile-main,.console-facts-card,.console-variant-card) {
+ background:linear-gradient(135deg,#fff,#eaf0fb)!important;
+ border-color:#b7bdd3!important;
+}
+:root[data-direction="next-level"]:not([data-theme]) :is(.ds-card-surface--item,.ds-interactive-card,.ds-console-showcase-card,.gs-console-card):is(:hover,:focus-visible) {
+ box-shadow:0 0 0 1px #69852d,0 5px 16px #394c7833!important;
+}
+:root[data-direction="next-level"]:not([data-theme]) :is(.gs-control-popover,.gs-choice__list,.gs-theme-menu,.ds-gallery__dialog,.ds-gallery__dialog button,.gs-console-filters,.ds-calendar-list,.ds-calendar-list__row) {
+ background:#fff!important;color:var(--ed-ink)!important;border-color:var(--ed-line)!important;
+}
+:root[data-direction="next-level"]:not([data-theme]) :is(input,select,textarea,.gs-console-filter select,.gs-choice__option) {
+ background-color:#fff;color:var(--ed-ink);border-color:#aab2ca;
+}
+:root[data-direction="next-level"]:not([data-theme]) :is(.ds-text-link,.gs-editorial-link,.console-timeline-nav a,.console-step-pair a,.ds-article-image a,.gs-console-credit a) {color:#46318b}
+:root[data-direction="next-level"]:not([data-theme]) :is(.ds-section-icon,.ds-score__dial b,.ds-review-card__link,.ds-team-card a) {color:var(--ed-ink)!important}
+:root[data-direction="next-level"]:not([data-theme]) .ds-score__track {stroke:#c3c8dc}
+:root[data-direction="next-level"]:not([data-theme]) .ds-score__progress {stroke:#547700}
+:root[data-direction="next-level"]:not([data-theme]) .ds-tag {color:#342367;background:#e6dfff}
+:root[data-direction="next-level"]:not([data-theme]) .ds-tag[data-content-type="news"] {color:#273d82;background:#dce6ff}
+:root[data-direction="next-level"]:not([data-theme]) .ds-tag[data-content-type="review"] {color:#32520b;background:#e3f2c8}
+:root[data-direction="next-level"]:not([data-theme]) .ds-tag[data-content-type="analysis"] {color:#653472;background:#f2dcf6}
+:root[data-direction="next-level"]:not([data-theme]) .ds-tag[data-content-type="guide"] {color:#664214;background:#f8e9c9}
+:root[data-direction="next-level"]:not([data-theme]) .home-hero {background:#0c102f!important;color:#fff!important}
+:root[data-direction="next-level"]:not([data-theme]) .home-hero :is(h1,p,.home-hero__subtitle,.home-hero__description) {color:#fff!important}
+:root[data-direction="next-level"]:not([data-theme]) .home-ad {color:#fff!important}
+:root[data-direction="next-level"]:not([data-theme]) .platform-mark,:root[data-direction="next-level"]:not([data-theme]) .ds-platform-mark {background:transparent!important;color:var(--ed-ink)!important;box-shadow:none!important;border:0!important}
+:root[data-direction="next-level"]:not([data-theme]) .ds-platform-mark--nintendo .ds-icon {color:#b82030}
+:root[data-direction="next-level"]:not([data-theme]) .ds-platform-mark--xbox .ds-icon {color:#237c32}
+:root[data-direction="next-level"]:not([data-theme]) .ds-platform-mark--playstation .ds-icon {color:#2454a2}
+
+}
+
+[data-direction="next-level"] .platform-mark[data-platform-brand="playstation"] img{filter:none}
+:root[data-direction="next-level"][data-theme="dark"] .platform-mark[data-platform-brand="playstation"] img{filter:invert(1)}
+@media(prefers-color-scheme:dark){:root[data-direction="next-level"]:not([data-theme]) .platform-mark[data-platform-brand="playstation"] img{filter:invert(1)}}
+[data-direction="next-level"] .platform-mark{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+[data-direction="next-level"] .ds-release-grid .ds-calendar-release__platforms{display:flex!important;flex-flow:row nowrap!important;gap:clamp(8px,1vw,16px)!important;align-items:center;max-width:none!important}
+[data-direction="next-level"] .ds-release-grid .ds-calendar-release__platforms .platform-mark{width:clamp(30px,3.3vw,56px)!important;height:24px!important;flex:0 0 auto!important}
+[data-direction="next-level"] .ds-release-grid .ds-calendar-release__platforms .platform-mark img{width:100%!important;height:100%!important;object-fit:contain!important}
+
+[data-direction="next-level"] .platform-mark{color:var(--ed-ink)!important}
+:root[data-direction="next-level"][data-theme="dark"] .ds-platform-mark{background:transparent!important;color:#f2f3ff!important}
+:root[data-direction="next-level"][data-theme="dark"] .ds-platform-mark--playstation .ds-icon{color:#a6c5ff}
+:root[data-direction="next-level"][data-theme="dark"] .ds-platform-mark--xbox .ds-icon{color:#91df91}
+:root[data-direction="next-level"][data-theme="dark"] .ds-platform-mark--nintendo .ds-icon{color:#ff9aa4}
+@media(prefers-color-scheme:dark){
+:root[data-direction="next-level"]:not([data-theme]) .ds-platform-mark{background:transparent!important;color:#f2f3ff!important}
+:root[data-direction="next-level"]:not([data-theme]) .ds-platform-mark--playstation .ds-icon{color:#a6c5ff}
+:root[data-direction="next-level"]:not([data-theme]) .ds-platform-mark--xbox .ds-icon{color:#91df91}
+:root[data-direction="next-level"]:not([data-theme]) .ds-platform-mark--nintendo .ds-icon{color:#ff9aa4}
+}
