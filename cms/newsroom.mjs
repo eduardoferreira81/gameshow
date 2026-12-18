@@ -31,9 +31,15 @@ function metadata(input={}) {
   check(Array.isArray(refs)&&refs.length<=30&&refs.every(slug),'Relações inválidas.');
   const media=input.media??null;
   check(media===null||slug(media),'Mídia inválida.');
+  const mediaLayout=input.mediaLayout??'auto';
+  check(['auto','cover','gallery','inline'].includes(mediaLayout),'Formato de mídia inválido.');
+  const mediaItems=input.mediaItems??[];
+  check(Array.isArray(mediaItems)&&mediaItems.length<=12&&mediaItems.every(v=>v&&slug(v.media)&&
+    (v.after==null||Number.isSafeInteger(v.after)&&v.after>=0&&v.after<500))&&
+    new Set(mediaItems.map(v=>v.media)).size===mediaItems.length,'Galeria inválida.');
   const score=input.score??null;
   check(score===null||typeof score==='number'&&Number.isFinite(score)&&score>=0&&score<=10,'Nota inválida.');
-  const result={sources:normalized,media,related:refs,score};
+  const result={sources:normalized,media,mediaLayout,mediaItems:mediaItems.map(v=>({media:v.media,after:v.after??null})),related:refs,score};
   for(const key of ['platforms','tags']) {
     const a=input[key]??[];
     check(Array.isArray(a)&&a.length<=30&&a.every(v=>text(v,80)),'Lista inválida.');
@@ -94,10 +100,11 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       fail('BLOCKED','Falta evidência de fonte primária ou atribuição verificável.');
     if(r.type==='review'&&(r.metadata.score===null||!r.metadata.evaluation.trim()))
       fail('BLOCKED','Review exige nota e avaliação documentada.');
-    if(r.metadata.media) {
-      const [rows]=await c.execute("SELECT payload FROM gs_newsroom_record WHERE site_id=? AND kind='media' AND slug=? AND state='published'",[siteId,r.metadata.media]);
+    const mediaIds=[...new Set([r.metadata.media,...(r.metadata.mediaItems??[]).map(v=>v.media)].filter(Boolean))];
+    for(const id of mediaIds) {
+      const [rows]=await c.execute("SELECT payload FROM gs_newsroom_record WHERE site_id=? AND kind='media' AND slug=? AND state='published'",[siteId,id]);
       const m=rows[0]&&parse(rows[0].payload);
-      if(!m?.verified||!m?.license||!m?.proof||!m?.assetPath)fail('BLOCKED','Mídia sem autorização verificada.');
+      if(m?.verified!==true||!m?.license||!m?.proof||!m?.assetPath)fail('BLOCKED','Mídia sem autorização verificada.');
     }
     if(!r.review?.passed)fail('BLOCKED','Revisão ainda não aprovada.');
   }
