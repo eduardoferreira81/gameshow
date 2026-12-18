@@ -49,7 +49,11 @@ export function cmsConsoleDetail(item,path,articles=[],items=[],query=new URLSea
       h('a',{href:'/consoles/'},'Todos os consoles'),
       mark&&h('div',{className:'console-timeline-mark'},h('img',{src:'/assets/next-level/media/marks/'+mark.file,alt:mark.label}),
         link(mark.source,'Fonte da marca')),
-      h('h1',{className:'nl-heading'},item.name),h('p',{className:'gs-lede'},item.description),
+      h('h1',{className:'nl-heading'},item.name),
+      h('ul',{className:'gs-tags console-generation-tag','aria-label':'Identificação da plataforma'},
+        item.generation&&h('li',null,item.generation+'ª geração'),
+        h('li',null,nav.type==='mesa'?'Mesa':'Portáteis')),
+      h('p',{className:'gs-lede'},item.description),
       !full&&h(Action,{href:base+'ficha/'},'Ficha técnica e história')),image),
     ...(full?[
       section('console-story','História',...(item.history??[]).map((p,i)=>h('p',{key:i},p))),
