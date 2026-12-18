@@ -41,7 +41,7 @@ export function Tag({children}) {
  return h('span',{className:'ds-tag'},children);
 }
 export function Panel({children,className=''}) {
- return h('section',{className:'ds-surface ds-panel '+className},children);
+ return h('section',{className:'ds-surface ds-panel ds-card-surface ds-card-surface--panel '+className},children);
 }
 export function Score({value,caption='Nota'}) {
  if(value===null||value===undefined||String(value).trim()==='')throw new RangeError('Score is required');
@@ -62,5 +62,5 @@ export function NavLink({href,active,children}) {
 
 // Shared editorial surface for every card variant.
 export function Surface({as='article',className='',children,...props}) {
- return h(as,{...props,className:'ds-surface '+className},children);
+ return h(as,{...props,className:'ds-surface ds-card-surface ds-card-surface--item '+className},children);
 }
