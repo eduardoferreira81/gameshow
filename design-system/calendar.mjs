@@ -26,6 +26,11 @@ export function CalendarPanel({releases=[]}) {
   const rows=releases.slice(0,3).filter(r=>calendarDate(r.payload.date));
   return h(Panel,{className:'ds-calendar-panel'},
     h(SectionHeading,{icon:'calendar',title:'Calendário de Lançamentos',href:'/lancamentos/',linkText:'Ver completo',stretch:true}),
-    rows.length?h('ol',{className:'ds-calendar-list'},...rows.map(r=>h('li',{key:r.slug},h(ReleaseRow,{record:r})))):
+    rows.length?h('ol',{className:'ds-calendar-list'},...rows.map(r=>{
+      const p=r.payload,d=calendarDate(p.date),href=/^[a-z0-9-]+$/.test(p.gameSlug??'')?'/jogos/'+p.gameSlug+'/':p.articleSlug?'/materias/'+p.articleSlug+'/':null;
+      const content=[h('time',{key:'date',dateTime:p.date},h('b',null,d.day),h('small',null,d.month+' '+p.date.slice(0,4))),
+        h('span',{key:'copy',className:'ds-home-release-copy'},h('b',null,p.title),h('small',null,(p.platforms??[]).join(' · ')))];
+      return h('li',{key:r.slug},href?h('a',{href,className:'ds-home-release-compact'},...content):h('div',{className:'ds-home-release-compact'},...content));
+    })):
       h('p',null,'Nenhum lançamento cadastrado.'));
 }
