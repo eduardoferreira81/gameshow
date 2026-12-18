@@ -31,7 +31,7 @@ export function newsroomHome(articles,curation,events,{releases=[],profiles=[]}=
     art(a)&&h('img',{src:art(a),alt:a.media.alt??''}),h('div',null,h('h3',null,a.title),h('p',null,a.summary),h(Action,{href:href(a),size:'sm'},'Explorar'))):h('p',null,'Em breve.'));
   return shell(
     hero&&h('section',{className:'home-lead','aria-label':'Destaques editoriais'},
-      h('article',{className:'home-hero'},h('a',{className:'home-hero__link',href:href(hero),'aria-label':'Ler matéria: '+hero.title},art(hero)&&h('div',{className:'home-hero__art'},h('img',{src:art(hero),alt:''})),
+      h('article',{className:'home-hero'},h('a',{className:'home-hero__link',href:href(hero)},art(hero)&&h('div',{className:'home-hero__art'},h('img',{src:art(hero),alt:''})),
         h('div',{className:'home-hero__copy'},h(Tag,null,labels[hero.content_type]),h('h1',null,hero.title),
           h('p',{className:'home-hero__subtitle'},hero.summary)))),
       h('aside',{className:'home-rail'},...rest.slice(0,3).map(a=>h(Surface,{as:'a',className:'ds-rail-card',key:a.slug,href:href(a)},
