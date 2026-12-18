@@ -42,8 +42,8 @@ export function createAdminBrowser({ auth, origin, csrfKey, now = () => performa
       return true;
     };
     const action = path.slice('/api/cms/auth/'.length);
-    const method = { login:'POST', session:'GET', logout:'POST' }[action];
-    if (!['login','session','logout'].includes(action)) return send(404,{error:'not_found'});
+    const method = { login:'POST', session:'GET', logout:'POST', password:'POST' }[action];
+    if (!['login','session','logout','password'].includes(action)) return send(404,{error:'not_found'});
     if (req.method !== method) return send(405,{error:'method'},{Allow:method});
     if (req.headers.origin && req.headers.origin !== origin || method === 'POST' && req.headers.origin !== origin)
       return send(403,{error:'origin'});
@@ -72,6 +72,13 @@ export function createAdminBrowser({ auth, origin, csrfKey, now = () => performa
       if (typeof supplied !== 'string' || !tokenShape.test(supplied) ||
           !timingSafeEqual(Buffer.from(supplied,'hex'),Buffer.from(csrf(token),'hex')))
         return send(403,{error:'csrf'});
+      if(action==='password') {
+        if(req.headers['content-type']?.split(';')[0].trim()!=='application/json')return send(415,{error:'content_type'});
+        let body;
+        try {body=await readJson(req);}catch{return send(400,{error:'invalid_input'});}
+        if(!await auth.changePassword(token,body.currentPassword,body.newPassword))return send(400,{error:'invalid_password'});
+        return send(200,{changed:true},{'Set-Cookie':cookieValue('',0)});
+      }
       await auth.logout(token);
       return send(200,{authenticated:false},{'Set-Cookie':cookieValue('',0)});
     } catch { return send(503,{error:'temporarily_unavailable'}); }
