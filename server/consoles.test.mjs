@@ -34,7 +34,7 @@ test('console catalog SSR: every entry has a photo and hub, sourced fact pages, 
   assert.equal((await fetch(root+'/consoles/?pagina=2&pagina=3')).status,400);
   const credits=await page('/consoles/creditos/');
   for(const console of consoles){
-    assert.match(index,new RegExp('href="/consoles/'+console.id+'/"'));
+    assert.match(index,new RegExp('href="/consoles/'+console.id+'/ficha/"'));
     assert.ok(credits.includes(console.source));
     const hub=await page('/consoles/'+console.id+'/');
     const image=await fetch(root+'/assets/next-level/media/'+console.image);

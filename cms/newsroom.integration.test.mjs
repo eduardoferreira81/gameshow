@@ -92,6 +92,17 @@ test('isolated MySQL newsroom: human approval, corrections, scheduling, roles an
     assert.equal(calls,2);
     await assert.rejects(n.action(writer,generated.slug,'approve',generated.revision),{code:'FORBIDDEN'});
     assert.ok((await n.auditLog(admin)).length>5);
+    await assert.rejects(n.importEditorialCollection(editor),{code:'FORBIDDEN'});
+    const counts=await n.importEditorialCollection(admin);
+    assert.equal(counts.consoles,19);
+    assert.equal(counts.profiles,6);
+    assert.equal(counts.companies,10);
+    assert.equal(counts.articles,16);
+    assert.ok(await n.publicGet('factorio-automacao'));
+    assert.ok((await n.publicProfileArticles('dante-moraes')).length>0);
+    assert.ok(await n.publicRecord('media','collection-factorio-14'));
+    const again=await n.importEditorialCollection(admin);
+    assert.ok(Object.values(again).every(v=>v===0));
   } finally {
     if(pool)await pool.end();
     try {if(created)await root.query('DROP DATABASE `'+db+'`');}finally{await root.end();}

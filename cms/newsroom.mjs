@@ -1,3 +1,4 @@
+import { isEditorialAsset, editorialMedia, critics, companies, games, collectionArticles } from './editorial-collection.mjs';
 import { consoleSeed, isCatalogImage } from './console-seed.mjs';
 import { createHash } from 'node:crypto';
 import { hashAdminPassword } from './admin-auth.mjs';
@@ -400,6 +401,39 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       if(kind==='media'&&record&&!await activeMedia(pool,siteId,record.payload))return null;
       return record;
     },
+    async importEditorialCollection(actor) {
+      human(actor);
+      if(actor.role!=='admin')fail('FORBIDDEN');
+      const counts={consoles:(await this.importConsoleCatalog(actor)).created,media:0,profiles:0,companies:0,games:0,articles:0};
+      async function record(kind,entry) {
+        const [rows]=await pool.execute('SELECT slug FROM gs_newsroom_record WHERE site_id=? AND kind=? AND slug=?',[siteId,kind,entry.slug]);
+        if(rows.length)return false;
+        try {await this.saveRecord(actor,kind,entry.slug,entry.payload,0,'published');return true;}
+        catch(e){if(e.code==='CONFLICT')return false;throw e;}
+      }
+      const save=record.bind(this);
+      for(const x of editorialMedia)if(await save('media',x))counts.media++;
+      for(const x of critics)if(await save('profile',x))counts.profiles++;
+      for(const x of companies)if(await save('source',x))counts.companies++;
+      for(const x of games)if(await save('game',x))counts.games++;
+      const writerAgent={role:'agent',id:'writer'},reviewAgent={role:'agent',id:'reviewer'};
+      for(const a of collectionArticles) {
+        let r;
+        try {r=await this.create(writerAgent,a);}catch(e){if(e.code==='CONFLICT')continue;throw e;}
+        r=await this.action(writerAgent,a.slug,'submit',r.revision);
+        r=await this.action(reviewAgent,a.slug,'review',r.revision,{passed:true,notes:'Curadoria documental inicial. Fontes e atribuição registradas; sem teste prático ou nota.'});
+        r=await this.action(actor,a.slug,'approve',r.revision);
+        await this.action(actor,a.slug,'publish',r.revision);counts.articles++;
+      }
+      return counts;
+    },
+    async publicProfileArticles(key) {
+      check(slug(key),'Perfil inválido.');
+      const [rows]=await pool.execute(`SELECT a.slug,a.title FROM gs_article a JOIN gs_newsroom_article m
+        ON (a.site_id,a.slug)=(m.site_id,m.slug) WHERE a.site_id=? AND a.state='published'
+        AND JSON_UNQUOTE(JSON_EXTRACT(m.metadata,'$.profile'))=? ORDER BY a.published_at DESC LIMIT 100`,[siteId,key]);
+      return rows;
+    },
     async importConsoleCatalog(actor) {
       human(actor);
       let created=0;
@@ -428,7 +462,7 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
         check(coversMedia(policy,payload.sourceUrl),'A autorização não cobre esta imagem ou não está vigente.');
         payload={...payload,license:policy.terms.slice(0,240),proof:policy.evidenceUrl};
       }
-      if(kind==='media')check(text(payload.assetPath,200)&&/^\/cms-media\/[a-f0-9]{64}\.(png|jpg|webp)$/.test(payload.assetPath)&&
+      if(kind==='media')check(text(payload.assetPath,200)&&(/^\/cms-media\/[a-f0-9]{64}\.(png|jpg|webp)$/.test(payload.assetPath)||isEditorialAsset(payload.assetPath))&&
         text(payload.credit,240)&&text(payload.license,240)&&text(payload.proof,1000)&&text(payload.alt,220)&&typeof payload.verified==='boolean','Mídia inválida.');
       if(kind==='event')check(text(payload.title,200)&&Number.isFinite(Date.parse(payload.startsAt))&&
         /(?:Z|[+-]\d\d:\d\d)$/.test(payload.startsAt)&&(!payload.url||publicUrl(payload.url)),'Evento inválido.');

@@ -1,0 +1,90 @@
+// Curated hardware records. Image rights apply to the photograph, not product trademarks.
+const pd='Domínio público (fotografia)';
+const sony='https://www.playstation.com/pt-br/playstation-history/';
+const nintendo='https://www.nintendo.com/pt-br/';
+const ir='https://www.nintendo.co.jp/ir/en/sale/hard_soft/index.html';
+const xbox='https://news.xbox.com/pt-br/2021/05/13/comemorando-20-anos-de-xbox/';
+const rows=[
+ ['atari-2600','Atari 2600','Atari','atari',1977,'2','home','Atari-2600-Wood-4Sw-Set.jpg',pd,'Evan-Amos',
+ ['O Atari VCS chegou em 1977 e mais tarde passou a ser conhecido como Atari 2600. A troca de cartuchos permitia ampliar a biblioteca sem trocar o aparelho.','Sua arquitetura exigia soluções cuidadosas para desenhar a imagem durante a varredura do sinal de televisão.'],[['Processador','MOS 6507'],['Memória RAM','128 bytes'],['Mídia','Cartucho'],['Controles','Duas portas']],
+ ['Adventure','Pitfall!','Space Invaders'],[['Atari: história da empresa','https://atari.com/pages/about-us']]],
+ ['playstation-2','PlayStation 2','Sony','sony',2000,'6','home','Sony-PlayStation-2-30001-Console-FL.jpg',pd,'Evan-Amos',
+ ['O PlayStation 2 estreou no Japão em 2000. A leitura de DVDs permitiu distribuir jogos em discos de maior capacidade que os CDs do primeiro PlayStation.','A biblioteca inclui aventuras de ação, jogos de corrida e RPGs de diferentes estúdios.'],[['CPU','Emotion Engine'],['Gráficos','Graphics Synthesizer'],['Mídia','CD-ROM e DVD-ROM'],['Controles','Duas portas']],
+ ['Shadow of the Colossus','God of War','Gran Turismo 4'],[['PlayStation: história',sony]]],
+ ['gamecube','Nintendo GameCube','Nintendo','nintendo',2001,'6','home','Nintendo-GameCube-Console-FL.jpg',pd,'Evan-Amos',
+ ['O GameCube estreou no Japão em 2001. O gabinete compacto incorporava uma alça e usava discos ópticos de tamanho reduzido.','O controle reuniu um direcional, dois analógicos e gatilhos com diferentes respostas.'],[['CPU','IBM Gekko'],['Gráficos','ATI Flipper'],['Mídia','Nintendo GameCube Game Disc'],['Controles','Quatro portas']],
+ ['Metroid Prime','Super Mario Sunshine','The Legend of Zelda: The Wind Waker'],[['Nintendo',nintendo],['Nintendo: vendas históricas',ir]],'21,74 milhões de unidades no consolidado da Nintendo.'],
+ ['xbox','Xbox','Microsoft','microsoft',2001,'6','home','Xbox-Console-Set.png',pd,'Evan-Amos',
+ ['O primeiro Xbox chegou à América do Norte em 2001 e marcou a entrada da Microsoft no mercado de consoles domésticos.','O aparelho trouxe disco rígido interno e conexão Ethernet, recursos que ganharam importância com o Xbox Live.'],[['CPU','Intel Pentium III personalizado'],['Gráficos','NVIDIA NV2A'],['Armazenamento','Disco rígido interno'],['Mídia','DVD-ROM']],
+ ['Halo: Combat Evolved','Project Gotham Racing','Fable'],[['Xbox: retrospectiva',xbox]]],
+ ['xbox-360','Xbox 360','Microsoft','microsoft',2005,'7','home','Xbox-360-Pro-wController.jpg',pd,'Evan-Amos',
+ ['O Xbox 360 estreou em 2005 com controles sem fio e integração ao Xbox Live.','Os modelos variaram na presença de disco rígido e em suas conexões. Confira o modelo antes de procurar acessórios.'],[['CPU','IBM Xenon'],['Gráficos','ATI Xenos'],['Mídia','DVD-ROM'],['Controles','Com ou sem fio, conforme o acessório']],
+ ['Forza Motorsport','Gears of War','Halo 3'],[['Xbox: retrospectiva',xbox]]],
+ ['playstation-3','PlayStation 3','Sony','sony',2006,'7','home','Sony-PlayStation-3-2001A-wController-L.jpg',pd,'Evan-Amos',
+ ['O PlayStation 3 chegou em 2006 ao Japão e à América do Norte. O formato Blu-ray foi usado para distribuir jogos e filmes.','As revisões Slim e Super Slim reduziram dimensões e alteraram aspectos do aparelho original.'],[['CPU','Cell Broadband Engine'],['Gráficos','RSX'],['Mídia','Blu-ray e DVD'],['Controle','SIXAXIS ou DualShock 3, conforme a edição']],
+ ['Uncharted 2','The Last of Us','Gran Turismo 5'],[['PlayStation: história',sony]]],
+ ['wii','Nintendo Wii','Nintendo','nintendo',2006,'7','home','Wii-console.jpg',pd,'Evan-Amos',
+ ['O Wii estreou em 2006. Seu controle principal combinava botões e sensores de movimento, com o Nunchuk como extensão.','O console também ofereceu uma loja digital com parte do catálogo histórico da Nintendo. A disponibilidade dessa loja mudou ao longo dos anos.'],[['CPU','IBM Broadway'],['Mídia','Discos Wii e, em modelos compatíveis, GameCube'],['Armazenamento','Memória interna e cartão SD'],['Controle','Wii Remote']],
+ ['Wii Sports','Super Mario Galaxy','Mario Kart Wii'],[['Nintendo: vendas históricas',ir]],'101,63 milhões de unidades no consolidado da Nintendo.'],
+ ['playstation-4','PlayStation 4','Sony','sony',2013,'8','home','Sony-PlayStation-4-PS4-Console-BR.jpg',pd,'Evan-Amos',
+ ['O PlayStation 4 chegou em 2013 com arquitetura x86-64 e foco em jogos conectados e compartilhamento.','As versões Slim e Pro mudaram o desenho do gabinete; a Pro ampliou a capacidade gráfica.'],[['CPU','AMD Jaguar de oito núcleos'],['Memória','8 GB GDDR5'],['Mídia','Blu-ray'],['Controle','DualShock 4']],
+ ['Bloodborne','Marvel’s Spider-Man','God of War'],[['PlayStation: história',sony]]],
+ ['xbox-one','Xbox One','Microsoft','microsoft',2013,'8','home','Xbox-One-Console-BR.jpg',pd,'Evan-Amos',
+ ['O Xbox One estreou em 2013. A proposta original reuniu jogos, entretenimento e integração com serviços online.','A família recebeu os modelos One S e One X, com diferenças de tamanho, conectividade e desempenho.'],[['CPU','AMD de oito núcleos'],['Memória','8 GB DDR3'],['Mídia','Blu-ray'],['Controle','Xbox Wireless Controller']],
+ ['Forza Horizon 4','Halo 5: Guardians','Gears 5'],[['Xbox: retrospectiva',xbox]]],
+ ['nintendo-switch','Nintendo Switch','Nintendo','nintendo',2017,'8','hybrid','Nintendo-Switch-Console-Bare-BR.jpg',pd,'Evan-Amos',
+ ['O Nintendo Switch chegou em 2017 com a possibilidade de jogar na televisão ou levar a tela e os controles para outros lugares.','A família inclui o Switch Lite, dedicado ao uso portátil, e o modelo OLED com tela e suporte diferentes.'],[['Tela do modelo original','LCD de 6,2 polegadas'],['Mídia','Cartão de jogo e download'],['Controles','Joy-Con'],['Modos','TV, mesa e portátil no modelo original']],
+ ['The Legend of Zelda: Breath of the Wild','Super Mario Odyssey','Mario Kart 8 Deluxe'],[['Nintendo: suporte','https://www.nintendo.com/pt-br/suporte/'],['Nintendo: vendas históricas',ir]]],
+ ['playstation-5','PlayStation 5','Sony','sony',2020,'9','home','PlayStation_5_and_DualSense_with_transparent_background.png','CC BY-SA 4.0','Osh33m / Soberian',
+ ['O PlayStation 5 estreou em 2020 com armazenamento SSD e o controle DualSense.','O armazenamento M.2 compatível permite ampliar o espaço para jogos de PS5. As exigências de instalação são publicadas pela Sony.'],[['CPU','AMD Zen 2'],['Gráficos','AMD RDNA 2 personalizado'],['Armazenamento do modelo original','SSD de 825 GB'],['Controle','DualSense']],
+ ['Astro’s Playroom','Marvel’s Spider-Man 2','Ratchet & Clank: Rift Apart'],[['PlayStation: história',sony],['PlayStation: expansão SSD','https://www.playstation.com/pt-br/support/hardware/ps5-install-m2-ssd/']]],
+ ['xbox-series-x','Xbox Series X','Microsoft','microsoft',2020,'9','home','Xbox_Series_X_mit_Controller_(transparent_background).png','CC BY 4.0','Der. Bellemer',
+ ['O Xbox Series X estreou em 2020 ao lado do Series S. Os dois compartilham a família de software, com capacidades e configurações diferentes.','O Series X original inclui leitor de discos e armazenamento SSD interno. Revisões posteriores têm configurações distintas.'],[['CPU','AMD Zen 2'],['Gráficos','AMD RDNA 2 personalizado'],['Armazenamento original','SSD de 1 TB'],['Mídia do modelo original','Blu-ray UHD']],
+ ['Forza Horizon 5','Halo Infinite','Starfield'],[['Xbox: tecnologia do Series X','https://news.xbox.com/pt-br/2020/03/16/xbox-series-x-um-olhar-mais-atento-a-tecnologia-que-impulsiona-a-proxima-geracao/']]]
+];
+const notes={
+ 'Adventure':'Exploração com objetos que mudam as possibilidades de acesso.',
+ 'Pitfall!':'Travessia de uma sequência de telas com obstáculos e tesouros.',
+ 'Space Invaders':'Conversão doméstica do jogo de tiro de arcade.',
+ 'Shadow of the Colossus':'Aventura estruturada em confrontos contra colossos.',
+ 'God of War':'Ação com combates e exploração inspirados na mitologia grega.',
+ 'Gran Turismo 4':'Corridas com catálogo de veículos e desafios de licença.',
+ 'Metroid Prime':'Exploração em primeira pessoa com coleta de novas habilidades.',
+ 'Super Mario Sunshine':'Plataforma tridimensional com a mochila de água FLUDD.',
+ 'The Legend of Zelda: The Wind Waker':'Aventura com navegação entre ilhas.',
+ 'Halo: Combat Evolved':'Tiro em primeira pessoa com campanha cooperativa local.',
+ 'Project Gotham Racing':'Corrida urbana com pontuação por manobras.',
+ 'Fable':'RPG de ação com decisões e evolução do personagem.',
+ 'Forza Motorsport':'Corridas em circuitos com carros de produção e competição.',
+ 'Gears of War':'Ação em terceira pessoa com sistema de cobertura.',
+ 'Halo 3':'Campanha de tiro e partidas competitivas.',
+ 'Uncharted 2':'Aventura de ação com escalada e confrontos.',
+ 'The Last of Us':'Ação e sobrevivência com exploração e recursos limitados.',
+ 'Gran Turismo 5':'Simulação de corrida com pistas e veículos variados.',
+ 'Wii Sports':'Coleção de esportes com gestos usando o Wii Remote.',
+ 'Super Mario Galaxy':'Plataforma em pequenas áreas com gravidade variável.',
+ 'Mario Kart Wii':'Corridas de kart e moto com itens e multiplayer.',
+ 'Bloodborne':'Ação e RPG com combate veloz e exploração interligada.',
+ 'Marvel’s Spider-Man':'Aventura de ação com deslocamento por Manhattan.',
+ 'God of War':'Ação e aventura com combate e narrativa mitológica.',
+ 'Forza Horizon 4':'Corridas em mundo aberto com variações sazonais.',
+ 'Halo 5: Guardians':'Tiro em primeira pessoa com campanha em equipe.',
+ 'Gears 5':'Ação em terceira pessoa com campanha cooperativa.',
+ 'The Legend of Zelda: Breath of the Wild':'Exploração aberta com física e clima interativos.',
+ 'Super Mario Odyssey':'Plataforma 3D com transformações por meio de Cappy.',
+ 'Mario Kart 8 Deluxe':'Corridas com pistas antigravidade e modos locais.',
+ 'Astro’s Playroom':'Plataforma que demonstra recursos táteis do DualSense.',
+ 'Marvel’s Spider-Man 2':'Aventura com dois protagonistas jogáveis.',
+ 'Ratchet & Clank: Rift Apart':'Ação e plataforma com deslocamento entre dimensões.',
+ 'Forza Horizon 5':'Corridas de mundo aberto ambientadas no México.',
+ 'Halo Infinite':'Tiro em primeira pessoa com campanha e multiplayer.',
+ 'Starfield':'RPG de exploração espacial com construção de naves.'
+};
+export function expandedConsoles(){
+ return rows.map(([id,title,maker,makerId,year,generation,kind,file,license,credit,history,specs,games,sources,sales])=>({
+  slug:id,payload:{title,description:history[0],maker,makerId,year,generation,kind,history,specs,
+   games:games.map(name=>({name,reason:notes[name]??''})),sources,sales:sales??'Sem total mundial oficial confirmado neste cadastro. Remessas e vendas ao consumidor podem ter recortes diferentes.',
+   image:{path:'/assets/next-level/media/'+id+'.webp',source:'https://commons.wikimedia.org/wiki/File:'+file,credit,license,width:900,height:900,
+     licenseUrl:license==='CC BY-SA 4.0'?'https://creativecommons.org/licenses/by-sa/4.0/':license==='CC BY 4.0'?'https://creativecommons.org/licenses/by/4.0/':null}}
+ }));
+}

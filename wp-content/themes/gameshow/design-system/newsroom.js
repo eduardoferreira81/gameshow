@@ -19,8 +19,8 @@
  }
  const types=[['news','Notícia'],['review','Review'],['analysis','Análise'],['guide','Guia'],['release','Lançamento'],['hardware','Hardware'],['retro','Retro Lab']];
  const facts=[['rumor','Rumor'],['confirmed','Confirmado'],['official','Anúncio oficial'],['leak','Vazamento'],['denied','Desmentido'],['updated','Atualizado'],['investigating','Em apuração']];
- const modules=['Operação','Matérias','Correções','Radar','Tarefas','Fontes','Mídia','Autorizações de mídia','Assessorias','Eventos','Lançamentos','Consoles','Jogos','Equipe','Curadoria','Configurações','Usuários','Auditoria'];
- const kinds={'Fontes':'source','Mídia':'media','Eventos':'event','Lançamentos':'release','Consoles':'console','Jogos':'game','Equipe':'profile','Curadoria':'curation','Configurações':'settings'};
+ const modules=['Operação','Matérias','Correções','Radar','Tarefas','Fontes','Mídia','Autorizações de mídia','Assessorias','Eventos','Lançamentos','Consoles','Jogos','Equipe','Empresas','Curadoria','Configurações','Usuários','Auditoria'];
+ const kinds={'Fontes':'source','Mídia':'media','Eventos':'event','Lançamentos':'release','Consoles':'console','Jogos':'game','Equipe':'profile','Empresas':'source','Curadoria':'curation','Configurações':'settings'};
  const examples={
   source:{name:'',url:'https://',kind:'primary',feedUrl:'',enabled:false},
   media:{assetPath:'',sourceUrl:'',policyId:'',credit:'',license:'',proof:'',alt:'',verified:false},
@@ -56,6 +56,10 @@
  async function show(m) {
   current=m;nav();const c=content(m);
   if(m==='Matérias'){
+   if(role==='admin')c.append(button('Publicar curadoria inicial',async()=>{
+    if(!confirm('Publicar a curadoria documental, equipe, jogos e empresas? Registros existentes serão preservados.'))return;
+    const result=await request('collection-import',{});await show(m);status(JSON.stringify(result));
+   }));
    c.append(button('Nova matéria',()=>articleForm()));
    const list=node('div',null,{class:'nr-list'});c.append(list);
    for(const a of await request('articles')){const row=node('div',null,{class:'nr-item'});row.append(node('span',a.title+' · '+a.state+' · r'+a.revision),button('Abrir',()=>articleForm(a.slug)));list.append(row);}return;
@@ -115,7 +119,7 @@
   }
   c.append(button('Novo registro',()=>recordForm(kind)));
   const list=node('div',null,{class:'nr-list'});c.append(list);
-  for(const r of await request('records?kind='+kind)){const row=node('div',null,{class:'nr-item'});row.append(node('span',r.slug+' · '+r.state+' · r'+r.revision),button('Editar',()=>recordForm(kind,r)));list.append(row);}
+  for(const r of (await request('records?kind='+kind)).filter(r=>kind!=='source'||(m==='Empresas'?r.payload.category==='company':r.payload.category!=='company'))){const row=node('div',null,{class:'nr-item'});row.append(node('span',r.slug+' · '+r.state+' · r'+r.revision),button('Editar',()=>recordForm(kind,r)));list.append(row);}
  }
  function accountForm(a=null) {
   const c=content(a?'Alterar acesso':'Criar usuário'),f=node('form',null);
@@ -248,13 +252,28 @@
    await show('Mídia');status('Imagem salva.');
   });};c.append(f,button('Voltar',()=>show('Mídia')));
  }
+ function profileForm(record=null) {
+  const c=content(record?'Editar integrante':'Novo integrante'),f=node('form',null),p=record?.payload??{};
+  const key=field(f,'Identificador','slug',record?.slug??'');if(record)key.readOnly=true;
+  const title=field(f,'Nome editorial','title',p.title??'');
+  const specialty=field(f,'Especialidade','specialty',p.specialty??'');
+  const description=field(f,'Descrição','description',p.description??'','textarea');
+  const portrait=field(f,'Retrato','portrait',p.portrait??'','select',[['','Sem retrato'],...['racing','fighting','rpg','retro','adventure','strategy'].map(k=>['/assets/next-level/media/critic-'+k+'.webp',k])]);
+  const state=field(f,'Estado','state',record?.state??'draft','select',[['draft','Rascunho'],['published','Publicado'],['archived','Arquivado']]);
+  f.append(node('button','Salvar integrante',{type:'submit'}));f.onsubmit=e=>{e.preventDefault();run(async()=>{
+   await request('record',{kind:'profile',slug:key.value,revision:record?.revision??0,state:state.value,
+    payload:{...p,title:title.value,specialty:specialty.value,description:description.value,portrait:portrait.value,specialties:[specialty.value]}});
+   await show('Equipe');status('Integrante salvo.');
+  });};c.append(f,button('Voltar',()=>show('Equipe')));
+ }
  function recordForm(kind,record=null,seed={}) {
   if(kind==='media')return mediaForm(record,seed);
   if(kind==='console')return consoleForm(record);
+  if(kind==='profile')return profileForm(record);
   const c=content('Registro · '+kind),form=node('form',null);
   const key=field(form,'Identificador','slug',record?.slug??'');if(record)key.readOnly=true;
   if(kind==='media')form.append(node('p','Informe sourceUrl e policyId para vincular uma autorização ativa. Para autorização individual, registre a prova e o crédito no JSON e marque verified somente após conferir.'));
-  const data=field(form,'Dados do registro (JSON)','payload',JSON.stringify(record?.payload??{...examples[kind],...seed},null,2),'textarea');data.className='nr-json';
+  const data=field(form,'Dados do registro (JSON)','payload',JSON.stringify(record?.payload??{...examples[kind],...(current==='Empresas'?{category:'company',kind:'primary',enabled:false}:{}),...seed},null,2),'textarea');data.className='nr-json';
   const state=field(form,'Estado','state',record?.state??'draft','select',[['draft','Rascunho'],['published','Ativo / publicado'],['archived','Arquivado']]);
   form.append(node('button','Salvar',{type:'submit'}));form.onsubmit=e=>{e.preventDefault();run(async()=>{await request('record',{kind,slug:key.value,payload:JSON.parse(data.value),state:state.value,revision:record?.revision??0});await show(current);status('Registro salvo.');});};
   c.append(form,button('Voltar',()=>show(current)));
@@ -315,12 +334,18 @@
   const consoleRecords=await request('records?kind=console');
   const consoleLink=field(form,'Console relacionado','consoleLink',a?.metadata?.console??'','select',
     [['','Nenhum'],...consoleRecords.filter(r=>r.state==='published').map(r=>[r.slug,r.payload.title])]);
+  const profiles=await request('records?kind=profile');
+  const profileLink=field(form,'Integrante da equipe','profileLink',a?.metadata?.profile??'','select',
+   [['','Sem integrante'],...profiles.filter(r=>r.state==='published').map(r=>[r.slug,r.payload.title])]);
+  const games=await request('records?kind=game');
+  const gameLink=field(form,'Jogo relacionado','gameLink',a?.metadata?.game??'','select',
+   [['','Sem jogo'],...games.filter(r=>r.state==='published').map(r=>[r.payload.title,r.payload.title])]);
   const meta=field(form,'Fontes, relações e SEO (JSON)','metadata',JSON.stringify(a?.metadata??{sources:[],platforms:[],tags:[],related:[],score:null,evaluation:''},null,2),'textarea');meta.className='nr-json';
   function readMetadata(){
    const m=JSON.parse(meta.value);
    m.releaseEvents=releaseRows.map(r=>({key:r.key.value.trim(),title:r.title.value.trim(),date:r.date.value,status:r.state.value,
     platforms:r.platforms.value.split(',').map(v=>v.trim()).filter(Boolean),sourceUrl:r.source.value.trim()}));
-   m.console=consoleLink.value;
+   m.console=consoleLink.value;m.profile=profileLink.value;m.game=gameLink.value;
    m.media=null;m.mediaLayout=layout.value;
    m.mediaItems=rows.filter(r=>r.select.value).map(r=>({media:r.select.value,after:r.after.value===''?null:Number(r.after.value)-1}));
    return m;

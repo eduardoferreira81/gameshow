@@ -20,17 +20,17 @@ export function cmsConsoleCatalog(items,filters) {
   return consoleCatalog('/assets/next-level/',filters,filterPreviewConsoles(items,filters));
 }
 export function cmsConsoleDetail(item,path,articles=[]) {
-  const base='/consoles/'+item.id+'/',full=path.endsWith('/ficha/');
+  const base='/consoles/'+item.id+'/',full=true;
   const section=(id,title,...body)=>h('section',{className:'gs-panel',key:id,'aria-labelledby':id},h('h2',{id},title),...body);
   const link=(url,label)=>typeof url==='string'&&/^https:\/\//.test(url)?h('a',{href:url,rel:'noopener noreferrer'},label):label;
   const pairs=rows=>h('dl',{className:'gs-console-specs'},...(rows??[]).filter(x=>Array.isArray(x)&&x.length===2).map(([k,v])=>
     h('div',{key:k},h('dt',null,k),h('dd',null,v))));
   const image=item.assetPath&&h('figure',{className:'gs-console-figure'},
     h('div',{className:'gs-console-photo'},h('img',{src:item.assetPath,alt:item.name,loading:'eager'})),
-    h('figcaption',{className:'gs-console-credit'},link(item.imageCredit?.source,item.imageCredit?.credit??'Crédito'), ' · '+(item.imageCredit?.license??'')));
+    h('figcaption',{className:'gs-console-credit'},link(item.imageCredit?.source,item.imageCredit?.credit??'Crédito'), ' · '+(item.imageCredit?.license??''),item.imageCredit?.licenseUrl&&h('a',{href:item.imageCredit.licenseUrl},' · Licença'),item.imageCredit?.licenseUrl&&' · Recorte e conversão para WebP'));
   return {title:full?item.name+' · Ficha técnica':item.name+' · Matérias',description:item.description,children:[
     h('div',{className:'gs-console-hub-hero'},h('div',null,
-      h('a',{href:full?base:'/consoles/'},full?'Voltar às matérias':'Todos os consoles'),
+      h('a',{href:'/consoles/'},'Todos os consoles'),
       h('h1',{className:'nl-heading'},item.name),h('p',{className:'gs-lede'},item.description),
       !full&&h(Action,{href:base+'ficha/'},'Ficha técnica e história')),image),
     ...(full?[
@@ -41,6 +41,7 @@ export function cmsConsoleDetail(item,path,articles=[]) {
       ...(item.accessories?.length?[section('console-accessories','Acessórios',pairs(item.accessories))]:[]),
       ...(item.revisions?.length?[section('console-revisions','Modelos e revisões',pairs(item.revisions))]:[]),
       section('console-sales','Vendas e remessas',h('p',null,item.sales)),
+      section('console-related','Matérias relacionadas',articles.length?h('ul',null,...articles.map(a=>h('li',{key:a.slug},h('a',{href:'/materias/'+a.slug+'/'},a.title)))):h('p',null,'Ainda não há matérias cadastradas para este console.')),
       section('console-sources','Fontes',h('ul',null,...(item.sources??[]).map(([label,url])=>h('li',{key:url},link(url,label)))))
     ]:[
       section('console-related','Matérias relacionadas',articles.length?h('ul',null,...articles.map(a=>

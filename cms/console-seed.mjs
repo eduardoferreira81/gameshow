@@ -1,4 +1,5 @@
 import { consoles } from '../catalog/consoles.mjs';
+import { expandedConsoles } from './console-expansion.mjs';
 
 // Editorial notes describe recognizable features of each title.
 const gameNotes={
@@ -51,7 +52,7 @@ export function consoleSeed() {
     revisions:c.profile.revisions??[],image:{path:'/assets/next-level/media/'+c.image,
       width:900,height:c.photoHeight,source:c.source,credit:'Evan-Amos / Vanamo Online Game Museum',
       license:c.license}
-  }}));
+  }})).concat(expandedConsoles());
 }
 export function isCatalogImage(path) {
   return consoleSeed().some(c=>c.payload.image.path===path);

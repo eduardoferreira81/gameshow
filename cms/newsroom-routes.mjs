@@ -2,10 +2,7 @@ import React from 'react';
 import { renderNewsroom } from '../server/presentation.mjs';
 import { newsroomHome, newsroomSection, newsroomArticle, newsroomRecord, newsroomRecords } from '../server/newsroom-public.mjs';
 const h=React.createElement;
-const illustration={assetPath:'/assets/next-level/media/platform-illustration-v1.webp',
-  alt:'Ilustração genérica de uma plataforma futurista',
-  credit:'Ilustração editorial gerada por IA. Não é uma imagem do jogo.'};
-const withIllustration=(a,media)=>media??(a.slug==='mega-man-dual-override-estreia-abril-2027'?illustration:null);
+const withIllustration=(_a,media)=>media??null;
 const sections={'/noticias/':'news','/reviews/':'review','/analises/':'analysis','/guias/':'guide','/hardware/':'hardware','/retro-lab/':'retro'};
 async function calendarRecords(newsroom) {
   const [manual,linked]=await Promise.all([newsroom.publicRecords('release'),newsroom.publicCalendar?newsroom.publicCalendar():[]]);
@@ -28,6 +25,9 @@ export async function renderNewsroomRoute(newsroom,path) {
   const article=/^\/materias\/([a-z0-9-]+)\/$/.exec(path);
   if(article) {
     const a=await newsroom.publicGet(article[1]);if(!a)return null;
+    if(a.metadata.profile&&/^[a-z0-9-]+$/.test(a.metadata.profile)){
+      const profile=await newsroom.publicRecord('profile',a.metadata.profile);if(profile)a.profileTitle=profile.payload.title;
+    }
     const valid=r=>r?.payload?.verified===true&&r.payload.proof&&r.payload.license?r.payload:null;
     const ids=[...new Set([...(a.metadata.mediaItems??[]).map(v=>v.media),a.metadata.media].filter(Boolean))];
     const resolved=await Promise.all(ids.map(async id=>[id,valid(await newsroom.publicRecord('media',id))]));
@@ -39,6 +39,16 @@ export async function renderNewsroomRoute(newsroom,path) {
       {description:a.metadata.seoDescription||a.summary,structuredData:{'@context':'https://schema.org','@type':'Article',
         headline:a.title,description:a.summary,datePublished:a.published_at,dateModified:a.updated_at,
         publisher:{'@type':'Organization',name:'Gameshow'}}});
+  }
+  const profile=/^\/equipe\/([a-z0-9-]+)\/$/.exec(path);
+  if(profile) {
+    const r=await newsroom.publicRecord('profile',profile[1]);if(!r)return null;
+    const articles=newsroom.publicProfileArticles?await newsroom.publicProfileArticles(profile[1]):[];
+    return renderNewsroom(path,newsroomRecord('profile',{...r,articles}),r.payload.title);
+  }
+  if(path==='/equipe/') {
+    const profiles=await newsroom.publicRecords('profile');
+    return renderNewsroom(path,newsroomRecords('profile',profiles),'Equipe editorial');
   }
   const record=/^\/(eventos|consoles|equipe)\/([a-z0-9-]+)\/(?:ficha\/)?$/.exec(path);
   if(record && record[1]!=='consoles') {
