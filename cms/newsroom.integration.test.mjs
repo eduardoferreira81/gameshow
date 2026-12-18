@@ -82,7 +82,7 @@ test('isolated MySQL newsroom: human approval, corrections, scheduling, roles an
     const [discovery]=await n.discoveries(admin);
     await n.enqueue(admin,'draft','draft:'+discovery.fingerprint,{fingerprint:discovery.fingerprint});
     let calls=0;
-    const ai=createNewsroomWorker(pool,n,{maxCallMicrousd:10,dailyMicrousd:20,monthlyMicrousd:20,
+    const ai=createNewsroomWorker(pool,n,{fetchDocument:async()=>'',maxCallMicrousd:10,dailyMicrousd:20,monthlyMicrousd:20,
       provider:async()=>++calls===1?{title:'Rockstar anuncia GTA VI',summary:'Resumo verificado',body:'Texto novo e independente.',type:'news',factState:'official'}:
         {passed:true,notes:'Evidência conferida.'}});
     assert.equal(await ai.tick(),true);

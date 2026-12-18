@@ -1,3 +1,4 @@
+import { htmlToDOM } from 'html-react-parser';
 import https from 'node:https';
 import { lookup } from 'node:dns/promises';
 import { randomBytes } from 'node:crypto';
@@ -11,13 +12,13 @@ const publicV4=ip=>{
     !(a[0]===169&&a[1]===254)&&!(a[0]===172&&a[1]>=16&&a[1]<=31)&&!(a[0]===192&&[0,168,88].includes(a[1]))&&
     !(a[0]===100&&a[1]>=64&&a[1]<=127)&&!(a[0]===198&&[18,19,51].includes(a[1]))&&!(a[0]===203&&a[1]===0);
 };
-export async function fetchFeed(url) {
+export async function fetchFeed(url,{document=false}={}) {
   const safe=publicUrl(url);if(!safe)throw Error('invalid_feed');
   const u=new URL(safe);
   const addresses=await lookup(u.hostname,{family:4,all:true});
   if(!addresses.length||addresses.some(a=>!publicV4(a.address)))throw Error('private_address');
   return new Promise((resolve,reject)=>{
-    const req=https.get(u,{timeout:12000,headers:{'User-Agent':'GameshowEditorial/1.0','Accept':'application/rss+xml, application/atom+xml, application/xml, text/xml'},
+    const req=https.get(u,{timeout:12000,headers:{'User-Agent':'GameshowEditorial/1.0','Accept':document?'text/html, application/xhtml+xml':'application/rss+xml, application/atom+xml, application/xml, text/xml'},
       lookup:(_host,opts,cb)=>opts?.all?cb(null,[addresses[0]]):cb(null,addresses[0].address,4)},res=>{
       if(res.statusCode!==200){res.resume();reject(Error('feed_status'));return;}
       const chunks=[];let length=0;
@@ -42,6 +43,44 @@ export function parseFeed(xml) {
     return [{title,url,summary:(field(body,'description')||field(body,'summary')||field(body,'content')).slice(0,1200),
       date:(field(body,'pubDate')||field(body,'published')||field(body,'updated')).slice(0,80)}];
   });
+}
+// Read the editorial body without scripts, navigation or embedded instructions.
+export function extractArticleEvidence(html,url) {
+  if(typeof html!=='string'||html.length>1048576||!publicUrl(url))return null;
+  const nodes=htmlToDOM(html);
+  const children=n=>n.children??[];
+  const tag=n=>n.name?.toLowerCase()??'';
+  function find(list,names){
+    for(const n of list){if(names.includes(tag(n)))return n;const hit=find(children(n),names);if(hit)return hit;}
+    return null;
+  }
+  const root=find(nodes,['article'])??find(nodes,['main']);
+  if(!root)return null;
+  const ignored=new Set(['script','style','nav','aside','footer','header','form','noscript','iframe','svg']);
+  const lines=[],images=[];
+  function content(n){
+    if(ignored.has(tag(n)))return '';
+    if(n.type==='text')return n.data??'';
+    return children(n).map(content).join(' ');
+  }
+  function walk(n){
+    const t=tag(n);if(ignored.has(t))return;
+    if(['p','h2','h3','li'].includes(t)){
+      const value=content(n).replace(/\s+/g,' ').trim();
+      if(value.length>=25)lines.push(value);
+      return;
+    }
+    if(t==='img'&&images.length<12){
+      try{
+        const asset=new URL(n.attribs?.src??'',url);
+        if(n.attribs?.src&&publicUrl(asset.href))images.push({url:asset.href,alt:String(n.attribs?.alt??'').slice(0,220),rights:'unverified'});
+      }catch{}
+    }
+    children(n).forEach(walk);
+  }
+  walk(root);
+  const text=lines.join('\n').slice(0,12000);
+  return text.length>=150?{url,text,images}:null;
 }
 const words=s=>new Set(s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').match(/[a-z0-9]{3,}/g)?.filter(w=>!['the','with','para','uma','dos','das','que','novo','nova','game','jogo','games'].includes(w))??[]);
 export function similarTitle(a,b) {
@@ -68,7 +107,7 @@ export function createOpenAIProvider({key,model,timeout=45000}) {
     return JSON.parse(value.replace(/^\x60\x60\x60(?:json)?\s*|\s*\x60\x60\x60$/g,''));
   };
 }
-export function createNewsroomWorker(pool,newsroom,{siteId='gameshow',fetchSource=fetchFeed,provider=null,
+export function createNewsroomWorker(pool,newsroom,{siteId='gameshow',fetchSource=fetchFeed,fetchDocument=fetchFeed,provider=null,
   maxCallMicrousd=0,dailyMicrousd=0,monthlyMicrousd=0}={}) {
   const writer={role:'agent',id:'writer'},reviewer={role:'agent',id:'reviewer'};
   async function tx(fn){const c=await pool.getConnection();try{await c.beginTransaction();const v=await fn(c);await c.commit();return v;}
@@ -167,6 +206,14 @@ export function createNewsroomWorker(pool,newsroom,{siteId='gameshow',fetchSourc
       await pool.execute("UPDATE gs_newsroom_discovery SET state='queued' WHERE site_id=? AND fingerprint=?",[siteId,payload.fingerprint]);
       return;
     }
+    // Fetch only verified primary URLs. A failed page remains explicitly a feed excerpt.
+    const documents=[];
+    for(const source of primary.slice(0,3)){
+      try{
+        const document=extractArticleEvidence(await fetchDocument(source.url,{document:true}),source.url);
+        if(document)documents.push(document);
+      }catch{}
+    }
     const key='pauta-'+payload.fingerprint.slice(0,32);
     let current,article;
     try {
@@ -175,7 +222,13 @@ export function createNewsroomWorker(pool,newsroom,{siteId='gameshow',fetchSourc
       article={slug:key,title:current.title,summary:current.summary,body:current.body,type:current.type,factState:current.factState,metadata:current.metadata};
     } catch(e) {if(e.code!=='NOT_FOUND')throw e;}
     if(!current) {
-      const output=await call('Write original Brazilian Portuguese game journalism using only verified facts in the supplied sources. Do not translate or paraphrase source articles. Return title, summary, body, type (news, analysis, guide, release, hardware, retro), factState (confirmed or official). No invented facts or firsthand reviews. Optionally return event {title,startsAt,url} or releases [{title,date}] only when exact dates and official URLs are explicitly present in evidence.',{sources:primary});
+      const output=await call('Write a substantive original Brazilian Portuguese news article using the supplied primary documents and feed evidence. '+
+        'Identify the news, explain the relevant details and context, and cover confirmed dates, platforms, editions, characters and features when supported. '+
+        'Use short paragraphs separated by newlines. Do not translate, reproduce or closely paraphrase source wording. '+
+        'Avoid padding, invented facts and firsthand reviews. When evidence is limited, write a short brief and flag missing context. '+
+        'Return title, summary, body, type (news, analysis, guide, release, hardware, retro), factState (confirmed or official). '+
+        'Optionally return event {title,startsAt,url} or releases [{title,date}] only when exact dates and official URLs are explicitly present. '+
+        'Images are candidates only; never assert rights or include unverified media.',{sources:primary,documents});
       if(!output||typeof output.body!=='string'||primary.some(s=>overlap(output.body,s.summary)>3))throw Error('similarity_alert');
       article={slug:key,title:output.title,summary:output.summary,body:output.body,type:output.type,factState:output.factState,
         metadata:{sources:evidence.map(s=>({url:s.url,name:s.source,kind:s.kind,evidence:s.summary||s.title,checkedAt:s.checkedAt,publishedOn:s.date}))}};
@@ -185,7 +238,7 @@ export function createNewsroomWorker(pool,newsroom,{siteId='gameshow',fetchSourc
         if(current.actor_kind!=='agent')throw Error('slug_conflict');
         article={slug:key,title:current.title,summary:current.summary,body:current.body,type:current.type,factState:current.factState,metadata:current.metadata};
       }
-      const evidenceText=primary.map(s=>s.title+' '+s.summary+' '+s.url).join(' ');
+      const evidenceText=[...primary.map(s=>s.title+' '+s.summary+' '+s.url),...documents.map(d=>d.text)].join(' ');
       const ev=output.event;
       if(ev&&typeof ev.title==='string'&&ev.title.length<=200&&typeof ev.startsAt==='string'&&
         /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:\d{2})$/.test(ev.startsAt)&&
@@ -201,7 +254,7 @@ export function createNewsroomWorker(pool,newsroom,{siteId='gameshow',fetchSourc
     }
     if(current.state==='draft')current=await newsroom.action(writer,key,'submit',current.revision);
     if(current.state!=='review')return;
-    const review=await call('Independently review the draft against source evidence. Return passed (boolean) and notes (string). Flag unsupported claims, ambiguity, copied phrasing and missing attribution. Never approve publication.',{article,sources:evidence});
+    const review=await call('Independently review the draft against source evidence. Return passed (boolean) and notes (string). Flag unsupported claims, ambiguity, copied phrasing and missing attribution. Never approve publication.',{article,sources:evidence,documents});
     await newsroom.action(reviewer,key,'review',current.revision,{passed:review.passed===true,notes:String(review.notes??'Revisão automática sem parecer.').slice(0,3000)});
     await pool.execute("UPDATE gs_newsroom_discovery SET state='queued' WHERE site_id=? AND fingerprint=?",[siteId,payload.fingerprint]);
   }
