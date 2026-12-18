@@ -687,3 +687,37 @@ a.ds-calendar-list__row:hover{background:#d8e4b3}
 }
 
 }
+
+/* The art is blended by its gradient, without a diagonal clipping edge. */
+:root[data-direction="next-level"] .home-hero__art {clip-path:none!important}
+:root[data-direction="next-level"] .home-hero__link:focus-visible {
+ outline:3px solid #628300!important;outline-offset:-4px;
+}
+
+:root[data-direction="next-level"][data-theme="light"] .nl-nav .ds-nav-link:hover,
+:root[data-direction="next-level"][data-theme="light"] .nl-nav .ds-nav-link:focus-visible {
+ color:#223100!important;background:transparent!important;box-shadow:none!important;transform:none!important;
+}
+:root[data-direction="next-level"][data-theme="light"] .nl-nav .ds-nav-link:hover::before,
+:root[data-direction="next-level"][data-theme="light"] .nl-nav .ds-nav-link:focus-visible::before {
+ background:#e2efb9!important;box-shadow:0 2px 0 #79943d!important;
+}
+:root[data-direction="next-level"][data-theme="light"] .nl-nav .ds-nav-link[aria-current="page"]:hover::before {
+ background:#b8f51c!important;box-shadow:0 3px 0 #668000!important;
+}
+:root[data-direction="next-level"][data-theme="light"] .nl-nav .ds-nav-link[aria-current="page"]:hover {color:#17210b!important}
+@media(prefers-color-scheme:light){
+
+:root[data-direction="next-level"]:not([data-theme]) .nl-nav .ds-nav-link:hover,
+:root[data-direction="next-level"]:not([data-theme]) .nl-nav .ds-nav-link:focus-visible {
+ color:#223100!important;background:transparent!important;box-shadow:none!important;transform:none!important;
+}
+:root[data-direction="next-level"]:not([data-theme]) .nl-nav .ds-nav-link:hover::before,
+:root[data-direction="next-level"]:not([data-theme]) .nl-nav .ds-nav-link:focus-visible::before {
+ background:#e2efb9!important;box-shadow:0 2px 0 #79943d!important;
+}
+:root[data-direction="next-level"]:not([data-theme]) .nl-nav .ds-nav-link[aria-current="page"]:hover::before {
+ background:#b8f51c!important;box-shadow:0 3px 0 #668000!important;
+}
+:root[data-direction="next-level"]:not([data-theme]) .nl-nav .ds-nav-link[aria-current="page"]:hover {color:#17210b!important}
+}
