@@ -283,3 +283,4 @@
 .ds-gallery__dialog::backdrop{background:#08091bd9}
 .ds-gallery__dialog img{max-height:75vh;object-fit:contain}
 .ds-gallery__dialog button{padding:.65rem 1rem;cursor:pointer}
+.ds-article-dates{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;font-size:.875rem;opacity:.85;margin:.5rem 0 1rem}
