@@ -7,7 +7,7 @@ const h=React.createElement;
 export const labels={news:'Notícias',review:'Reviews',analysis:'Análises',guide:'Guias',release:'Lançamentos',hardware:'Hardware',retro:'Retro Lab'};
 export const factLabels={rumor:'Rumor',confirmed:'Confirmado',official:'Anúncio oficial',leak:'Vazamento',denied:'Desmentido',updated:'Atualizado',investigating:'Em apuração'};
 const sectionTypes={'/noticias/':'news','/reviews/':'review','/analises/':'analysis','/guias/':'guide','/hardware/':'hardware','/retro-lab/':'retro'};
-const mediaPath=m=>typeof m==='string'&&/^\/cms-media\/[a-f0-9]{64}\.(png|jpg|webp)$/.test(m)?m:null;
+const mediaPath=m=>m==='/assets/next-level/media/platform-illustration-v1.webp'?m:typeof m==='string'&&/^\/cms-media\/[a-f0-9]{64}\.(png|jpg|webp)$/.test(m)?m:null;
 function Card({article:a}) {
   return h(Surface,{className:'ds-card'},h('a',{className:'ds-card__link',href:'/materias/'+a.slug+'/'},
     h('div',{className:'ds-card__media'},mediaPath(a.media?.assetPath)?h('img',{src:a.media.assetPath,alt:a.media.alt??''}):h(Icon,{name:'book'})),

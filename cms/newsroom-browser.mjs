@@ -4,6 +4,7 @@ import { join, resolve } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import React from 'react';
 import { NewsroomError } from './newsroom.mjs';
+import { createPressDesk } from './press-desk.mjs';
 
 const h=React.createElement;
 const cookie='__Host-gs-admin';
@@ -38,6 +39,7 @@ function adminPage(assets) {
 export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,assets,mediaDir=null,pool}) {
   if(!auth||!newsroom||!authBrowser||new URL(origin).origin!==origin||!origin.startsWith('https://')||
     !Buffer.isBuffer(csrfKey)||csrfKey.length<32)throw Error('Configuração inválida.');
+  const press=createPressDesk(pool);
   const csrf=token=>createHmac('sha256',csrfKey).update(token).digest('hex');
   const validCsrf=(value,token)=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value)&&
     timingSafeEqual(Buffer.from(value,'hex'),Buffer.from(csrf(token),'hex'));
@@ -83,7 +85,7 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
       if(req.method==='GET') {
         const url=new URL(req.url,origin);
         const key=url.searchParams.get('key'),kind=url.searchParams.get('kind');
-        const data=op==='articles'?await newsroom.list(who):op==='article'?await newsroom.get(who,key):
+        const data=op==='press'?await press.dashboard(who):op==='articles'?await newsroom.list(who):op==='article'?await newsroom.get(who,key):
           op==='records'?await newsroom.records(who,kind):op==='audit'?await newsroom.auditLog(who):
           op==='discoveries'?await newsroom.discoveries(who):op==='tasks'?await newsroom.tasks(who):
           op==='proposals'?await newsroom.proposals(who):op==='accounts'?await newsroom.accounts(who):
@@ -94,7 +96,11 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
       if(req.headers.origin!==origin||!validCsrf(req.headers['x-csrf-token'],token))return send(res,403,{error:'CSRF'});
       const b=await jsonBody(req);
       let result;
-      if(op==='create')result=await newsroom.create(who,b.article);
+      if(op==='press-contact')result=await press.contact(who,b.key,b.payload,b.revision??0);
+      else if(op==='press-draft')result=await press.draft(who,b.contact,b.article);
+      else if(op==='press-decision')result=await press.decision(who,b.key,b.decision);
+      else if(op==='press-disable')result=await press.disable(who,b.key);
+      else if(op==='create')result=await newsroom.create(who,b.article);
       else if(op==='edit')result=await newsroom.edit(who,b.slug,b.article,b.revision);
       else if(op==='action')result=await newsroom.action(who,b.slug,b.action,b.revision,b.detail??{});
       else if(op==='propose')result=await newsroom.propose(who,b.slug,b.article,b.revision,b.reason);

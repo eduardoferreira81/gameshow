@@ -1,5 +1,6 @@
 import { createPool } from 'mysql2/promise';
 import { resolveMysqlConfig } from '../server/mysql-config.mjs';
+import { createPressDesk, pressConfig } from '../cms/press-desk.mjs';
 import { createNewsroom } from '../cms/newsroom.mjs';
 import { createNewsroomWorker, createOpenAIProvider } from '../cms/newsroom-worker.mjs';
 
@@ -16,6 +17,10 @@ async function main() {
   const pool=createPool({...resolveMysqlConfig(),connectionLimit:3,timezone:'Z',dateStrings:true,connectTimeout:4000});
   try {
     const worker=createNewsroomWorker(pool,createNewsroom(pool),{provider,...limits});
+    if(pressConfig()) {
+      try {console.log(JSON.stringify({press:await createPressDesk(pool).run()}));}
+      catch {console.error('Assessoria indisponível; confira a integração.');}
+    }
     await worker.scheduleScans();
     const max=Math.min(100,Math.max(1,Number(env.GAMESHOW_WORKER_BATCH)||10));
     let count=0;while(count<max&&await worker.tick())count++;

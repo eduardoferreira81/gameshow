@@ -59,3 +59,29 @@ O Radar registra imagens encontradas como candidatas sem autorização. Os bots 
 podem aprovar direitos nem publicar essas imagens automaticamente. A importação
 do arquivo e a confirmação permanecem com o editor. A disponibilidade de uma
 imagem em uma página oficial não demonstra, isoladamente, direito de reprodução.
+
+## Assessorias e pedidos de imagens
+
+O módulo **Assessorias** permite cadastrar contatos oficiais verificados,
+preparar pedidos e autorizar o modelo de envio automático por contato.
+O worker cria pedidos a partir das páginas de imagens candidatas dentro do
+escopo cadastrado. Ele envia somente pedidos aprovados ou com envio automático
+explicitamente habilitado. Respostas são classificadas como sugestões para
+revisão humana. Nenhum e-mail concede automaticamente direitos de imagem.
+Registre a autorização comprovada em **Autorizações de mídia**.
+
+Integração opcional com Resend. Configure o domínio/remetente e a recepção
+no provedor antes de ativar o worker. Defina em ambiente privado:
+
+- `GAMESHOW_PRESS_ENABLED=yes`
+- `GAMESHOW_RESEND_KEY` com chave do provedor que permita enviar e consultar a caixa recebida
+- `GAMESHOW_PRESS_FROM` com endereço remetente verificado
+- `GAMESHOW_PRESS_INBOX` com endereço de recebimento configurado no Resend
+- `GAMESHOW_WORKER_ENABLED=yes` e modo editorial para executar
+  `node scripts/newsroom-worker.mjs` periodicamente pelo agendador da hospedagem.
+
+Sem configuração, não há envio nem leitura de e-mail. O worker registra
+pedidos de entrega incerta para conciliação humana e não os reenvia
+automaticamente. O módulo não instala o agendamento nem cria domínio ou conta.
+A ilustração editorial genérica do artigo Mega Man é gerada por IA e identificada
+como ilustração, sem se apresentar como captura oficial.

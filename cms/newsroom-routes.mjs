@@ -2,6 +2,10 @@ import React from 'react';
 import { renderNewsroom } from '../server/presentation.mjs';
 import { newsroomHome, newsroomSection, newsroomArticle, newsroomRecord, newsroomRecords } from '../server/newsroom-public.mjs';
 const h=React.createElement;
+const illustration={assetPath:'/assets/next-level/media/platform-illustration-v1.webp',
+  alt:'Ilustração genérica de uma plataforma futurista',
+  credit:'Ilustração editorial gerada por IA. Não é uma imagem do jogo.'};
+const withIllustration=(a,media)=>media??(a.slug==='mega-man-dual-override-estreia-abril-2027'?illustration:null);
 const sections={'/noticias/':'news','/reviews/':'review','/analises/':'analysis','/guias/':'guide','/hardware/':'hardware','/retro-lab/':'retro'};
 async function calendarRecords(newsroom) {
   const [manual,linked]=await Promise.all([newsroom.publicRecords('release'),newsroom.publicCalendar?newsroom.publicCalendar():[]]);
@@ -14,12 +18,12 @@ export async function renderNewsroomRoute(newsroom,path) {
   if(path==='/') {
     const [articles,curation,events,media,releases,profiles]=await Promise.all([newsroom.publicList(),newsroom.publicRecord('curation','home'),newsroom.publicRecords('event'),newsroom.publicRecords('media'),calendarRecords(newsroom),newsroom.publicRecords('profile')]);
     const assets=new Map(media.filter(m=>m.payload.verified&&m.payload.proof&&m.payload.license).map(m=>[m.slug,m.payload]));
-    return renderNewsroom(path,newsroomHome(articles.map(a=>({...a,media:assets.get(a.metadata.media)})),curation,events,{releases:releases.sort((a,b)=>a.payload.date.localeCompare(b.payload.date)),profiles}),'Gameshow');
+    return renderNewsroom(path,newsroomHome(articles.map(a=>({...a,media:withIllustration(a,assets.get(a.metadata.media))})),curation,events,{releases:releases.sort((a,b)=>a.payload.date.localeCompare(b.payload.date)),profiles}),'Gameshow');
   }
   if(sections[path]) {
     const [articles,media]=await Promise.all([newsroom.publicList(sections[path]),newsroom.publicRecords('media')]);
     const assets=new Map(media.filter(m=>m.payload.verified&&m.payload.proof&&m.payload.license).map(m=>[m.slug,m.payload]));
-    return renderNewsroom(path,newsroomSection(path,articles.map(a=>({...a,media:assets.get(a.metadata.media)}))),path.split('/')[1]);
+    return renderNewsroom(path,newsroomSection(path,articles.map(a=>({...a,media:withIllustration(a,assets.get(a.metadata.media))}))),path.split('/')[1]);
   }
   const article=/^\/materias\/([a-z0-9-]+)\/$/.exec(path);
   if(article) {
@@ -31,7 +35,7 @@ export async function renderNewsroomRoute(newsroom,path) {
     const items=(a.metadata.mediaItems??[]).map(v=>({image:byId.get(v.media),after:v.after})).filter(v=>v.image);
     if(a.metadata.media&&!items.some(v=>v.image===byId.get(a.metadata.media))&&byId.get(a.metadata.media))
       items.unshift({image:byId.get(a.metadata.media),after:0});
-    return renderNewsroom(path,newsroomArticle(a,null,items),a.metadata.seoTitle||a.title,
+    return renderNewsroom(path,newsroomArticle(a,withIllustration(a,null),items),a.metadata.seoTitle||a.title,
       {description:a.metadata.seoDescription||a.summary,structuredData:{'@context':'https://schema.org','@type':'Article',
         headline:a.title,description:a.summary,datePublished:a.published_at,dateModified:a.updated_at,
         publisher:{'@type':'Organization',name:'Gameshow'}}});

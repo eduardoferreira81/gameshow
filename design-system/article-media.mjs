@@ -1,6 +1,6 @@
 import React from 'react';
 const h=React.createElement;
-export const safeMediaPath=value=>typeof value==='string'&&/^\/cms-media\/[a-f0-9]{64}\.(png|jpg|webp)$/.test(value)?value:null;
+export const safeMediaPath=value=>value==='/assets/next-level/media/platform-illustration-v1.webp'?value:typeof value==='string'&&/^\/cms-media\/[a-f0-9]{64}\.(png|jpg|webp)$/.test(value)?value:null;
 export function mediaLayoutFor(type,layout,count) {
   if(count<2)return 'cover';
   if(['cover','gallery','inline'].includes(layout))return layout;

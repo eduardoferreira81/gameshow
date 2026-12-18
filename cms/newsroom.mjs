@@ -412,7 +412,8 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       return {created};
     },
     async saveRecord(actor,kind,key,payload,n=0,state='draft') {
-      human(actor);check(kinds.includes(kind)&&slug(key)&&payload&&typeof payload==='object'&&!Array.isArray(payload)&&json(payload).length<=16000,'Registro inválido.');
+      human(actor);check(!(kind==='settings'&&key?.startsWith('press-')),'Use o módulo de assessorias.');
+      check(kinds.includes(kind)&&slug(key)&&payload&&typeof payload==='object'&&!Array.isArray(payload)&&json(payload).length<=16000,'Registro inválido.');
       check(['draft','published','archived'].includes(state),'Estado inválido.');
       if(kind==='source')check(publicUrl(payload.url)&&['primary','discovery','secondary','licensed'].includes(payload.kind)&&
         text(payload.name,180)&&(!payload.feedUrl||publicUrl(payload.feedUrl)),'Fonte inválida.');
