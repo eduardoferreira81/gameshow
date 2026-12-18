@@ -29,7 +29,7 @@ const redirects = new Map([['/personagens/','/redacao/'],['/materias/lia-vetor/'
 const headers = {'X-Robots-Tag':'noindex, nofollow, noarchive',
   'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin',
   'X-Gameshow-Renderer':'react-ssr',
-  'Content-Security-Policy':"default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'"};
+  'Content-Security-Policy':"default-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'"};
 
 export function publicOrigin(value) {
   if(!value)return null;
