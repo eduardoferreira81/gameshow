@@ -47,7 +47,8 @@ test('isolated MySQL newsroom: human approval, corrections, scheduling, roles an
     await assert.rejects(n.action(admin,'scheduled','review',draft.revision,{passed:true,notes:'Auto revisão.'}),{code:'SEPARATION'});
     const editor={role:'editor',id:'2'};
     draft=await n.action(editor,'scheduled','review',draft.revision,{passed:true,notes:'Revisão independente.'});
-    draft=await n.action(admin,'scheduled','approve',draft.revision);
+    await assert.rejects(n.action(admin,'scheduled','approve',draft.revision),{code:'SEPARATION'});
+    draft=await n.action(admin,'scheduled','approve',draft.revision,{overrideReason:'Responsável único na operação inicial.'});
     draft=await n.action(admin,'scheduled','schedule',draft.revision,{at:new Date(Date.now()+60000).toISOString()});
     assert.equal(await n.publishDue(),null);
     const contributor={role:'contributor',id:'3'},publisher={role:'publisher',id:'4'};
