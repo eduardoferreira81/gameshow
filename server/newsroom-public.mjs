@@ -127,12 +127,12 @@ export function newsroomRecord(kind,r) {
     Array.isArray(p.announcements)&&h('section',null,h('h2',null,'Anúncios'),h('ul',null,...p.announcements.filter(a=>typeof a==='string').map((a,i)=>h('li',{key:i},a)))),
     p.url&&/^https:\/\//.test(p.url)&&h('a',{href:p.url,rel:'noopener noreferrer'},'Link oficial')));
 }
-export function newsroomRecords(kind,records) {
+export function newsroomRecords(kind,records,heading=null) {
   if(kind==='release')return shell(h(Panel,null,h('h1',null,'Lançamentos'),
     h('ul',{className:'ds-calendar-list ds-release-directory'},...records.map(r=>
       h('li',{key:r.slug},h(ReleaseRow,{record:r}))))));
   const prefix=kind==='event'?'/eventos/':kind==='profile'?'/equipe/':'/consoles/';
-  return shell(h(Panel,null,h('h1',null,kind==='event'?'Eventos':kind==='release'?'Lançamentos':kind==='profile'?'Equipe editorial':'Consoles'),
+  return shell(h(Panel,null,h('h1',null,heading??(kind==='event'?'Eventos':kind==='release'?'Lançamentos':kind==='profile'?'Equipe editorial':'Consoles')),
     h('ul',null,...records.map(r=>h('li',{key:r.slug},kind==='release'?(r.payload.articleSlug?h('a',{href:'/materias/'+r.payload.articleSlug+'/'},r.payload.date+' · '+r.payload.title):r.payload.date+' · '+r.payload.title):
       h('a',{href:prefix+r.slug+'/'},r.payload.title))))));
 }
