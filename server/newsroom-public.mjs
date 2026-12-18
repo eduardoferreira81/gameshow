@@ -140,3 +140,24 @@ export function newsroomRecords(kind,records) {
     h('ul',{className:'ds-record-list'},...records.map(r=>h('li',{key:r.slug},kind==='release'?(r.payload.articleSlug?h('a',{href:'/materias/'+r.payload.articleSlug+'/'},r.payload.date+' · '+r.payload.title):r.payload.date+' · '+r.payload.title):
       h('a',{href:prefix+r.slug+'/'},r.payload.title))))));
 }
+
+export function newsroomSearch(query,articles=[],consoles=[],profiles=[]) {
+ const q=String(query??'').trim().slice(0,100);
+ const normalize=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ const matches=(...values)=>q&&normalize(values.join(' ')).includes(normalize(q));
+ const results=[
+  ...articles.filter(a=>matches(a.title,a.summary)).map(a=>({title:a.title,kind:labels[a.content_type],href:'/materias/'+a.slug+'/'})),
+  ...consoles.filter(r=>matches(r.payload.title,r.payload.manufacturer)).map(r=>({title:r.payload.title,kind:'Console',href:'/consoles/'+r.slug+'/ficha/'})),
+  ...profiles.filter(r=>matches(r.payload.title,r.payload.specialty)).map(r=>({title:r.payload.title,kind:'Equipe',href:'/equipe/'+r.slug+'/'}))
+ ];
+ return shell(h(Panel,{className:'ds-directory ds-search-page'},
+   h('header',{className:'ds-directory-head'},h('span',{className:'ds-directory-kicker'},'Acervo editorial'),
+     h('h1',{className:'ds-directory-title'},'Busca')),
+   h('form',{action:'/busca/',method:'get',className:'ds-search-form'},
+     h('label',{htmlFor:'editorial-search'},'Buscar no portal'),
+     h('div',null,h('input',{id:'editorial-search',name:'q',type:'search',maxLength:100,defaultValue:q,placeholder:'Jogos, matérias ou consoles'}),
+       h(Action,{type:'submit'},'Buscar'))),
+   q?h('div',{className:'ds-search-results'},h('h2',null,results.length+' resultados'),
+     results.length?h('ul',{className:'ds-record-list'},...results.map(r=>h('li',{key:r.href},h('a',{href:r.href},h(Tag,null,r.kind),' ',r.title)))):
+       h('p',null,'Nenhum resultado. Tente outro termo.')):h('p',null,'Digite um termo para pesquisar no acervo.')));
+}
