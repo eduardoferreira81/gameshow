@@ -303,6 +303,18 @@ a.ds-calendar-list__row:hover{background:#d8e4b3}
 [data-theme="dark"] .ds-calendar-list,[data-theme="dark"] .ds-calendar-list__row{background:#191d3a;color:#f4f5ff}
 [data-theme="dark"] .ds-calendar-list__row{background:#252b4c}
 [data-theme="dark"] .ds-calendar-list__row small{color:#c6c9dd}
+.ds-calendar-list__row{grid-template-columns:3.2rem minmax(3.5rem,5.5rem) minmax(5rem,1fr) minmax(0,auto);gap:10px;padding:10px}
+.ds-calendar-list__row time small{font-size:.62rem;white-space:nowrap}
+.ds-calendar-list__art{aspect-ratio:16/10;overflow:hidden}
+.ds-calendar-list__art img{width:100%;height:100%;object-fit:cover}
+.ds-calendar-list__platforms{display:flex;flex-wrap:wrap;gap:3px;max-width:12rem}
+.ds-platform-mark{display:inline-flex;align-items:center;gap:2px;border-radius:4px;padding:2px 4px;background:#e9edf7;color:#202641;font-size:.63rem;font-weight:700;white-space:nowrap}
+.ds-platform-mark .ds-icon{width:13px;height:13px}
+.ds-platform-mark--nintendo .ds-icon{color:#b82030}.ds-platform-mark--xbox .ds-icon{color:#237c32}.ds-platform-mark--playstation .ds-icon{color:#2454a2}
+@media(max-width:680px){
+ .ds-calendar-list__row{grid-template-columns:3.2rem 4.5rem minmax(0,1fr)}
+ .ds-calendar-list__platforms{grid-column:3;max-width:none}
+}
 .home-hero__link{display:block;color:inherit;text-decoration:none;min-height:inherit}
 .home-hero__link:focus-visible{outline:3px solid var(--ed-accent);outline-offset:-4px}
 .home-hero__link:hover .ds-action__content{transform:translateY(-2px)}
