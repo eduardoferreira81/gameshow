@@ -24,10 +24,10 @@ const credits=item=>h('p',{className:'gs-console-credit'},'Foto: ',
 function tiles(items,assets){
   return h('ul',{className:'gs-console-grid'},items.map(item=>
     h('li',{key:item.id,className:'gs-console-tile','data-ve-card':'console'},
-      h('a',{href:hub(item),className:'gs-console-card'},
+      h('a',{href:fact(item),className:'gs-console-card'},
         photo({...item,alt:''},assets),h('span',{className:'gs-console-name'},item.name),
         h('span',{className:'gs-console-maker'},[item.maker,item.year,item.generation?labels.generation[item.generation]:item.generationLabel].filter(Boolean).join(' · '))),
-      h('div',{className:'gs-console-actions'},item.profile && textLink(fact(item),'Ficha técnica e história','gs-more')))));
+      null)));
 }
 
 export function consoleTileFromSql(row){
@@ -117,7 +117,7 @@ export function consoleCatalog(assets,filters=parseConsoleQuery(new URLSearchPar
       select('Período','periodo','period','Todos'),
       select('Tipo','tipo','kind','Todos'),
       select('Ordenar por','ordem','order',null),
-      h('div',{className:'gs-actions'},h(Action,{type:'submit'},'Aplicar filtros'),textLink('/consoles/','Limpar'))),
+      h('div',{className:'gs-actions'},h(Action,{type:'submit'},'Aplicar filtros'),h(Action,{href:'/consoles/',variant:'outline'},'Limpar filtros'))),
     h('p',{className:'gs-console-result'},h('strong',null,results.total+' '+(results.total===1?'console encontrado':'consoles encontrados')),
       results.total>0 && ' · Página '+results.page+' de '+last),
     results.items.length?tiles(results.items,assets):section('console-empty','Nenhum console encontrado',
