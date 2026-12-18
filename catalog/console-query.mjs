@@ -50,7 +50,7 @@ export function filterPreviewConsoles(items,value) {
     (!value.kind||c.kind===value.kind||(value.kind==='home'&&c.kind==='hybrid')));
   const byName=(a,b)=>alphabetical.compare(a.name,b.name)||a.id.localeCompare(b.id);
   matches.sort(value.order==='name'?byName:value.order==='generation'?(a,b)=>
-    Number(b.generation??0)-Number(a.generation??0)||timeline.compareRelease(a,b):(a,b)=>
+    Number(b.generation??0)-Number(a.generation??0)||timeline.compareRelease(b,a):(a,b)=>
     (value.order==='oldest'?timeline.compareRelease(a,b):timeline.compareRelease(b,a)));
   return {items:matches.slice((value.page-1)*pageSize,value.page*pageSize),total:matches.length,page:value.page,size:pageSize};
 }
