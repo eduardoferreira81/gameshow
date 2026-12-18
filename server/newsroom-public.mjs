@@ -8,9 +8,24 @@ export const labels={news:'Notícias',review:'Reviews',analysis:'Análises',guid
 export const factLabels={rumor:'Rumor',confirmed:'Confirmado',official:'Anúncio oficial',leak:'Vazamento',denied:'Desmentido',updated:'Atualizado',investigating:'Em apuração'};
 const sectionTypes={'/noticias/':'news','/reviews/':'review','/analises/':'analysis','/guias/':'guide','/hardware/':'hardware','/retro-lab/':'retro'};
 const mediaPath=safeMediaPath;
+// Original editorial artwork for news without a licensed photograph.
+function NewsIllustration({article:a}) {
+  const nintendo=/nintendo|switch/i.test(a.metadata?.game??a.title);
+  const pass=/pass/i.test(a.metadata?.game??a.title);
+  const accent=nintendo?'#ff5264':'#8bdc26';
+  const shapes=pass
+    ? [0,1,2].map(i=>h('rect',{key:i,x:112+i*29,y:45+i*15,width:105,height:73,rx:10,fill:i===2?accent:'#263c39',stroke:accent,strokeWidth:2}))
+    : nintendo
+      ? [0,1].map(i=>h('g',{key:i,transform:'translate('+(150+i*62)+' 37)'},h('rect',{width:49,height:105,rx:23,fill:accent}),h('circle',{cx:24,cy:29,r:10,fill:'#19243b'}),h('path',{d:'M16 65h16m-8-8v16',stroke:'#19243b',strokeWidth:5,strokeLinecap:'round'})))
+      : h('g',{transform:'translate(119 43)'},h('path',{d:'M29 9h112c17 0 25 13 30 38l7 34c3 15-10 22-22 13l-30-22H44L15 94C2 103-10 95-6 81l7-34C6 22 13 9 29 9Z',fill:accent}),h('path',{d:'M28 32v24m-12-12h24',stroke:'#182838',strokeWidth:7,strokeLinecap:'round'}),h('circle',{cx:135,cy:37,r:6,fill:'#182838'}),h('circle',{cx:150,cy:50,r:6,fill:'#182838'}));
+  return h('svg',{className:'news-illustration',viewBox:'0 0 360 180',role:'img','aria-label':'Ilustração editorial de '+(a.metadata?.game??'videogames'),preserveAspectRatio:'xMidYMid slice'},
+    h('rect',{width:360,height:180,fill:nintendo?'#3b203c':'#172d35'}),
+    ...Array.from({length:12},(_,i)=>h('path',{key:i,d:'M'+(i*36-110)+' 180l125-180',stroke:accent,strokeOpacity:.13,strokeWidth:12})),
+    h('circle',{cx:180,cy:90,r:77,fill:'none',stroke:accent,strokeOpacity:.32,strokeWidth:2}),shapes);
+}
 function Card({article:a}) {
   return h(Surface,{className:'ds-card'},h('a',{className:'ds-card__link',href:'/materias/'+a.slug+'/'},
-    h('div',{className:'ds-card__media'},mediaPath(a.media?.assetPath)?h('img',{src:a.media.assetPath,alt:a.media.alt??''}):h(Icon,{name:'book'})),
+    h('div',{className:'ds-card__media'},mediaPath(a.media?.assetPath)?h('img',{src:a.media.assetPath,alt:a.media.alt??''}):a.content_type==='news'?h(NewsIllustration,{article:a}):h(Icon,{name:'book'})),
     h('div',{className:'ds-card__body'},h('h3',null,a.title),h('p',null,a.summary),h(Tag,null,factLabels[a.fact_state]??''))));
 }
 function shell(...children){return h('main',{id:'conteudo',className:'editorial-home'},h('div',{className:'home-shell'},...children));}
