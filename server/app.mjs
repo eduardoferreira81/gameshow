@@ -1,4 +1,4 @@
-import { fullPreviewHtml, fullPreviewCsp } from './full-preview.mjs';
+import { fullPreviewHtml, fullPreviewCss, fullPreviewCsp } from './full-preview.mjs';
 import { cmsConsoleItems, cmsConsoleCatalog, cmsConsoleDetail, cmsConsoleMain } from './cms-console.mjs';
 import { renderNewsroom } from './presentation.mjs';
 import { renderNewsroomRoute } from '../cms/newsroom-routes.mjs';
@@ -47,6 +47,9 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
   if (revision !== null && !/^[a-f0-9]{40}$/.test(revision)) throw Error('Revisão inválida');
   return createServer(async (req,res)=>{
     const send = (status,type,body,more={}) => {
+      if (fullPreview && typeof body==='string' && type.startsWith('text/html') && !/^\/(?:redacao|api|homologacao)(?:\/|$)/.test(req.url) && req.url.split('?')[0]!=='/') {
+        body=body.replace('</head>','<link rel="stylesheet" href="/assets/full-preview.css"></head>');
+      }
       res.writeHead(status,{...headers,'Content-Type':type,'Cache-Control':'no-store',...more});
       res.end(req.method==='HEAD'?undefined:body);
     };
@@ -59,8 +62,9 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
         return send(405,'text/plain; charset=utf-8','Método não permitido.',{Allow:'GET, HEAD'});
       // The review branch serves the complete trusted visual bundle.
       if (fullPreview && (path==='/' || path==='/homologacao/')) {
-        return send(200,'text/html; charset=utf-8',await fullPreviewHtml(),{'Content-Security-Policy':fullPreviewCsp,'X-Gameshow-Renderer':'full-preview'});
+        return send(200,'text/html; charset=utf-8',await fullPreviewHtml(newsroom),{'Content-Security-Policy':fullPreviewCsp,'X-Gameshow-Renderer':'full-preview'});
       }
+      if (fullPreview && path==='/assets/full-preview.css') return send(200,'text/css; charset=utf-8',await fullPreviewCss());
       if (path==='/healthz') return send(200,'application/json',JSON.stringify({status:'ok',renderer:'react-ssr',...(revision ? {revision} : {})}));
       const indexOrigin=newsroom&&publicOrigin(publicSiteOrigin);
       if(indexOrigin&&path==='/sitemap.xml') {
