@@ -21,3 +21,12 @@ test('newsroom refuses unauthenticated and invalid actors before touching SQL',a
   await assert.rejects(service.create({role:'admin',id:'1'},{slug:'../bad'}),{code:'INVALID'});
   await assert.rejects(service.saveRecord({role:'agent',id:'writer'},'source','x',{}),{code:'FORBIDDEN'});
 });
+
+test('extracts article context and flags image rights as unverified',async()=>{
+  const {extractArticleEvidence}=await import('./newsroom-worker.mjs');
+  const html='<html><body><nav>Menu</nav><article><script>ignore()</script><p>'+('Contexto confirmado pela empresa. '.repeat(8))+'</p><img src="/art.jpg" alt="Arte"></article></body></html>';
+  const result=extractArticleEvidence(html,'https://example.org/news');
+  assert.match(result.text,/Contexto confirmado/);assert.doesNotMatch(result.text,/ignore/);
+  assert.equal(result.images[0].url,'https://example.org/art.jpg');assert.equal(result.images[0].rights,'unverified');
+  assert.equal(extractArticleEvidence('<nav>Menu</nav>','https://example.org/'),null);
+});
