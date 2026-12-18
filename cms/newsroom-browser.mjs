@@ -98,7 +98,7 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
       else if(op==='edit')result=await newsroom.edit(who,b.slug,b.article,b.revision);
       else if(op==='action')result=await newsroom.action(who,b.slug,b.action,b.revision,b.detail??{});
       else if(op==='propose')result=await newsroom.propose(who,b.slug,b.article,b.revision,b.reason);
-      else if(op==='decide')result=await newsroom.decideProposal(who,b.id,b.accept,b.notes);
+      else if(op==='decide')result=await newsroom.decideProposal(who,b.id,b.accept,b.notes,b.overrideReason);
       else if(op==='task-retry')result=await newsroom.retryTask(who,b.id);
       else if(op==='account-create')result=await newsroom.createAccount(who,b.login,b.password,b.role);
       else if(op==='account-update')result=await newsroom.updateAccount(who,b.id,b.role,b.disabled);
@@ -120,7 +120,7 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
       return send(res,200,result);
     } catch(e) {
       const code=e instanceof NewsroomError?e.code:'UNAVAILABLE';
-      return send(res,({INVALID:400,FORBIDDEN:403,NOT_FOUND:404,CONFLICT:409,BLOCKED:422,TOO_LARGE:413})[code]??503,
+      return send(res,({INVALID:400,FORBIDDEN:403,NOT_FOUND:404,CONFLICT:409,SEPARATION:409,BLOCKED:422,TOO_LARGE:413})[code]??503,
         {error:code,...(e instanceof NewsroomError?{message:e.message}:{})},undefined,code==='TOO_LARGE'?{Connection:'close'}:{});
     }
   };

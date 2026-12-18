@@ -8,7 +8,7 @@
  async function request(path,body) {
   const r=await fetch('/api/cms/workspace/'+path,{method:body?'POST':'GET',credentials:'same-origin',
    headers:body?{'Content-Type':'application/json','X-CSRF-Token':csrf}:{},body:body?JSON.stringify(body):undefined});
-  const data=await r.json();if(!r.ok)throw Error(data.message||data.error||'Falha na operação');return data;
+  const data=await r.json();if(!r.ok){const e=Error(data.message||data.error||'Falha na operação');e.code=data.error;throw e;}return data;
  }
  async function run(fn){try{status('');await fn();}catch(e){status('Erro: '+e.message);}}
  function field(form,label,name,value='',type='text',choices=[]) {
@@ -76,7 +76,15 @@
     box.append(node('pre',JSON.stringify(p,null,2)));
     for(const accept of [true,false])box.append(button(accept?'Aceitar e publicar':'Rejeitar',async()=>{
       const notes=prompt('Justificativa da decisão');if(!notes)return;
-      await request('decide',{id:Number(p.id),accept,notes});await show(m);
+      const payload={id:Number(p.id),accept,notes};
+      try{await request('decide',payload);}catch(e){
+       if(e.code!=='SEPARATION'||role!=='admin')throw e;
+       if(!confirm('Autorizar exceção de responsável único?'))return;
+       const reason=prompt('Justificativa da exceção (mínimo 12 caracteres)');
+       if(!reason||reason.trim().length<12)return;
+       await request('decide',{...payload,overrideReason:reason.trim()});
+      }
+      await show(m);
     }));c.append(box);
    }return;
   }
@@ -150,7 +158,15 @@
     if(action==='return'||action==='archive'){const reason=prompt('Motivo');if(!reason)return;detail={reason};}
     if(action==='schedule'){const at=prompt('Data e hora ISO com fuso, ex. 2027-01-10T12:00:00-03:00');if(!at)return;detail={at};}
     if((action==='approve'||action==='publish')&&!confirm(label+' esta revisão?'))return;
-    await request('action',{slug:a.slug,action,revision:a.revision,detail});await articleForm(a.slug);status('Ação registrada.');
+    const payload={slug:a.slug,action,revision:a.revision,detail};
+    try{await request('action',payload);}catch(e){
+     if(e.code!=='SEPARATION'||role!=='admin')throw e;
+     if(!confirm('Autorizar exceção de responsável único? A justificativa ficará na auditoria.'))return;
+     const reason=prompt('Justificativa da exceção (mínimo 12 caracteres)');
+     if(!reason||reason.trim().length<12)return;
+     await request('action',{...payload,detail:{...detail,overrideReason:reason.trim()}});
+    }
+    await articleForm(a.slug);status('Ação registrada.');
    }));c.append(actions);
   }
   c.append(button('Voltar',()=>show('Matérias')));

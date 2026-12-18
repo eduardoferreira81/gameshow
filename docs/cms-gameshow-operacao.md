@@ -20,6 +20,12 @@ Cadastre fontes com origem oficial, feed permitido e classificação. O radar co
 
 Crie matérias no painel ou solicite uma tarefa pelo Radar. A revisão registra parecer e o editor-chefe aprova, agenda ou publica a revisão exata. Para atualizar uma matéria publicada, envie uma proposta de correção. O editor decide e a URL é preservada. Reviews exigem nota e avaliação documentada. Mídia precisa de prova, licença, crédito e texto alternativo verificados. Imagens ficam privadas até sua autorização editorial.
 
+### Separação editorial
+
+Autores e pessoas que editaram o rascunho não podem revisar ou aprovar a própria matéria. O revisor e o aprovador também devem ser distintos. O administrador pode registrar uma exceção de responsável único com justificativa de pelo menos 12 caracteres. O parecer, a aprovação e a exceção ficam registrados na auditoria. Editores-chefes não podem usar a exceção. Correções propostas pelo próprio responsável seguem a mesma regra na decisão.
+
+Aprovações antigas sem identificação do aprovador precisam ser devolvidas e aprovadas novamente antes de publicar. Agendamentos antigos nessa condição são suspensos e registrados na auditoria.
+
 O painel permite manter fontes, eventos, lançamentos, consoles, jogos, equipe, curadoria e configurações. Os formulários de registros usam JSON validado no servidor. Dados de eventos e lançamentos propostos pelos agentes ficam em rascunho até publicação humana.
 
 ## Worker e custos
