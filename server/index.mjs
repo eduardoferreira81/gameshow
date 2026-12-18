@@ -22,15 +22,27 @@ if (mode === 'editorial') {
     waitForConnections:true,queueLimit:12,connectTimeout:4000,timezone:'Z',dateStrings:true});
   editorial = createEditorialService(pool,{siteId:'gameshow'});
   consoleArticles = createConsoleArticles(pool,{siteId:'gameshow',consoleIds:[...consoleById.keys()]});
+  let stage='connection';
   try {
+    await pool.query('SELECT 1');
     if(process.env.GAMESHOW_CONSOLE_LIBRARY==='mysql') {
+      stage='console-library';
       consoleLibrary=createConsoleLibrary(pool,{siteId:'gameshow'});
       await consoleLibrary.list({size:1});
     }
+    stage='editorial-articles';
     await editorial.listPublished({size:1});
+    stage='console-articles';
     await consoleArticles.listPublished('nintendo-64',{size:1});
+  } catch(error) {
+    const allowed=new Set(['ER_ACCESS_DENIED_ERROR','ER_DBACCESS_DENIED_ERROR','ER_BAD_DB_ERROR',
+      'ER_NO_SUCH_TABLE','ER_TABLEACCESS_DENIED_ERROR','ER_BAD_FIELD_ERROR','ECONNREFUSED',
+      'ENOTFOUND','EAI_AGAIN','ETIMEDOUT','PROTOCOL_CONNECTION_LOST','ECONNRESET','ER_CON_COUNT_ERROR']);
+    const code=allowed.has(error?.code)?error.code:'UNKNOWN';
+    console.error('MySQL startup failed: stage='+stage+' code='+code);
+    await pool.end().catch(()=>{});
+    throw Error('MySQL ou esquema editorial indisponível');
   }
-  catch { await pool.end().catch(()=>{});throw Error('MySQL ou esquema editorial indisponível'); }
 }
 // CMS failures leave administrative routes unmounted. Never log environment values.
 if(process.env.GAMESHOW_CMS_ENABLED==='yes') {
