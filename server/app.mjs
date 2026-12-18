@@ -30,7 +30,7 @@ const redirects = new Map([['/personagens/','/redacao/'],['/materias/lia-vetor/'
 const headers = {'X-Robots-Tag':'noindex, nofollow, noarchive',
   'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin',
   'X-Gameshow-Renderer':'react-ssr',
-  'Content-Security-Policy':"default-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'"};
+  'Content-Security-Policy':"default-src 'self'; font-src 'self' data:; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'"};
 
 export function publicOrigin(value) {
   if(!value)return null;
@@ -61,7 +61,7 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
       if (req.method!=='GET' && req.method!=='HEAD')
         return send(405,'text/plain; charset=utf-8','Método não permitido.',{Allow:'GET, HEAD'});
       // The review branch serves the complete trusted visual bundle.
-      if (fullPreview && (path==='/' || path==='/homologacao/')) {
+      if (fullPreview && (newsroom || !editorial) && (path==='/' || path==='/homologacao/')) {
         return send(200,'text/html; charset=utf-8',await fullPreviewHtml(newsroom),{'Content-Security-Policy':fullPreviewCsp,'X-Gameshow-Renderer':'full-preview'});
       }
       if (fullPreview && path==='/assets/full-preview.css') return send(200,'text/css; charset=utf-8',await fullPreviewCss());
