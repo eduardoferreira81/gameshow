@@ -21,3 +21,10 @@ test('gallery exposes credits and progressive controls; inline follows paragraph
  assert.ok(html.indexOf('Crédito 1')<html.indexOf('Segundo'));
  assert.doesNotMatch(html,/data-ds-gallery/);
 });
+
+test('publication and modification dates use Brazilian time and omit unchanged updates',async()=>{
+ const {articleDates}=await import('./newsroom-public.mjs');
+ const dates=articleDates({published_at:'2026-12-18 12:00:00.000000',updated_at:'2026-12-18 15:00:00.000000'});
+ assert.equal(dates.length,2);assert.match(dates[0].labelDate,/09:00/);
+ assert.equal(articleDates({published_at:'2026-12-18 12:00:00',updated_at:'2026-12-18 12:00:00'}).length,1);
+});

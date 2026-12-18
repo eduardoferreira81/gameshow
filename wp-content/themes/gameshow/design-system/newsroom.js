@@ -159,9 +159,28 @@
   if(initial.length)initial.forEach(addImage);
   if(a?.metadata?.media&&!initial.some(v=>v.media===a.metadata.media))addImage({media:a.metadata.media});
   mediaBox.append(button('Adicionar imagem',async()=>addImage()));
+  const calendarBox=node('fieldset',null),calendarList=node('div',null),releaseRows=[];
+  calendarBox.append(node('legend','Calendário de lançamentos'),node('p','Os lançamentos aparecem no calendário após a publicação da matéria.'),calendarList);
+  form.append(calendarBox);
+  function addRelease(item={}){
+   if(releaseRows.length>=20)return;
+   const box=node('div',null,{class:'nr-item'});calendarList.append(box);
+   const key=field(box,'Identificador do jogo / edição','releaseKey',item.key??'');
+   const title=field(box,'Nome do lançamento','releaseTitle',item.title??'');
+   const date=field(box,'Data de lançamento','releaseDate',item.date??'','date');
+   const state=field(box,'Estado','releaseStatus',item.status??'confirmed','select',[['confirmed','Confirmado'],['rumor','Rumor']]);
+   const platforms=field(box,'Plataformas (separadas por vírgula)','releasePlatforms',(item.platforms??[]).join(', '));
+   const source=field(box,'Fonte oficial ou evidência (HTTPS)','releaseSource',item.sourceUrl??'','url');
+   const row={key,title,date,state,platforms,source};releaseRows.push(row);
+   box.append(button('Remover lançamento',async()=>{releaseRows.splice(releaseRows.indexOf(row),1);box.remove();}));
+  }
+  for(const item of a?.metadata?.releaseEvents??[])addRelease(item);
+  calendarBox.append(button('Vincular lançamento',async()=>addRelease()));
   const meta=field(form,'Fontes, relações e SEO (JSON)','metadata',JSON.stringify(a?.metadata??{sources:[],platforms:[],tags:[],related:[],score:null,evaluation:''},null,2),'textarea');meta.className='nr-json';
   function readMetadata(){
    const m=JSON.parse(meta.value);
+   m.releaseEvents=releaseRows.map(r=>({key:r.key.value.trim(),title:r.title.value.trim(),date:r.date.value,status:r.state.value,
+    platforms:r.platforms.value.split(',').map(v=>v.trim()).filter(Boolean),sourceUrl:r.source.value.trim()}));
    m.media=null;m.mediaLayout=layout.value;
    m.mediaItems=rows.filter(r=>r.select.value).map(r=>({media:r.select.value,after:r.after.value===''?null:Number(r.after.value)-1}));
    return m;

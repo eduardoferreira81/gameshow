@@ -37,9 +37,15 @@ function metadata(input={}) {
   check(Array.isArray(mediaItems)&&mediaItems.length<=12&&mediaItems.every(v=>v&&slug(v.media)&&
     (v.after==null||Number.isSafeInteger(v.after)&&v.after>=0&&v.after<500))&&
     new Set(mediaItems.map(v=>v.media)).size===mediaItems.length,'Galeria inválida.');
+  const releaseEvents=input.releaseEvents??[];
+  check(Array.isArray(releaseEvents)&&releaseEvents.length<=20&&releaseEvents.every(e=>e&&slug(e.key)&&text(e.title,200)&&
+    typeof e.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&Number.isFinite(Date.parse(e.date))&&
+    new Date(e.date).toISOString().slice(0,10)===e.date&&['confirmed','rumor'].includes(e.status)&&
+    Array.isArray(e.platforms??[])&&(e.platforms??[]).length<=20&&(e.platforms??[]).every(p=>text(p,80))&&
+    (!e.sourceUrl||publicUrl(e.sourceUrl))),'Lançamento inválido.');
   const score=input.score??null;
   check(score===null||typeof score==='number'&&Number.isFinite(score)&&score>=0&&score<=10,'Nota inválida.');
-  const result={sources:normalized,media,mediaLayout,mediaItems:mediaItems.map(v=>({media:v.media,after:v.after??null})),related:refs,score};
+  const result={sources:normalized,media,mediaLayout,mediaItems:mediaItems.map(v=>({media:v.media,after:v.after??null})),releaseEvents:releaseEvents.map(e=>({key:e.key,title:e.title,date:e.date,status:e.status,platforms:e.platforms??[],sourceUrl:e.sourceUrl??''})),related:refs,score};
   for(const key of ['platforms','tags']) {
     const a=input[key]??[];
     check(Array.isArray(a)&&a.length<=30&&a.every(v=>text(v,80)),'Lista inválida.');
@@ -336,6 +342,15 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       const [records]=await pool.execute("SELECT kind,slug FROM gs_newsroom_record WHERE site_id=? AND state='published' AND kind IN ('event','console') ORDER BY kind,slug LIMIT 4000",[siteId]);
       return ['/',...['noticias','reviews','analises','guias','lancamentos','retro-lab','hardware','consoles','eventos'].map(s=>'/'+s+'/'),
         ...articles.map(a=>'/materias/'+a.slug+'/'),...records.map(r=>'/'+(r.kind==='event'?'eventos':'consoles')+'/'+r.slug+'/')];
+    },
+    async publicCalendar() {
+      const [rows]=await pool.execute(`SELECT a.slug,m.metadata FROM gs_article a JOIN gs_newsroom_article m
+        ON (a.site_id,a.slug)=(m.site_id,m.slug) WHERE a.site_id=? AND a.state='published'
+        AND JSON_LENGTH(JSON_EXTRACT(m.metadata,'$.releaseEvents'))>0 ORDER BY a.updated_at DESC LIMIT 500`,[siteId]);
+      const entries=new Map();
+      for(const row of rows)for(const event of parse(row.metadata).releaseEvents??[])
+        if(!entries.has(event.key))entries.set(event.key,{slug:event.key,payload:{...event,articleSlug:row.slug}});
+      return [...entries.values()].sort((a,b)=>a.payload.date.localeCompare(b.payload.date));
     },
     async publicGet(key) {
       if(!slug(key))return null;
