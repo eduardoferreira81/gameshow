@@ -31,9 +31,10 @@ try {
    assert.equal(await page.locator('.ds-more-grid .ds-surface').count(),4);
    const surfaceStyles=await page.evaluate(()=>['.ds-card','.ds-review-card','.ds-more-card','.ds-team-card','.ds-feature-card','.ds-hardware-card'].map(selector=>{
     const style=getComputedStyle(document.querySelector(selector));
-    return [style.padding,style.backdropFilter,style.boxShadow];
+    return [style.backdropFilter,style.boxShadow];
    }));
    for(const style of surfaceStyles) assert.deepEqual(style,surfaceStyles[0],'shared card material '+width);
+   assert.equal(await page.locator('.home-news-cards .ds-card').first().evaluate(el=>getComputedStyle(el).padding),'0px');
 
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'overflow '+width);
    const finish=await page.evaluate(async()=>{
