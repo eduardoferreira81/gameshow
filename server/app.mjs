@@ -62,7 +62,10 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
         return send(405,'text/plain; charset=utf-8','Método não permitido.',{Allow:'GET, HEAD'});
       // The review branch serves the complete trusted visual bundle.
       if (fullPreview && (newsroom || !editorial) && (path==='/' || path==='/homologacao/')) {
-        return send(200,'text/html; charset=utf-8',await fullPreviewHtml(newsroom),{'Content-Security-Policy':fullPreviewCsp,'X-Gameshow-Renderer':'full-preview'});
+        const page=await fullPreviewHtml(newsroom);
+        const origin=path==='/' && newsroom && publicOrigin(publicSiteOrigin);
+        return send(200,'text/html; charset=utf-8',origin?indexableHtml(page,origin,path):page,
+          {'Content-Security-Policy':fullPreviewCsp,'X-Gameshow-Renderer':'full-preview',...(origin?{'X-Robots-Tag':'index, follow'}:{})});
       }
       if (fullPreview && path==='/assets/full-preview.css') return send(200,'text/css; charset=utf-8',await fullPreviewCss());
       if (path==='/healthz') return send(200,'application/json',JSON.stringify({status:'ok',renderer:'react-ssr',...(revision ? {revision} : {})}));
