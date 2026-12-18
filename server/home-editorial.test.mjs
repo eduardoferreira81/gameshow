@@ -16,3 +16,13 @@ test('published news uses its public URL and escapes text',()=>{
  assert.match(html,/&lt;script&gt;/);
  assert.doesNotMatch(html,/<script>alert\(1\)/);
 });
+test('homologation uses original art, explicit demo labeling and the approved analyses CTA',()=>{
+ const html=renderPreview('/');
+ assert.match(html,/href="\/analises\/"[^>]*>(?:(?!<\/a>).)*Mais análises/s);
+ assert.ok(html.indexOf('pautas e notas de exemplo')<html.indexOf('<h1>'));
+ for(const route of ['/','/redacao/','/redacao/pixel/','/previa/expedition-33/']){
+  const page=renderPreview(route);
+  assert.match(page,/\/art\/(?:summit|orbit|lab|console)\.svg/);
+  assert.doesNotMatch(page,/\/next-art\//);
+ }
+});

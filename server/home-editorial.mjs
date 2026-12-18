@@ -39,7 +39,7 @@ export function HomeEditorial({assets,published=[]}){
      h('h1',null,'Expedition ',h('em',null,'33')),
      h('p',{className:'home-hero__subtitle'},'Uma jornada épica que mistura emoção, estratégia e beleza visual'),
      h('p',{className:'home-hero__description'},'Descubra por que este RPG está conquistando jogadores em todo o mundo.'),
-     group('ds-actions',h(Action,{href:'/previa/expedition-33/',icon:h(Icon,{name:'play'})},'Ler análise ',h(Icon,{name:'arrow'})),h(Action,{href:'/previa/expedition-33/#detalhes',variant:'outline'},'Ver detalhes')),
+     group('ds-actions',h(Action,{href:'/previa/expedition-33/',icon:h(Icon,{name:'play'})},'Ler análise ',h(Icon,{name:'arrow'})),h(Action,{href:'/analises/',variant:'outline'},'Mais análises')),
      h('span',{className:'home-hero__dots','aria-hidden':true},h('i'),h('i'),h('i'))));
  const rail=h('aside',{className:'home-rail','aria-label':'Mais destaques'},...highlights.map(([tag,title,image,href])=>
    h(Surface,{as:'a',className:'ds-rail-card',href,key:tag},media(image),
@@ -69,11 +69,12 @@ export function HomeEditorial({assets,published=[]}){
  const morePanel=panel(heading('layers','Mais Conteúdos'),
    group('ds-more-grid',...more.map(([icon,title,href])=>h(Surface,{as:'a',className:'ds-more-card',href,key:title},h(Icon,{name:icon}),h('span',null,title)))));
  return h('main',{id:'conteudo',className:'editorial-home'},group('home-shell',
+   h('p',{className:'home-demo-note'},'Prévia editorial · Imagens ilustrativas; pautas e notas de exemplo.'),
    h('section',{className:'home-lead','aria-label':'Destaques editoriais'},hero,rail),
    h('aside',{className:'home-ad','aria-label':'Espaço publicitário reservado'},h(Icon,{name:'gamepad'}),
      h('div',null,h('b',null,'Espaço publicitário'),h('small',null,'728 × 90 · Anuncie no portal'))),
    group('home-news-grid',newsPanel,reviewPanel),group('home-feature-grid',calendar,retro,hardware),
-   group('home-bottom-grid',teamPanel,morePanel),h('p',{className:'home-demo-note'},'Prévia editorial · Imagens e pautas demonstrativas.')));
+   group('home-bottom-grid',teamPanel,morePanel)));
 }
 export function TeamPage({slug,assets}){
  const person=homeTeam.find(p=>p.slug===slug);if(!person)return null;
