@@ -27,11 +27,15 @@ export async function fullPreviewHtml(newsroom=null) {
   const assets=new Map(media.filter(m=>m.payload.verified&&m.payload.proof&&m.payload.license).map(m=>[m.slug,m.payload]));
   const main=renderToStaticMarkup(newsroomHome(articles.map(a=>({...a,media:assets.get(a.metadata.media)??null})),
     curation,events,{releases,profiles}));
-  const json=JSON.stringify(main).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
-  return html.replace('<script>const {pages,styles,scripts,assets,searchIndex}=',()=>
-      '<script>window.__GS_LIVE_HOME__='+json+';</script><script>const {pages,styles,scripts,assets,searchIndex}=')
-    .replace("if(route==='/busca/'&&query){","if(route==='/' && window.__GS_LIVE_HOME__){body=body.replace(/<main\\b[\\s\\S]*?<\\/main>/,()=>window.__GS_LIVE_HOME__); }\n   if(route==='/busca/'&&query){")
-    .replace("parent.postMessage({gsPreview:href},'*')","parent.location.href=href.replace('/plataformas/','/consoles/')")
-    .replace("parent.postMessage({gsPreview:action+(params.size?'?'+params:'')},'*')","parent.location.href=action+(params.size?'?'+params:'')");
+  const key='const {pages,styles,scripts,assets,searchIndex}=';
+  const start=html.indexOf(key)+key.length,end=html.indexOf(';(function boot',start);
+  const home=JSON.parse(html.slice(start,end)).pages['/'];
+  const body=home.body.replace(/<main\b[\s\S]*?<\/main>/,()=>main)
+    .replaceAll('href="/plataformas/"','href="/consoles/"');
+  return '<!doctype html><html lang="pt-BR" data-direction="next-level" data-default-theme="dark">'+
+    '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
+    '<title>Gameshow</title><script src="/assets/next-level/theme.js"></script>'+
+    '<link rel="stylesheet" href="/assets/full-preview.css"></head><body class="'+home.bodyClass+'">'+body+
+    '<script defer src="/assets/next-level/select.js"></script></body></html>';
 }
-export const fullPreviewCsp="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; frame-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'self'";
+export const fullPreviewCsp="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; frame-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'self'";
