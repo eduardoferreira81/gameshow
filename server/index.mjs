@@ -78,7 +78,7 @@ if(process.env.GAMESHOW_CMS_ENABLED==='yes') {
     }
   }
 }
-const server = createGameshow({publicSiteOrigin:process.env.GAMESHOW_PUBLIC_INDEXING==='yes'?process.env.GAMESHOW_PUBLIC_ORIGIN:null,editorial,consoleArticles,consoleLibrary,newsroom,admin,revision:process.env.GAMESHOW_REVISION ?? null});
+const server = createGameshow({fullPreview:process.env.GAMESHOW_FULL_PREVIEW!=='no',publicSiteOrigin:process.env.GAMESHOW_PUBLIC_INDEXING==='yes'?process.env.GAMESHOW_PUBLIC_ORIGIN:null,editorial,consoleArticles,consoleLibrary,newsroom,admin,revision:process.env.GAMESHOW_REVISION ?? null});
 server.listen(port,process.env.HOST ?? (process.env.NODE_ENV==='production'?'0.0.0.0':'127.0.0.1'),
   ()=>console.log('Gameshow SSR ready'));
 for (const signal of ['SIGTERM','SIGINT']) process.once(signal,()=>server.close(()=>pool?.end()));

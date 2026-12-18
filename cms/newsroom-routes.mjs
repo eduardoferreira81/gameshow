@@ -4,7 +4,7 @@ import { newsroomHome, newsroomSection, newsroomArticle, newsroomRecord, newsroo
 const h=React.createElement;
 const withIllustration=(_a,media)=>media??null;
 const sections={'/noticias/':'news','/reviews/':'review','/analises/':'analysis','/guias/':'guide','/hardware/':'hardware','/retro-lab/':'retro'};
-async function calendarRecords(newsroom) {
+export async function calendarRecords(newsroom) {
   const [manual,linked,games,media]=await Promise.all([newsroom.publicRecords('release'),newsroom.publicCalendar?newsroom.publicCalendar():[],
     newsroom.publicRecords('game'),newsroom.publicRecords('media')]);
   const byKey=new Map(manual.map(r=>[r.slug,r]));
@@ -65,6 +65,7 @@ export async function renderNewsroomRoute(newsroom,path) {
     const kind=record[1]==='eventos'?'event':record[1]==='equipe'?'profile':'console',r=await newsroom.publicRecord(kind,record[2]);
     if(r)return renderNewsroom(path,newsroomRecord(kind,r),r.payload.title);
   }
+  if(path==='/especiais/')return renderNewsroom(path,newsroomRecords('event',await newsroom.publicRecords('event'),'Especiais'),'Especiais');
   if(['/eventos/','/lancamentos/'].includes(path)) {
     const kind=path==='/eventos/'?'event':path==='/lancamentos/'?'release':'console';
     const records=kind==='release'?await calendarRecords(newsroom):await newsroom.publicRecords(kind);

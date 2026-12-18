@@ -1,3 +1,4 @@
+import { fullPreviewHtml, fullPreviewCss, fullPreviewCsp } from './full-preview.mjs';
 import { cmsConsoleItems, cmsConsoleCatalog, cmsConsoleDetail, cmsConsoleMain } from './cms-console.mjs';
 import { renderNewsroom } from './presentation.mjs';
 import { renderNewsroomRoute } from '../cms/newsroom-routes.mjs';
@@ -29,7 +30,7 @@ const redirects = new Map([['/personagens/','/redacao/'],['/materias/lia-vetor/'
 const headers = {'X-Robots-Tag':'noindex, nofollow, noarchive',
   'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin',
   'X-Gameshow-Renderer':'react-ssr',
-  'Content-Security-Policy':"default-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'"};
+  'Content-Security-Policy':"default-src 'self'; font-src 'self' data:; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'"};
 
 export function publicOrigin(value) {
   if(!value)return null;
@@ -42,10 +43,13 @@ export function indexableHtml(page,origin,path) {
   return page.replace(/<meta\b[^>]*name=["']robots["'][^>]*>/gi,'')
     .replace('</head>',`<link rel="canonical" href="${url}"/><meta property="og:url" content="${url}"/></head>`);
 }
-export function createGameshow({publicSiteOrigin=null,editorial=null,qaWrites=false,revision=null,admin=null,consoleArticles=null,consoleLibrary=null,newsroom=null}={}) {
+export function createGameshow({fullPreview=false,publicSiteOrigin=null,editorial=null,qaWrites=false,revision=null,admin=null,consoleArticles=null,consoleLibrary=null,newsroom=null}={}) {
   if (revision !== null && !/^[a-f0-9]{40}$/.test(revision)) throw Error('Revisão inválida');
   return createServer(async (req,res)=>{
     const send = (status,type,body,more={}) => {
+      if (fullPreview && typeof body==='string' && type.startsWith('text/html') && !/^\/(?:redacao|api|homologacao)(?:\/|$)/.test(req.url) && req.url.split('?')[0]!=='/') {
+        body=body.replace('</head>','<link rel="stylesheet" href="/assets/full-preview.css"></head>');
+      }
       res.writeHead(status,{...headers,'Content-Type':type,'Cache-Control':'no-store',...more});
       res.end(req.method==='HEAD'?undefined:body);
     };
@@ -56,6 +60,14 @@ export function createGameshow({publicSiteOrigin=null,editorial=null,qaWrites=fa
       if (await handleEditorialRequest(req,res,{pathname:path,editorial,enabled:qaWrites})) return;
       if (req.method!=='GET' && req.method!=='HEAD')
         return send(405,'text/plain; charset=utf-8','Método não permitido.',{Allow:'GET, HEAD'});
+      // The review branch serves the complete trusted visual bundle.
+      if (fullPreview && (newsroom || !editorial) && (path==='/' || path==='/homologacao/')) {
+        const page=await fullPreviewHtml(newsroom);
+        const origin=path==='/' && newsroom && publicOrigin(publicSiteOrigin);
+        return send(200,'text/html; charset=utf-8',origin?indexableHtml(page,origin,path):page,
+          {'Content-Security-Policy':fullPreviewCsp,'X-Gameshow-Renderer':'full-preview',...(origin?{'X-Robots-Tag':'index, follow'}:{})});
+      }
+      if (fullPreview && path==='/assets/full-preview.css') return send(200,'text/css; charset=utf-8',await fullPreviewCss());
       if (path==='/healthz') return send(200,'application/json',JSON.stringify({status:'ok',renderer:'react-ssr',...(revision ? {revision} : {})}));
       const indexOrigin=newsroom&&publicOrigin(publicSiteOrigin);
       if(indexOrigin&&path==='/sitemap.xml') {

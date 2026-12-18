@@ -12,7 +12,7 @@ test('production entry listens when imported by a runner rather than executed di
   await new Promise(resolve=>slot.close(resolve));
   const child=spawn(process.execPath, ['--input-type=module','-e','await import("./server/index.mjs");'],{
     cwd:new URL('../',import.meta.url),
-    env:{PATH:process.env.PATH,NODE_ENV:'production',PORT:String(port),HOST:'127.0.0.1',GAMESHOW_MODE:'preview'},
+    env:{PATH:process.env.PATH,NODE_ENV:'production',PORT:String(port),HOST:'127.0.0.1',GAMESHOW_MODE:'preview',GAMESHOW_FULL_PREVIEW:'no'},
     stdio:['ignore','ignore','pipe'],
   });
   const ended=once(child,'exit');
