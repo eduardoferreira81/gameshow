@@ -32,17 +32,33 @@ if (mode === 'editorial') {
   }
   catch { await pool.end().catch(()=>{});throw Error('MySQL ou esquema editorial indisponível'); }
 }
-// Explicit opt-in. No default account, keys, migrations, or public write access.
+// CMS failures leave administrative routes unmounted. Never log environment values.
 if(process.env.GAMESHOW_CMS_ENABLED==='yes') {
   const origin=process.env.GAMESHOW_CMS_ORIGIN,hex=process.env.GAMESHOW_CMS_CSRF_KEY;
-  if(mode!=='editorial'||!origin||!/^([a-f0-9]{2}){32,}$/i.test(hex??''))throw Error('CMS configuration required');
-  const csrfKey=Buffer.from(hex,'hex');
-  newsroom=createNewsroom(pool,{siteId:'gameshow'});
-  await newsroom.publicList(); // fail closed if the migration is absent
-  const auth=createAdminAuth(pool,{siteId:'gameshow'});
-  const authBrowser=createAdminBrowser({auth,origin,csrfKey});
-  admin=createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,pool,
-    assets:'/assets/next-level/',mediaDir:process.env.GAMESHOW_MEDIA_DIR??null});
+  const issues=[];
+  if(mode!=='editorial')issues.push('GAMESHOW_MODE must be editorial');
+  try {
+    const url=new URL(origin);
+    if(url.protocol!=='https:'||url.origin!==origin)issues.push('GAMESHOW_CMS_ORIGIN must be an HTTPS origin without trailing slash');
+  } catch {issues.push('GAMESHOW_CMS_ORIGIN missing or invalid');}
+  if(!/^([a-f0-9]{2}){32,}$/i.test(hex??''))issues.push('GAMESHOW_CMS_CSRF_KEY must be even-length hex, at least 64 characters');
+  if(issues.length) {
+    console.error('CMS disabled: '+issues.join('; '));
+  } else {
+    try {
+      const csrfKey=Buffer.from(hex,'hex');
+      const candidate=createNewsroom(pool,{siteId:'gameshow'});
+      await candidate.publicList();
+      const auth=createAdminAuth(pool,{siteId:'gameshow'});
+      const authBrowser=createAdminBrowser({auth,origin,csrfKey});
+      const browser=createNewsroomBrowser({auth,newsroom:candidate,origin,csrfKey,authBrowser,pool,
+        assets:'/assets/next-level/',mediaDir:process.env.GAMESHOW_MEDIA_DIR??null});
+      newsroom=candidate;
+      admin=browser;
+    } catch {
+      console.error('CMS disabled: initialization failed; check newsroom migration and database access');
+    }
+  }
 }
 const server = createGameshow({publicSiteOrigin:process.env.GAMESHOW_PUBLIC_INDEXING==='yes'?process.env.GAMESHOW_PUBLIC_ORIGIN:null,editorial,consoleArticles,consoleLibrary,newsroom,admin,revision:process.env.GAMESHOW_REVISION ?? null});
 server.listen(port,process.env.HOST ?? (process.env.NODE_ENV==='production'?'0.0.0.0':'127.0.0.1'),
