@@ -1,4 +1,5 @@
 import { fullPreviewHtml, fullPreviewCsp } from './full-preview.mjs';
+import { fullPreviewHtml, fullPreviewCsp } from './full-preview.mjs';
 import { cmsConsoleItems, cmsConsoleCatalog, cmsConsoleDetail, cmsConsoleMain } from './cms-console.mjs';
 import { renderNewsroom } from './presentation.mjs';
 import { renderNewsroomRoute } from '../cms/newsroom-routes.mjs';
@@ -43,7 +44,7 @@ export function indexableHtml(page,origin,path) {
   return page.replace(/<meta\b[^>]*name=["']robots["'][^>]*>/gi,'')
     .replace('</head>',`<link rel="canonical" href="${url}"/><meta property="og:url" content="${url}"/></head>`);
 }
-export function createGameshow({publicSiteOrigin=null,editorial=null,qaWrites=false,revision=null,admin=null,consoleArticles=null,consoleLibrary=null,newsroom=null}={}) {
+export function createGameshow({fullPreview=false,publicSiteOrigin=null,editorial=null,qaWrites=false,revision=null,admin=null,consoleArticles=null,consoleLibrary=null,newsroom=null}={}) {
   if (revision !== null && !/^[a-f0-9]{40}$/.test(revision)) throw Error('Revisão inválida');
   return createServer(async (req,res)=>{
     const send = (status,type,body,more={}) => {
@@ -60,6 +61,10 @@ export function createGameshow({publicSiteOrigin=null,editorial=null,qaWrites=fa
       // This branch serves the complete visual preview for review. CMS routes remain available.
       if (path==='/' || path==='/homologacao/') {
         return send(200,'text/html; charset=utf-8',await fullPreviewHtml(),{'Content-Security-Policy':fullPreviewCsp});
+      }
+      // The review branch serves the complete trusted visual bundle.
+      if (fullPreview && (path==='/' || path==='/homologacao/')) {
+        return send(200,'text/html; charset=utf-8',await fullPreviewHtml(),{'Content-Security-Policy':fullPreviewCsp,'X-Gameshow-Renderer':'full-preview'});
       }
       if (path==='/healthz') return send(200,'application/json',JSON.stringify({status:'ok',renderer:'react-ssr',...(revision ? {revision} : {})}));
       const indexOrigin=newsroom&&publicOrigin(publicSiteOrigin);
