@@ -1,4 +1,4 @@
-import { CalendarPanel } from '../design-system/calendar.mjs';
+import { CalendarPanel, ReleaseRow } from '../design-system/calendar.mjs';
 import { ArticleImage, ArticleGallery, mediaLayoutFor, safeMediaPath } from '../design-system/article-media.mjs';
 import React from 'react';
 import { Action } from '../design-system/action.mjs';
@@ -113,6 +113,9 @@ export function newsroomRecord(kind,r) {
     p.url&&/^https:\/\//.test(p.url)&&h('a',{href:p.url,rel:'noopener noreferrer'},'Link oficial')));
 }
 export function newsroomRecords(kind,records) {
+  if(kind==='release')return shell(h(Panel,null,h('h1',null,'Lançamentos'),
+    h('ul',{className:'ds-calendar-list ds-release-directory'},...records.map(r=>
+      h('li',{key:r.slug},h(ReleaseRow,{record:r}))))));
   const prefix=kind==='event'?'/eventos/':kind==='profile'?'/equipe/':'/consoles/';
   return shell(h(Panel,null,h('h1',null,kind==='event'?'Eventos':kind==='release'?'Lançamentos':kind==='profile'?'Equipe editorial':'Consoles'),
     h('ul',null,...records.map(r=>h('li',{key:r.slug},kind==='release'?(r.payload.articleSlug?h('a',{href:'/materias/'+r.payload.articleSlug+'/'},r.payload.date+' · '+r.payload.title):r.payload.date+' · '+r.payload.title):
