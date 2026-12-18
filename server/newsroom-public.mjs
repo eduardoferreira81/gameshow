@@ -1,4 +1,4 @@
-import { CalendarPanel } from '../design-system/calendar.mjs';
+import { CalendarPanel, ReleaseRow } from '../design-system/calendar.mjs';
 import { ArticleImage, ArticleGallery, mediaLayoutFor, safeMediaPath } from '../design-system/article-media.mjs';
 import React from 'react';
 import { Action } from '../design-system/action.mjs';
@@ -31,9 +31,9 @@ export function newsroomHome(articles,curation,events,{releases=[],profiles=[]}=
     art(a)&&h('img',{src:art(a),alt:a.media.alt??''}),h('div',null,h('h3',null,a.title),h('p',null,a.summary),h(Action,{href:href(a),size:'sm'},'Explorar'))):h('p',null,'Em breve.'));
   return shell(
     hero&&h('section',{className:'home-lead','aria-label':'Destaques editoriais'},
-      h('article',{className:'home-hero'},h('a',{className:'home-hero__link',href:href(hero),'aria-label':'Ler matéria: '+hero.title},art(hero)&&h('div',{className:'home-hero__art'},h('img',{src:art(hero),alt:''})),
+      h('article',{className:'home-hero'},h('a',{className:'home-hero__link',href:href(hero)},art(hero)&&h('div',{className:'home-hero__art'},h('img',{src:art(hero),alt:''})),
         h('div',{className:'home-hero__copy'},h(Tag,null,labels[hero.content_type]),h('h1',null,hero.title),
-          h('p',{className:'home-hero__subtitle'},hero.summary),h('div',{className:'ds-actions'},h('span',{className:'ds-action','data-variant':'primary','data-size':'md'},h('span',{className:'ds-action__content'},'Ler matéria')))))),
+          h('p',{className:'home-hero__subtitle'},hero.summary)))),
       h('aside',{className:'home-rail'},...rest.slice(0,3).map(a=>h(Surface,{as:'a',className:'ds-rail-card',key:a.slug,href:href(a)},
         art(a)&&h('img',{src:art(a),alt:''}),h('div',null,h(Tag,null,labels[a.content_type]),h('b',null,a.title)),h(Icon,{name:'arrow'}))))),
     !hero&&h(Panel,null,h('h1',null,'Gameshow'),h('p',null,'Nenhuma matéria publicada.')),
@@ -113,6 +113,9 @@ export function newsroomRecord(kind,r) {
     p.url&&/^https:\/\//.test(p.url)&&h('a',{href:p.url,rel:'noopener noreferrer'},'Link oficial')));
 }
 export function newsroomRecords(kind,records) {
+  if(kind==='release')return shell(h(Panel,null,h('h1',null,'Lançamentos'),
+    h('ul',{className:'ds-calendar-list ds-release-directory'},...records.map(r=>
+      h('li',{key:r.slug},h(ReleaseRow,{record:r}))))));
   const prefix=kind==='event'?'/eventos/':kind==='profile'?'/equipe/':'/consoles/';
   return shell(h(Panel,null,h('h1',null,kind==='event'?'Eventos':kind==='release'?'Lançamentos':kind==='profile'?'Equipe editorial':'Consoles'),
     h('ul',null,...records.map(r=>h('li',{key:r.slug},kind==='release'?(r.payload.articleSlug?h('a',{href:'/materias/'+r.payload.articleSlug+'/'},r.payload.date+' · '+r.payload.title):r.payload.date+' · '+r.payload.title):

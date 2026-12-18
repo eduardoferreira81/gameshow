@@ -29,7 +29,7 @@ const redirects = new Map([['/personagens/','/redacao/'],['/materias/lia-vetor/'
 const headers = {'X-Robots-Tag':'noindex, nofollow, noarchive',
   'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin',
   'X-Gameshow-Renderer':'react-ssr',
-  'Content-Security-Policy':"default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'"};
+  'Content-Security-Policy':"default-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'"};
 
 export function publicOrigin(value) {
   if(!value)return null;
@@ -78,7 +78,7 @@ export function createGameshow({publicSiteOrigin=null,editorial=null,qaWrites=fa
             const item=items.find(x=>x.id===cmsConsoleRoute[1]);
             if(!item)return send(404,'text/plain; charset=utf-8','Página não encontrada.');
             const articles=await newsroom.publicConsoleArticles(item.id);
-            page=cmsConsoleDetail(item,path,articles);
+            page=cmsConsoleDetail(item,path,articles,items,url.searchParams);
           }
           const html=renderNewsroom(path,cmsConsoleMain(page.children),page.title,{description:page.description});
           return send(200,'text/html; charset=utf-8',indexOrigin?indexableHtml(html,indexOrigin,path):html,indexOrigin?{'X-Robots-Tag':'index, follow'}:{});

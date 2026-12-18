@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 112" role="img" aria-label="Nintendo 64">
+<!-- Original geometric illustration of the colored N. -->
+<path fill="#ef3835" d="M14 27 37 14 37 76 14 90z"/>
+<path fill="#a51d28" d="M14 90 37 76 54 86 31 100z"/>
+<path fill="#ff6954" d="M14 27 37 14 54 24 31 38z"/>
+<path fill="#2baf63" d="M66 21 89 8 89 70 66 84z"/>
+<path fill="#177c48" d="M89 8 106 18 106 80 89 70z"/>
+<path fill="#ffd044" d="M66 84 89 70 106 80 83 94z"/>
+<path fill="#285aca" d="M31 38 54 24 89 70 66 84z"/>
+<path fill="#183b96" d="M31 38 66 84 83 94 48 48z"/>
+</svg>

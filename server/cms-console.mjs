@@ -3,6 +3,8 @@ import { consoleCatalog } from './console-presentation.mjs';
 import { filterPreviewConsoles } from '../catalog/console-query.mjs';
 import { Action } from '../design-system/action.mjs';
 import { isCatalogImage } from '../cms/console-seed.mjs';
+import timeline from '../catalog/console-timeline.cjs';
+import { consoleFacts, consoleVariants } from './console-facts.mjs';
 const h=React.createElement;
 const safeUpload=p=>typeof p==='string'&&/^\/cms-media\/[a-f0-9]{64}\.(png|jpg|webp)$/.test(p);
 export async function cmsConsoleItems(newsroom) {
@@ -13,34 +15,59 @@ export async function cmsConsoleItems(newsroom) {
     const img=media?.payload?.verified&&media.payload.proof&&media.payload.license?
       {path:media.payload.assetPath,credit:media.payload.credit,license:media.payload.license,source:media.payload.sourceUrl}:p.image;
     const path=img&&(isCatalogImage(img.path)||safeUpload(img.path))?img.path:null;
-    return {...p,id:r.slug,name:p.title,image:undefined,assetPath:path,imageCredit:img,profile:true,photoHeight:img?.height??500};
+    const variants=await Promise.all((Array.isArray(p.variants)?p.variants:[]).map(async v=>{
+      const media=v.imageMedia?await newsroom.publicRecord('media',v.imageMedia):null;
+      const m=media?.payload;
+      return {...v,assetPath:m?.verified&&m.proof&&m.license&&safeUpload(m.assetPath)?m.assetPath:null,
+        imageCredit:m?.credit,sourceUrl:m?.sourceUrl,license:m?.license};
+    }));
+    return {...p,variants,id:r.slug,name:p.title,image:undefined,assetPath:path,imageCredit:img,profile:true,photoHeight:img?.height??500};
   }));
 }
 export function cmsConsoleCatalog(items,filters) {
   return consoleCatalog('/assets/next-level/',filters,filterPreviewConsoles(items,filters));
 }
-export function cmsConsoleDetail(item,path,articles=[]) {
+export function cmsConsoleDetail(item,path,articles=[],items=[],query=new URLSearchParams()) {
   const base='/consoles/'+item.id+'/',full=true;
   const section=(id,title,...body)=>h('section',{className:'gs-panel',key:id,'aria-labelledby':id},h('h2',{id},title),...body);
   const link=(url,label)=>typeof url==='string'&&/^https:\/\//.test(url)?h('a',{href:url,rel:'noopener noreferrer'},label):label;
   const pairs=rows=>h('dl',{className:'gs-console-specs'},...(rows??[]).filter(x=>Array.isArray(x)&&x.length===2).map(([k,v])=>
     h('div',{key:k},h('dt',null,k),h('dd',null,v))));
+  const view=query.get('view')==='brand'?'brand':'generation';
+  const nav=timeline.neighbors(items,item,view),markKey=Object.hasOwn(item,'logoKey')?item.logoKey:item.id;
+  const mark=Object.hasOwn(timeline.marks,markKey)?timeline.marks[markKey]:null;
+  const step=(entry,previous)=>entry&&h('a',{
+    href:'/consoles/'+entry.id+'/ficha/?view='+view+'&type='+nav.type,
+    'aria-label':(previous?'Anterior: ':'Próximo: ')+entry.name+' · '+entry.generation+'ª geração'
+  },previous?'← ':'',entry.name,previous?'':' →');
+  const navigation=h('nav',{className:'console-timeline-nav','aria-label':'Navegação de plataformas'},
+    h('a',{href:'/consoles/?tipo='+(nav.type==='mesa'?'home':'handheld')},'Plataformas'),
+    h('span',null,(item.generation?item.generation+'ª geração · ':'')+(nav.type==='mesa'?'Mesa':'Portáteis')),
+    ...['generation','brand'].map(v=>h('a',{key:v,href:base+'ficha/?view='+v,'aria-current':view===v?'true':undefined},
+      v==='generation'?'Por geração':'Por fabricante')),
+    step(nav.previous,true),step(nav.next,false));
+  const releases=Array.isArray(item.releaseDates)?item.releaseDates:[];
   const image=item.assetPath&&h('figure',{className:'gs-console-figure'},
     h('div',{className:'gs-console-photo'},h('img',{src:item.assetPath,alt:item.name,loading:'eager'})),
     h('figcaption',{className:'gs-console-credit'},link(item.imageCredit?.source,item.imageCredit?.credit??'Crédito'), ' · '+(item.imageCredit?.license??''),item.imageCredit?.licenseUrl&&h('a',{href:item.imageCredit.licenseUrl},' · Licença'),item.imageCredit?.licenseUrl&&' · Recorte e conversão para WebP'));
   return {title:full?item.name+' · Ficha técnica':item.name+' · Matérias',description:item.description,children:[
-    h('div',{className:'gs-console-hub-hero'},h('div',null,
+    navigation,
+    h('div',{className:'console-profile-layout'},h('div',{className:'console-profile-main'},
       h('a',{href:'/consoles/'},'Todos os consoles'),
-      h('h1',{className:'nl-heading'},item.name),h('p',{className:'gs-lede'},item.description),
-      !full&&h(Action,{href:base+'ficha/'},'Ficha técnica e história')),image),
+      mark&&h('div',{className:'console-timeline-mark'},h('img',{src:'/assets/next-level/media/marks/'+mark.file,alt:mark.label}),
+        link(mark.source,'Fonte da marca')),
+      h('h1',{className:'nl-heading'},item.name),
+      h('ul',{className:'gs-tags console-generation-tag','aria-label':'Identificação da plataforma'},
+        item.generation&&h('li',null,item.generation+'ª geração'),
+        h('li',null,nav.type==='mesa'?'Mesa':'Portáteis')),
+      h('p',{className:'gs-lede'},item.description),
+      image),consoleFacts(item)),
+    consoleVariants(item),
     ...(full?[
       section('console-story','História',...(item.history??[]).map((p,i)=>h('p',{key:i},p))),
-      section('console-specs','Ficha técnica',pairs(item.specs)),
       section('console-games','Jogos marcantes',h('ul',{className:'gs-console-games'},...(item.games??[]).map(g=>
         h('li',{key:g.name},h('h3',null,g.name),g.reason&&h('p',null,g.reason))))),
       ...(item.accessories?.length?[section('console-accessories','Acessórios',pairs(item.accessories))]:[]),
-      ...(item.revisions?.length?[section('console-revisions','Modelos e revisões',pairs(item.revisions))]:[]),
-      section('console-sales','Vendas e remessas',h('p',null,item.sales)),
       section('console-related','Matérias relacionadas',articles.length?h('ul',null,...articles.map(a=>h('li',{key:a.slug},h('a',{href:'/materias/'+a.slug+'/'},a.title)))):h('p',null,'Ainda não há matérias cadastradas para este console.')),
       section('console-sources','Fontes',h('ul',null,...(item.sources??[]).map(([label,url])=>h('li',{key:url},link(url,label)))))
     ]:[

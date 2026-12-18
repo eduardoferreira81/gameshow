@@ -33,7 +33,8 @@ const {source:axe}=require('axe-core');
    }
  }
  await p.goto(base+'/consoles/?pagina=2');
- await p.getByRole('link',{name:/^Super Nintendo/}).waitFor();
+ await p.locator('.gs-console-card').first().waitFor();
+ assert.match(p.url(),/pagina=2/);
  await p.goto(base+'/consoles/');
  const maker=p.getByRole('combobox',{name:'Fabricante',exact:true});
  await maker.focus(); await p.keyboard.press('Enter');
@@ -51,7 +52,10 @@ const {source:axe}=require('axe-core');
  assert.equal(await p.getByRole('link',{name:/^Nintendo 64/}).count(),0);
  await p.getByRole('link',{name:'Limpar filtros',exact:true}).click();
  await p.waitForURL('**/consoles/');
- await p.getByRole('link',{name:/^Nintendo 64/}).focus();
+ await p.getByRole('searchbox',{name:'Buscar console'}).fill('Nintendo 64');
+ await p.getByRole('button',{name:'Aplicar filtros'}).click();
+ await p.waitForURL('**/*q=Nintendo+64*');
+ await p.locator('.gs-console-card[href="/consoles/nintendo-64/ficha/"]').focus();
  await p.keyboard.press('Enter');
  await p.waitForURL('**/consoles/nintendo-64/ficha/');
  assert.match(await p.getByRole('main').innerText(),/32,93 milhões/);

@@ -1,4 +1,5 @@
 import { isEditorialAsset, editorialMedia, critics, companies, games, collectionArticles } from './editorial-collection.mjs';
+import timeline from '../catalog/console-timeline.cjs';
 import { consoleSeed, isCatalogImage } from './console-seed.mjs';
 import { createHash } from 'node:crypto';
 import { hashAdminPassword } from './admin-auth.mjs';
@@ -45,12 +46,12 @@ function metadata(input={}) {
     typeof e.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&Number.isFinite(Date.parse(e.date))&&
     new Date(e.date).toISOString().slice(0,10)===e.date&&['confirmed','rumor'].includes(e.status)&&
     Array.isArray(e.platforms??[])&&(e.platforms??[]).length<=20&&(e.platforms??[]).every(p=>text(p,80))&&
-    (!e.sourceUrl||publicUrl(e.sourceUrl))),'Lançamento inválido.');
+    (!e.sourceUrl||publicUrl(e.sourceUrl))&&(!e.gameSlug||slug(e.gameSlug))),'Lançamento inválido.');
   const score=input.score??null;
   check(score===null||typeof score==='number'&&Number.isFinite(score)&&score>=0&&score<=10,'Nota inválida.');
   const candidates=input.mediaCandidates??[];
   check(Array.isArray(candidates)&&candidates.length<=24&&candidates.every(v=>v&&publicUrl(v.url)&&publicUrl(v.pageUrl)&&text(v.alt??'',220,true)),'Candidatos de mídia inválidos.');
-  const result={sources:normalized,mediaCandidates:candidates.map(v=>({url:v.url,pageUrl:v.pageUrl,alt:v.alt??'',rights:'unverified'})),media,mediaLayout,mediaItems:mediaItems.map(v=>({media:v.media,after:v.after??null})),releaseEvents:releaseEvents.map(e=>({key:e.key,title:e.title,date:e.date,status:e.status,platforms:e.platforms??[],sourceUrl:e.sourceUrl??''})),related:refs,score};
+  const result={sources:normalized,mediaCandidates:candidates.map(v=>({url:v.url,pageUrl:v.pageUrl,alt:v.alt??'',rights:'unverified'})),media,mediaLayout,mediaItems:mediaItems.map(v=>({media:v.media,after:v.after??null})),releaseEvents:releaseEvents.map(e=>({key:e.key,title:e.title,date:e.date,status:e.status,platforms:e.platforms??[],sourceUrl:e.sourceUrl??'',gameSlug:e.gameSlug??''})),related:refs,score};
   for(const key of ['platforms','tags']) {
     const a=input[key]??[];
     check(Array.isArray(a)&&a.length<=30&&a.every(v=>text(v,80)),'Lista inválida.');
@@ -436,14 +437,28 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
     },
     async importConsoleCatalog(actor) {
       human(actor);
-      let created=0;
+      let created=0,updated=0;
       for(const entry of consoleSeed()){
-        const [existing]=await pool.execute("SELECT slug FROM gs_newsroom_record WHERE site_id=? AND kind='console' AND slug=?",[siteId,entry.slug]);
-        if(existing.length)continue;
+        const [existing]=await pool.execute("SELECT slug,payload,revision,state FROM gs_newsroom_record WHERE site_id=? AND kind='console' AND slug=?",[siteId,entry.slug]);
+        if(existing.length){
+          const row=existing[0],payload=parse(row.payload),additions={};
+          if(entry.payload.releaseDates){
+            const dates=Array.isArray(payload.releaseDates)?payload.releaseDates:[];
+            const missing=entry.payload.releaseDates.filter(d=>!dates.some(existing=>existing.region===d.region));
+            if(missing.length)additions.releaseDates=[...dates,...missing];
+          }
+          if(!Object.hasOwn(payload,'logoKey')&&entry.payload.logoKey) additions.logoKey=entry.payload.logoKey;
+          if(!Object.hasOwn(payload,'variants')&&entry.payload.variants) additions.variants=entry.payload.variants;
+          if(Object.keys(additions).length){
+            try{await this.saveRecord(actor,'console',entry.slug,{...payload,...additions},Number(row.revision),row.state);updated++;}
+            catch(e){if(e.code!=='CONFLICT')throw e;}
+          }
+          continue;
+        }
         try{await this.saveRecord(actor,'console',entry.slug,entry.payload,0,'published');created++;}
         catch(e){if(e.code!=='CONFLICT')throw e;}
       }
-      return {created};
+      return {created,updated};
     },
     async saveRecord(actor,kind,key,payload,n=0,state='draft') {
       human(actor);check(!(kind==='settings'&&key?.startsWith('press-')),'Use o módulo de assessorias.');
@@ -467,8 +482,17 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       if(kind==='event')check(text(payload.title,200)&&Number.isFinite(Date.parse(payload.startsAt))&&
         /(?:Z|[+-]\d\d:\d\d)$/.test(payload.startsAt)&&(!payload.url||publicUrl(payload.url)),'Evento inválido.');
       if(kind==='release')check(text(payload.title,200)&&/^\d{4}-\d{2}-\d{2}$/.test(payload.date??'')&&
-        Number.isFinite(Date.parse(payload.date)),'Lançamento inválido.');
+        Number.isFinite(Date.parse(payload.date))&&(!payload.gameSlug||slug(payload.gameSlug))&&(!payload.imageMedia||slug(payload.imageMedia)),'Lançamento inválido.');
       if(['console','game','profile'].includes(kind))check(text(payload.title,200)&&text(payload.description??'',10000,true),'Registro editorial inválido.');
+      if(kind==='console'){
+        if(payload.releaseDates!==undefined)check(timeline.validReleaseDates(payload.releaseDates),'Datas regionais inválidas.');
+        if(payload.variants!==undefined)check(Array.isArray(payload.variants)&&payload.variants.length<=50&&
+          payload.variants.every(v=>v&&text(v.name,200)&&text(v.description,2000)&&
+            (v.imageMedia===undefined||v.imageMedia===''||slug(v.imageMedia))&&
+            (v.sourceUrl===undefined||v.sourceUrl===''||publicUrl(v.sourceUrl))),'Variações inválidas.');
+        if(payload.logoKey)check(Object.hasOwn(timeline.marks,payload.logoKey)&&payload.logoKey===key,'Marca inválida.');
+        if(payload.releaseDates?.length)payload={...payload,year:Number(timeline.firstRelease(payload).slice(0,4))};
+      }
       if(kind==='settings') {
         for(const key of ['priorities','allowedSources','blockedSources']) {
           if(payload[key]!==undefined)check(Array.isArray(payload[key])&&payload[key].length<=100&&payload[key].every(v=>text(v,120)),'Configuração inválida.');
@@ -480,6 +504,13 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       if(kind==='curation')check(Array.isArray(payload.slugs)&&payload.slugs.length<=20&&payload.slugs.every(slug),'Curadoria inválida.');
       check(Number.isSafeInteger(n)&&n>=0,'Revisão inválida.');
       return transaction(async c=>{
+        if(kind==='console'&&state==='published'){
+          for(const variant of payload.variants??[]){
+            if(!variant.imageMedia)continue;
+            const [media]=await c.execute("SELECT payload FROM gs_newsroom_record WHERE site_id=? AND kind='media' AND slug=? AND state='published'",[siteId,variant.imageMedia]);
+            check(await activeMedia(c,siteId,media[0]&&parse(media[0].payload)),'Imagem da variação sem autorização verificada.');
+          }
+        }
         if(kind==='console'&&state==='published'&&payload.imageMedia){
           const [media]=await c.execute("SELECT payload FROM gs_newsroom_record WHERE site_id=? AND kind='media' AND slug=? AND state='published'",[siteId,payload.imageMedia]);
           const image=media[0]&&parse(media[0].payload);

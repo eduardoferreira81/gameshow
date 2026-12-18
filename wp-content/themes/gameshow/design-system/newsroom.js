@@ -25,7 +25,7 @@
   source:{name:'',url:'https://',kind:'primary',feedUrl:'',enabled:false},
   media:{assetPath:'',sourceUrl:'',policyId:'',credit:'',license:'',proof:'',alt:'',verified:false},
   event:{title:'',startsAt:'',url:'',description:'',announcements:[]},
-  release:{title:'',date:'',platforms:[],event:'',url:''},
+  release:{title:'',date:'',platforms:[],gameSlug:'',imageMedia:'',event:'',url:''},
   console:{title:'',description:'',history:'',specifications:{},sales:[],games:[],sources:[]},
   game:{title:'',description:'',platforms:[],sources:[]},
   profile:{title:'',description:'',specialties:[]},
@@ -108,8 +108,8 @@
   const kind=kinds[m];if(!kind)return;
   if(kind==='console'&&['admin','publisher'].includes(role))
    c.append(button('Importar e publicar catálogo inicial',async()=>{
-    if(!confirm('Publicar consoles ainda ausentes a partir do catálogo editorial? Registros existentes serão preservados.'))return;
-    const result=await request('console-import',{});await show(m);status(result.created+' consoles publicados.');
+    if(!confirm('Importar consoles ausentes e complementar datas e logos ainda não cadastrados? Os demais dados serão preservados.'))return;
+    const result=await request('console-import',{});await show(m);status(result.created+' consoles publicados; '+(result.updated??0)+' fichas complementadas.');
    }));
   if(kind==='media') {
    const upload=node('input',null,{type:'file',accept:'image/png,image/jpeg,image/webp'});
@@ -136,13 +136,27 @@
   const key=field(form,'Identificador','slug',record?.slug??'');if(record)key.readOnly=true;
   const fields={};
   for(const [k,label,type] of [['title','Nome','text'],['description','Resumo','textarea'],['maker','Fabricante','text'],
-   ['makerId','Identificador do fabricante','text'],['year','Ano de estreia','number'],['generation','Geração','number'],['sales','Vendas e remessas','textarea']])
+   ['makerId','Identificador do fabricante','text'],['year','Ano de estreia (se não houver datas regionais)','number'],['generation','Geração','number'],['sales','Vendas e remessas','textarea']])
    fields[k]=field(form,label,k,p[k]??'',type);
   fields.kind=field(form,'Tipo','kind',p.kind??'home','select',[['home','Doméstico'],['handheld','Portátil'],['hybrid','Híbrido'],['microconsole','Microconsole'],['special','Especial']]);
+  const datesBox=node('fieldset',null),dateRows=[];
+  datesBox.append(node('legend','Lançamentos por região'));form.append(datesBox);
+  function addDate(value={}){
+   const row=node('div',null,{class:'nr-item'}),region=field(row,'Região','region',value.region??''),
+    date=field(row,'Data (AAAA, AAAA-MM ou AAAA-MM-DD)','date',value.date??''),
+    price=field(row,'Preço de lançamento e moeda (opcional)','launchPrice',value.launchPrice??''),
+    source=field(row,'Fonte HTTPS','sourceUrl',value.sourceUrl??'','url');
+   const entry={row,region,date,price,source};dateRows.push(entry);
+   row.append(button('Remover data',()=>{row.remove();dateRows.splice(dateRows.indexOf(entry),1);}));datesBox.append(row);
+  }
+  for(const date of p.releaseDates??[])addDate(date);
+  datesBox.append(button('Adicionar região',()=>addDate()));
+  const mark=field(form,'Logo da plataforma','logoKey',p.logoKey??'','select',
+   [['','Sem logo'],...([record?.slug].filter(s=>['sega-saturn','nintendo-64','playstation'].includes(s))).map(s=>[s,'Marca colorida da plataforma'])]);
   const lists={};
   for(const [k,label] of [['history','História (lista de parágrafos JSON)'],['specs','Ficha técnica (pares nome e valor JSON)'],
    ['games','Jogos (objetos com name e reason JSON)'],['accessories','Acessórios (pares JSON)'],
-   ['revisions','Modelos e revisões (pares JSON)'],['sources','Fontes (pares título e URL JSON)']])
+   ['revisions','Modelos e revisões (pares JSON)'],['variants','Variações (JSON com name, description e imageMedia opcional)'],['sources','Fontes (pares título e URL JSON)']])
    lists[k]=field(form,label,k,JSON.stringify(p[k]??[],null,2),'textarea');
   const media=await request('records?kind=media');
   const image=field(form,'Imagem autorizada do CMS','imageMedia',p.imageMedia??'','select',[['','Manter imagem do catálogo'],...media.filter(r=>r.state==='published'&&r.payload.verified).map(r=>[r.slug,r.slug])]);
@@ -151,6 +165,8 @@
   form.onsubmit=e=>{e.preventDefault();run(async()=>{
    const payload={...p};for(const [k,f] of Object.entries(fields))payload[k]=['year','generation'].includes(k)?(k==='year'?Number(f.value):f.value):f.value;
    for(const [k,f] of Object.entries(lists))payload[k]=JSON.parse(f.value);
+   payload.releaseDates=dateRows.map(r=>({region:r.region.value.trim(),date:r.date.value.trim(),sourceUrl:r.source.value.trim(),launchPrice:r.price.value.trim()}));
+   payload.logoKey=mark.value||null;
    payload.imageMedia=image.value||null;
    await request('record',{kind:'console',slug:key.value,payload,state:state.value,revision:record?.revision??0});
    await show('Consoles');status('Console salvo.');
@@ -326,7 +342,8 @@
    const state=field(box,'Estado','releaseStatus',item.status??'confirmed','select',[['confirmed','Confirmado'],['rumor','Rumor']]);
    const platforms=field(box,'Plataformas (separadas por vírgula)','releasePlatforms',(item.platforms??[]).join(', '));
    const source=field(box,'Fonte oficial ou evidência (HTTPS)','releaseSource',item.sourceUrl??'','url');
-   const row={key,title,date,state,platforms,source};releaseRows.push(row);
+   const gameSlug=field(box,'Identificador do jogo no catálogo (opcional)','releaseGame',item.gameSlug??'');
+   const row={key,title,date,state,platforms,source,gameSlug};releaseRows.push(row);
    box.append(button('Remover lançamento',async()=>{releaseRows.splice(releaseRows.indexOf(row),1);box.remove();}));
   }
   for(const item of a?.metadata?.releaseEvents??[])addRelease(item);
@@ -344,7 +361,7 @@
   function readMetadata(){
    const m=JSON.parse(meta.value);
    m.releaseEvents=releaseRows.map(r=>({key:r.key.value.trim(),title:r.title.value.trim(),date:r.date.value,status:r.state.value,
-    platforms:r.platforms.value.split(',').map(v=>v.trim()).filter(Boolean),sourceUrl:r.source.value.trim()}));
+    platforms:r.platforms.value.split(',').map(v=>v.trim()).filter(Boolean),sourceUrl:r.source.value.trim(),gameSlug:r.gameSlug.value.trim()}));
    m.console=consoleLink.value;m.profile=profileLink.value;m.game=gameLink.value;
    m.media=null;m.mediaLayout=layout.value;
    m.mediaItems=rows.filter(r=>r.select.value).map(r=>({media:r.select.value,after:r.after.value===''?null:Number(r.after.value)-1}));

@@ -5,10 +5,15 @@ const h=React.createElement;
 const withIllustration=(_a,media)=>media??null;
 const sections={'/noticias/':'news','/reviews/':'review','/analises/':'analysis','/guias/':'guide','/hardware/':'hardware','/retro-lab/':'retro'};
 async function calendarRecords(newsroom) {
-  const [manual,linked]=await Promise.all([newsroom.publicRecords('release'),newsroom.publicCalendar?newsroom.publicCalendar():[]]);
+  const [manual,linked,games,media]=await Promise.all([newsroom.publicRecords('release'),newsroom.publicCalendar?newsroom.publicCalendar():[],
+    newsroom.publicRecords('game'),newsroom.publicRecords('media')]);
   const byKey=new Map(manual.map(r=>[r.slug,r]));
   for(const r of linked)if(!byKey.has(r.slug))byKey.set(r.slug,r);
-  return [...byKey.values()].sort((a,b)=>a.payload.date.localeCompare(b.payload.date));
+  const gameMap=new Map(games.map(r=>[r.slug,r.payload])),assets=new Map(media.filter(r=>r.payload.verified&&r.payload.proof&&r.payload.license).map(r=>[r.slug,r.payload]));
+  return [...byKey.values()].map(r=>{
+    const game=gameMap.get(r.payload.gameSlug),image=assets.get(game?.imageMedia??r.payload.imageMedia);
+    return {...r,payload:{...r.payload,gameSlug:game?r.payload.gameSlug:null,coverPath:image?.assetPath??null}};
+  }).sort((a,b)=>a.payload.date.localeCompare(b.payload.date));
 }
 export async function renderNewsroomRoute(newsroom,path) {
   if(!newsroom)return null;
@@ -49,6 +54,11 @@ export async function renderNewsroomRoute(newsroom,path) {
   if(path==='/equipe/') {
     const profiles=await newsroom.publicRecords('profile');
     return renderNewsroom(path,newsroomRecords('profile',profiles),'Equipe editorial');
+  }
+  const gamePath=/^\/jogos\/([a-z0-9-]+)\/$/.exec(path);
+  if(gamePath){
+    const game=await newsroom.publicRecord('game',gamePath[1]);
+    if(game)return renderNewsroom(path,newsroomRecord('game',game),game.payload.title);
   }
   const record=/^\/(eventos|consoles|equipe)\/([a-z0-9-]+)\/(?:ficha\/)?$/.exec(path);
   if(record && record[1]!=='consoles') {
