@@ -1,4 +1,5 @@
 import React from 'react';
+import { platformLogos } from './platform-logos.mjs';
 import { Icon, Panel, SectionHeading } from './editorial-ui.mjs';
 import { safeMediaPath } from './article-media.mjs';
 const h=React.createElement;
@@ -10,7 +11,7 @@ export function calendarDate(value) {
 function platformMark(name) {
   const key=/switch/i.test(name)?'nintendo':/playstation|^ps[1-5]/i.test(name)?'playstation':/xbox/i.test(name)?'xbox':/^(pc|windows)$/i.test(name)?'pc':'other';
   return h('span',{key:name,className:'ds-platform-mark ds-platform-mark--'+key,title:name,'aria-label':name},
-    h(Icon,{name:key==='pc'?'grid':'gamepad'}),h('span',null,name));
+    platformLogos[name]?h('img',{src:platformLogos[name],alt:name}):h('span',null,name));
 }
 export function ReleaseRow({record:r}) {
   const p=r.payload,date=calendarDate(p.date);
