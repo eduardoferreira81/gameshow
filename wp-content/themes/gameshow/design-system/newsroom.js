@@ -108,8 +108,8 @@
   const kind=kinds[m];if(!kind)return;
   if(kind==='console'&&['admin','publisher'].includes(role))
    c.append(button('Importar e publicar catálogo inicial',async()=>{
-    if(!confirm('Publicar consoles ainda ausentes a partir do catálogo editorial? Registros existentes serão preservados.'))return;
-    const result=await request('console-import',{});await show(m);status(result.created+' consoles publicados.');
+    if(!confirm('Importar consoles ausentes e complementar datas e logos ainda não cadastrados? Os demais dados serão preservados.'))return;
+    const result=await request('console-import',{});await show(m);status(result.created+' consoles publicados; '+(result.updated??0)+' fichas complementadas.');
    }));
   if(kind==='media') {
    const upload=node('input',null,{type:'file',accept:'image/png,image/jpeg,image/webp'});
@@ -136,9 +136,22 @@
   const key=field(form,'Identificador','slug',record?.slug??'');if(record)key.readOnly=true;
   const fields={};
   for(const [k,label,type] of [['title','Nome','text'],['description','Resumo','textarea'],['maker','Fabricante','text'],
-   ['makerId','Identificador do fabricante','text'],['year','Ano de estreia','number'],['generation','Geração','number'],['sales','Vendas e remessas','textarea']])
+   ['makerId','Identificador do fabricante','text'],['year','Ano de estreia (se não houver datas regionais)','number'],['generation','Geração','number'],['sales','Vendas e remessas','textarea']])
    fields[k]=field(form,label,k,p[k]??'',type);
   fields.kind=field(form,'Tipo','kind',p.kind??'home','select',[['home','Doméstico'],['handheld','Portátil'],['hybrid','Híbrido'],['microconsole','Microconsole'],['special','Especial']]);
+  const datesBox=node('fieldset',null),dateRows=[];
+  datesBox.append(node('legend','Lançamentos por região'));form.append(datesBox);
+  function addDate(value={}){
+   const row=node('div',null,{class:'nr-item'}),region=field(row,'Região','region',value.region??''),
+    date=field(row,'Data (AAAA, AAAA-MM ou AAAA-MM-DD)','date',value.date??''),
+    source=field(row,'Fonte HTTPS','sourceUrl',value.sourceUrl??'','url');
+   const entry={row,region,date,source};dateRows.push(entry);
+   row.append(button('Remover data',()=>{row.remove();dateRows.splice(dateRows.indexOf(entry),1);}));datesBox.append(row);
+  }
+  for(const date of p.releaseDates??[])addDate(date);
+  datesBox.append(button('Adicionar região',()=>addDate()));
+  const mark=field(form,'Logo da plataforma','logoKey',p.logoKey??'','select',
+   [['','Sem logo'],...([record?.slug].filter(s=>['sega-saturn','nintendo-64','playstation'].includes(s))).map(s=>[s,'Marca colorida da plataforma'])]);
   const lists={};
   for(const [k,label] of [['history','História (lista de parágrafos JSON)'],['specs','Ficha técnica (pares nome e valor JSON)'],
    ['games','Jogos (objetos com name e reason JSON)'],['accessories','Acessórios (pares JSON)'],
@@ -151,6 +164,8 @@
   form.onsubmit=e=>{e.preventDefault();run(async()=>{
    const payload={...p};for(const [k,f] of Object.entries(fields))payload[k]=['year','generation'].includes(k)?(k==='year'?Number(f.value):f.value):f.value;
    for(const [k,f] of Object.entries(lists))payload[k]=JSON.parse(f.value);
+   payload.releaseDates=dateRows.map(r=>({region:r.region.value.trim(),date:r.date.value.trim(),sourceUrl:r.source.value.trim()}));
+   payload.logoKey=mark.value||null;
    payload.imageMedia=image.value||null;
    await request('record',{kind:'console',slug:key.value,payload,state:state.value,revision:record?.revision??0});
    await show('Consoles');status('Console salvo.');

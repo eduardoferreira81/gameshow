@@ -8,7 +8,7 @@
   "scripts": {
     "test:preview": "node scripts/test-next-level.cjs",
     "start": "node server/index.mjs",
-    "test": "node --test server/*.test.mjs",
+    "test": "node --test server/*.test.mjs catalog/*.test.mjs",
     "build": "node scripts/check-node-build.mjs"
   },
   "dependencies": {

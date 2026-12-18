@@ -1,0 +1,14 @@
+/* Platform navigation and editorial marks */
+.console-timeline-nav,.console-inline-nav .console-step-pair{
+ display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px 14px;
+ font-size:.8rem;
+}
+.console-timeline-nav{margin:0 0 12px}
+.console-timeline-nav a,.console-step-pair a{color:inherit;text-decoration:none}
+.console-timeline-nav a:hover,.console-step-pair a:hover{text-decoration:underline}
+.console-timeline-nav [aria-current="true"]{font-weight:750}
+.console-nav-context,.console-timeline-nav>span{opacity:.78;font-size:.75rem;white-space:nowrap}
+.console-step-pair[hidden]{display:none!important}
+.console-timeline-mark{display:flex;align-items:flex-start;flex-direction:column;gap:4px;margin:12px 0}
+.console-timeline-mark img{width:150px;height:48px;object-fit:contain;object-position:left center}
+.console-timeline-mark a{font-size:.72rem;opacity:.8}

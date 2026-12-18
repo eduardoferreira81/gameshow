@@ -1,4 +1,5 @@
 import { isEditorialAsset, editorialMedia, critics, companies, games, collectionArticles } from './editorial-collection.mjs';
+import timeline from '../catalog/console-timeline.cjs';
 import { consoleSeed, isCatalogImage } from './console-seed.mjs';
 import { createHash } from 'node:crypto';
 import { hashAdminPassword } from './admin-auth.mjs';
@@ -436,14 +437,23 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
     },
     async importConsoleCatalog(actor) {
       human(actor);
-      let created=0;
+      let created=0,updated=0;
       for(const entry of consoleSeed()){
-        const [existing]=await pool.execute("SELECT slug FROM gs_newsroom_record WHERE site_id=? AND kind='console' AND slug=?",[siteId,entry.slug]);
-        if(existing.length)continue;
+        const [existing]=await pool.execute("SELECT slug,payload,revision,state FROM gs_newsroom_record WHERE site_id=? AND kind='console' AND slug=?",[siteId,entry.slug]);
+        if(existing.length){
+          const row=existing[0],payload=parse(row.payload),additions={};
+          if(!payload.releaseDates?.length&&entry.payload.releaseDates) additions.releaseDates=entry.payload.releaseDates;
+          if(!Object.hasOwn(payload,'logoKey')&&entry.payload.logoKey) additions.logoKey=entry.payload.logoKey;
+          if(Object.keys(additions).length){
+            try{await this.saveRecord(actor,'console',entry.slug,{...payload,...additions},Number(row.revision),row.state);updated++;}
+            catch(e){if(e.code!=='CONFLICT')throw e;}
+          }
+          continue;
+        }
         try{await this.saveRecord(actor,'console',entry.slug,entry.payload,0,'published');created++;}
         catch(e){if(e.code!=='CONFLICT')throw e;}
       }
-      return {created};
+      return {created,updated};
     },
     async saveRecord(actor,kind,key,payload,n=0,state='draft') {
       human(actor);check(!(kind==='settings'&&key?.startsWith('press-')),'Use o módulo de assessorias.');
@@ -469,6 +479,11 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       if(kind==='release')check(text(payload.title,200)&&/^\d{4}-\d{2}-\d{2}$/.test(payload.date??'')&&
         Number.isFinite(Date.parse(payload.date)),'Lançamento inválido.');
       if(['console','game','profile'].includes(kind))check(text(payload.title,200)&&text(payload.description??'',10000,true),'Registro editorial inválido.');
+      if(kind==='console'){
+        if(payload.releaseDates!==undefined)check(timeline.validReleaseDates(payload.releaseDates),'Datas regionais inválidas.');
+        if(payload.logoKey)check(Object.hasOwn(timeline.marks,payload.logoKey)&&payload.logoKey===key,'Marca inválida.');
+        if(payload.releaseDates?.length)payload={...payload,year:Number(timeline.firstRelease(payload).slice(0,4))};
+      }
       if(kind==='settings') {
         for(const key of ['priorities','allowedSources','blockedSources']) {
           if(payload[key]!==undefined)check(Array.isArray(payload[key])&&payload[key].length<=100&&payload[key].every(v=>text(v,120)),'Configuração inválida.');
