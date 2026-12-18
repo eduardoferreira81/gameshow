@@ -41,3 +41,21 @@ Em Configurações, o registro editorial publicado pode habilitar autoDraft, def
 A prévia permanece noindex por padrão. Após homologação e autorização de lançamento, configure GAMESHOW_PUBLIC_INDEXING=yes e GAMESHOW_PUBLIC_ORIGIN com a origem HTTPS definitiva. O sitemap lista páginas públicas do CMS e exclui rascunhos. Admin e APIs permanecem privados e fora do índice. Verifique o domínio no Google Search Console e Bing Webmaster Tools.
 
 Faça backups periódicos do banco e da mídia. Preserve segredos fora do repositório. Para reverter uma versão de aplicação, desligue o CMS e reverta o código após conferir compatibilidade com o schema aditivo. Para restaurar dados, use primeiro uma cópia isolada e valide a integridade. Teste a restauração antes de considerar a operação homologada.
+
+## Autorizações de mídia
+
+Na redação, abra **Autorizações de mídia** e registre titular, URL do escopo,
+comprovante, condições, data de verificação e validade. A autorização deve cobrir
+publicação editorial na web com anúncios para ser reutilizada. Arquive a autorização
+para interromper a entrega das imagens vinculadas. Uma URL de download por si só
+não comprova licença. Guarde a prova em local acessível à equipe.
+
+Em **Mídia**, envie o arquivo autorizado e informe a URL original, crédito,
+texto alternativo e autorização. Para uma permissão individual, preencha licença e
+comprovante. Marque a verificação somente após conferir as condições. O editor
+pode escolher capa, carrossel ou imagens entre parágrafos no formulário da matéria.
+
+O Radar registra imagens encontradas como candidatas sem autorização. Os bots não
+podem aprovar direitos nem publicar essas imagens automaticamente. A importação
+do arquivo e a confirmação permanecem com o editor. A disponibilidade de uma
+imagem em uma página oficial não demonstra, isoladamente, direito de reprodução.
