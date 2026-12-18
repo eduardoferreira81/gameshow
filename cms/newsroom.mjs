@@ -384,9 +384,7 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
     async records(actor,kind) {
       actorName(actor);check(kinds.includes(kind),'Tipo inválido.');
       const [rows]=await pool.execute('SELECT slug,payload,state,revision FROM gs_newsroom_record WHERE site_id=? AND kind=? ORDER BY slug LIMIT 500',[siteId,kind]);
-      const result=rows.map(r=>({...r,payload:parse(r.payload)}));
-      if(kind==='media')return (await Promise.all(result.map(async r=>await activeMedia(pool,siteId,r.payload)?r:null))).filter(Boolean);
-      return result;
+      return rows.map(r=>({...r,payload:parse(r.payload)}));
     },
     async publicRecords(kind) {
       check(kinds.includes(kind),'Tipo inválido.');
