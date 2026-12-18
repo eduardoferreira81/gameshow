@@ -18,8 +18,14 @@ export async function renderNewsroomRoute(newsroom,path) {
   const article=/^\/materias\/([a-z0-9-]+)\/$/.exec(path);
   if(article) {
     const a=await newsroom.publicGet(article[1]);if(!a)return null;
-    const media=a.metadata.media?await newsroom.publicRecord('media',a.metadata.media):null;
-    return renderNewsroom(path,newsroomArticle(a,media?.payload?.verified&&media.payload.proof&&media.payload.license?media.payload:null),a.metadata.seoTitle||a.title,
+    const valid=r=>r?.payload?.verified===true&&r.payload.proof&&r.payload.license?r.payload:null;
+    const ids=[...new Set([...(a.metadata.mediaItems??[]).map(v=>v.media),a.metadata.media].filter(Boolean))];
+    const resolved=await Promise.all(ids.map(async id=>[id,valid(await newsroom.publicRecord('media',id))]));
+    const byId=new Map(resolved);
+    const items=(a.metadata.mediaItems??[]).map(v=>({image:byId.get(v.media),after:v.after})).filter(v=>v.image);
+    if(a.metadata.media&&!items.some(v=>v.image===byId.get(a.metadata.media))&&byId.get(a.metadata.media))
+      items.unshift({image:byId.get(a.metadata.media),after:0});
+    return renderNewsroom(path,newsroomArticle(a,null,items),a.metadata.seoTitle||a.title,
       {description:a.metadata.seoDescription||a.summary,structuredData:{'@context':'https://schema.org','@type':'Article',
         headline:a.title,description:a.summary,datePublished:a.published_at,dateModified:a.updated_at,
         publisher:{'@type':'Organization',name:'Gameshow'}}});
