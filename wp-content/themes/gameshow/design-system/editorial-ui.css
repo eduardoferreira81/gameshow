@@ -721,3 +721,6 @@ a.ds-calendar-list__row:hover{background:#d8e4b3}
 }
 :root[data-direction="next-level"]:not([data-theme]) .nl-nav .ds-nav-link[aria-current="page"]:hover {color:#17210b!important}
 }
+
+/* Keep long editorial headlines within the hero copy column. */
+.editorial-home .home-hero h1 { white-space: normal; overflow-wrap: anywhere; }
