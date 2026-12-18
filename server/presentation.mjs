@@ -23,7 +23,7 @@ const nodeClasses=(node)=>node.attribs?.class?.split(/\s+/)??[];
 const isClass=(node, cls)=>nodeClasses(node).includes(cls);
 const sections = new Map([
   ['noticias','Notícias'], ['reviews','Reviews'], ['analises','Análises'], ['guias','Guias'],
-  ['lancamentos','Lançamentos'], ['retro-lab','Retro Lab'], ['hardware','Hardware'],
+  ['lancamentos','Lançamentos'], ['retro-lab','Retro Lab'], ['especiais','Especiais'], ['hardware','Hardware'],
   ['consoles','Consoles'], ['redacao','Redação'], ['busca','Busca'], ['creditos','Créditos'],
   ['design-system','Design System'],
 ]);
@@ -127,6 +127,7 @@ function navMarkup(active,path) {
       const links=node.children.flatMap((child,index)=>{
         if(child.name!=='a')return [];
         const href=child.attribs.href;
+        if(isClass(node,'nl-nav')&&href==='/')return [];
         const links=[isClass(node,'nl-nav')?h(NavLink,{href,key:href+index,active:active===href.split('/')[1]},domToReact(child.children)):h('a',{...attributesToProps(child.attribs),key:href+index},domToReact(child.children))];
         if(href==='/hardware/'||isClass(node,'gs-footer-nav')&&href==='/retro-lab/'){
           inserted=true;
@@ -135,7 +136,6 @@ function navMarkup(active,path) {
         return links;
       });
       if(!inserted)links.push(isClass(node,'nl-nav')?h(NavLink,{key:'consoles',href:'/consoles/',active:active==='consoles'},'Consoles'):h('a',{key:'consoles',href:'/consoles/'},'Consoles'));
-      if(isClass(node,'nl-nav'))links.unshift(h(NavLink,{key:'home',href:'/',active:path==='/'},'Home'));
       return h('nav',attributesToProps(node.attribs),...links);
     }
   }};
