@@ -1,5 +1,4 @@
 import { fullPreviewHtml, fullPreviewCsp } from './full-preview.mjs';
-import { fullPreviewHtml, fullPreviewCsp } from './full-preview.mjs';
 import { cmsConsoleItems, cmsConsoleCatalog, cmsConsoleDetail, cmsConsoleMain } from './cms-console.mjs';
 import { renderNewsroom } from './presentation.mjs';
 import { renderNewsroomRoute } from '../cms/newsroom-routes.mjs';
@@ -58,10 +57,6 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
       if (await handleEditorialRequest(req,res,{pathname:path,editorial,enabled:qaWrites})) return;
       if (req.method!=='GET' && req.method!=='HEAD')
         return send(405,'text/plain; charset=utf-8','Método não permitido.',{Allow:'GET, HEAD'});
-      // This branch serves the complete visual preview for review. CMS routes remain available.
-      if (path==='/' || path==='/homologacao/') {
-        return send(200,'text/html; charset=utf-8',await fullPreviewHtml(),{'Content-Security-Policy':fullPreviewCsp});
-      }
       // The review branch serves the complete trusted visual bundle.
       if (fullPreview && (path==='/' || path==='/homologacao/')) {
         return send(200,'text/html; charset=utf-8',await fullPreviewHtml(),{'Content-Security-Policy':fullPreviewCsp,'X-Gameshow-Renderer':'full-preview'});
