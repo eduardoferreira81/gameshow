@@ -345,3 +345,43 @@
 [data-direction="next-level"] .ve-article .ds-article-image {margin:1.75rem 0}
 [data-direction="next-level"] .ve-article .ds-article-image figcaption {color:var(--ed-muted)}
 [data-direction="next-level"] .ve-article footer {border-top:1px solid var(--premium-line);margin-top:2rem;padding-top:1rem}
+[data-direction="next-level"] .gs-internal:has(.gs-console-hub-hero) {
+  display:grid;gap:var(--space-grid);
+}
+[data-direction="next-level"] .gs-console-hub-hero {
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:var(--space-panel);overflow:hidden;
+}
+[data-direction="next-level"] .gs-console-hub-hero h1 {
+  font:italic 800 clamp(2.2rem,4.4vw,4.5rem)/1.03 var(--ed-display);
+  letter-spacing:-.035em;margin:12px 0;
+}
+[data-direction="next-level"] .gs-console-hub-hero .gs-lede {
+  font:400 clamp(1rem,1.3vw,1.2rem)/1.55 var(--ed-body);color:var(--ed-muted);max-width:55ch;
+}
+[data-direction="next-level"] .gs-console-figure {margin:0;min-width:0}
+[data-direction="next-level"] .gs-console-figure .gs-console-photo {
+  height:clamp(180px,23vw,340px);border-radius:12px;
+  background:radial-gradient(ellipse at center,#728b4233,transparent 70%);
+}
+[data-direction="next-level"] .gs-console-figure img {width:100%;height:100%;object-fit:contain}
+[data-direction="next-level"] .gs-internal:has(.gs-console-hub-hero) .gs-panel {
+  padding:var(--space-panel);background:var(--premium-fill);border:1px solid var(--premium-line);
+  border-radius:16px;box-shadow:var(--premium-shadow);
+}
+[data-direction="next-level"] .gs-internal:has(.gs-console-hub-hero) .gs-panel h2 {
+  font:italic 800 clamp(1.4rem,2vw,2rem)/1.15 var(--ed-display);margin:0 0 14px;
+}
+[data-direction="next-level"] .gs-console-specs>div {
+  padding:12px;background:var(--premium-card);border-radius:9px;
+}
+[data-direction="next-level"] .ds-search-form {display:grid;gap:8px;margin-bottom:24px}
+[data-direction="next-level"] .ds-search-form>div {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+[data-direction="next-level"] .ds-search-form input {
+  flex:1;min-width:min(100%,220px);padding:12px 14px;border:1px solid var(--premium-line);
+  border-radius:9px;background:var(--premium-card);color:var(--ed-ink);font:400 1rem var(--ed-body);
+}
+[data-direction="next-level"] .ds-search-form label {font-weight:700}
+@media(max-width:760px) {
+ [data-direction="next-level"] .gs-console-hub-hero {grid-template-columns:1fr}
+}
