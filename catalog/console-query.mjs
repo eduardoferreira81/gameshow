@@ -47,7 +47,7 @@ export function filterPreviewConsoles(items,value) {
     (!value.manufacturer||c.makerId===value.manufacturer) &&
     (!value.generation||c.generation===value.generation) &&
     (!value.period||String(Math.floor(c.year/10)*10)===value.period) &&
-    (!value.kind||c.kind===value.kind));
+    (!value.kind||c.kind===value.kind||(value.kind==='home'&&c.kind==='hybrid')));
   const byName=(a,b)=>alphabetical.compare(a.name,b.name)||a.id.localeCompare(b.id);
   matches.sort(value.order==='name'?byName:value.order==='generation'?(a,b)=>
     Number(b.generation??0)-Number(a.generation??0)||timeline.compareRelease(a,b):(a,b)=>
