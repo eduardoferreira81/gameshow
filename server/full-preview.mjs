@@ -28,7 +28,7 @@ export async function fullPreviewHtml(newsroom=null) {
   const main=renderToStaticMarkup(newsroomHome(articles.map(a=>({...a,media:assets.get(a.metadata.media)??null})),
     curation,events,{releases,profiles}));
   const json=JSON.stringify(main).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
-  return html.replace('<script>const {pages,styles,scripts,assets,searchIndex}=',
+  return html.replace('<script>const {pages,styles,scripts,assets,searchIndex}=',()=>
       '<script>window.__GS_LIVE_HOME__='+json+';</script><script>const {pages,styles,scripts,assets,searchIndex}=')
     .replace("if(route==='/busca/'&&query){","if(route==='/' && window.__GS_LIVE_HOME__){body=body.replace(/<main\\b[\\s\\S]*?<\\/main>/,()=>window.__GS_LIVE_HOME__); }\n   if(route==='/busca/'&&query){")
     .replace("parent.postMessage({gsPreview:href},'*')","parent.location.href=href.replace('/plataformas/','/consoles/')")
