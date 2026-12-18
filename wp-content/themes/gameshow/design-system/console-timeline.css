@@ -12,3 +12,4 @@
 .console-timeline-mark{display:flex;align-items:flex-start;flex-direction:column;gap:4px;margin:12px 0}
 .console-timeline-mark img{width:150px;height:48px;object-fit:contain;object-position:left center}
 .console-timeline-mark a{font-size:.72rem;opacity:.8}
+.console-generation-tag{margin:.65rem 0 .8rem}
