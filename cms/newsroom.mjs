@@ -1,6 +1,7 @@
 import { consoleSeed, isCatalogImage } from './console-seed.mjs';
 import { createHash } from 'node:crypto';
 import { hashAdminPassword } from './admin-auth.mjs';
+import { validPolicy, coversMedia, activeMedia } from './media-rights.mjs';
 
 export class NewsroomError extends Error {
   constructor(code,message=code) { super(message); this.code=code; }
@@ -46,7 +47,9 @@ function metadata(input={}) {
     (!e.sourceUrl||publicUrl(e.sourceUrl))),'Lançamento inválido.');
   const score=input.score??null;
   check(score===null||typeof score==='number'&&Number.isFinite(score)&&score>=0&&score<=10,'Nota inválida.');
-  const result={sources:normalized,media,mediaLayout,mediaItems:mediaItems.map(v=>({media:v.media,after:v.after??null})),releaseEvents:releaseEvents.map(e=>({key:e.key,title:e.title,date:e.date,status:e.status,platforms:e.platforms??[],sourceUrl:e.sourceUrl??''})),related:refs,score};
+  const candidates=input.mediaCandidates??[];
+  check(Array.isArray(candidates)&&candidates.length<=24&&candidates.every(v=>v&&publicUrl(v.url)&&publicUrl(v.pageUrl)&&text(v.alt??'',220,true)),'Candidatos de mídia inválidos.');
+  const result={sources:normalized,mediaCandidates:candidates.map(v=>({url:v.url,pageUrl:v.pageUrl,alt:v.alt??'',rights:'unverified'})),media,mediaLayout,mediaItems:mediaItems.map(v=>({media:v.media,after:v.after??null})),releaseEvents:releaseEvents.map(e=>({key:e.key,title:e.title,date:e.date,status:e.status,platforms:e.platforms??[],sourceUrl:e.sourceUrl??''})),related:refs,score};
   for(const key of ['platforms','tags']) {
     const a=input[key]??[];
     check(Array.isArray(a)&&a.length<=30&&a.every(v=>text(v,80)),'Lista inválida.');
@@ -111,7 +114,7 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
     for(const id of mediaIds) {
       const [rows]=await c.execute("SELECT payload FROM gs_newsroom_record WHERE site_id=? AND kind='media' AND slug=? AND state='published'",[siteId,id]);
       const m=rows[0]&&parse(rows[0].payload);
-      if(m?.verified!==true||!m?.license||!m?.proof||!m?.assetPath)fail('BLOCKED','Mídia sem autorização verificada.');
+      if(!await activeMedia(c,siteId,m))fail('BLOCKED','Mídia sem autorização vigente verificada.');
     }
     if(!r.review?.passed)fail('BLOCKED','Revisão ainda não aprovada.');
   }
@@ -386,12 +389,16 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
     async publicRecords(kind) {
       check(kinds.includes(kind),'Tipo inválido.');
       const [rows]=await pool.execute("SELECT slug,payload,revision FROM gs_newsroom_record WHERE site_id=? AND kind=? AND state='published' ORDER BY slug LIMIT 500",[siteId,kind]);
-      return rows.map(r=>({...r,payload:parse(r.payload)}));
+      const result=rows.map(r=>({...r,payload:parse(r.payload)}));
+      if(kind==='media')return (await Promise.all(result.map(async r=>await activeMedia(pool,siteId,r.payload)?r:null))).filter(Boolean);
+      return result;
     },
     async publicRecord(kind,key) {
       check(kinds.includes(kind)&&slug(key),'Registro inválido.');
       const [rows]=await pool.execute("SELECT slug,payload,revision FROM gs_newsroom_record WHERE site_id=? AND kind=? AND slug=? AND state='published'",[siteId,kind,key]);
-      return rows[0]?{...rows[0],payload:parse(rows[0].payload)}:null;
+      const record=rows[0]?{...rows[0],payload:parse(rows[0].payload)}:null;
+      if(kind==='media'&&record&&!await activeMedia(pool,siteId,record.payload))return null;
+      return record;
     },
     async importConsoleCatalog(actor) {
       human(actor);
@@ -409,6 +416,17 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       check(['draft','published','archived'].includes(state),'Estado inválido.');
       if(kind==='source')check(publicUrl(payload.url)&&['primary','discovery','secondary','licensed'].includes(payload.kind)&&
         text(payload.name,180)&&(!payload.feedUrl||publicUrl(payload.feedUrl)),'Fonte inválida.');
+      if(kind==='settings'&&key.startsWith('rights-')) {
+        check(state!=='published'||validPolicy(payload),'Política exige titular, escopo, evidência e verificação humana.');
+        if(payload.scopeUrl)check(publicUrl(payload.scopeUrl),'Escopo inválido.');
+      }
+      if(kind==='media'&&payload.policyId) {
+        check(slug(payload.policyId)&&publicUrl(payload.sourceUrl),'Referência de autorização inválida.');
+        const [policies]=await pool.execute("SELECT payload FROM gs_newsroom_record WHERE site_id=? AND kind='settings' AND slug=? AND state='published'",[siteId,'rights-'+payload.policyId]);
+        const policy=policies[0]&&parse(policies[0].payload);
+        check(coversMedia(policy,payload.sourceUrl),'A autorização não cobre esta imagem ou não está vigente.');
+        payload={...payload,license:policy.terms.slice(0,240),proof:policy.evidenceUrl};
+      }
       if(kind==='media')check(text(payload.assetPath,200)&&/^\/cms-media\/[a-f0-9]{64}\.(png|jpg|webp)$/.test(payload.assetPath)&&
         text(payload.credit,240)&&text(payload.license,240)&&text(payload.proof,1000)&&text(payload.alt,220)&&typeof payload.verified==='boolean','Mídia inválida.');
       if(kind==='event')check(text(payload.title,200)&&Number.isFinite(Date.parse(payload.startsAt))&&
@@ -430,7 +448,7 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
         if(kind==='console'&&state==='published'&&payload.imageMedia){
           const [media]=await c.execute("SELECT payload FROM gs_newsroom_record WHERE site_id=? AND kind='media' AND slug=? AND state='published'",[siteId,payload.imageMedia]);
           const image=media[0]&&parse(media[0].payload);
-          check(image?.verified===true&&image.proof&&image.license&&image.assetPath,'Imagem do console sem autorização verificada.');
+          check(await activeMedia(c,siteId,image),'Imagem do console sem autorização verificada.');
         }
         if(n===0) {
           try {await c.execute('INSERT INTO gs_newsroom_record(site_id,kind,slug,payload,state) VALUES(?,?,?,?,?)',[siteId,kind,key,json(payload),state]);}

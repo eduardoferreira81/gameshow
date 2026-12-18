@@ -231,7 +231,7 @@ export function createNewsroomWorker(pool,newsroom,{siteId='gameshow',fetchSourc
         'Images are candidates only; never assert rights or include unverified media.',{sources:primary,documents});
       if(!output||typeof output.body!=='string'||primary.some(s=>overlap(output.body,s.summary)>3))throw Error('similarity_alert');
       article={slug:key,title:output.title,summary:output.summary,body:output.body,type:output.type,factState:output.factState,
-        metadata:{sources:evidence.map(s=>({url:s.url,name:s.source,kind:s.kind,evidence:s.summary||s.title,checkedAt:s.checkedAt,publishedOn:s.date}))}};
+        metadata:{mediaCandidates:documents.flatMap(d=>d.images.map(i=>({url:i.url,pageUrl:d.url,alt:i.alt}))).slice(0,24),sources:evidence.map(s=>({url:s.url,name:s.source,kind:s.kind,evidence:s.summary||s.title,checkedAt:s.checkedAt,publishedOn:s.date}))}};
       try {current=await newsroom.create(writer,article);}catch(e){
         if(e.code!=='CONFLICT')throw e;
         current=await newsroom.get(writer,key);

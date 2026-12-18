@@ -19,11 +19,11 @@
  }
  const types=[['news','Notícia'],['review','Review'],['analysis','Análise'],['guide','Guia'],['release','Lançamento'],['hardware','Hardware'],['retro','Retro Lab']];
  const facts=[['rumor','Rumor'],['confirmed','Confirmado'],['official','Anúncio oficial'],['leak','Vazamento'],['denied','Desmentido'],['updated','Atualizado'],['investigating','Em apuração']];
- const modules=['Operação','Matérias','Correções','Radar','Tarefas','Fontes','Mídia','Eventos','Lançamentos','Consoles','Jogos','Equipe','Curadoria','Configurações','Usuários','Auditoria'];
+ const modules=['Operação','Matérias','Correções','Radar','Tarefas','Fontes','Mídia','Autorizações de mídia','Eventos','Lançamentos','Consoles','Jogos','Equipe','Curadoria','Configurações','Usuários','Auditoria'];
  const kinds={'Fontes':'source','Mídia':'media','Eventos':'event','Lançamentos':'release','Consoles':'console','Jogos':'game','Equipe':'profile','Curadoria':'curation','Configurações':'settings'};
  const examples={
   source:{name:'',url:'https://',kind:'primary',feedUrl:'',enabled:false},
-  media:{assetPath:'',credit:'',license:'',proof:'',alt:'',verified:false},
+  media:{assetPath:'',sourceUrl:'',policyId:'',credit:'',license:'',proof:'',alt:'',verified:false},
   event:{title:'',startsAt:'',url:'',description:'',announcements:[]},
   release:{title:'',date:'',platforms:[],event:'',url:''},
   console:{title:'',description:'',history:'',specifications:{},sales:[],games:[],sources:[]},
@@ -99,6 +99,7 @@
     if(m==='Radar'&&row.state==='new')box.append(button('Preparar matéria',async()=>{await request('enqueue',{kind:'draft',key:'draft:'+row.fingerprint,payload:{fingerprint:row.fingerprint}});status('Tarefa incluída na fila.');}));
     list.append(box);}return;
   }
+  if(m==='Autorizações de mídia')return rightsPage(c);
   const kind=kinds[m];if(!kind)return;
   if(kind==='console'&&['admin','publisher'].includes(role))
    c.append(button('Importar e publicar catálogo inicial',async()=>{
@@ -151,10 +152,60 @@
   });};
   c.append(form,button('Voltar',()=>show('Consoles')));
  }
+ async function rightsPage(c) {
+  c.append(node('p','Registre somente permissões comprovadas para publicação editorial na web, inclusive com anúncios. O escopo limita a origem e o caminho dos arquivos.'));
+  c.append(button('Nova autorização',()=>rightsForm()));
+  for(const r of (await request('records?kind=settings')).filter(r=>r.slug.startsWith('rights-'))){
+   const row=node('div',null,{class:'nr-item'});row.append(node('span',r.slug.slice(7)+' · '+r.state),button('Editar',()=>rightsForm(r)));c.append(row);
+  }
+ }
+ function rightsForm(record=null) {
+  const p=record?.payload??{},c=content('Autorização de mídia'),f=node('form',null);
+  const id=field(f,'Identificador','id',record?.slug.slice(7)??'');if(record)id.readOnly=true;
+  const holder=field(f,'Titular dos direitos','holder',p.holder);
+  const scope=field(f,'URL de origem e pasta coberta','scope',p.scopeUrl,'url');
+  const evidence=field(f,'URL da autorização ou comprovante arquivado','evidence',p.evidenceUrl,'url');
+  const terms=field(f,'Condições e restrições documentadas','terms',p.terms,'textarea');
+  const expiry=field(f,'Validade até (opcional, ISO 8601)','expiry',p.expiresAt);
+  const web=field(f,'Autoriza publicação editorial na web','web','','checkbox');web.checked=!!p.webEditorial;
+  const ads=field(f,'Autoriza páginas com anúncios','ads','','checkbox');ads.checked=!!p.adsAllowed;
+  const verify=field(f,'Conferi a autorização e seu escopo','verify','','checkbox');verify.checked=!!p.humanVerified;
+  const state=field(f,'Estado','state',record?.state??'draft','select',[['draft','Rascunho'],['published','Ativa'],['archived','Revogada / arquivada']]);
+  f.append(node('button','Salvar autorização',{type:'submit'}));
+  f.onsubmit=e=>{e.preventDefault();run(async()=>{
+   const payload={holder:holder.value,scopeUrl:scope.value,evidenceUrl:evidence.value,terms:terms.value,
+    expiresAt:expiry.value,webEditorial:web.checked,adsAllowed:ads.checked,humanVerified:verify.checked,checkedAt:p.checkedAt??new Date().toISOString()};
+   await request('record',{kind:'settings',slug:'rights-'+id.value,payload,state:state.value,revision:record?.revision??0});
+   await show('Autorizações de mídia');status('Autorização salva.');
+  });};c.append(f,button('Voltar',()=>show('Autorizações de mídia')));
+ }
+ async function mediaForm(record=null,seed={}) {
+  const p=record?.payload??seed,c=content('Imagem editorial'),f=node('form',null);
+  const id=field(f,'Identificador','id',record?.slug??'');if(record)id.readOnly=true;
+  const path=field(f,'Arquivo no CMS','path',p.assetPath??'');path.readOnly=true;
+  const url=field(f,'URL original da imagem','url',p.sourceUrl??'','url');
+  const credit=field(f,'Crédito','credit',p.credit??'');
+  const alt=field(f,'Texto alternativo','alt',p.alt??'');
+  const policies=(await request('records?kind=settings')).filter(r=>r.slug.startsWith('rights-')&&r.state==='published');
+  const policy=field(f,'Autorização registrada','policy',p.policyId??'','select',
+    [['','Autorização individual'],...policies.map(r=>[r.slug.slice(7),r.payload.holder+' · '+r.slug.slice(7)])]);
+  const license=field(f,'Licença individual / condições','license',p.license??'');
+  const proof=field(f,'Comprovante individual','proof',p.proof??'');
+  const verified=field(f,'Conferi a autorização e as restrições desta imagem','verified','','checkbox');verified.checked=!!p.verified;
+  const state=field(f,'Estado','state',record?.state??'draft','select',[['draft','Rascunho'],['published','Ativa'],['archived','Arquivada']]);
+  f.append(node('button','Salvar imagem',{type:'submit'}));
+  f.onsubmit=e=>{e.preventDefault();run(async()=>{
+   await request('record',{kind:'media',slug:id.value,payload:{assetPath:path.value,sourceUrl:url.value,credit:credit.value,alt:alt.value,
+     policyId:policy.value,license:license.value,proof:proof.value,verified:verified.checked},state:state.value,revision:record?.revision??0});
+   await show('Mídia');status('Imagem salva.');
+  });};c.append(f,button('Voltar',()=>show('Mídia')));
+ }
  function recordForm(kind,record=null,seed={}) {
+  if(kind==='media')return mediaForm(record,seed);
   if(kind==='console')return consoleForm(record);
   const c=content('Registro · '+kind),form=node('form',null);
   const key=field(form,'Identificador','slug',record?.slug??'');if(record)key.readOnly=true;
+  if(kind==='media')form.append(node('p','Informe sourceUrl e policyId para vincular uma autorização ativa. Para autorização individual, registre a prova e o crédito no JSON e marque verified somente após conferir.'));
   const data=field(form,'Dados do registro (JSON)','payload',JSON.stringify(record?.payload??{...examples[kind],...seed},null,2),'textarea');data.className='nr-json';
   const state=field(form,'Estado','state',record?.state??'draft','select',[['draft','Rascunho'],['published','Ativo / publicado'],['archived','Arquivado']]);
   form.append(node('button','Salvar',{type:'submit'}));form.onsubmit=e=>{e.preventDefault();run(async()=>{await request('record',{kind,slug:key.value,payload:JSON.parse(data.value),state:state.value,revision:record?.revision??0});await show(current);status('Registro salvo.');});};
@@ -174,6 +225,11 @@
   const layout=field(mediaBox,'Exibição','mediaLayout',a?.metadata?.mediaLayout??'auto','select',
    [['auto','Automática por tipo'],['cover','Somente capa'],['gallery','Carrossel'],['inline','Ao longo do texto']]);
   mediaBox.append(mediaList);form.append(mediaBox);
+  if(a?.metadata?.mediaCandidates?.length){
+   const candidates=node('div',null);candidates.append(node('p','Imagens encontradas · direitos pendentes. Cadastre a autorização e envie o arquivo pela biblioteca de mídia.'));
+   for(const item of a.metadata.mediaCandidates){const link=node('a',item.alt||item.url,{href:item.url,target:'_blank',rel:'noopener noreferrer'});candidates.append(link);}
+   mediaBox.append(candidates);
+  }
   const rows=[];
   const available=await request('records?kind=media');
   const choices=available.filter(r=>r.state==='published'&&r.payload.verified&&r.payload.proof&&r.payload.license)
