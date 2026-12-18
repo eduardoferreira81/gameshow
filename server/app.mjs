@@ -1,3 +1,5 @@
+import { cmsConsoleItems, cmsConsoleCatalog, cmsConsoleDetail, cmsConsoleMain } from './cms-console.mjs';
+import { renderNewsroom } from './presentation.mjs';
 import { renderNewsroomRoute } from '../cms/newsroom-routes.mjs';
 import { createServer } from 'node:http';
 import { readFile, readdir } from 'node:fs/promises';
@@ -64,6 +66,24 @@ export function createGameshow({publicSiteOrigin=null,editorial=null,qaWrites=fa
       }
       if(indexOrigin&&path==='/robots.txt')return send(200,'text/plain; charset=utf-8',
         'User-agent: *\nDisallow: /redacao/\nDisallow: /api/\nSitemap: '+indexOrigin+'/sitemap.xml\n',{'X-Robots-Tag':'index, follow'});
+      const cmsConsoleRoute=/^\/consoles\/(?:([a-z0-9-]+)\/(ficha\/)?)?$/.exec(path);
+      if(newsroom&&cmsConsoleRoute&&cmsConsoleRoute[1]!=='creditos'){
+        const items=await cmsConsoleItems(newsroom);
+        if(items.length){
+          let page;
+          if(!cmsConsoleRoute[1]){
+            let filters;try{filters=parseConsoleQuery(url.searchParams);}catch{return send(400,'text/plain; charset=utf-8','Filtros inválidos.');}
+            page=cmsConsoleCatalog(items,filters);
+          }else{
+            const item=items.find(x=>x.id===cmsConsoleRoute[1]);
+            if(!item)return send(404,'text/plain; charset=utf-8','Página não encontrada.');
+            const articles=await newsroom.publicConsoleArticles(item.id);
+            page=cmsConsoleDetail(item,path,articles);
+          }
+          const html=renderNewsroom(path,cmsConsoleMain(page.children),page.title,{description:page.description});
+          return send(200,'text/html; charset=utf-8',indexOrigin?indexableHtml(html,indexOrigin,path):html,indexOrigin?{'X-Robots-Tag':'index, follow'}:{});
+        }
+      }
       if(newsroom && (req.method==='GET'||req.method==='HEAD')) {
         const page=await renderNewsroomRoute(newsroom,path);
         if(page!==null)return send(200,'text/html; charset=utf-8',indexOrigin?indexableHtml(page,indexOrigin,path):page,
