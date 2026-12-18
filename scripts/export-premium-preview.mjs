@@ -19,7 +19,7 @@ const newsroom={
 const server=createGameshow({newsroom});
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const origin='http://127.0.0.1:'+server.address().port;
-const routes=['/','/noticias/','/reviews/','/analises/','/guias/','/hardware/','/retro-lab/','/lancamentos/','/equipe/','/consoles/',
+const routes=['/','/busca/','/noticias/','/reviews/','/analises/','/guias/','/hardware/','/retro-lab/','/lancamentos/','/equipe/','/consoles/',
  ...articles.map(a=>'/materias/'+a.slug+'/'),...critics.map(c=>'/equipe/'+c.slug+'/'),
  '/consoles/sega-saturn/ficha/','/consoles/nintendo-64/ficha/'];
 const types={'.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.woff2':'font/woff2'};
@@ -63,20 +63,30 @@ try{
   const close='<'+ '/script>';
   const esc=s=>s.replace(/<\/script/gi,'<\\/script');
   function show(path){
-   if(!pages[path]){notice.textContent='Esta rota não está incluída na prévia offline.';notice.style.display='block';setTimeout(()=>notice.style.display='none',2500);return}
-   const p=pages[path],theme=scripts[p.js.find(s=>s.endsWith('/theme.js'))]??'';
+   const [route,query]=path.split('?');
+   if(!pages[route]){notice.textContent='Esta rota não está incluída na prévia offline.';notice.style.display='block';setTimeout(()=>notice.style.display='none',2500);return}
+   const p=pages[route],theme=scripts[p.js.find(s=>s.endsWith('/theme.js'))]??'';
    const css=p.sheets.map(s=>'<style>'+styles[s]+'</style>').join('');
    const js=p.js.filter(s=>!s.endsWith('/theme.js')).map(s=>'<script>'+esc(scripts[s])+close).join('');
-   const nav="document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;const href=a.getAttribute('href');if(href.startsWith('/')){e.preventDefault();parent.postMessage({gsPreview:href},'*')}});document.addEventListener('submit',e=>{e.preventDefault();const action=e.target.getAttribute('action');if(action)parent.postMessage({gsPreview:action},'*')});";
-   frame.srcdoc='<!doctype html><html lang="pt-BR" data-direction="next-level"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>'+esc(theme)+close+css+'</head><body class="'+p.bodyClass+'">'+p.body+js+'<script>'+nav+close+'</body></html>';
+   let body=p.body;
+   if(route==='/busca/'&&query){
+    const q=new URLSearchParams(query).get('q')??'';
+    const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const hits=q.trim()?searchIndex.filter(x=>norm(x.title).includes(norm(q.trim()))):[];
+    const results='<div class="ds-search-results"><h2>'+hits.length+' resultados</h2><ul class="ds-record-list">'+hits.map(x=>'<li><a href="'+escape(x.href)+'">'+escape(x.title)+'</a></li>').join('')+'</ul></div>';
+    body=body.replace('<p>Digite um termo para pesquisar no acervo.</p>',results).replace(/value="[^"]*"/,'value="'+escape(q)+'"');
+   }
+   const nav="document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;const href=a.getAttribute('href');if(href.startsWith('/')){e.preventDefault();parent.postMessage({gsPreview:href},'*')}});document.addEventListener('submit',e=>{e.preventDefault();const action=e.target.getAttribute('action');if(action){const q=new FormData(e.target).get('q');parent.postMessage({gsPreview:action+(q?'?q='+encodeURIComponent(q):'')},'*')}});";
+   frame.srcdoc='<!doctype html><html lang="pt-BR" data-direction="next-level"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>'+esc(theme)+close+css+'</head><body class="'+p.bodyClass+'">'+body+js+'<script>'+nav+close+'</body></html>';
   }
-  addEventListener('message',e=>{if(e.source===frame.contentWindow&&typeof e.data?.gsPreview==='string'){const path=e.data.gsPreview;if(pages[path]){location.hash=encodeURIComponent(path)}else show(path)}});
+  addEventListener('message',e=>{if(e.source===frame.contentWindow&&typeof e.data?.gsPreview==='string'){const path=e.data.gsPreview;if(pages[path.split('?')[0]]){location.hash=encodeURIComponent(path)}else show(path)}});
   addEventListener('hashchange',()=>show(decodeURIComponent(location.hash.slice(1))||'/'));
   show(decodeURIComponent(location.hash.slice(1))||'/');
  }
  const output='<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gameshow · Prévia premium</title>'+
  '<style>html,body,iframe{margin:0;width:100%;height:100%;border:0;display:block}body{background:#10162b}#notice{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#18213d;color:white;padding:10px 16px;border-radius:8px;font:14px system-ui;display:none}</style>'+
- '<iframe title="Prévia Gameshow" id="view"></iframe><div id="notice" role="status"></div><script>const {pages,styles,scripts}='+safe({pages,styles,scripts})+';('+boot.toString()+')();<'+ '/script></html>';
+ '<iframe title="Prévia Gameshow" id="view"></iframe><div id="notice" role="status"></div><script>const {pages,styles,scripts,searchIndex}='+safe({pages,styles,scripts,searchIndex:[...articles.map(a=>({title:a.title,href:'/materias/'+a.slug+'/',kind: a.content_type})),...critics.map(c=>({title:c.payload.title,href:'/equipe/'+c.slug+'/',kind:'Equipe'}))]})+';('+boot.toString()+')();<'+ '/script></html>';
  await writeFile(process.argv[2]??'Gameshow-previa-premium.html',output);
  console.log('Exported '+Object.keys(pages).length+' routes');
 }finally{server.close()}
