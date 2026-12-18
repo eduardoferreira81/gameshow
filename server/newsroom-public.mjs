@@ -1,4 +1,4 @@
-import { CalendarPanel } from '../design-system/calendar.mjs';
+import { CalendarPanel, calendarDate } from '../design-system/calendar.mjs';
 import { ArticleImage, ArticleGallery, mediaLayoutFor, safeMediaPath } from '../design-system/article-media.mjs';
 import React from 'react';
 import { Action } from '../design-system/action.mjs';
@@ -60,7 +60,9 @@ export function newsroomHome(articles,curation,events,{releases=[],profiles=[]}=
 }
 export function newsroomSection(path,articles) {
   const type=sectionTypes[path],title=labels[type]??'Matérias';
-  return shell(h(Panel,null,h('h1',null,title),articles.length?
+  return shell(h(Panel,{className:'ds-directory'},h('header',{className:'ds-directory-head'},
+    h('span',{className:'ds-directory-kicker'},'Acervo editorial'),h('h1',{className:'ds-directory-title'},title),
+    h('p',null,articles.length+' '+(articles.length===1?'matéria publicada':'matérias publicadas'))),articles.length?
     h('div',{className:'home-news-cards'},...articles.map(a=>h(Card,{key:a.slug,article:a}))):
     h('p',null,'Nenhuma matéria publicada.')));
 }
@@ -86,10 +88,11 @@ export function newsroomArticle(a,media=null,items=[]) {
     inline.set(after,[...(inline.get(after)??[]),item.image]);
   });
   return shell(h(Panel,null,h('article',{className:'ve-article'},
-    h('p',null,labels[a.content_type]),h(Tag,null,factLabels[a.fact_state]),h('h1',null,a.title),
-    h('div',{className:'ds-article-dates'},...articleDates(a).map(d=>h('span',{key:d.label},d.label+' ',h('time',{dateTime:d.iso},d.labelDate)))),
-    h('p',{className:'gs-lede'},a.summary),
-    m.profile&&/^[a-z0-9-]+$/.test(m.profile)&&h('p',null,h('a',{href:'/equipe/'+m.profile+'/'},'Equipe editorial · '+(m.profile))),
+    h('header',{className:'ds-article-head'},
+      h('div',{className:'ds-article-kickers'},h(Tag,null,labels[a.content_type]),h(Tag,null,factLabels[a.fact_state])),
+      h('h1',null,a.title),h('p',{className:'gs-lede'},a.summary),
+      h('div',{className:'ds-article-dates'},...articleDates(a).map(d=>h('span',{key:d.label},d.label+' ',h('time',{dateTime:d.iso},d.labelDate)))),
+      m.profile&&/^[a-z0-9-]+$/.test(m.profile)&&h('a',{className:'ds-article-author',href:'/equipe/'+m.profile+'/'},'Equipe editorial · '+(a.profileTitle??m.profile))),
     m.score!==null&&m.score!==undefined&&h(Score,{value:m.score}),
     layout==='gallery'?h(ArticleGallery,{images}):layout==='cover'&&images[0]?h(ArticleImage,{image:images[0],priority:true}):null,
     h('div',{className:'entry-content'},...paragraphs.flatMap((s,i)=>[
@@ -117,6 +120,17 @@ export function newsroomRecord(kind,r) {
 export function newsroomRecords(kind,records) {
   const prefix=kind==='event'?'/eventos/':kind==='profile'?'/equipe/':'/consoles/';
   const title=kind==='event'?'Eventos':kind==='release'?'Lançamentos':kind==='profile'?'Equipe editorial':'Consoles';
+  if(kind==='release')return shell(h(Panel,{className:'ds-directory'},
+    h('header',{className:'ds-directory-head'},h('span',{className:'ds-directory-kicker'},'Agenda editorial'),
+      h('h1',{className:'ds-directory-title'},title),h('p',null,'Datas e plataformas dos lançamentos cadastrados.')),
+    h('div',{className:'ds-release-grid'},...records.map(r=>{
+      const p=r.payload,date=calendarDate(p.date);if(!date)return null;
+      const content=[h('time',{key:'date',dateTime:p.date},h('b',null,date.day),h('small',null,date.month)),
+        h('div',{key:'copy'},h('h2',null,p.title),h('p',null,(p.platforms??[]).join(' · ')||'Plataformas a confirmar'),
+          p.status==='rumor'&&h(Tag,null,'Rumor'))];
+      return h(Surface,{key:r.slug,className:'ds-release-card'},p.articleSlug?
+        h('a',{href:'/materias/'+p.articleSlug+'/'},...content):h('div',null,...content));
+    }))));
   if(kind==='profile')return shell(h(Panel,null,h('h1',{className:'ds-directory-title'},title),
     h('div',{className:'ds-team-grid'},...records.map(r=>h(Surface,{key:r.slug,className:'ds-team-card'},
       h('a',{href:prefix+r.slug+'/'},
