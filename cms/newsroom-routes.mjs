@@ -65,6 +65,7 @@ export async function renderNewsroomRoute(newsroom,path) {
     const kind=record[1]==='eventos'?'event':record[1]==='equipe'?'profile':'console',r=await newsroom.publicRecord(kind,record[2]);
     if(r)return renderNewsroom(path,newsroomRecord(kind,r),r.payload.title);
   }
+  if(path==='/especiais/')return renderNewsroom(path,newsroomRecords('event',await newsroom.publicRecords('event'),'Especiais'),'Especiais');
   if(['/eventos/','/lancamentos/'].includes(path)) {
     const kind=path==='/eventos/'?'event':path==='/lancamentos/'?'release':'console';
     const records=kind==='release'?await calendarRecords(newsroom):await newsroom.publicRecords(kind);
