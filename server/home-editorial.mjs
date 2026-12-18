@@ -33,14 +33,14 @@ export function HomeEditorial({assets,published=[]}){
  const panel=(head,...children)=>h(Panel,null,head,...children);
  const group=(name,...children)=>h('div',{className:name},...children);
  const hero=h('article',{className:'home-hero'},
+   h('a',{className:'home-hero__link',href:'/previa/expedition-33/','aria-label':'Expedition 33'},
    group('home-hero__art',media('hero',true)),
    group('home-hero__copy',
      h('span',{className:'ds-badge'},'Análise'),
      h('h1',null,'Expedition ',h('em',null,'33')),
      h('p',{className:'home-hero__subtitle'},'Uma jornada épica que mistura emoção, estratégia e beleza visual'),
      h('p',{className:'home-hero__description'},'Descubra por que este RPG está conquistando jogadores em todo o mundo.'),
-     group('ds-actions',h(Action,{href:'/previa/expedition-33/',icon:h(Icon,{name:'play'})},'Ler análise ',h(Icon,{name:'arrow'})),h(Action,{href:'/previa/expedition-33/#detalhes',variant:'outline'},'Ver detalhes')),
-     h('span',{className:'home-hero__dots','aria-hidden':true},h('i'),h('i'),h('i'))));
+     h('span',{className:'home-hero__dots','aria-hidden':true},h('i'),h('i'),h('i')))));
  const rail=h('aside',{className:'home-rail','aria-label':'Mais destaques'},...highlights.map(([tag,title,image,href])=>
    h(Surface,{as:'a',className:'ds-rail-card',href,key:tag},media(image),
      h('div',null,h('span',{className:'ds-badge','data-tone':tag==='Hardware'?'lime':'violet'},tag),h('b',null,title)),h(Icon,{name:'arrow'}))));
