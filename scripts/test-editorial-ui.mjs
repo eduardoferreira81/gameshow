@@ -47,7 +47,7 @@ try {
    assert.equal(finish.brush,true);
    assert.match(finish.glass,/blur/);
    assert.notEqual(finish.more,'none');
-   if(width>=768) assert.match(finish.hero,/polygon/);
+   assert.equal(finish.hero,'none');
    const active=page.locator('.nl-desktop-nav [aria-current="page"]');
    if(await active.isVisible()) assert.notEqual(await active.evaluate(el=>getComputedStyle(el,'::before').backgroundColor),'rgba(0, 0, 0, 0)');
 
