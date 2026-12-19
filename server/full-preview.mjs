@@ -31,8 +31,9 @@ export async function previewAsset(kind,index) {
   const key=Object.keys(b.scripts)[Number(index)];
   return key?{type:'text/javascript; charset=utf-8',body:b.scripts[key]}:null;
 }
+const controllerMark='<svg class="gs-controller-mark" viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 7c-5 0-8 4-10 11L2.8 29c-.8 4 2.5 6.6 5.7 4.1l8-6.5h15l8 6.5c3.2 2.5 6.5-.1 5.7-4.1L43 18c-2-7-5-11-10-11l-5 2h-8z"/><path d="M12 13v9m-4.5-4.5h9M20 20h2m4 0h2"/><circle cx="34" cy="14" r="1.5"/><circle cx="39" cy="18.5" r="1.5"/><path d="m18 11 3 2h6l3-2"/></svg>';
 function normalize(body,route){
-  return body.replace(/__GS_ASSET_(\d+)__/g,(_,i)=>'/assets/approved-media/'+i)
+  return body.replace(/(<a[^>]*class="ve-signature"[^>]*>)<svg[\s\S]*?<\/svg>/, '$1'+controllerMark).replace(/__GS_ASSET_(\d+)__/g,(_,i)=>'/assets/approved-media/'+i)
     .replace(/href="\/plataformas\//g,'href="/consoles/')
     .replace(/(<a\b[^>]*class="ds-nav-link"[^>]*?) aria-current="page"/g,'$1')
     .replace(/(<a\b[^>]*href="([^"]+)"[^>]*class="ds-nav-link"[^>]*)(>)/g,(m,a,href,end)=>a+(href===route&&route!=='/'?' aria-current="page"':'')+end);
@@ -47,7 +48,16 @@ function documentFor(b,page,body,route){
     '<body class="'+page.bodyClass+'">'+normalize(body,route)+
     scripts.map(i=>'<script defer src="/assets/approved-script/'+i+'.js"></script>').join('')+'</body></html>';
 }
-export async function fullPreviewHtml(newsroom=null) {
+export async function localizedArticles(newsroom,articles,locale='pt-BR'){
+  if(!['en','es'].includes(locale))return articles;
+  const rows=await newsroom.publicRecords('translation');
+  const translations=new Map(rows.filter(r=>r.payload.locale===locale).map(r=>[r.payload.articleSlug,r.payload]));
+  return articles.map(a=>{
+    const t=translations.get(a.slug);
+    return t?{...a,title:t.title,summary:t.summary}:a;
+  });
+}
+export async function fullPreviewHtml(newsroom=null,locale='pt-BR') {
   const b=await previewBundle();
   if(!newsroom)return b.html;
   const [articles,curation,media,releases,consoles]=await Promise.all([
@@ -55,11 +65,12 @@ export async function fullPreviewHtml(newsroom=null) {
     calendarRecords(newsroom),newsroom.publicRecords('console')]);
   const assets=new Map(media.filter(m=>m.payload.verified&&m.payload.proof&&m.payload.license).map(m=>[m.slug,m.payload]));
   const page=b.pages['/'];
-  const body=approvedHome(page.body,{articles:articles.map(a=>({...a,media:assets.get(a.metadata?.media)})),
+  const localized=await localizedArticles(newsroom,articles,locale);
+  const body=approvedHome(page.body,{articles:localized.map(a=>({...a,media:assets.get(a.metadata?.media)})),
     curation,releases,consoles:consoles.map(r=>({...r,payload:{...r.payload,coverPath:safeMediaPath(assets.get(r.payload.imageMedia)?.assetPath)??(isCatalogImage(r.payload.image?.path)?r.payload.image.path:null)}}))});
   return documentFor(b,page,body,'/');
 }
-export async function approvedPublicPage(newsroom,route) {
+export async function approvedPublicPage(newsroom,route,locale='pt-BR') {
   const types={'/noticias/':'news','/reviews/':'review','/analises/':'analysis','/guias/':'guide','/hardware/':'hardware','/retro-lab/':'retro'};
   const b=await previewBundle(),page=b.pages[route];
   if(!page)return null;
@@ -67,7 +78,7 @@ export async function approvedPublicPage(newsroom,route) {
   if(types[route]){
     const [articles,media]=await Promise.all([newsroom.publicList(types[route]),newsroom.publicRecords('media')]);
     const assets=new Map(media.filter(m=>m.payload.verified&&m.payload.proof&&m.payload.license).map(m=>[m.slug,m.payload]));
-    body=approvedDirectory(page.body,articles.map(a=>({...a,media:assets.get(a.metadata?.media)})));
+    body=approvedDirectory(page.body,(await localizedArticles(newsroom,articles,locale)).map(a=>({...a,media:assets.get(a.metadata?.media)})));
   } else if(route==='/lancamentos/')body=approvedCalendar(page.body,await calendarRecords(newsroom));
   else if(route==='/consoles/'){
     const [records,media]=await Promise.all([newsroom.publicRecords('console'),newsroom.publicRecords('media')]);
