@@ -31,9 +31,10 @@ const {chromium}=require('playwright-core');
   });
   await page.goto(base+'/redacao/admin/');
   await page.locator('#nr-nav').getByRole('button',{name:'Aparência',exact:true}).click();
+  await page.locator('.nr-theme').first().waitFor();
   assert.equal(await page.locator('.nr-theme').count(),6);
   await page.locator('#nr-nav').getByRole('button',{name:'Mídia',exact:true}).click();
-  assert.ok(await page.locator('.nr-help').count());
+  await page.locator('.nr-help').waitFor();
   assert.deepEqual(errors,[]);
  }finally{await browser?.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});
