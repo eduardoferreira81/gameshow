@@ -1,6 +1,16 @@
 import {decodeHTML} from 'entities';
 // Interface strings shared by every public edition. Editorial text is localized separately.
 const rows=[
+ ['Localização','Location','Ubicación'],['Identificação da plataforma','Platform identification','Identificación de la plataforma'],
+ ['Fonte da marca','Logo source','Fuente del logotipo'],['marca dos EUA','US logo','logotipo de EE. UU.'],
+ ['ilustração geométrica Gameshow','Gameshow geometric illustration','ilustración geométrica de Gameshow'],
+ ['símbolo colorido','colored symbol','símbolo de color'],
+ ['Domínio público declarado pelo autor','Public domain as declared by the author','Dominio público según el autor'],
+ ['Domínio público (fotografia)','Public domain (photograph)','Dominio público (fotografía)'],
+ ['Recorte e conversão para WebP','Cropped and converted to WebP','Recortado y convertido a WebP'],
+ ['Licença','License','Licencia'],['Crédito','Credit','Crédito'],
+ ['Ficha técnica e história','Specifications and history','Ficha técnica e historia'],
+ ['Outros','Other','Otros'],
  ['Navegação móvel','Mobile navigation','Navegación móvil'],
  ['Espaço publicitário reservado','Reserved advertising space','Espacio publicitario reservado'],
  ['728 × 90 · Anuncie no portal','728 × 90 · Advertise on the portal','728 × 90 · Anuncia en el portal'],
@@ -94,7 +104,13 @@ export function localizeInterface(html,locale){
   if(capture)return (locale==='en'?'Official Factorio screenshot ':'Captura oficial de Factorio ')+capture[1];
   if(s.startsWith('Ler matéria: '))return (locale==='en'?'Read story: ':'Leer artículo: ')+s.slice(13);
   if(s==='Gameshow · Início')return locale==='en'?'Gameshow · Home':'Gameshow · Inicio';
-  if(s.startsWith('Gameshow · '))return s;
+  const prefix=s.match(/^(Anterior|Próximo): (.+)$/);
+  if(prefix)return dict.get(prefix[1])+': '+translate(prefix[2]);
+  if(s.includes(' · '))return s.split(' · ').map(part=>{
+   if(dict.has(part))return dict.get(part);
+   const g=part.match(/^(\d+)ª geração$/);
+   return g?(locale==='en'?'Generation '+g[1]:'Generación '+g[1]):part;
+  }).join(' · ');
   const suffix=s.match(/^(.* · )(\d+)ª geração$/);
   if(suffix)return suffix[1]+(locale==='en'?'Generation '+suffix[2]:'Generación '+suffix[2]);
   const generation=s.match(/^(\d+)ª geração$/);

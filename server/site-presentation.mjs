@@ -31,7 +31,7 @@ export function presentSite(html,{path,query,theme='next-level'}){
    html=html.replace(/href="(\/(?!\/)[^"#]*)"/g,(m,href)=>{
      const decoded=href.replaceAll('&amp;','&'),u=new URL(decoded,'https://gameshow.invalid');
      if(/^\/(redacao|api|assets|cms-media|wp-content)(\/|$)/.test(u.pathname)||/\.[a-z0-9]+$/i.test(u.pathname))return m;
-     if(lang!=='pt-BR')u.searchParams.set('lang',lang);
+     if(lang!=='pt-BR'&&!u.searchParams.has('lang'))u.searchParams.set('lang',lang);
      if(themeIds.includes(requested))u.searchParams.set('tema-preview',requested);
      return 'href="'+(u.pathname+u.search).replaceAll('&','&amp;')+'"';
    });
