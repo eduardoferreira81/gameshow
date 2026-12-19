@@ -14,7 +14,7 @@ const {chromium}=require('playwright-core');
  await new Promise(r=>server.once('listening',r));
  let browser;
  try{
-  browser=await chromium.launch({headless:true});
+  browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_EXECUTABLE});
   const page=await browser.newPage({viewport:{width:1440,height:900}}),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   const base='http://127.0.0.1:'+server.address().port,layouts=new Set(),accents=new Set();
@@ -43,15 +43,25 @@ const {chromium}=require('playwright-core');
   await page.goto(base+'/?comparar-layouts=1');
   assert.equal(await page.locator('.iv-show-card').count(),5);
   await page.route('**/api/cms/**',async route=>{
-   const path=new URL(route.request().url()).pathname;
-   await route.fulfill({json:path.endsWith('/session')?{role:'admin',csrf:'test'}:[]});
+   const url=new URL(route.request().url()),path=url.pathname;
+   const game={slug:'teste',state:'published',revision:1,payload:{title:'Jogo de teste',description:'Descrição',platforms:['PC']}};
+   await route.fulfill({json:path.endsWith('/session')?{role:'admin',csrf:'test'}:
+    path.endsWith('/records')&&url.searchParams.get('kind')==='game'?[game]:[]});
   });
   await page.goto(base+'/redacao/admin/');
   await page.locator('#nr-nav').getByRole('button',{name:'Aparência',exact:true}).click();
   await page.locator('.nr-theme').first().waitFor();
   assert.equal(await page.locator('.nr-theme').count(),6);
   await page.locator('#nr-nav').getByRole('button',{name:'Mídia',exact:true}).click();
-  await page.locator('.nr-help').waitFor();
+  await page.locator('.nr-guide').waitFor();
+  await page.locator('#nr-nav').getByRole('button',{name:'Jogos',exact:true}).click();
+  await page.getByText('Jogo de teste',{exact:true}).waitFor();
+  assert.equal(await page.locator('.nr-badge').first().innerText(),'Publicado');
+  assert.equal(await page.locator('.nr-version').first().innerText(),'Versão 1');
+  assert.match(await page.locator('.nr-guide').innerText(),/plataformas/);
+  await page.getByRole('button',{name:'Editar',exact:true}).click();
+  await page.locator('input[name="title"]').waitFor();
+  assert.match(await page.locator('.nr-guide').innerText(),/capa/);
   assert.deepEqual(errors,[]);
  }finally{await browser?.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

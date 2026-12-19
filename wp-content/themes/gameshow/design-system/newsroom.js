@@ -10,13 +10,26 @@
    headers:body?{'Content-Type':'application/json','X-CSRF-Token':csrf}:{},body:body?JSON.stringify(body):undefined});
   const data=await r.json();if(!r.ok){const e=Error(data.message||data.error||'Falha na operação');e.code=data.error;throw e;}return data;
  }
- async function run(fn){try{status('');await fn();}catch(e){status('Erro: '+e.message);}}
+ const errors={FORBIDDEN:'Acesso negado para esta ação. Confira seu papel com o administrador.',
+  CONFLICT:'O registro mudou. Reabra a tela antes de salvar novamente.',INVALID:'Confira os campos obrigatórios e tente novamente.',
+  SEPARATION:'A ação exige outro responsável ou uma exceção justificada do administrador.',
+  UNAUTHENTICATED:'Entre novamente para continuar.',MEDIA_DISABLED:'Uploads estão desativados. Verifique a configuração de armazenamento.'};
+ async function run(fn){try{status('');await fn();}catch(e){const msg=errors[e.code]??e.message;status(window.GSAdminI18n?.translate(msg)??msg);}}
  function field(form,label,name,value='',type='text',choices=[]) {
   const wrap=node('label',label),input=node(type==='textarea'?'textarea':type==='select'?'select':'input',null,{name});
   if(type==='select')for(const [v,t] of choices)input.append(node('option',t,{value:v}));
   else if(type!=='textarea')input.type=type;
   if(type==='select'&&(value==null||value==='')&&choices.length)input.selectedIndex=0;else input.value=value??'';
-  wrap.append(input);form.append(wrap);return input;
+  wrap.append(input);
+  const hint=name==='slug'?'Identificador usado nos links e vínculos. Use letras minúsculas, números e hífens.':
+   name==='title'?'Nome ou título exibido no portal.':
+   name==='description'?'Descrição pública do cadastro.':
+   name==='summary'?'Resumo exibido nas listas e no início da matéria.':
+   name==='body'?'Escreva o texto com um parágrafo por linha.':
+   name==='platforms'?'Separe os nomes das plataformas por vírgulas.':
+   name==='state'?'Rascunho fica no CMS. Publicado disponibiliza o cadastro no portal. Arquivado retira a versão pública.':null;
+  if(hint)wrap.append(node('small',hint,{class:'nr-field-hint'}));
+  form.append(wrap);return input;
  }
  const types=[['news','Notícia'],['review','Review'],['analysis','Análise'],['guide','Guia'],['release','Lançamento'],['hardware','Hardware'],['retro','Retro Lab']];
  const facts=[['rumor','Rumor'],['confirmed','Confirmado'],['official','Anúncio oficial'],['leak','Vazamento'],['denied','Desmentido'],['updated','Atualizado'],['investigating','Em apuração']];
@@ -33,31 +46,53 @@
   curation:{slugs:[]},
   settings:{autoDraft:false,priorities:[],allowedSources:[],blockedSources:[],maxDailyTopics:10}
  };
- const help={
-  'Estatísticas':'Métricas do portal público. Sessões são estimadas por identificadores temporários do navegador; prévias e robôs conhecidos são excluídos.',
-  'Painel':'Visão geral da redação e atalhos para as tarefas mais usadas.',
-  'Operação':'Acompanhe a fila editorial e pause ou retome o processamento automático.',
-  'Matérias':'Crie e edite textos. Envie para revisão antes de aprovar, agendar ou publicar.',
-  'Correções':'Decida propostas de alteração de matérias já publicadas.',
-  'Radar':'Pautas encontradas nas fontes cadastradas. Confira a origem antes de preparar um texto.',
-  'Tarefas':'Veja a fila de consultas e rascunhos e tente novamente quando uma tarefa falhar.',
-  'Fontes':'Cadastre páginas e feeds usados na pesquisa editorial. A URL identifica a origem; habilitar a fonte permite consultas automáticas conforme as configurações.',
-  'Empresas':'Diretório de fabricantes, estúdios e distribuidoras. Os cadastros sugeridos entram como rascunho e com consultas automáticas desativadas.',
-  'Mídia':'Biblioteca de imagens. Confira a miniatura, os créditos e a licença antes de usar em uma matéria.',
-  'Autorizações de mídia':'Registre os comprovantes e o escopo das permissões de uso de imagens.',
-  'Consoles':'Edite as fichas, datas por mercado, imagens e especificações exibidas no portal.',
-  'Jogos':'Cadastre jogos e plataformas para relacioná-los aos lançamentos.',
-  'Lançamentos':'Organize datas e plataformas que alimentam o calendário editorial.',
-  'Eventos':'Registre eventos e links oficiais para a agenda.',
-  'Equipe':'Gerencie perfis editoriais e especialidades.',
-  'Curadoria':'Defina a ordem dos destaques da página inicial usando os identificadores das matérias.',
-  'Traduções':'Crie versões em inglês e espanhol de matérias publicadas. Sem tradução publicada, o portal identifica o original em português.',
-  'Aparência':'Explore as propostas em uma prévia do portal. Ativar um tema altera a apresentação pública para todos os visitantes.',
-  'Configurações':'Controle limites e fontes do fluxo editorial automático.',
-  'Usuários':'Gerencie contas e papéis de acesso à redação.',
-  'Auditoria':'Consulte o histórico de operações registradas.'
- };
- function helpBox(c,message){const box=node('aside',null,{class:'nr-help'});box.append(node('p',message));c.append(box);}
+ const guide=window.GSAdminGuide??{entries:{},states:{}};
+ function guideBox(c,module){
+  const lines=guide.entries[module];if(!lines)return;
+  const box=node('section',null,{class:'nr-guide','aria-label':'Como usar esta área'});
+  box.append(node('h2','Como usar esta área'));
+  const dl=node('dl',null);
+  for(const [i,label] of ['Para que serve','O que posso fazer','Efeito das ações'].entries())
+   dl.append(node('dt',label),node('dd',lines[i][0]));
+  box.append(dl);
+  if(['Matérias','Fontes','Mídia','Eventos','Lançamentos','Consoles','Jogos','Equipe','Empresas','Curadoria','Traduções','Configurações'].includes(module)){
+   const d=node('details',null,{class:'nr-state-guide'});
+   d.append(node('summary','Estados e versões'),node('p','Publicado aparece no portal. Rascunho fica no CMS. Arquivado deixa de aparecer no portal.'));
+   if(module==='Matérias')d.append(node('p','Em revisão aguarda decisão editorial. Aprovado está pronto para publicação ou agendamento.'));
+   d.append(node('p','Versão indica a revisão registrada. Ações editoriais também podem gerar uma nova versão.'));box.append(d);
+  }
+  c.append(box);
+ }
+ function stateText(state){return guide.states[state]??'Estado desconhecido';}
+ function recordInfo(state,revision){
+  const box=node('span',null,{class:'nr-record-info'});
+  box.append(node('span',stateText(state),{class:'nr-badge','data-state':state}));
+  if(revision!=null){const version=node('span',null,{class:'nr-version',title:'Versão indica a revisão registrada. Ações editoriais também podem gerar uma nova versão.'});
+   version.append(node('span','Versão'),document.createTextNode(' '+revision));box.append(version);}
+  return box;
+ }
+ function technical(parent,data){
+  const details=node('details',null,{class:'nr-technical'});
+  details.append(node('summary','Detalhes técnicos'),node('pre',JSON.stringify(data,null,2)));parent.append(details);
+ }
+ function empty(parent,message='Nenhum registro nesta área.'){parent.append(node('p',message,{class:'nr-empty'}));}
+ function listTools(parent,list){
+  const bar=node('div',null,{class:'nr-toolbar'}),search=node('input',null,{type:'search',placeholder:'Buscar nesta lista','aria-label':'Buscar nesta lista'});
+  const state=node('select',null,{'aria-label':'Todos os estados'});
+  state.append(node('option','Todos os estados',{value:''}));
+  for(const id of ['draft','review','approved','published','archived'])state.append(node('option',stateText(id),{value:id}));
+  const none=node('p','Nenhum resultado para os filtros.',{class:'nr-empty',hidden:''});
+  function filter(){
+   const q=search.value.trim().toLocaleLowerCase();let shown=0;
+   for(const row of list.children){
+    if(!row.matches('.nr-item'))continue;
+    const match=(!q||row.textContent.toLocaleLowerCase().includes(q))&&(!state.value||row.querySelector('[data-state]')?.dataset.state===state.value);
+    row.hidden=!match;if(match)shown++;
+   }
+   none.hidden=shown>0||!list.querySelector('.nr-item');
+  }
+  search.oninput=filter;state.onchange=filter;bar.append(search,state);parent.append(bar,none,list);
+ }
  function thumb(parent,path,alt='Prévia da imagem'){
   if(!/^\/(cms-media\/[a-f0-9]{64}\.(png|jpg|webp)|assets\/next-level\/media\/[a-z0-9-]+\.webp)$/.test(path??''))return;
   parent.append(node('img',null,{src:path,alt,class:'nr-thumb',loading:'lazy'}));
@@ -189,7 +224,15 @@
    grid.append(card);
   }
  }
- function content(title){const c=el('nr-content');c.replaceChildren(node('h1',title));return c;}
+ function content(title){
+  const c=el('nr-content');c.replaceChildren(node('h1',title));
+  const contexts={'Nova matéria':'Matérias','Editar matéria':'Matérias','Novo console':'Consoles','Editar console':'Consoles',
+   'Navegação dos consoles':'Consoles','Cadastrar assessoria':'Assessorias','Preparar solicitação':'Assessorias',
+   'Alterar senha':'Conta','Autorização de mídia':'Autorizações de mídia','Editar fonte':'Fontes','Nova fonte':'Fontes',
+   'Editar tradução':'Traduções','Nova tradução':'Traduções','Imagem editorial':'Mídia',
+   'Editar integrante':'Equipe','Novo integrante':'Equipe','Alterar acesso':'Usuários','Criar usuário':'Usuários'};
+  guideBox(c,contexts[title]??current);return c;
+ }
  function nav(){const n=el('nr-nav');n.replaceChildren();
   for(const m of modules){if(m==='Usuários'&&role!=='admin')continue;const b=button(m,()=>show(m));if(m===current)b.setAttribute('aria-current','true');n.append(b);}
   n.append(button('Alterar senha',()=>passwordForm()));
@@ -211,7 +254,7 @@
   c.append(f,button('Voltar',()=>show('Matérias')));
  }
  async function show(m) {
-  current=m;nav();const c=content(m);if(help[m])helpBox(c,help[m]);
+  current=m;nav();const c=content(m);
   if(m==='Aparência')return appearance(c);
   if(m==='Estatísticas')return analyticsPage(c);
 
@@ -231,11 +274,19 @@
     const result=await request('collection-import',{});await show(m);status(JSON.stringify(result));
    }));
    c.append(button('Nova matéria',()=>articleForm()));
-   const list=node('div',null,{class:'nr-list'});c.append(list);
-   for(const a of await request('articles')){const row=node('div',null,{class:'nr-item'});row.append(node('span',a.title+' · '+a.state+' · r'+a.revision),button('Abrir',()=>articleForm(a.slug)));list.append(row);}return;
+   const list=node('div',null,{class:'nr-list'});listTools(c,list);
+   const articles=await request('articles');if(!articles.length)empty(list);
+   for(const a of articles){const row=node('div',null,{class:'nr-item'});row.append(node('strong',a.title),recordInfo(a.state,a.revision),button('Abrir',()=>articleForm(a.slug)));list.append(row);}return;
   }
   if(m==='Operação'){
-   const op=await request('operations');c.append(node('pre',JSON.stringify({tarefas:op.tasks,reservasMicroUSD:op.budgets},null,2)));
+   const op=await request('operations');
+   c.append(node('p',op.settings.paused?'Processamento automático pausado':'Processamento automático ativo'),node('h2','Estado da fila'));
+   if(!op.tasks.length)empty(c,'Nenhuma tarefa nesta fila.');
+   for(const t of op.tasks)c.append(recordInfo(t.state),node('span',' · '+t.total));
+   c.append(node('h2','Reservas de orçamento em US$'));
+   if(!op.budgets.length)empty(c);
+   for(const b of op.budgets)c.append(node('p',b.period_key+' · US$ '+(Number(b.reserved_microusd)/1000000).toFixed(6)));
+   technical(c,op);
    c.append(button(op.settings.paused?'Retomar worker':'Pausar worker',async()=>{
     await request('record',{kind:'settings',slug:'editorial',payload:{...op.settings,paused:!op.settings.paused},state:'published',revision:op.revision});
     await show(m);
@@ -243,11 +294,14 @@
   }
   if(m==='Usuários'){
    c.append(button('Criar usuário',()=>accountForm()));
-   for(const a of await request('accounts')){const row=node('div',null,{class:'nr-item'});row.append(node('span',a.login_name+' · '+a.role+(a.disabled_at?' · desativado':'')),button('Alterar acesso',()=>accountForm(a)));c.append(row);}return;
+   const accounts=await request('accounts');if(!accounts.length)empty(c);
+   for(const a of accounts){const row=node('div',null,{class:'nr-item'});row.append(node('span',a.login_name+' · '+a.role+(a.disabled_at?' · desativado':'')),button('Alterar acesso',()=>accountForm(a)));c.append(row);}return;
   }
   if(m==='Correções'){
-   for(const p of await request('proposals')){const box=node('section',null,{class:'nr-item'});
-    box.append(node('pre',JSON.stringify(p,null,2)));
+   const proposals=await request('proposals');if(!proposals.length)empty(c);
+   for(const p of proposals){const box=node('section',null,{class:'nr-item'});
+    box.append(node('h2',p.slug??'Correção'),node('p','Justificativa da correção'),node('p',p.reason??''),node('h3','Conteúdo proposto'),
+     node('p',p.payload?.title??''),node('p',p.payload?.summary??''),node('p',p.payload?.body??''));technical(box,p);
     for(const accept of [true,false])box.append(button(accept?'Aceitar e publicar':'Rejeitar',async()=>{
       const notes=prompt('Justificativa da decisão');if(!notes)return;
       const payload={id:Number(p.id),accept,notes};
@@ -266,7 +320,12 @@
    if(m==='Tarefas')c.append(button('Consultar fontes agora',async()=>{await request('enqueue',{kind:'scan',key:'scan:'+Date.now(),payload:{}});await show(m);}));
    const rows=await request(m==='Radar'?'discoveries':m==='Tarefas'?'tasks':'audit');
    const list=node('div',null,{class:'nr-list'});c.append(list);
-   for(const row of rows){const box=node('div',null,{class:'nr-item'});box.append(node('pre',JSON.stringify(row,null,2)));
+   if(!rows.length)empty(list);
+   for(const row of rows){const box=node('div',null,{class:'nr-item'});
+    if(m==='Auditoria')box.append(node('strong',row.action??''),node('span','Responsável'),node('span',row.actor??''),node('span','Destino'),node('span',row.target??''),node('span','Data'),node('span',row.occurred_at??''));
+    else if(m==='Tarefas')box.append(node('strong',row.kind??''),recordInfo(row.state),node('span','Tentativas: '+(row.attempts??0)),row.last_error?node('p',row.last_error):node('span',''));
+    else box.append(node('strong',row.payload?.title??row.fingerprint??''),recordInfo(row.state),node('p',row.payload?.description??''));
+    technical(box,row);
     if(m==='Tarefas'&&row.state==='failed')box.append(button('Tentar novamente',async()=>{await request('task-retry',{id:String(row.id)});await show(m);}));
     if(m==='Radar'&&row.payload?.relatedPublished)for(const key of row.payload.relatedPublished)
       box.append(button('Conferir matéria: '+key,()=>articleForm(key)));
@@ -318,8 +377,10 @@
     const v=await request('upload',{base64:data});await recordForm(kind,null,v);}));
   }
   c.append(button('Novo registro',()=>recordForm(kind)));
-  const list=node('div',null,{class:kind==='media'?'nr-gallery nr-media-library':'nr-list'});c.append(list);
-  for(const r of (await request('records?kind='+kind)).filter(r=>(kind!=='settings'||r.slug==='editorial')&&(kind!=='source'||(m==='Empresas'?r.payload.category==='company':r.payload.category!=='company')))){const row=node('div',null,{class:'nr-item'});if(kind==='media')thumb(row,r.payload.assetPath,r.payload.alt);row.append(node('span',(r.payload.title||r.payload.name||r.slug)+' · '+r.state+' · r'+r.revision),button('Editar',()=>recordForm(kind,r)));list.append(row);}
+  const list=node('div',null,{class:kind==='media'?'nr-gallery nr-media-library':'nr-list'});listTools(c,list);
+  const records=(await request('records?kind='+kind)).filter(r=>(kind!=='settings'||r.slug==='editorial')&&(kind!=='source'||(m==='Empresas'?r.payload.category==='company':r.payload.category!=='company')));
+  if(!records.length)empty(list);
+  for(const r of records){const row=node('div',null,{class:'nr-item'});if(kind==='media')thumb(row,r.payload.assetPath,r.payload.alt);row.append(node('strong',r.payload.title||r.payload.name||r.slug),recordInfo(r.state,r.revision),button('Editar',()=>recordForm(kind,r)));list.append(row);}
  }
  function accountForm(a=null) {
   const c=content(a?'Alterar acesso':'Criar usuário'),f=node('form',null);
@@ -448,7 +509,7 @@
   c.append(node('p','Registre somente permissões comprovadas para publicação editorial na web, inclusive com anúncios. O escopo limita a origem e o caminho dos arquivos.'));
   c.append(button('Nova autorização',()=>rightsForm()));
   for(const r of (await request('records?kind=settings')).filter(r=>r.slug.startsWith('rights-'))){
-   const row=node('div',null,{class:'nr-item'});row.append(node('span',r.slug.slice(7)+' · '+r.state),button('Editar',()=>rightsForm(r)));c.append(row);
+   const row=node('div',null,{class:'nr-item'});row.append(node('span',r.slug.slice(7)),recordInfo(r.state,r.revision),button('Editar',()=>rightsForm(r)));c.append(row);
   }
  }
  function rightsForm(record=null) {
@@ -473,7 +534,7 @@
  }
  function sourceForm(record=null,seed={}){
   const p=record?.payload??seed,c=content(record?'Editar fonte':'Nova fonte'),f=node('form',null);
-  helpBox(c,help[current]??help.Fontes);
+
   const key=field(f,'Identificador (letras minúsculas e hífens)','slug',record?.slug??seed.suggestedSlug??'');if(record)key.readOnly=true;
   const name=field(f,'Nome da organização ou publicação','name',p.name??'');
   const url=field(f,'Página oficial HTTPS','url',p.url??'','url');
@@ -546,7 +607,7 @@
  }
  async function structuredForm(kind,record=null,seed={}){
   const p=record?.payload??seed,c=content(record?'Editar registro':'Novo registro'),f=node('form',null);
-  helpBox(c,help[current]??'Preencha os dados e salve o registro.');
+
   const key=field(f,'Identificador','slug',record?.slug??(kind==='settings'?'editorial':kind==='curation'?'home':''));if(record)key.readOnly=true;
   const fields={};
   const schemas={
@@ -565,7 +626,7 @@
   let cover=null;
   if(kind==='game'){
    const media=await request('records?kind=media');
-   f.append(node('p','Capa do jogo · disponível também nas matérias vinculadas a este jogo.'));
+   f.append(node('p','Escolha uma capa já autorizada na biblioteca de mídia.'),node('p','Capa do jogo · disponível também nas matérias vinculadas a este jogo.'));
    cover=picker(f,media,p.imageMedia??'');
   }
   const platforms=kind==='game'||kind==='release'?field(f,'Plataformas (separadas por vírgula)','platforms',(p.platforms??[]).join(', ')):null;
@@ -712,7 +773,7 @@
     mediaItems:rows.filter(r=>r.select.value).map(r=>({media:r.select.value,after:r.after.value===''?null:Number(r.after.value)-1}))};
   }
   const save=node('button','Salvar rascunho',{type:'submit'});form.append(save);if(a&&a.state!=='draft'&&a.state!=='published')save.disabled=true;
-  if(a?.state==='published')save.textContent='Propor correção';
+  if(a?.state==='published')save.replaceChildren(node('span','Propor correção'));
   form.onsubmit=e=>{e.preventDefault();run(async()=>{const article={slug:slug.value,title:title.value,summary:summary.value,body:body.value,type:type.value,factState:fact.value,metadata:readMetadata()};
    if(a?.state==='published'){
     const reason=prompt('Motivo da correção');if(!reason)return;
@@ -721,8 +782,8 @@
    const result=await request(a?'edit':'create',{article,slug:slug.value,revision:a?.revision});await articleForm(result.slug);status('Rascunho salvo.');});};
   c.append(form);
   if(a){
-   c.append(node('p','Estado: '+a.state+' · revisão '+a.revision));
-   c.append(button('Histórico',async()=>{const hist=await request('history?key='+encodeURIComponent(a.slug));c.append(node('pre',JSON.stringify(hist,null,2)));}));
+   c.append(recordInfo(a.state,a.revision));
+   c.append(button('Histórico',async()=>{const hist=await request('history?key='+encodeURIComponent(a.slug));for(const v of hist){const row=node('div',null,{class:'nr-item'});row.append(recordInfo(v.snapshot?.state,v.revision));technical(row,v);c.append(row);}}));
    const actions=node('div',null,{class:'nr-actions'});
    const available={draft:[['submit','Enviar à revisão']],review:[['review','Registrar parecer'],['return','Devolver'],['approve','Aprovar']],approved:[['publish','Publicar'],['schedule','Agendar'],['return','Devolver']],published:[['archive','Arquivar']]}[a.state]??[];
    for(const [action,label] of available)actions.append(button(label,async()=>{

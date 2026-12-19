@@ -78,3 +78,26 @@
 .nr-theme-sample[data-theme="broadcast"]{background:#183228}
 .nr-theme-sample[data-theme="broadcast"] .nr-theme-mini{grid-template-columns:1fr 3fr}
 .nr-theme-sample[data-theme="broadcast"] i:first-child{grid-column:1;grid-row:span 4;background:#a4df65}
+
+/* Contextual guidance and editorial status */
+.nr-guide{background:#edf3ff;border:1px solid #d3def3;border-left:4px solid #5167a4;border-radius:12px;padding:14px 18px;margin:0 0 20px;color:#263b59}
+.nr-guide h2{font-size:18px;margin:0 0 8px}
+.nr-guide dl{display:grid;grid-template-columns:minmax(110px,150px) 1fr;gap:7px 14px;margin:0}
+.nr-guide dt{font-weight:700}
+.nr-guide dd{margin:0}
+.nr-record-info{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nr-badge{border:1px solid #ccd6e5;background:#edf1f7;color:#34455d;border-radius:999px;font-size:13px;font-weight:700;padding:3px 10px}
+.nr-badge[data-state=published],.nr-badge[data-state=done],.nr-badge[data-state=approved]{background:#e3f4e8;color:#205d36;border-color:#b9dfc3}
+.nr-badge[data-state=review],.nr-badge[data-state=pending],.nr-badge[data-state=queued]{background:#fff2d7;color:#714c0b;border-color:#eed7a1}
+.nr-badge[data-state=failed],.nr-badge[data-state=rejected]{background:#fce8e7;color:#872b28;border-color:#ecc2bf}
+.nr-version,.nr-field-hint,.nr-empty{color:var(--nr-muted);font-size:13px;font-weight:400}
+.nr-technical{width:100%;font-size:13px;color:var(--nr-muted)}
+.nr-technical summary{cursor:pointer}
+.nr-technical pre{background:#f2f5fa;padding:12px;border-radius:8px}
+.nr-item>strong{flex:1 1 180px}
+@media(max-width:650px){.nr-guide dl{grid-template-columns:1fr;gap:2px}.nr-guide dd{margin-bottom:8px}}
+.nr-toolbar input{flex:2 1 180px;width:auto}
+.nr-toolbar select{flex:1 1 145px;width:auto}
+.nr-state-guide{margin-top:10px;font-size:13px}
+.nr-state-guide summary{cursor:pointer;font-weight:650}
+.nr-state-guide p{margin:5px 0}

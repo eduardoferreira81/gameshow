@@ -34,6 +34,7 @@
  ['Ficha técnica','Technical specifications','Ficha técnica'],['História','History','Historia'],['Jogos marcantes','Notable games','Juegos destacados'],
  ['Enviar à revisão','Submit for review','Enviar a revisión'],['Publicar','Publish','Publicar'],['Agendar','Schedule','Programar']
  ];
+ entries.push(...(window.GSAdminGuide?.translations??[]));
  const dict=new Map(entries.map(([pt,en,es])=>[pt,{en,es}]));
  let lang='pt-BR';try{lang=localStorage.getItem('gs-admin-language')??lang}catch{}
  if(!['pt-BR','en','es'].includes(lang))lang='pt-BR';
