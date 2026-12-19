@@ -15,7 +15,8 @@
     "html-react-parser": "6.1.12",
     "mysql2": "3.27.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "dom-serializer": "3.2.0"
   },
   "engines": {
     "node": ">=24 <25"
