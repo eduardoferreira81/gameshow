@@ -29,7 +29,7 @@ function adminPage(assets) {
     h('head',null,h('meta',{charSet:'utf-8'}),h('meta',{name:'viewport',content:'width=device-width, initial-scale=1'}),
       h('meta',{name:'robots',content:'noindex,nofollow'}),h('title',null,'Redação · Gameshow'),
       h('link',{rel:'stylesheet',href:assets+'editorial-ui.css'}),h('link',{rel:'stylesheet',href:assets+'newsroom.css'}),
-      h('script',{src:assets+'newsroom-guide.js',defer:true}),h('script',{src:assets+'newsroom-i18n.js',defer:true}),h('script',{src:assets+'article-studio.js',defer:true}),h('script',{src:assets+'newsroom.js',defer:true})),
+      h('script',{src:assets+'newsroom-guide.js',defer:true}),h('script',{src:assets+'newsroom-i18n.js',defer:true}),h('script',{src:assets+'rich-editor.js',defer:true}),h('script',{src:assets+'newsroom.js',defer:true})),
     h('body',{className:'newsroom'},h('header',{className:'nr-header'},h('strong',null,'Gameshow · Estúdio editorial'),h('a',{href:'/'},'Ver portal')),
       h('main',{id:'nr-main'},h('section',{id:'nr-login'},h('h1',null,'Acessar redação'),
         h('form',{id:'nr-login-form'},h('label',null,'Usuário',h('input',{name:'username',autoComplete:'username',required:true})),

@@ -1,3 +1,4 @@
+import {renderEditorialDocument} from '../editor/render.mjs';
 import {profilePath,profilePortraits,sortProfiles} from '../cms/preview-profiles.mjs';
 import { CalendarPanel, ReleaseRow } from '../design-system/calendar.mjs';
 import { ArticleImage, ArticleGallery, mediaLayoutFor, safeMediaPath } from '../design-system/article-media.mjs';
@@ -100,7 +101,7 @@ export function newsroomArticle(a,media=null,items=[]) {
   const layout=mediaLayoutFor(a.content_type,m.mediaLayout,images.length);
   const paragraphs=a.body.split('\n').filter(Boolean);
   const inline=new Map();
-  if(layout==='inline')items.forEach((item,i)=>{
+  if(layout==='inline'&&!m.document)items.forEach((item,i)=>{
     const after=Math.min(Math.max(0,item.after??Math.floor((i+1)*paragraphs.length/(items.length+1))-1),Math.max(0,paragraphs.length-1));
     inline.set(after,[...(inline.get(after)??[]),item.image]);
   });
@@ -113,10 +114,11 @@ export function newsroomArticle(a,media=null,items=[]) {
     profile&&h('a',{className:'ds-article-author',href:profilePath(profile)},'Equipe editorial · '+(a.profileTitle??profile)));
   const sources=h('footer',null,h('h2',null,'Fontes e créditos'),h('ul',null,...(m.sources??[]).filter(s=>/^https:\/\//.test(s.url)).map(s=>
     h('li',{key:s.url},h('a',{href:s.url,rel:'noopener noreferrer'},s.name)))));
+  const document=m.document?renderEditorialDocument(m.document,new Map(items.filter(v=>v.media).map(v=>[v.media,v.image]))):null;
   const article=h('article',{className:'ve-article'},header,
     m.score!==null&&m.score!==undefined&&h(Score,{value:m.score}),
     layout==='gallery'?h(ArticleGallery,{images}):layout==='cover'&&images[0]?h(ArticleImage,{image:images[0],priority:true}):null,
-    h('div',{className:'entry-content'},...paragraphs.flatMap((s,i)=>[
+    document?h('div',{className:'entry-content'},document):h('div',{className:'entry-content'},...paragraphs.flatMap((s,i)=>[
       h('p',{key:'p'+i},s),...(inline.get(i)??[]).map((image,j)=>h(ArticleImage,{key:'i'+i+'-'+j,image}))
     ])),m.correction&&h('aside',null,h('h2',null,'Correção'),h('p',null,m.correction)),sources);
   const crumb=h('div',{className:'home-shell gs-crumb-shell'},h('nav',{className:'gs-crumb','aria-label':'Trilha de navegação'},

@@ -25,7 +25,7 @@
    name==='title'?'Nome ou título exibido no portal.':
    name==='description'?'Descrição pública do cadastro.':
    name==='summary'?'Resumo exibido nas listas e no início da matéria.':
-   name==='body'?'Escreva o texto com um parágrafo por linha.':
+   name==='body'?'Texto da matéria. Use o editor visual para formatar e inserir imagens.':
    name==='platforms'?'Separe os nomes das plataformas por vírgulas.':
    name==='state'?'Rascunho fica no CMS. Publicado disponibiliza o cadastro no portal. Arquivado retira a versão pública.':null;
   if(hint)wrap.append(node('small',hint,{class:'nr-field-hint'}));
@@ -238,9 +238,31 @@
   guideBox(c,contexts[title]??current);return c;
  }
  function nav(){const n=el('nr-nav');n.replaceChildren();
-  for(const m of modules){if(m==='Usuários'&&role!=='admin')continue;const b=button(m,()=>show(m));if(m===current)b.setAttribute('aria-current','true');n.append(b);}
-  n.append(button('Alterar senha',()=>passwordForm()));
-  n.append(button('Sair',async()=>{const r=await fetch('/api/cms/auth/logout',{method:'POST',headers:{'X-CSRF-Token':csrf}});if(!r.ok)throw Error('Logout falhou');location.reload();}));
+  const groups=[
+   ['Visão geral',['Painel','Estatísticas','Operação']],
+   ['Redação',['Matérias','Correções','Radar','Tarefas','Traduções']],
+   ['Biblioteca',['Mídia','Autorizações de mídia','Consoles','Jogos','Equipe','Empresas']],
+   ['Programação',['Fontes','Assessorias','Eventos','Lançamentos','Curadoria']],
+   ['Administração',['Aparência','Configurações','Usuários','Auditoria']]
+  ];
+  const toggle=button('Navegação · '+current,()=>{n.dataset.open=n.dataset.open==='true'?'false':'true';toggle.setAttribute('aria-expanded',n.dataset.open);});
+  toggle.className='nr-nav-toggle';toggle.setAttribute('aria-expanded','false');
+  const body=node('div',null,{class:'nr-nav-body'});
+  const search=node('input',null,{type:'search',placeholder:'Buscar área','aria-label':'Buscar área do CMS'});
+  body.append(node('p','Áreas do CMS',{class:'nr-nav-title'}),search);
+  for(const [label,items] of groups){
+   const group=node('section',null,{class:'nr-nav-group'});group.append(node('h2',label));
+   for(const m of items){if(!modules.includes(m)||m==='Usuários'&&role!=='admin')continue;
+    const b=button(m,()=>show(m));if(m===current)b.setAttribute('aria-current','true');group.append(b);}
+   body.append(group);
+  }
+  search.oninput=()=>{const q=search.value.trim().toLocaleLowerCase();for(const g of body.querySelectorAll('.nr-nav-group')){
+   for(const b of g.querySelectorAll('button'))b.hidden=!b.textContent.toLocaleLowerCase().includes(q);
+   g.hidden=![...g.querySelectorAll('button')].some(b=>!b.hidden);
+  }};
+  const account=node('section',null,{class:'nr-nav-group nr-nav-account'});account.append(node('h2','Conta'),button('Alterar senha',()=>passwordForm()));
+  account.append(button('Sair',async()=>{const r=await fetch('/api/cms/auth/logout',{method:'POST',headers:{'X-CSRF-Token':csrf}});if(!r.ok)throw Error('Logout falhou');location.reload();}));
+  body.append(account);n.dataset.open='false';n.append(toggle,body);
  }
  function passwordForm() {
   const c=content('Alterar senha'),f=node('form',null);
@@ -722,7 +744,8 @@
   if(initial.length)initial.forEach(addImage);
   if(a?.metadata?.media&&!initial.some(v=>v.media===a.metadata.media))addImage({media:a.metadata.media});
   mediaBox.append(button('Adicionar imagem',async()=>addImage()));
-  if(window.GSArticleStudio)studio=window.GSArticleStudio({body,title,summary,layout,rows,available,addImage,mediaBox,node,button});
+  if(window.GSRichEditor)studio=window.GSRichEditor.mount({body,title,summary,layout,rows,available,mediaBox,
+   initial:a?.metadata?.document??null,type});
   else body.parentElement.hidden=false;
   const calendarBox=node('fieldset',null),calendarList=node('div',null),releaseRows=[];
   calendarBox.append(node('legend','Calendário de lançamentos'),node('p','Os lançamentos aparecem no calendário após a publicação da matéria.'),calendarList);
@@ -780,8 +803,9 @@
     score:score.value===''?null:Number(score.value),evaluation:evaluation.value,seoTitle:seoTitle.value,seoDescription:seoDescription.value,
     correction:correction.value,releaseEvents:releaseRows.map(r=>({key:r.key.value.trim(),title:r.title.value.trim(),date:r.date.value,status:r.state.value,
      platforms:r.platforms.value.split(',').map(v=>v.trim()).filter(Boolean),sourceUrl:r.source.value.trim(),gameSlug:r.gameSlug.value.trim()})),
-    console:consoleLink.value,profile:profileLink.value,game:gameLink.value,media:null,mediaLayout:layout.value,
-    mediaItems:rows.filter(r=>r.select.value).map(r=>({media:r.select.value,after:r.after.value===''?null:Number(r.after.value)-1,caption:r.caption.value,alt:r.alt.value}))};
+    console:consoleLink.value,profile:profileLink.value,game:gameLink.value,media:null,mediaLayout:studio?.read().images.length?'inline':layout.value,
+    ...(studio?{document:studio.read().document}:{}),
+    mediaItems:studio?.read().images.length?studio.read().items:rows.filter(r=>r.select.value).map(r=>({media:r.select.value,after:r.after.value===''?null:Number(r.after.value)-1,caption:r.caption.value,alt:r.alt.value}))};
   }
   function collapse(section,label){
    const details=node('details',null,{class:'nr-editor-section'});details.append(node('summary',label));

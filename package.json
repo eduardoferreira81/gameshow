@@ -1,6 +1,7 @@
 {
   "devDependencies": {
     "axe-core": "4.14.1",
+    "esbuild": "0.28.2",
     "playwright-core": "1.66.0"
   },
   "name": "gameshow",
@@ -9,15 +10,19 @@
     "test:preview": "node scripts/test-next-level.cjs",
     "start": "node server/index.mjs",
     "test": "node --test server/*.test.mjs catalog/*.test.mjs",
-    "build": "node scripts/check-node-build.mjs"
+    "build": "npm run build:editor && node scripts/check-node-build.mjs",
+    "build:editor": "node scripts/build-editor.mjs"
   },
   "dependencies": {
+    "@tiptap/core": "3.35.3",
+    "@tiptap/pm": "3.35.3",
+    "@tiptap/starter-kit": "3.35.3",
+    "dom-serializer": "3.2.0",
+    "entities": "8.1.0",
     "html-react-parser": "6.1.12",
     "mysql2": "3.27.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "dom-serializer": "3.2.0",
-    "entities": "8.1.0"
+    "react-dom": "19.3.1"
   },
   "engines": {
     "node": ">=24 <25"
