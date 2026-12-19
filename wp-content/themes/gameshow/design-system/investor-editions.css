@@ -1,7 +1,7 @@
 @font-face{font-family:IV Inter;src:url('/assets/next-level/fonts/inter-400-800.woff2') format('woff2');font-weight:400 800;font-display:swap}
 @font-face{font-family:IV Barlow;src:url('/assets/next-level/fonts/barlow-800.woff2') format('woff2');font-weight:800;font-display:swap}
 @font-face{font-family:IV Condensed;src:url('/assets/next-level/fonts/barlow-condensed-800.woff2') format('woff2');font-weight:800;font-display:swap}
-html[data-gs-theme]:not([data-gs-theme="next-level"]){
+html:where([data-gs-theme]:not([data-gs-theme="next-level"])){
  --iv-bg:#10121c;--iv-surface:#1b2030;--iv-raised:#252b3e;--iv-text:#f3f4ff;--iv-muted:#b4bbcf;--iv-line:#383e54;--iv-accent:#a98bff;--iv-on:#10121c;
  --iv-font:"IV Inter",system-ui,sans-serif;--iv-display:"IV Barlow",system-ui,sans-serif;--iv-width:1480px;
  color-scheme:dark;background:var(--iv-bg);color:var(--iv-text)
@@ -11,7 +11,7 @@ html[data-gs-theme="signal"]{--iv-bg:#101c23;--iv-surface:#192b34;--iv-raised:#2
 html[data-gs-theme="museum"]{--iv-bg:#171713;--iv-surface:#25241e;--iv-raised:#323027;--iv-text:#f9efd8;--iv-muted:#c8bda4;--iv-line:#514936;--iv-accent:#efbd67;--iv-display:"IV Condensed",system-ui,sans-serif}
 html[data-gs-theme="prism"]{--iv-bg:#0a0a0d;--iv-surface:#17171e;--iv-raised:#23232c;--iv-text:#fff9f3;--iv-muted:#bdb9c2;--iv-line:#35343d;--iv-accent:#ff947e;--iv-display:"IV Inter",system-ui,sans-serif;--iv-width:1680px}
 html[data-gs-theme="broadcast"]{--iv-bg:#171020;--iv-surface:#251931;--iv-raised:#342143;--iv-text:#fff3ff;--iv-muted:#cdb5d6;--iv-line:#533560;--iv-accent:#ff67bc;--iv-display:"IV Condensed",system-ui,sans-serif}
-html[data-gs-theme]:not([data-gs-theme="next-level"])[data-theme="light"]{
+html:where([data-gs-theme]:not([data-gs-theme="next-level"]))[data-theme="light"]{
  --iv-bg:#f1f3f8;--iv-surface:#fff;--iv-raised:#e6e9f2;--iv-text:#192039;--iv-muted:#505b73;--iv-line:#bbc3d5;--iv-accent:#5140a6;--iv-on:#fff;color-scheme:light
 }
 html[data-gs-theme="signal"][data-theme="light"]{--iv-bg:#e8f2f2;--iv-accent:#006c65}
@@ -272,3 +272,5 @@ html[data-gs-theme="museum"][data-theme="light"] .iv-header,
 html[data-gs-theme="broadcast"][data-theme="light"] .iv-header,
 html[data-gs-theme="arcade-ink"][data-theme="light"] .iv-header{background:var(--iv-bg)}
 html[data-gs-theme="broadcast"][data-theme="light"] .iv-arcade-cover .iv-hero{background:var(--iv-surface)}
+
+@media(min-width:1200px){.iv-show-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.iv-show-copy{padding:16px}}
