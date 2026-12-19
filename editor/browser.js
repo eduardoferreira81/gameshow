@@ -17,7 +17,7 @@ export function mount({body,title,summary,layout,rows,available,mediaBox,initial
  const side=el('aside',null,{class:'nr-rich-library','aria-label':'Biblioteca de imagens'});
  const search=el('input',null,{type:'search',placeholder:'Buscar imagens','aria-label':'Buscar imagens'});
  const tiles=el('div',null,{class:'nr-rich-tiles'});
- side.append(el('h3','Biblioteca de imagens'),el('p','Arraste uma imagem para o texto ou selecione para inserir no cursor.'),search,tiles);
+ side.append(el('h3','Biblioteca de imagens'),el('p','Selecione uma miniatura para inserir no cursor. Para mover uma imagem, use Arrastar, Subir ou Descer.'),search,tiles);
  const preview=el('section',null,{class:'nr-rich-preview'}),previewBody=el('div',null,{class:'nr-rich-preview-body'});
  const size=el('select',null,{'aria-label':'Dispositivo da prévia'});
  size.append(el('option','Desktop',{value:'desktop'}),el('option','Celular',{value:'mobile'}));
@@ -32,12 +32,21 @@ export function mount({body,title,summary,layout,rows,available,mediaBox,initial
  // The existing media panel remains available for cover and gallery settings.
  let editor,dirty=false;
  const imageNode=Node.create({
-  name:'editorialImage',group:'block',atom:true,draggable:true,selectable:true,
+  name:'editorialImage',group:'block',atom:true,draggable:false,selectable:true,
   addAttributes(){return {media:{default:''},caption:{default:''},alt:{default:''}};},
   parseHTML(){return [{tag:'figure[data-editorial-media]',getAttrs:e=>({media:e.dataset.editorialMedia})}];},
   renderHTML({node}){return ['figure',{'data-editorial-media':node.attrs.media}];},
   addNodeView(){return ({node,updateAttributes,getPos})=>{
-   const dom=el('figure',null,{class:'nr-rich-image','data-drag-handle':'',draggable:'true',contenteditable:'false'});
+   const dom=el('figure',null,{class:'nr-rich-image',contenteditable:'false'});
+   const controls=el('div',null,{class:'nr-rich-image-controls'});
+   const handle=button('⠿ Arrastar',()=>{});
+   handle.className='nr-rich-drag-handle';
+   handle.setAttribute('aria-label','Arrastar imagem para outra posição');
+   handle.title='Segure e arraste para outra posição';
+   handle.onpointerdown=e=>startImageDrag(e,handle,getPos);
+   controls.append(handle,button('↑ Subir',()=>moveAdjacent(getPos(),-1)),
+    button('↓ Descer',()=>moveAdjacent(getPos(),1)));
+   dom.append(controls);
    const p=byId.get(node.attrs.media);
    if(p)dom.append(el('img',null,{src:p.assetPath,alt:node.attrs.alt||p.alt||''}));
    else dom.append(el('p','Imagem indisponível na biblioteca · '+node.attrs.media));
@@ -48,9 +57,72 @@ export function mount({body,title,summary,layout,rows,available,mediaBox,initial
    dom.append(caption,alt,el('small',p?.credit||''),button('Remover imagem',()=>{
     const pos=getPos();if(typeof pos==='number')editor.commands.deleteRange({from:pos,to:pos+1});
    }));
-   return {dom,stopEvent:e=>['INPUT','BUTTON'].includes(e.target?.tagName),ignoreMutation:()=>true};
+   return {dom,stopEvent:e=>!!e.target?.closest?.('button,input,.nr-rich-image-controls'),ignoreMutation:()=>true};
   };}
  });
+ // Move complete top-level blocks, keeping all image attributes intact.
+ function blocks(){
+  const result=[];
+  editor.state.doc.forEach((n,offset)=>result.push({node:n,pos:offset,end:offset+n.nodeSize,dom:editor.view.nodeDOM(offset)}));
+  return result;
+ }
+ function moveImage(from,target){
+  if(typeof from!=='number'||typeof target!=='number'||from===target)return;
+  const n=editor.state.doc.nodeAt(from);
+  if(!n||n.type.name!=='editorialImage'||target===from+n.nodeSize)return;
+  const tr=editor.state.tr.delete(from,from+n.nodeSize);
+  const at=tr.mapping.map(target);
+  tr.insert(at,n);editor.view.dispatch(tr);
+  count.textContent='Imagem movida.';
+ }
+ function moveAdjacent(from,direction){
+  const list=blocks(),i=list.findIndex(b=>b.pos===from);
+  if(i<0||!list[i+direction]){count.textContent='A imagem já está no limite do texto.';return;}
+  moveImage(from,direction<0?list[i-1].pos:list[i+1].end);
+ }
+ function startImageDrag(e,handle,getPos){
+  if(e.button!==0||!e.isPrimary)return;
+  e.preventDefault();
+  const from=getPos();if(typeof from!=='number')return;
+  const marker=el('div',null,{class:'nr-rich-drop-marker','aria-hidden':'true'});
+  document.body.append(marker);handle.setPointerCapture(e.pointerId);
+  let target=null,y=e.clientY,frame=0;
+  function locate(){
+   const rect=canvas.getBoundingClientRect();
+   const list=blocks().filter(b=>b.dom?.nodeType===1&&b.pos!==from);
+   if(!list.length){target=null;marker.hidden=true;return;}
+   let best=null;
+   for(const b of list){
+    const r=b.dom.getBoundingClientRect();
+    for(const [p,edge] of [[b.pos,r.top],[b.end,r.bottom]]){
+     const distance=Math.abs(y-edge);
+     if(!best||distance<best.distance)best={p,edge,distance};
+    }
+   }
+   target=best.p;marker.hidden=false;
+   marker.style.left=Math.max(0,rect.left+8)+'px';
+   marker.style.width=Math.max(0,rect.width-16)+'px';
+   marker.style.top=best.edge+'px';
+  }
+  function tick(){
+   const margin=70,delta=y<margin?-12:y>window.innerHeight-margin?12:0;
+   if(delta){window.scrollBy(0,delta);locate();}
+   frame=requestAnimationFrame(tick);
+  }
+  function move(ev){if(ev.pointerId!==e.pointerId)return;y=ev.clientY;locate();}
+  function finish(ev){
+   if(ev.pointerId!==e.pointerId)return;
+   cancelAnimationFrame(frame);marker.remove();
+   handle.removeEventListener('pointermove',move);handle.removeEventListener('pointerup',finish);
+   handle.removeEventListener('pointercancel',cancel);handle.removeEventListener('lostpointercapture',cancel);
+   if(handle.hasPointerCapture(e.pointerId))handle.releasePointerCapture(e.pointerId);
+   if(target!==null)moveImage(from,target);
+  }
+  function cancel(ev){target=null;finish(ev);}
+  handle.addEventListener('pointermove',move);handle.addEventListener('pointerup',finish);
+  handle.addEventListener('pointercancel',cancel);handle.addEventListener('lostpointercapture',cancel);
+  locate();frame=requestAnimationFrame(tick);
+ }
  function insert(media,pos=null){
   if(!byId.has(media))return;
   const doc=editor.getJSON(),exists=JSON.stringify(doc).includes('"media":"'+media+'"');

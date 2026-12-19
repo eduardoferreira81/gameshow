@@ -254,3 +254,10 @@
 .nr-version-info[open] p,.nr-version-info[open] code{display:block;background:#30364f;margin:0;padding:6px 12px;overflow-wrap:anywhere;max-width:min(440px,85vw)}
 .nr-version-info[open] code{font-size:11px}
 @media(max-width:480px){.nr-header{gap:8px}.nr-header strong{flex:1 1 100%}.nr-header a{margin-left:auto}}
+.nr-rich-image{cursor:default}
+.nr-rich-image-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.nr-rich-image-controls button{margin:0;min-height:36px}
+.nr-rich-image-controls .nr-rich-drag-handle{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.nr-rich-drop-marker{position:fixed;height:4px;border-radius:4px;background:#5144b5;box-shadow:0 0 0 2px #fff;pointer-events:none;z-index:1000}
+.nr-rich-preview-body .nr-rich-image-controls{display:none}
+@media(pointer:coarse){.nr-rich-image-controls button{min-height:44px;padding:8px 12px;font-size:14px}}

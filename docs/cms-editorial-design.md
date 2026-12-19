@@ -4,7 +4,7 @@
 
 O editor usa Tiptap e mantém um documento JSON com uma lista restrita de elementos. O texto continua entre parágrafos e permite selecionar trechos, aplicar negrito, itálico, sublinhado e links, além de títulos, listas e citações. Não há controles de fonte, cor ou tamanho.
 
-Arraste uma miniatura autorizada da biblioteca para o texto ou clique nela para inserir no cursor. Imagens podem ser movidas pelo próprio editor. Legenda e texto alternativo são editáveis. O seletor oferece edição, edição com prévia e prévia, com simulação de celular. A prévia representa a estrutura do conteúdo e pode variar em relação ao tema público.
+Arraste uma miniatura autorizada da biblioteca para o texto ou clique nela para inserir no cursor. Imagens podem ser movidas pelo próprio editor. No celular, segure o botão Arrastar e mova até o indicador de posição, ou use Subir e Descer para mover um bloco por vez. Legenda e texto alternativo são editáveis. O seletor oferece edição, edição com prévia e prévia, com simulação de celular. A prévia representa a estrutura do conteúdo e pode variar em relação ao tema público.
 
 ## Organização
 
