@@ -97,15 +97,16 @@
   const read=()=>rows.map(r=>Object.fromEntries(Object.entries(r.fields).map(([k,v])=>[k,v.value.trim()])));read.add=add;return read;
  }
  const themes=[
-  ['arcade-ink','Revista','Capa editorial com destaque lateral e colunas de leitura.'],
-  ['signal','Atlas','Biblioteca de jogos com prateleiras e módulos de consulta.'],
-  ['museum','Arquivo','Catálogo tipográfico, índice de matérias e leitura de acervo.'],
+  ['arcade-ink','Nexus','Interface gamer futurista com destaque imersivo e módulos de conteúdo.'],
+  ['signal','Atlas','Central de exploração com navegação lateral e módulos de consulta.'],
+  ['museum','Vault','Coleção retro digital com vitrines e navegação por acervo.'],
   ['prism','Cinema','Capa panorâmica, faixa de destaques e sessões visuais.'],
   ['broadcast','Arcade','Navegação lateral de destaques e fluxo editorial contínuo.']
  ];
  async function appearance(c){
   const rows=await request('records?kind=settings'),record=rows.find(r=>r.slug==='site-design');
   const active=record?.state==='published'?record.payload.theme:'next-level';
+  c.append(node('a','Comparar as cinco propostas',{href:'/?comparar-layouts=1',target:'_blank',rel:'noopener'}));
   const grid=node('div',null,{class:'nr-grid'});c.append(grid);
   for(const [id,name,desc] of [['next-level','Next Level','Visual atual do portal.'],...themes]){
    const card=node('article',null,{class:'nr-theme'}),sample=node('div',null,{class:'nr-theme-sample'});
