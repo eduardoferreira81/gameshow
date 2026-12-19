@@ -171,3 +171,13 @@ html[data-gs-theme="broadcast"][data-theme="light"]{--edition-paper:#eaf1e9;--ed
  [data-gs-theme] .edition-listing{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:560px){[data-gs-theme] .edition-listing{grid-template-columns:1fr}[data-gs-theme] .edition-listing>:first-child{grid-column:auto}}
+/* The original cover uses a negative stacking layer for text over photography.
+   Editions place the photograph in its own layout column or stage. */
+.edition-story__art .home-hero__art{z-index:0;position:relative;inset:auto;overflow:hidden}
+.edition-story__art .home-hero__art::before,.edition-story__art .home-hero__art::after,
+.edition-story__copy .home-hero__copy::before,.edition-story__copy .home-hero__copy::after{display:none!important}
+.edition-story__art .home-hero__art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.edition-story__copy .ds-badge{margin:0 0 10px}
+html[data-gs-theme]:not([data-gs-theme="next-level"]) .nl-head-row{gap:clamp(5px,.65vw,12px)}
+html[data-gs-theme]:not([data-gs-theme="next-level"]) .nl-desktop-nav{gap:clamp(2px,.4vw,8px)}
+html[data-gs-theme]:not([data-gs-theme="next-level"]) .nl-desktop-nav .ds-nav-link{font-size:clamp(11px,1vw,15px);padding-inline:clamp(4px,.45vw,9px)}
