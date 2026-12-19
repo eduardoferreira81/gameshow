@@ -1,3 +1,4 @@
+import { presentSite, themeIds, locales } from './site-presentation.mjs';
 import { fullPreviewHtml, fullPreviewCss, fullPreviewCsp, previewAsset, previewPublicShell, approvedPublicPage } from './full-preview.mjs';
 import { cmsConsoleItems, cmsConsoleCatalog, cmsConsoleDetail, cmsConsoleMain } from './cms-console.mjs';
 import { renderNewsroom } from './presentation.mjs';
@@ -46,20 +47,27 @@ export function indexableHtml(page,origin,path) {
 export function createGameshow({fullPreview=false,publicSiteOrigin=null,editorial=null,qaWrites=false,revision=null,admin=null,consoleArticles=null,consoleLibrary=null,newsroom=null}={}) {
   if (revision !== null && !/^[a-f0-9]{40}$/.test(revision)) throw Error('Revisão inválida');
   return createServer(async (req,res)=>{
+    let siteTheme='next-level',url,locale='pt-BR';
     const send = (status,type,body,more={}) => {
+      if(fullPreview&&typeof body==='string'&&type.startsWith('text/html')&&url)body=presentSite(body,{path:url.pathname,query:url.searchParams,theme:siteTheme});
       res.writeHead(status,{...headers,'Content-Type':type,'Cache-Control':'no-store',...more});
       res.end(req.method==='HEAD'?undefined:body);
     };
     try {
-      const url = new URL(req.url,'http://gameshow.invalid');
+      url = new URL(req.url,'http://gameshow.invalid');
       const path = url.pathname;
+      locale=locales.includes(url.searchParams.get('lang'))?url.searchParams.get('lang'):'pt-BR';
       if (admin && await admin(req,res,path)) return;
       if (await handleEditorialRequest(req,res,{pathname:path,editorial,enabled:qaWrites})) return;
       if (req.method!=='GET' && req.method!=='HEAD')
         return send(405,'text/plain; charset=utf-8','Método não permitido.',{Allow:'GET, HEAD'});
+      if(newsroom&&!/^\/(redacao|api|assets|cms-media|wp-content|healthz|sitemap|robots|homologacao)(\/|\.|$)/.test(path)){
+        const design=await newsroom.publicRecord('settings','site-design');
+        if(themeIds.includes(design?.payload?.theme))siteTheme=design.payload.theme;
+      }
       // The review branch serves the complete trusted visual bundle.
       if (fullPreview && (newsroom || !editorial) && (path==='/' || path==='/homologacao/')) {
-        const page=await fullPreviewHtml(newsroom);
+        const page=await fullPreviewHtml(newsroom,locale);
         const origin=path==='/' && newsroom && publicOrigin(publicSiteOrigin);
         return send(200,'text/html; charset=utf-8',origin?indexableHtml(page,origin,path):page,
           {'Content-Security-Policy':fullPreviewCsp,'X-Gameshow-Renderer':'full-preview',...(origin?{'X-Robots-Tag':'index, follow'}:{})});
@@ -84,7 +92,7 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
       if(indexOrigin&&path==='/robots.txt')return send(200,'text/plain; charset=utf-8',
         'User-agent: *\nDisallow: /redacao/\nDisallow: /api/\nSitemap: '+indexOrigin+'/sitemap.xml\n',{'X-Robots-Tag':'index, follow'});
       if(fullPreview&&newsroom){
-        const approved=await approvedPublicPage(newsroom,path);
+        const approved=await approvedPublicPage(newsroom,path,locale);
         if(approved){
           const origin=indexOrigin;
           return send(200,'text/html; charset=utf-8',origin?indexableHtml(approved,origin,path):approved,
@@ -111,7 +119,7 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
         }
       }
       if(newsroom && (req.method==='GET'||req.method==='HEAD')) {
-        const page=await renderNewsroomRoute(newsroom,path);
+        const page=await renderNewsroomRoute(newsroom,path,{locale:locales.includes(url.searchParams.get('lang'))?url.searchParams.get('lang'):'pt-BR'});
         if(page!==null){
           const presented=fullPreview?await previewPublicShell(page,path):page;
           return send(200,'text/html; charset=utf-8',indexOrigin?indexableHtml(presented,indexOrigin,path):presented,
