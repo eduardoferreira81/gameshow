@@ -74,8 +74,8 @@
         "source": "https://commons.wikimedia.org/wiki/File:Nintendo_Switch_2_console_in_handheld_mode.png",
         "credit": "AOMAF2024",
         "license": "CC0",
-        "width": 900,
-        "height": 900
+        "width": 850,
+        "height": 396
       }
     }
   },
@@ -141,7 +141,12 @@
           "reason": " Link’s Awakening:aventura com exploração e masmorras."
         }
       ],
-      "sources": [],
+      "sources": [
+        [
+          "Nintendo",
+          "https://www.nintendo.com/pt-pt/Consolas-e-acessorios/Historia-da-Nintendo/Game-Boy/Game-Boy-627031.html"
+        ]
+      ],
       "sales": "Dados em apuração.",
       "accessories": [],
       "image": {
@@ -149,8 +154,8 @@
         "source": "https://commons.wikimedia.org/wiki/File:Game-Boy-FL.png",
         "credit": "Evan-Amos",
         "license": "Domínio público (fotografia)",
-        "width": 900,
-        "height": 900
+        "width": 564,
+        "height": 685
       }
     }
   },
@@ -216,7 +221,12 @@
           "reason": "combate que distribui ações pelas duas telas."
         }
       ],
-      "sources": [],
+      "sources": [
+        [
+          "Nintendo: cronologia",
+          "https://www.nintendo.com/en-gb/Hardware/Nintendo-History/Nintendo-History-625945.html"
+        ]
+      ],
       "sales": "Dados em apuração.",
       "accessories": [],
       "image": {
@@ -224,8 +234,8 @@
         "source": "https://commons.wikimedia.org/wiki/File:Nintendo-DS-Fat-Blue.jpg",
         "credit": "Evan-Amos",
         "license": "Domínio público (fotografia)",
-        "width": 900,
-        "height": 900
+        "width": 668,
+        "height": 607
       }
     }
   },
@@ -291,7 +301,12 @@
           "reason": " A Link Between Worlds:aventura com mecânica de parede."
         }
       ],
-      "sources": [],
+      "sources": [
+        [
+          "Nintendo: cronologia",
+          "https://www.nintendo.com/en-gb/Hardware/Nintendo-History/Nintendo-History-625945.html"
+        ]
+      ],
       "sales": "Dados em apuração.",
       "accessories": [],
       "image": {
@@ -299,8 +314,8 @@
         "source": "https://commons.wikimedia.org/wiki/File:Nintendo-3DS-AquaOpen.jpg",
         "credit": "Evan-Amos",
         "license": "Domínio público (fotografia)",
-        "width": 900,
-        "height": 900
+        "width": 666,
+        "height": 604
       }
     }
   },
@@ -366,7 +381,12 @@
           "reason": "plataforma controlado pela inclinação do cenário via botões."
         }
       ],
-      "sources": [],
+      "sources": [
+        [
+          "PlayStation: história",
+          "https://www.playstation.com/pt-br/playstation-history/2000-ps2-psp/"
+        ]
+      ],
       "sales": "Dados em apuração.",
       "accessories": [],
       "image": {
@@ -374,8 +394,8 @@
         "source": "https://commons.wikimedia.org/wiki/File:Sony-PSP-1000-Body.jpg",
         "credit": "Evan-Amos",
         "license": "Domínio público (fotografia)",
-        "width": 900,
-        "height": 900
+        "width": 864,
+        "height": 476
       }
     }
   }

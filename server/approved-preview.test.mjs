@@ -33,6 +33,21 @@ test('approved console filters include hybrids and handhelds',async()=>{
      assert.ok(links.some(h=>h.includes('/consoles/'+slug+'/')),slug);
  }
 });
+test('every preview console has an importable CMS record and local image',async()=>{
+ const bundle=await previewBundle();
+ const expected=Object.keys(bundle.pages).flatMap(path=>{
+   const parts=path.split('/');
+   return parts.length===5&&parts[1]==='plataformas'&&parts[3]==='ficha'?[parts[2]]:[];
+ });
+ const records=consoleSeed();
+ assert.deepEqual(records.map(r=>r.slug).sort(),expected.sort());
+ const {access}=await import('node:fs/promises');
+ for(const {slug,payload:p} of records){
+   assert.ok(p.history.length&&p.specs.length&&p.games.length&&p.sources.length,slug);
+   assert.ok(p.image.credit&&p.image.license&&p.image.source,slug);
+   await access(new URL('../wp-content/themes/gameshow/design-system/media/'+p.image.path.split('/').at(-1),import.meta.url));
+ }
+});
 test('production uses approved preview structures with live CMS data',async t=>{
  const server=createGameshow({fullPreview:true,newsroom}).listen(0,'127.0.0.1');
  await once(server,'listening');t.after(()=>server.close());

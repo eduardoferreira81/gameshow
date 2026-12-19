@@ -2,6 +2,7 @@ import { consoles } from '../catalog/consoles.mjs';
 import timeline from '../catalog/console-timeline.cjs';
 import { expandedConsoles } from './console-expansion.mjs';
 import approvedAdditions from './approved-console-additions.json' with { type: 'json' };
+import previewAdditions from './preview-console-additions.json' with { type: 'json' };
 
 // Editorial notes describe recognizable features of each title.
 const gameNotes={
@@ -54,7 +55,7 @@ export function consoleSeed() {
     revisions:c.profile.revisions??[],image:{path:'/assets/next-level/media/'+c.image,
       width:900,height:c.photoHeight,source:c.source,credit:'Evan-Amos / Vanamo Online Game Museum',
       license:c.license}
-  }})).concat(expandedConsoles(),approvedAdditions).map(entry=>({...entry,payload:{...entry.payload,
+  }})).concat(expandedConsoles(),approvedAdditions,previewAdditions).map(entry=>({...entry,payload:{...entry.payload,
     ...(timeline.knownReleases[entry.slug]?{releaseDates:timeline.knownReleases[entry.slug]}:{}),
     ...(timeline.knownVariants[entry.slug]?{variants:timeline.knownVariants[entry.slug]}:{}),
     ...(timeline.marks[entry.slug]?{logoKey:entry.slug}:{})}}));
