@@ -5,6 +5,7 @@ import { consoleSeed, isCatalogImage } from './console-seed.mjs';
 import { createHash } from 'node:crypto';
 import { hashAdminPassword } from './admin-auth.mjs';
 import { validPolicy, coversMedia, activeMedia } from './media-rights.mjs';
+import {mediaGames} from './game-media.mjs';
 
 export class NewsroomError extends Error {
   constructor(code,message=code) { super(message); this.code=code; }
@@ -397,7 +398,7 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
     async records(actor,kind) {
       actorName(actor);check(kinds.includes(kind),'Tipo inválido.');
       const [rows]=await pool.execute('SELECT slug,payload,state,revision FROM gs_newsroom_record WHERE site_id=? AND kind=?'+recordScope(kind)+' ORDER BY slug LIMIT 500',[siteId,storedKind(kind)]);
-      return rows.map(r=>logicalRecord(kind,r));
+      return rows.map(r=>logicalRecord(kind,r)).map(r=>kind==='media'?{...r,gameSlugs:mediaGames(r)}:r);
     },
     async publicRecords(kind) {
       check(kinds.includes(kind),'Tipo inválido.');
@@ -512,12 +513,14 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
         check(coversMedia(policy,payload.sourceUrl),'A autorização não cobre esta imagem ou não está vigente.');
         payload={...payload,license:policy.terms.slice(0,240),proof:policy.evidenceUrl};
       }
+      if(kind==='media'&&payload.gameSlug)check(slug(payload.gameSlug),'Jogo da imagem inválido.');
       if(kind==='media')check(text(payload.assetPath,200)&&(/^\/cms-media\/[a-f0-9]{64}\.(png|jpg|webp)$/.test(payload.assetPath)||isEditorialAsset(payload.assetPath))&&
         text(payload.credit,240)&&text(payload.license,240)&&text(payload.proof,1000)&&text(payload.alt,220)&&typeof payload.verified==='boolean','Mídia inválida.');
       if(kind==='event')check(text(payload.title,200)&&Number.isFinite(Date.parse(payload.startsAt))&&
         /(?:Z|[+-]\d\d:\d\d)$/.test(payload.startsAt)&&(!payload.url||publicUrl(payload.url)),'Evento inválido.');
       if(kind==='release')check(text(payload.title,200)&&/^\d{4}-\d{2}-\d{2}$/.test(payload.date??'')&&
         Number.isFinite(Date.parse(payload.date))&&(!payload.gameSlug||slug(payload.gameSlug))&&(!payload.imageMedia||slug(payload.imageMedia)),'Lançamento inválido.');
+      if(kind==='game'&&payload.imageMedia)check(slug(payload.imageMedia),'Capa do jogo inválida.');
       if(['console','game','profile'].includes(kind))check(text(payload.title,200)&&text(payload.description??'',10000,true),'Registro editorial inválido.');
       if(kind==='console'){
         if(payload.releaseDates!==undefined)check(timeline.validReleaseDates(payload.releaseDates),'Datas regionais inválidas.');
@@ -546,10 +549,10 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
             check(await activeMedia(c,siteId,media[0]&&parse(media[0].payload)),'Imagem da variação sem autorização verificada.');
           }
         }
-        if(kind==='console'&&state==='published'&&payload.imageMedia){
+        if(['console','game'].includes(kind)&&state==='published'&&payload.imageMedia){
           const [media]=await c.execute("SELECT payload FROM gs_newsroom_record WHERE site_id=? AND kind='media' AND slug=? AND state='published'",[siteId,payload.imageMedia]);
           const image=media[0]&&parse(media[0].payload);
-          check(await activeMedia(c,siteId,image),'Imagem do console sem autorização verificada.');
+          check(await activeMedia(c,siteId,image),'Imagem de capa sem autorização verificada.');
         }
         if(n===0) {
           try {await c.execute('INSERT INTO gs_newsroom_record(site_id,kind,slug,payload,state) VALUES(?,?,?,?,?)',[siteId,storedKind(kind),storedKey(kind,key),json(payload),state]);}
