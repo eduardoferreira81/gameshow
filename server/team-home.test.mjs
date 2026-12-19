@@ -14,3 +14,24 @@ test('editorial team remains in its directory and is absent from the home',async
  assert.doesNotMatch(renderToStaticMarkup(newsroomHome([],null,[],{profiles})),/ds-team-card/);
  assert.match(renderToStaticMarkup(newsroomRecords('profile',profiles)),/Maya Apex/);
 });
+
+test('Redação and Equipe render published CMS profiles instead of the legacy directory',async()=>{
+ const {createGameshow}=await import('./app.mjs');
+ const {previewProfiles}=await import('../cms/preview-profiles.mjs');
+ const profiles=previewProfiles.map(p=>({slug:p.id,payload:p.payload}));
+ const newsroom={publicRecords:async kind=>kind==='profile'?profiles:[],publicRecord:async()=>null};
+ const server=createGameshow({fullPreview:true,newsroom}).listen(0,'127.0.0.1');
+ await new Promise(r=>server.once('listening',r));
+ try{
+  for(const path of ['/redacao/','/equipe/']){
+   const response=await fetch('http://127.0.0.1:'+server.address().port+path);
+   assert.equal(response.status,200);
+   const html=await response.text(),main=html.match(/<main\b[\s\S]*?<\/main>/)?.[0]??'';
+   for(const p of previewProfiles){
+    assert.ok(main.includes(p.payload.title),path+' '+p.payload.title);
+    assert.ok(main.includes(p.payload.portrait),path+' '+p.payload.portrait);
+   }
+   assert.doesNotMatch(main,/>Kika<|>Ryuji<|>Pixel<|>Byte</);
+  }
+ }finally{server.close();}
+});

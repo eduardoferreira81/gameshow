@@ -68,7 +68,7 @@ export async function renderNewsroomRoute(newsroom,path,{locale='pt-BR'}={}) {
     }
     return renderNewsroom(path,newsroomRecord('profile',{...r,articles}),r.payload.title);
   }
-  if(path==='/equipe/') {
+  if(path==='/equipe/' || path==='/redacao/') {
     const profiles=sortProfiles(await newsroom.publicRecords('profile')).map(r=>localizeRecord('profile',r,locale));
     return renderNewsroom(path,newsroomRecords('profile',profiles),'Equipe editorial');
   }

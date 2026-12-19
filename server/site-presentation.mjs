@@ -13,7 +13,7 @@ export const locales=['pt-BR','en','es'];
 const controllerMark='<svg class="gs-controller-mark" width="32" height="27" viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 7c-5 0-8 4-10 11L3 29c-.8 4 2.5 6.6 5.7 4.1l8-6.5h15l8 6.5c3.2 2.5 6.5-.1 5.7-4.1L43 18c-2-7-5-11-10-11l-5 2h-8z"/><path d="M12 13v9m-4.5-4.5h9M20 20h2m4 0h2"/><circle cx="34" cy="14" r="1.5"/><circle cx="39" cy="18.5" r="1.5"/></svg>';
 export function presentSite(html,{path,query,theme='next-level'}){
  if(path==='/'&&query.get('comparar-layouts')==='1')return investorGallery();
- if(!html.includes('</head>')||/^\/(redacao|api|homologacao)(\/|$)/.test(path))return html;
+ if(!html.includes('</head>')||/^\/(?:redacao\/admin|api|homologacao)(\/|$)/.test(path))return html;
  const requested=query.get('tema-preview'),chosen=themeIds.includes(requested)?requested:themeIds.includes(theme)?theme:'next-level';
  const lang=locales.includes(query.get('lang'))?query.get('lang'):'pt-BR';
  html=investorEdition(html,chosen,path);
@@ -30,7 +30,7 @@ export function presentSite(html,{path,query,theme='next-level'}){
  if(lang!=='pt-BR'||themeIds.includes(requested)){
    html=html.replace(/href="(\/(?!\/)[^"#]*)"/g,(m,href)=>{
      const decoded=href.replaceAll('&amp;','&'),u=new URL(decoded,'https://gameshow.invalid');
-     if(/^\/(redacao|api|assets|cms-media|wp-content)(\/|$)/.test(u.pathname)||/\.[a-z0-9]+$/i.test(u.pathname))return m;
+     if(/^\/(?:redacao\/admin|api|assets|cms-media|wp-content)(\/|$)/.test(u.pathname)||/\.[a-z0-9]+$/i.test(u.pathname))return m;
      if(lang!=='pt-BR'&&!u.searchParams.has('lang'))u.searchParams.set('lang',lang);
      if(themeIds.includes(requested))u.searchParams.set('tema-preview',requested);
      return 'href="'+(u.pathname+u.search).replaceAll('&','&amp;')+'"';
