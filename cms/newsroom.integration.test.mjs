@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { migrateEditorial } from './migrate.mjs';
+import {consoleSeed} from './console-seed.mjs';
 import {createPublicAnalytics} from './public-analytics.mjs';
 import {localizeArticle} from './localized-content.mjs';
 import { createNewsroom } from './newsroom.mjs';
@@ -118,7 +119,7 @@ test('isolated MySQL newsroom: human approval, corrections, scheduling, roles an
     assert.ok((await n.auditLog(admin)).length>5);
     await assert.rejects(n.importEditorialCollection(editor),{code:'FORBIDDEN'});
     const counts=await n.importEditorialCollection(admin);
-    assert.equal(counts.consoles,19);
+    assert.equal(counts.consoles,consoleSeed().length);
     assert.equal(counts.profiles,6);
     assert.equal(counts.companies,10);
     assert.equal(counts.articles,16);
