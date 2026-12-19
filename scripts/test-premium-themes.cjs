@@ -21,12 +21,12 @@ const {chromium}=require('playwright-core');
   for(const theme of ['arcade-ink','signal','museum','prism','broadcast']){
    await page.goto(base+'/?tema-preview='+theme);
    assert.equal(await page.locator('html').getAttribute('data-gs-theme'),theme);
-   assert.equal(await page.locator('.iv-header').count(),1);
-   accents.add(await page.locator('html').evaluate(e=>getComputedStyle(e).getPropertyValue('--iv-accent').trim()));
-   assert.equal(await page.locator('.iv-footer').count(),1);
-   layouts.add(await page.locator('.iv-home > div').first().getAttribute('class'));
+   assert.equal(await page.locator('.pc-header').count(),1);
+   accents.add(await page.locator('body').evaluate(e=>getComputedStyle(e).getPropertyValue('--pc-accent').trim()));
+   assert.equal(await page.locator('.pc-footer').count(),1);
+   layouts.add(await page.locator('.pc-home').first().getAttribute('class'));
    assert.ok((await page.locator('.iv-nav a').first().getAttribute('href')).includes('tema-preview='+theme));
-   const cover=page.locator('.iv-hero img').first();
+   const cover=page.locator('.pc-lead img').first();
    await cover.waitFor();
    assert.ok(await cover.evaluate(e=>e.complete && e.naturalWidth>0));
    await page.goto(base+'/materias/teste/?tema-preview='+theme);
