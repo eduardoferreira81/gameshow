@@ -246,3 +246,32 @@
  .pc-arcade-bento>.pc-lead,.pc-arcade-tiles{grid-column:auto}
  .pc-arcade-tiles{grid-template-rows:auto}
 }
+/* The approved shell has its own global layout and link rules. Each concept
+   establishes its own canvas, typography and navigation contrast. */
+html:has(body.pc-theme){background:#101521!important;overflow-x:clip!important}
+body.pc-theme{
+ display:block!important;min-height:100vh!important;overflow-x:clip!important;
+ background:var(--pc-bg)!important;color:var(--pc-ink)!important
+}
+.pc-theme :is(.pc-home,.pc-header,.pc-footer,.iv-inner){color:var(--pc-ink)!important}
+.pc-theme :is(.pc-home,.pc-header,.pc-footer,.iv-inner) a,
+.pc-theme :is(.pc-home,.pc-header,.pc-footer,.iv-inner) a:visited{color:inherit!important}
+.pc-theme :is(.pc-home,.pc-header,.pc-footer,.iv-inner) :is(h1,h2,h3){color:var(--pc-ink)!important}
+.pc-theme .pc-copy p,.pc-theme .pc-footer p{color:var(--pc-muted)!important}
+.pc-theme .pc-tag,.pc-theme .pc-more,.pc-theme .pc-pulse-status,
+.pc-theme .iv-nav a[aria-current],.pc-theme .gs-language a[aria-current]{color:var(--pc-accent)!important}
+.pc-theme .pc-header,.pc-theme .pc-footer{background:var(--pc-surface)!important}
+.pc-theme .pc-card{background:var(--pc-surface)!important}
+.pc-theme--museum .pc-card{background:transparent!important}
+.pc-theme .gs-preview-banner{
+ position:relative;z-index:20;display:flex;align-items:center;justify-content:center;
+ flex-wrap:wrap;gap:12px;padding:9px 16px;background:#132438!important;
+ color:#fff!important;font:700 13px/1.4 system-ui,sans-serif
+}
+.pc-theme .gs-preview-banner a{color:#b9e8ff!important;text-decoration:underline}
+.pc-theme .iv-controls{flex-wrap:wrap}
+@media(min-width:761px){
+ .pc-theme--signal .pc-header--signal{top:36px;bottom:0}
+ .pc-theme--signal .pc-header--signal .iv-brand{font-size:25px;gap:7px}
+ .pc-theme--signal .pc-header--signal .iv-mark svg{width:26px;height:23px}
+}
