@@ -38,7 +38,7 @@ const compareRelease=(a,b)=>{
  const x=firstRelease(a),y=firstRelease(b);
  return (x&&y?dateKey(x).localeCompare(dateKey(y)):x?-1:y?1:0)||String(a.id??a.slug).localeCompare(String(b.id??b.slug));
 };
-const family=kind=>['handheld','portatil'].includes(kind)?'portatil':'mesa';
+const family=kind=>['handheld','hybrid','portatil'].includes(kind)?'portatil':'mesa';
 function neighbors(items,current,view='generation'){
  const type=family(current.kind);
  const list=items.filter(c=>family(c.kind)===type).sort((a,b)=>

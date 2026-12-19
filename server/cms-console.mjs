@@ -42,7 +42,7 @@ export function cmsConsoleDetail(item,path,articles=[],items=[],query=new URLSea
   },previous?'← ':'',entry.name,previous?'':' →');
   const navigation=h('nav',{className:'console-timeline-nav','aria-label':'Navegação de plataformas'},
     h('a',{href:'/consoles/?tipo='+(nav.type==='mesa'?'home':'handheld')},'Plataformas'),
-    h('span',null,(item.generation?item.generation+'ª geração · ':'')+(nav.type==='mesa'?'Mesa':'Portáteis')),
+    h('span',null,(item.generation?item.generation+'ª geração · ':'')+(item.kind==='hybrid'?'Híbrido':nav.type==='mesa'?'Mesa':'Portáteis')),
     ...['generation','brand'].map(v=>h('a',{key:v,href:base+'ficha/?view='+v,'aria-current':view===v?'true':undefined},
       v==='generation'?'Por geração':'Por fabricante')),
     step(nav.previous,true),step(nav.next,false));
@@ -59,7 +59,7 @@ export function cmsConsoleDetail(item,path,articles=[],items=[],query=new URLSea
       h('h1',{className:'nl-heading'},item.name),
       h('ul',{className:'gs-tags console-generation-tag','aria-label':'Identificação da plataforma'},
         item.generation&&h('li',null,item.generation+'ª geração'),
-        h('li',null,nav.type==='mesa'?'Mesa':'Portáteis')),
+        h('li',null,item.kind==='hybrid'?'Híbrido':nav.type==='mesa'?'Mesa':'Portáteis')),
       h('p',{className:'gs-lede'},item.description),
       image),consoleFacts(item)),
     consoleVariants(item),
