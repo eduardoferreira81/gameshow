@@ -178,5 +178,5 @@ export function approvedConsoleDirectory(body,records) {
    }
  }
  const head=by(root,'console-library-head');if(head)set(tag(head,'p'),records.length+' aparelhos e expansões');
- return body.replace(/<main\b[\s\S]*?<\/main>/,()=>render(root));
+ return body.replace(/<main\b[\s\S]*?<\/main>/,()=>render(root).replaceAll('Portáteis e híbridos','Portáteis').replaceAll('Port&#225;teis e h&#237;bridos','Port&#225;teis'));
 }
