@@ -1,6 +1,8 @@
 import { htmlToDOM } from 'html-react-parser';
 import render from 'dom-serializer';
 import { safeMediaPath } from '../design-system/article-media.mjs';
+import { isCatalogImage } from '../cms/console-seed.mjs';
+const consoleImage=value=>safeMediaPath(value)??(isCatalogImage(value)?value:null);
 
 const parse=s=>htmlToDOM(s,{lowerCaseAttributeNames:false});
 const cls=(n,c)=>(n.attribs?.class??'').split(/\s+/).includes(c);
@@ -96,7 +98,7 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
      set(by(n,'gs-console-name')??tag(n,'b'),p.title);
      set(by(n,'gs-console-maker')??tag(n,'small'),[p.manufacturer??p.maker,p.year,p.generation?p.generation+'ª geração':null].filter(Boolean).join(' · '));
      const img=tag(n,'img');if(!original.has(r.slug)&&img){attr(img,'hidden','');attr(img,'src',null)}
-     if(safeMediaPath(p.coverPath)&&img){attr(img,'src',p.coverPath);attr(img,'hidden',null)}
+     if(consoleImage(p.coverPath)&&img){attr(img,'src',p.coverPath);attr(img,'hidden',null)}
      return n;
    }));else replaceChildren(showcase,[]);
  }
@@ -123,7 +125,7 @@ export function approvedCalendar(body,releases) {
    attr(t,'datetime',p.date);set(tag(t,'b'),p.date.slice(8));
    set(tag(t,'small'),new Intl.DateTimeFormat('pt-BR',{month:'short',timeZone:'UTC'}).format(d).replace('.','').toUpperCase()+' '+p.date.slice(0,4));
    set(tag(by(n,'ds-calendar-release__copy'),'b'),p.title);
-   const art=by(n,'ds-calendar-release__art'),src=safeMediaPath(p.coverPath);
+   const art=by(n,'ds-calendar-release__art'),src=consoleImage(p.coverPath);
    if(src&&art){replaceChildren(art,parse('<img alt="" loading="lazy">'));attr(tag(art,'img'),'src',src)}
    const platforms=by(n,'ds-calendar-release__platforms');
    if(platforms)replaceChildren(platforms,(p.platforms??[]).map(name=>{
@@ -166,7 +168,7 @@ export function approvedConsoleDirectory(body,records) {
          const n=copy(originals.get(r.slug)??originalCards[0]),p=r.payload;
          attr(n,'href','/consoles/'+r.slug+'/ficha/?view='+(view==='brand'?'brand':'generation')+'&type='+type);
          set(tag(n,'b'),p.title);set(tag(n,'small'),[p.year,p.manufacturer??p.maker].filter(Boolean).join(' · '));
-         const img=tag(n,'img'),src=safeMediaPath(p.coverPath);
+         const img=tag(n,'img'),src=consoleImage(p.coverPath);
          if(src&&img){attr(img,'src',src);attr(img,'hidden',null)}
          else if(!originals.has(r.slug)&&img){attr(img,'src',null);attr(img,'hidden','')}
          return n;
