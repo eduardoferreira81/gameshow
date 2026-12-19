@@ -169,8 +169,8 @@ body.gs-investor{margin:0!important;background:var(--iv-bg)!important;color:var(
 .iv-arcade-trends .iv-card-copy{padding:9px}
 .iv-number{font-size:18px;margin:0 0 4px}
 .iv-arcade-cover .iv-hero>a{display:grid;grid-template-columns:1.1fr 1fr}
-.iv-arcade-cover .iv-card-image{aspect-ratio:auto;min-height:310px;grid-column:2;grid-row:1}
-.iv-arcade-cover .iv-card-copy{align-self:center;grid-column:1;grid-row:1;padding:clamp(20px,3vw,48px)}
+.iv-arcade-cover .iv-hero .iv-card-image{aspect-ratio:auto;min-height:310px;grid-column:2;grid-row:1}
+.iv-arcade-cover .iv-hero .iv-card-copy{align-self:center;grid-column:1;grid-row:1;padding:clamp(20px,3vw,48px)}
 .iv-arcade-cover h1{font-size:clamp(32px,4.4vw,72px);text-transform:uppercase;font-style:italic}
 .iv-arcade-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}
 [data-gs-theme="broadcast"] .iv-section-head{border-left:5px solid var(--iv-accent);padding-left:12px}
@@ -223,7 +223,7 @@ body.gs-investor{margin:0!important;background:var(--iv-bg)!important;color:var(
  .iv-mark svg{width:30px;height:26px}.iv-brand{font-size:26px}
  .iv-home,.iv-inner{padding-block:16px 40px}
  .iv-nexus-cover .iv-hero>a,.iv-arcade-cover .iv-hero>a{display:flex;flex-direction:column}
- .iv-nexus-cover .iv-card-image,.iv-arcade-cover .iv-card-image{min-height:0;aspect-ratio:16/9;clip-path:none;order:-1}
+ .iv-nexus-cover .iv-card-image,.iv-arcade-cover .iv-hero .iv-card-image{min-height:0;aspect-ratio:16/9;clip-path:none;order:-1}
  .iv-hero .iv-card-copy h1{font-size:32px}
  .iv-panel-items,.iv-nexus-spotlights>div:last-child,.vault-platforms .iv-panel-items{grid-template-columns:1fr}
  .iv-cinema-stage .iv-hero>a{min-height:400px}
@@ -274,3 +274,7 @@ html[data-gs-theme="arcade-ink"][data-theme="light"] .iv-header{background:var(-
 html[data-gs-theme="broadcast"][data-theme="light"] .iv-arcade-cover .iv-hero{background:var(--iv-surface)}
 
 @media(min-width:1200px){.iv-show-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.iv-show-copy{padding:16px}}
+
+.iv-arcade-trends .iv-card-copy p{display:none}
+.iv-arcade-trends .iv-card-copy h3{font-size:15px;line-height:1.25;overflow-wrap:normal}
+.iv-arcade-trends .iv-card-image img{object-fit:cover}
