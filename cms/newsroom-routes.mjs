@@ -15,7 +15,7 @@ export async function calendarRecords(newsroom) {
     return {...r,payload:{...r.payload,gameSlug:game?r.payload.gameSlug:null,coverPath:image?.assetPath??null}};
   }).sort((a,b)=>a.payload.date.localeCompare(b.payload.date));
 }
-export async function renderNewsroomRoute(newsroom,path) {
+export async function renderNewsroomRoute(newsroom,path,{locale='pt-BR'}={}) {
   if(!newsroom)return null;
   if(path==='/') {
     const [articles,curation,events,media,releases,profiles]=await Promise.all([newsroom.publicList(),newsroom.publicRecord('curation','home'),newsroom.publicRecords('event'),newsroom.publicRecords('media'),calendarRecords(newsroom),newsroom.publicRecords('profile')]);
@@ -30,6 +30,15 @@ export async function renderNewsroomRoute(newsroom,path) {
   const article=/^\/materias\/([a-z0-9-]+)\/$/.exec(path);
   if(article) {
     const a=await newsroom.publicGet(article[1]);if(!a)return null;
+    if(['en','es'].includes(locale)){
+      const key=locale+'-'+article[1];
+      const translation=key.length<=120?await newsroom.publicRecord('translation',key):null;
+      if(translation?.payload?.articleSlug===a.slug&&translation.payload.locale===locale){
+        Object.assign(a,{title:translation.payload.title,summary:translation.payload.summary,body:translation.payload.body});
+        a.metadata={...a.metadata,seoTitle:translation.payload.title,seoDescription:translation.payload.summary};
+      } else a.languageFallback=true;
+    }
+
     if(a.metadata.profile&&/^[a-z0-9-]+$/.test(a.metadata.profile)){
       const profile=await newsroom.publicRecord('profile',a.metadata.profile);if(profile)a.profileTitle=profile.payload.title;
     }
