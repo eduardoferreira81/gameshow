@@ -100,6 +100,7 @@ export function localizeInterface(html,locale){
  const translate=s=>{
   s=decodeHTML(s);
   if(dict.has(s))return dict.get(s);
+  if(s.startsWith('· '))return '· '+translate(s.slice(2));
   const capture=s.match(/^Captura oficial de Factorio (\d+)$/);
   if(capture)return (locale==='en'?'Official Factorio screenshot ':'Captura oficial de Factorio ')+capture[1];
   if(s.startsWith('Ler matéria: '))return (locale==='en'?'Read story: ':'Leer artículo: ')+s.slice(13);
