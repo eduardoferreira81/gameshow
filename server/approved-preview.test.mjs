@@ -1,0 +1,43 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { createGameshow } from './app.mjs';
+import { consoleSeed } from '../cms/console-seed.mjs';
+import { htmlToDOM } from 'html-react-parser';
+import { previewBundle } from './full-preview.mjs';
+
+const plain=s=>htmlToDOM(s).map(function read(n){return n.type==='text'?n.data:(n.children??[]).map(read).join('')}).join('');
+const article=(slug,type,title)=>({slug,title,summary:'Resumo '+title,body:'Primeiro parágrafo.\nSegundo parágrafo.',
+  content_type:type,fact_state:'confirmed',published_at:'2026-12-18T12:00:00Z',
+  metadata:{platforms:[],sources:[],score:null}});
+const articles=[article('materia-nova','analysis','Título <novo>'),article('noticia-nova','news','Notícia nova'),
+  article('guia-novo','guide','Guia novo'),article('retro-novo','retro','Retro novo')];
+const records={console:consoleSeed(),release:[{slug:'lancamento',payload:{title:'Jogo novo',date:'2027-04-23',platforms:['PS5','Nintendo Switch 2']}}]};
+const newsroom={
+  publicList:async type=>type?articles.filter(a=>a.content_type===type):articles,
+  publicRecord:async()=>null,publicRecords:async kind=>records[kind]??[],
+  publicCalendar:async()=>[],publicGet:async slug=>articles.find(a=>a.slug===slug)
+};
+test('production uses approved preview structures with live CMS data',async t=>{
+ const server=createGameshow({fullPreview:true,newsroom}).listen(0,'127.0.0.1');
+ await once(server,'listening');t.after(()=>server.close());
+ const base='http://127.0.0.1:'+server.address().port;
+ const home=await (await fetch(base+'/')).text();
+ for(const token of ['home-hero__eyebrow','data-content-type="analysis"','ds-card-surface--item','home-guides','ds-console-showcase'])
+   assert.ok(home.includes(token),token);
+ assert.ok(plain(home).includes('Título <novo>'));assert.ok(home.includes('/materias/materia-nova/'));
+ assert.ok(!home.includes('__GS_ASSET_'));
+ const directory=await (await fetch(base+'/noticias/')).text();
+ assert.ok(directory.includes('ds-directory-head'));assert.ok(plain(directory).includes('Notícia nova'));
+ const calendar=await (await fetch(base+'/lancamentos/')).text();
+ assert.ok(calendar.includes('ds-calendar-release__platforms'));assert.ok(calendar.includes('ABR 2027'));
+ const consoles=await (await fetch(base+'/consoles/')).text();
+ assert.ok(consoles.includes('console-browse'));assert.ok(plain(consoles).includes('Nintendo Switch'));
+ assert.ok(!consoles.includes('__GS_ASSET_'));
+ const story=await (await fetch(base+'/materias/materia-nova/')).text();
+ assert.ok(story.includes('ds-article-head'));assert.ok(story.includes('reading-layout'));
+ const bundle=await previewBundle();
+ const css=await (await fetch(base+'/assets/full-preview.css?route=%2F')).text();
+ assert.ok(css.includes('.home-hero'));assert.ok(bundle.pages['/'].sheets.length>1);
+ const asset=await fetch(base+'/assets/approved-media/0');assert.equal(asset.status,200);
+});

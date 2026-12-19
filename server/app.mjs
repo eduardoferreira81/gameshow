@@ -1,4 +1,4 @@
-import { fullPreviewHtml, fullPreviewCss, fullPreviewCsp } from './full-preview.mjs';
+import { fullPreviewHtml, fullPreviewCss, fullPreviewCsp, previewAsset, previewPublicShell, approvedPublicPage } from './full-preview.mjs';
 import { cmsConsoleItems, cmsConsoleCatalog, cmsConsoleDetail, cmsConsoleMain } from './cms-console.mjs';
 import { renderNewsroom } from './presentation.mjs';
 import { renderNewsroomRoute } from '../cms/newsroom-routes.mjs';
@@ -47,9 +47,6 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
   if (revision !== null && !/^[a-f0-9]{40}$/.test(revision)) throw Error('Revisão inválida');
   return createServer(async (req,res)=>{
     const send = (status,type,body,more={}) => {
-      if (fullPreview && typeof body==='string' && type.startsWith('text/html') && !/^\/(?:redacao|api|homologacao)(?:\/|$)/.test(req.url) && req.url.split('?')[0]!=='/') {
-        body=body.replace('</head>','<link rel="stylesheet" href="/assets/full-preview.css"></head>');
-      }
       res.writeHead(status,{...headers,'Content-Type':type,'Cache-Control':'no-store',...more});
       res.end(req.method==='HEAD'?undefined:body);
     };
@@ -67,7 +64,15 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
         return send(200,'text/html; charset=utf-8',origin?indexableHtml(page,origin,path):page,
           {'Content-Security-Policy':fullPreviewCsp,'X-Gameshow-Renderer':'full-preview',...(origin?{'X-Robots-Tag':'index, follow'}:{})});
       }
-      if (fullPreview && path==='/assets/full-preview.css') return send(200,'text/css; charset=utf-8',await fullPreviewCss());
+      if (fullPreview && path==='/assets/full-preview.css') {
+        const route=url.searchParams.get('route')??'/';
+        return send(200,'text/css; charset=utf-8',await fullPreviewCss(route));
+      }
+      const approvedAsset=fullPreview&&/^\/assets\/approved-(media|script)\/(\d+)(?:\.js)?$/.exec(path);
+      if(approvedAsset){
+        const asset=await previewAsset(approvedAsset[1],approvedAsset[2]);
+        return asset?send(200,asset.type,asset.body):send(404,'text/plain','Arquivo não encontrado.');
+      }
       if (path==='/healthz') return send(200,'application/json',JSON.stringify({status:'ok',renderer:'react-ssr',...(revision ? {revision} : {})}));
       const indexOrigin=newsroom&&publicOrigin(publicSiteOrigin);
       if(indexOrigin&&path==='/sitemap.xml') {
@@ -78,6 +83,14 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
       }
       if(indexOrigin&&path==='/robots.txt')return send(200,'text/plain; charset=utf-8',
         'User-agent: *\nDisallow: /redacao/\nDisallow: /api/\nSitemap: '+indexOrigin+'/sitemap.xml\n',{'X-Robots-Tag':'index, follow'});
+      if(fullPreview&&newsroom){
+        const approved=await approvedPublicPage(newsroom,path);
+        if(approved){
+          const origin=indexOrigin;
+          return send(200,'text/html; charset=utf-8',origin?indexableHtml(approved,origin,path):approved,
+            {'Content-Security-Policy':fullPreviewCsp,'X-Gameshow-Renderer':'approved-preview',...(origin?{'X-Robots-Tag':'index, follow'}:{})});
+        }
+      }
       const cmsConsoleRoute=/^\/consoles\/(?:([a-z0-9-]+)\/(ficha\/)?)?$/.exec(path);
       if(newsroom&&cmsConsoleRoute&&cmsConsoleRoute[1]!=='creditos'){
         const items=await cmsConsoleItems(newsroom);
@@ -93,13 +106,17 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
             page=cmsConsoleDetail(item,path,articles,items,url.searchParams);
           }
           const html=renderNewsroom(path,cmsConsoleMain(page.children),page.title,{description:page.description});
-          return send(200,'text/html; charset=utf-8',indexOrigin?indexableHtml(html,indexOrigin,path):html,indexOrigin?{'X-Robots-Tag':'index, follow'}:{});
+          const presented=fullPreview?await previewPublicShell(html,path):html;
+          return send(200,'text/html; charset=utf-8',indexOrigin?indexableHtml(presented,indexOrigin,path):presented,indexOrigin?{'X-Robots-Tag':'index, follow'}:{});
         }
       }
       if(newsroom && (req.method==='GET'||req.method==='HEAD')) {
         const page=await renderNewsroomRoute(newsroom,path);
-        if(page!==null)return send(200,'text/html; charset=utf-8',indexOrigin?indexableHtml(page,indexOrigin,path):page,
-          indexOrigin?{'X-Robots-Tag':'index, follow'}:{});
+        if(page!==null){
+          const presented=fullPreview?await previewPublicShell(page,path):page;
+          return send(200,'text/html; charset=utf-8',indexOrigin?indexableHtml(presented,indexOrigin,path):presented,
+            indexOrigin?{'X-Robots-Tag':'index, follow'}:{});
+        }
       }
       if (path==='/' && editorial) return send(200,'text/html; charset=utf-8',renderHome(await editorial.listPublished()));
       if (path==='/api/public/articles' && editorial) {
