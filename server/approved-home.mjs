@@ -58,7 +58,7 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
  const order=curation?.payload?.slugs??[];
  const ranked=articles.filter(a=>validSlug(a.slug)).sort((a,b)=>{
    const ai=order.indexOf(a.slug),bi=order.indexOf(b.slug);
-   return (ai<0?10000:ai)-(bi<0?10000:bi);
+   return (ai<0?10000:ai)-(bi<0?10000:bi)||(!order.length?Number(Boolean(media(b)))-Number(Boolean(media(a))):0);
  });
  const lead=by(root,'home-lead'),hero=by(root,'home-hero__link'),rail=by(root,'home-rail');
  if(ranked.length){
