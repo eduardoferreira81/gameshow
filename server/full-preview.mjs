@@ -81,9 +81,9 @@ export async function approvedPublicPage(newsroom,route,locale='pt-BR') {
     body=approvedDirectory(page.body,(await localizedArticles(newsroom,articles,locale)).map(a=>({...a,media:assets.get(a.metadata?.media)})));
   } else if(route==='/lancamentos/')body=approvedCalendar(page.body,await calendarRecords(newsroom));
   else if(route==='/consoles/'){
-    const [records,media]=await Promise.all([newsroom.publicRecords('console'),newsroom.publicRecords('media')]);
+    const [records,media,navigation]=await Promise.all([newsroom.publicRecords('console'),newsroom.publicRecords('media'),newsroom.publicRecord('settings','console-navigation')]);
     const assets=new Map(media.filter(m=>m.payload.verified&&m.payload.proof&&m.payload.license).map(m=>[m.slug,m.payload]));
-    body=approvedConsoleDirectory(page.body,records.map(r=>({...r,payload:{...r.payload,coverPath:safeMediaPath(assets.get(r.payload.imageMedia)?.assetPath)??(isCatalogImage(r.payload.image?.path)?r.payload.image.path:null)}})));
+    body=approvedConsoleDirectory(page.body,records.map(r=>({...r,payload:{...r.payload,coverPath:safeMediaPath(assets.get(r.payload.imageMedia)?.assetPath)??(isCatalogImage(r.payload.image?.path)?r.payload.image.path:null)}})),navigation?.payload);
   }
   return body?documentFor(b,page,body,route):null;
 }

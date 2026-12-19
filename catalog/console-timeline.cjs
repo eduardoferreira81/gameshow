@@ -38,11 +38,11 @@ const compareRelease=(a,b)=>{
  const x=firstRelease(a),y=firstRelease(b);
  return (x&&y?dateKey(x).localeCompare(dateKey(y)):x?-1:y?1:0)||String(a.id??a.slug).localeCompare(String(b.id??b.slug));
 };
-const family=kind=>['handheld','hybrid','portatil'].includes(kind)?'portatil':'mesa';
-function neighbors(items,current,view='generation'){
- const type=family(current.kind);
- const list=items.filter(c=>family(c.kind)===type).sort((a,b)=>
-   (view==='brand'?String(a.maker??'').localeCompare(String(b.maker??''),'pt-BR'):Number(a.generation??99)-Number(b.generation??99))||compareRelease(a,b));
+const {family,navigation}=require('./console-navigation.cjs');
+function neighbors(items,current,view='generation',settings){
+ const type=family(current.kind,settings);
+ const list=items.filter(c=>family(c.kind,settings)===type).sort((a,b)=>
+   (view==='brand'?String(a.maker??'').localeCompare(String(b.maker??''),'pt-BR'):(Number(a.generation??99)-Number(b.generation??99))*(navigation(settings).generationOrder==='descending'?-1:1))||compareRelease(a,b));
  const i=list.findIndex(c=>(c.id??c.slug)===(current.id??current.slug));
  return {previous:i>0?list[i-1]:null,next:i>=0?list[i+1]??null:null,index:i+1,total:list.length,type};
 }

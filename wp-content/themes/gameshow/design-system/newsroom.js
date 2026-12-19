@@ -103,6 +103,25 @@
   ['prism','Cinema','Capa panorâmica, faixa de destaques e sessões visuais.'],
   ['broadcast','Arcade','Navegação lateral de destaques e fluxo editorial contínuo.']
  ];
+ async function consoleNavigation(){
+  const record=(await request('records?kind=settings')).find(r=>r.slug==='console-navigation');
+  const defaults={families:{mesa:'Mesa',portatil:'Portáteis e híbridos'},kindFamilies:{home:'mesa',handheld:'portatil',hybrid:'portatil',microconsole:'mesa',special:'mesa'},defaultView:'generation',generationOrder:'descending'};
+  const p=record?.payload??defaults,c=content('Navegação dos consoles'),form=node('form',null);
+  c.append(form);
+  const labels={home:'Doméstico',handheld:'Portátil',hybrid:'Híbrido',microconsole:'Microconsole',special:'Especial'};
+  const families={},kinds={};
+  for(const id of ['mesa','portatil'])families[id]=field(form,'Nome do grupo '+id,id,p.families[id]);
+  for(const [id,label] of Object.entries(labels))kinds[id]=field(form,label,'kind-'+id,p.kindFamilies[id],'select',['mesa','portatil'].map(v=>[v,p.families[v]]));
+  const view=field(form,'Navegação inicial','defaultView',p.defaultView,'select',[['generation','Geração'],['brand','Fabricante']]);
+  const order=field(form,'Ordem das gerações','order',p.generationOrder,'select',[['descending','Mais recentes primeiro'],['ascending','Mais antigas primeiro']]);
+  form.append(node('button','Salvar regras',{type:'submit'}));
+  form.onsubmit=async e=>{e.preventDefault();try{
+   const payload={families:Object.fromEntries(Object.entries(families).map(([k,v])=>[k,v.value])),kindFamilies:Object.fromEntries(Object.entries(kinds).map(([k,v])=>[k,v.value])),defaultView:view.value,generationOrder:order.value};
+   await request('record',{kind:'settings',slug:'console-navigation',payload,revision:record?.revision??0,state:'published'});
+   await show('Consoles');status('Regras de navegação salvas.');
+  }catch(err){status(err.message);}};
+  c.append(button('Voltar',()=>show('Consoles')));
+ }
  async function appearance(c){
   const rows=await request('records?kind=settings'),record=rows.find(r=>r.slug==='site-design');
   const active=record?.state==='published'?record.payload.theme:'next-level';
@@ -115,7 +134,7 @@
    for(let i=0;i<6;i++)miniature.append(node('i',null));
    sample.append(miniature);
    card.append(sample,node('h2',name),node('p',desc));
-   const preview=node('a','Abrir prévia',{href:'/?tema-preview='+id,target:'_blank',rel:'noopener'});card.append(preview);
+   const preview=node('a','Abrir prévia',{href:'/homologacao/?tema-preview='+id,target:'_blank',rel:'noopener'});card.append(preview);
    if(active===id)card.append(node('p','Tema ativo'));
    else if(['admin','publisher'].includes(role))card.append(button('Ativar tema',async()=>{
     if(!confirm('Ativar '+name+' no portal público?'))return;
@@ -227,6 +246,13 @@
    if(!confirm('Adicionar sugestões como rascunho sem ativar consultas?'))return;
    const r=await request('company-import',{});await show(m);status(r.created+' empresas adicionadas; '+r.skipped+' existentes preservadas.');
   }));
+  if(kind==='console'&&['admin','publisher'].includes(role)){
+   c.append(button('Configurar navegação',consoleNavigation));
+   c.append(button('Complementar histórias da prévia',async()=>{
+    if(!confirm('Adicionar apenas os parágrafos ausentes às fichas cuja história original permanece intacta?'))return;
+    const r=await request('console-enrich',{});await show(m);status(r.updated+' fichas atualizadas; '+r.skipped+' preservadas.');
+   }));
+  }
   if(kind==='console'&&['admin','publisher'].includes(role))
    c.append(button('Importar e publicar catálogo inicial',async()=>{
     if(!confirm('Importar consoles ausentes e complementar datas e logos ainda não cadastrados? Os demais dados serão preservados.'))return;

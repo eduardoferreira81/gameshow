@@ -47,18 +47,27 @@ export function indexableHtml(page,origin,path) {
 export function createGameshow({fullPreview=false,publicSiteOrigin=null,editorial=null,qaWrites=false,revision=null,admin=null,consoleArticles=null,consoleLibrary=null,newsroom=null}={}) {
   if (revision !== null && !/^[a-f0-9]{40}$/.test(revision)) throw Error('Revisão inválida');
   return createServer(async (req,res)=>{
-    let siteTheme='next-level',url,locale='pt-BR';
+    let siteTheme='next-level',url,locale='pt-BR',reviewing=false,publicPath;
     const send = (status,type,body,more={}) => {
-      if(fullPreview&&typeof body==='string'&&type.startsWith('text/html')&&url)body=presentSite(body,{path:url.pathname,query:url.searchParams,theme:siteTheme});
+      if(fullPreview&&typeof body==='string'&&type.startsWith('text/html')&&url)body=presentSite(body,{path:publicPath??url.pathname,query:url.searchParams,theme:siteTheme});
+      if(reviewing&&typeof body==='string'&&type.startsWith('text/html')){
+        body=body.replace(/\b(href|action)="\/(?!\/|assets(?:\/|")|cms-media(?:\/|")|wp-content(?:\/|")|redacao(?:\/|")|api(?:\/|"))([^"]*)"/g,(_,attr,tail)=>attr+'="/homologacao/'+tail+'"');
+        body=body.replace(/(<div class="gs-preview-banner">[\s\S]*?<a href=")\/homologacao\//,'$1/');
+        body=body.replace(/<link[^>]+rel="canonical"[^>]*>/g,'').replace(/<meta[^>]+property="og:url"[^>]*>/g,'');
+        more={...more,'X-Robots-Tag':'noindex, nofollow'};
+      }
       res.writeHead(status,{...headers,'Content-Type':type,'Cache-Control':'no-store',...more});
       res.end(req.method==='HEAD'?undefined:body);
     };
     try {
       url = new URL(req.url,'http://gameshow.invalid');
-      const path = url.pathname;
+      reviewing=url.pathname==='/homologacao'||url.pathname.startsWith('/homologacao/');
+      const path=publicPath=reviewing?(url.pathname.slice('/homologacao'.length)||'/'):url.pathname;
+      if(reviewing&&(!fullPreview||!newsroom))return send(503,'text/plain; charset=utf-8','Prévia indisponível sem acesso ao CMS de produção.');
+      if(reviewing&&(!/^\/(?:$|(?:consoles|materias|noticias|reviews|analises|guias|hardware|retro-lab|lancamentos|equipe|jogos)(?:\/|$))/.test(path)||/\.\.|%|\\/.test(path)))return send(404,'text/plain; charset=utf-8','Página não encontrada.');
       locale=locales.includes(url.searchParams.get('lang'))?url.searchParams.get('lang'):'pt-BR';
-      if (admin && await admin(req,res,path)) return;
-      if (await handleEditorialRequest(req,res,{pathname:path,editorial,enabled:qaWrites})) return;
+      if (!reviewing && admin && await admin(req,res,path)) return;
+      if (!reviewing && await handleEditorialRequest(req,res,{pathname:path,editorial,enabled:qaWrites})) return;
       if (req.method!=='GET' && req.method!=='HEAD')
         return send(405,'text/plain; charset=utf-8','Método não permitido.',{Allow:'GET, HEAD'});
       if(newsroom&&!/^\/(redacao|api|assets|cms-media|wp-content|healthz|sitemap|robots|homologacao)(\/|\.|$)/.test(path)){
@@ -68,7 +77,7 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
       // The review branch serves the complete trusted visual bundle.
       if (fullPreview && (newsroom || !editorial) && (path==='/' || path==='/homologacao/')) {
         const page=await fullPreviewHtml(newsroom,locale);
-        const origin=path==='/' && newsroom && publicOrigin(publicSiteOrigin);
+        const origin=!reviewing && path==='/' && newsroom && publicOrigin(publicSiteOrigin);
         return send(200,'text/html; charset=utf-8',origin?indexableHtml(page,origin,path):page,
           {'Content-Security-Policy':fullPreviewCsp,'X-Gameshow-Renderer':'full-preview',...(origin?{'X-Robots-Tag':'index, follow'}:{})});
       }
@@ -82,7 +91,7 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
         return asset?send(200,asset.type,asset.body):send(404,'text/plain','Arquivo não encontrado.');
       }
       if (path==='/healthz') return send(200,'application/json',JSON.stringify({status:'ok',renderer:'react-ssr',...(revision ? {revision} : {})}));
-      const indexOrigin=newsroom&&publicOrigin(publicSiteOrigin);
+      const indexOrigin=!reviewing&&newsroom&&publicOrigin(publicSiteOrigin);
       if(indexOrigin&&path==='/sitemap.xml') {
         const paths=await newsroom.sitemapPaths();
         return send(200,'application/xml; charset=utf-8','<?xml version="1.0" encoding="UTF-8"?>'+
@@ -111,7 +120,8 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
             const item=items.find(x=>x.id===cmsConsoleRoute[1]);
             if(!item)return send(404,'text/plain; charset=utf-8','Página não encontrada.');
             const articles=await newsroom.publicConsoleArticles(item.id);
-            page=cmsConsoleDetail(item,path,articles,items,url.searchParams);
+            const navigation=await newsroom.publicRecord('settings','console-navigation');
+            page=cmsConsoleDetail(item,path,articles,items,url.searchParams,navigation?.payload);
           }
           const html=renderNewsroom(path,cmsConsoleMain(page.children),page.title,{description:page.description});
           const presented=fullPreview?await previewPublicShell(html,path):html;

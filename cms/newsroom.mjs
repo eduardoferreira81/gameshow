@@ -1,3 +1,5 @@
+import consoleNavigation from '../catalog/console-navigation.cjs';
+import enrichment from './console-preview-enrichment.json' with {type:'json'};
 import { companyDirectory } from './company-directory.mjs';
 import { isEditorialAsset, editorialMedia, critics, companies, games, collectionArticles } from './editorial-collection.mjs';
 import timeline from '../catalog/console-timeline.cjs';
@@ -476,7 +478,7 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
           if(!Object.hasOwn(payload,'logoKey')&&entry.payload.logoKey) additions.logoKey=entry.payload.logoKey;
           if(!Object.hasOwn(payload,'variants')&&entry.payload.variants) additions.variants=entry.payload.variants;
           if(Object.keys(additions).length){
-            try{await this.saveRecord(actor,'console',entry.slug,{...payload,...additions},Number(row.revision),row.state);updated++;}
+            try{await this.saveRecord(actor,'console',entry.slug,{...payload,...additions},Number(row.revision),'published');updated++;}
             catch(e){if(e.code!=='CONFLICT')throw e;}
           }
           continue;
@@ -485,6 +487,21 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
         catch(e){if(e.code!=='CONFLICT')throw e;}
       }
       return {created,updated};
+    },
+    async enrichConsoleCatalog(actor) {
+      human(actor);
+      let updated=0,skipped=0;
+      const records=await this.publicRecords('console');
+      for(const row of records){
+        const extra=enrichment[row.slug],p=row.payload;
+        if(!extra)continue;
+        const history=p.history;
+        if(!Array.isArray(history)||!extra.base.every((v,i)=>history[i]===v)||extra.append.every(v=>history.includes(v))){skipped++;continue;}
+        const additions=extra.append.filter(v=>!history.includes(v));
+        try{await this.saveRecord(actor,'console',row.slug,{...p,history:[...history,...additions]},Number(row.revision),'published');updated++;}
+        catch(e){if(e.code!=='CONFLICT')throw e;skipped++;}
+      }
+      return {updated,skipped};
     },
     async saveRecord(actor,kind,key,payload,n=0,state='draft') {
       human(actor);check(!(kind==='settings'&&key?.startsWith(translationPrefix)),'Identificador reservado.');
@@ -499,6 +516,7 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
           check(articles.length===1,'A matéria original precisa estar publicada.');
         }
       }
+      if(kind==='settings'&&key==='console-navigation')check(consoleNavigation.validNavigation(payload),'Regras de navegação inválidas.');
       if(kind==='settings'&&key==='site-design')check(['next-level','arcade-ink','signal','museum','prism','broadcast'].includes(payload.theme),'Tema inválido.');
       if(kind==='source')check(publicUrl(payload.url)&&['primary','discovery','secondary','licensed'].includes(payload.kind)&&
         text(payload.name,180)&&(!payload.feedUrl||publicUrl(payload.feedUrl)),'Fonte inválida.');

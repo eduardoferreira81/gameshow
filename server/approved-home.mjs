@@ -1,3 +1,4 @@
+import consoleNavigation from '../catalog/console-navigation.cjs';
 import { htmlToDOM } from 'html-react-parser';
 import render from 'dom-serializer';
 import { safeMediaPath } from '../design-system/article-media.mjs';
@@ -139,12 +140,15 @@ export function approvedCalendar(body,releases) {
  return body.replace(/<main\b[\s\S]*?<\/main>/,()=>render(root));
 }
 
-export function approvedConsoleDirectory(body,records) {
+export function approvedConsoleDirectory(body,records,settings) {
+ const nav=consoleNavigation.navigation(settings);
  const root=parse(body).find(n=>n.name==='main'),browse=by(root,'console-browse');
  if(!browse)return null;
  const groups=all(browse,n=>n.attribs?.['data-console-group']);
  const originalCards=all(browse,n=>cls(n,'ds-console-showcase-card'));
  if(!groups.length||!originalCards.length)return null;
+ for(const button of all(browse,n=>Boolean(n.attribs?.['data-type-choice'])))set(button,nav.families[button.attribs['data-type-choice']]);
+ attr(browse,'data-initial-view',nav.defaultView);attr(browse,'data-initial-type','mesa');
  const originals=new Map(originalCards.map(n=>[n.attribs.href?.match(/\/(?:plataformas|consoles)\/([^/]+)/)?.[1],n]));
  const sorted=records.filter(r=>validSlug(r.slug)).sort((a,b)=>String(b.payload.firstRelease??b.payload.year??'').localeCompare(String(a.payload.firstRelease??a.payload.year??'')));
  for(const group of groups){
@@ -153,7 +157,7 @@ export function approvedConsoleDirectory(body,records) {
      const type=section.attribs['data-console-type'];
      const rows=sorted.filter(r=>{
        const kind=r.payload.kind??r.payload.type;
-       return (['handheld','hybrid','portatil'].includes(kind)?'portatil':'mesa')===type;
+       return consoleNavigation.family(kind,nav)===type;
      });
      const template=by(section,'console-group');
      if(!template)continue;
@@ -163,7 +167,7 @@ export function approvedConsoleDirectory(body,records) {
        if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(r);
      }
      const entries=[...buckets];
-     if(view==='generation')entries.sort((a,b)=>(parseInt(b[0])||0)-(parseInt(a[0])||0));
+     if(view==='generation')entries.sort((a,b)=>((parseInt(b[0])||0)-(parseInt(a[0])||0))*(nav.generationOrder==='ascending'?-1:1));
      replaceChildren(section,entries.map(([label,items])=>{
        const g=copy(template);set(tag(g,'h2'),label);set(tag(by(g,'console-group-head'),'span'),items.length);
        const grid=by(g,'ds-console-showcase');

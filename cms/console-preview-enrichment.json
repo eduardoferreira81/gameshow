@@ -1,0 +1,175 @@
+{
+  "sega-saturn": {
+    "base": [
+      "A Sega lançou o Saturn no Japão em 22 de novembro de 1994. Era seu sexto console doméstico de televisão, origem do nome: Saturno é o sexto planeta do Sistema Solar.",
+      "O aparelho ampliou as possibilidades de jogos 2D e introduziu produções com polígonos em 3D. A placa de arcade ST-V, aparentada com o Saturn, ajudou a encurtar o caminho de alguns títulos dos fliperamas para casa. No Japão, JVC e Hitachi também lançaram versões próprias do aparelho.",
+      "O Saturn entrou na disputa da transição de 16 para 32 bits. No Japão, o PlayStation chegou na mesma temporada de 1994; a Sega usou sua experiência nos arcades para diferenciar o novo console. Virtua Fighter, que acompanhou a estreia japonesa, dá uma ideia dessa estratégia.",
+      "O catálogo mostra duas vocações lado a lado: ports de arcade como Sega Rally Championship e jogos feitos em torno da identidade do aparelho, como NiGHTS. A chegada do Dreamcast em novembro de 1998 marcou a troca de geração no Japão, sem que isso significasse o fim imediato de todos os lançamentos do Saturn."
+    ],
+    "append": [
+      "O Saturn combinou dois SH-2 e processadores de vídeo com funções diferentes. A divisão de trabalho tornava o desenvolvimento exigente, mas também favoreceu conversões de arcade e jogos 2D. A expansão de RAM foi usada em títulos compatíveis."
+    ]
+  },
+  "nintendo-64": {
+    "base": [
+      "O Nintendo 64 estreou em 1996. O lançamento norte-americano, em 29 de setembro, trouxe Super Mario 64, o primeiro jogo da série Super Mario com jogabilidade inteiramente em 3D.",
+      "A Nintendo manteve o cartucho como mídia principal. Dois anos depois, The Legend of Zelda: Ocarina of Time levou a série Zelda ao 3D no mesmo console."
+    ],
+    "append": [
+      "O Nintendo 64 apostou em cartuchos quando concorrentes migravam para CDs. A leitura rápida reduzia esperas, enquanto o custo e a capacidade dos cartuchos influenciavam as escolhas de produção. O controle analógico ajudou a definir a exploração em 3D."
+    ]
+  },
+  "mega-drive": {
+    "base": [
+      "A Sega lançou o Mega Drive no Japão em 29 de outubro de 1988. Na América do Norte, o console recebeu o nome Genesis. A empresa posicionou o aparelho de 16 bits como uma forma de levar experiências próximas aos arcades para casa.",
+      "Sonic the Hedgehog chegou em 1991. O personagem passou a ser uma das principais referências comerciais da plataforma e o sucesso dos jogos ajudou o Genesis a disputar o mercado norte-americano."
+    ],
+    "append": [
+      "A combinação do Motorola 68000 com o Z80 ajudou a separar tarefas de jogo e som. A biblioteca aproveitou conversões de arcade, esportes e séries próprias. O nome Genesis identificou a plataforma na América do Norte."
+    ]
+  },
+  "super-nintendo": {
+    "base": [
+      "O console estreou como Super Famicom no Japão em 1990 e chegou à América do Norte em 1991 com o nome Super Nintendo Entertainment System. O controle manteve o direcional e passou a oferecer dois botões de ombro.",
+      "A rotação e o redimensionamento de planos gráficos do Mode 7 deram a jogos como F-Zero e Super Mario Kart uma maneira de sugerir profundidade sem recorrer a uma pista totalmente poligonal."
+    ],
+    "append": [
+      "O Super Famicom japonês chegou antes do SNES ocidental. O hardware oferecia camadas de fundo e modos de transformação, incluindo o Mode 7. Alguns cartuchos acrescentavam chips de apoio, como o Super FX."
+    ]
+  },
+  "playstation": {
+    "base": [
+      "A Sony lançou o primeiro PlayStation em 3 de dezembro de 1994 no Japão e ampliou a operação para a América do Norte e a Europa em 1995.",
+      "O CD-ROM e o foco em gráficos tridimensionais ajudaram a definir o catálogo. Os controles mudaram ao longo da geração: o DualShock da fotografia não representa o controle original do lançamento."
+    ],
+    "append": [
+      "O uso de CDs permitiu distribuir áudio e vídeo pré-renderizado em escala. A arquitetura orientada a polígonos ajudou a consolidar jogos 3D, enquanto a linha de controles evoluiu do digital ao DualShock com dois analógicos."
+    ]
+  },
+  "nes": {
+    "base": [
+      "O Family Computer, ou Famicom, estreou no Japão em 1983. O Nintendo Entertainment System chegou à América do Norte em 1985, com gabinete e apresentação diferentes, mas pertencente à mesma família de consoles.",
+      "O direcional do controle e os jogos em cartucho marcaram a plataforma. Super Mario Bros., The Legend of Zelda e Metroid consolidaram séries que continuariam nas gerações seguintes."
+    ],
+    "append": [
+      "O Famicom japonês e o NES internacional compartilhavam a base técnica, mas cartuchos e conectores diferiam. Chips adicionais nos cartuchos ampliaram recursos de memória e mapeamento, permitindo jogos mais complexos ao longo da vida útil."
+    ]
+  },
+  "dreamcast": {
+    "base": [
+      "Lançado no Japão em 27 de novembro de 1998, o Dreamcast introduziu mídia GD-ROM e um modem para recursos de rede, com características do modem variando conforme a região.",
+      "A Sega aproximou a experiência doméstica de seus arcades e experimentou serviços conectados. O fim da produção de hardware não encerrou imediatamente a publicação de jogos, como mostra o catálogo histórico da empresa."
+    ],
+    "append": [
+      "O Dreamcast usou GD-ROM e trouxe conexão por modem em mercados selecionados. A memória visual na unidade VMU permitia mostrar informações fora da tela principal em jogos compatíveis. O suporte de rede dependia de serviços e região."
+    ]
+  },
+  "atari-2600": {
+    "base": [
+      "O Atari VCS chegou em 1977 e mais tarde passou a ser conhecido como Atari 2600. A troca de cartuchos permitia ampliar a biblioteca sem trocar o aparelho.",
+      "Sua arquitetura exigia soluções cuidadosas para desenhar a imagem durante a varredura do sinal de televisão."
+    ],
+    "append": [
+      "O Video Computer System usava cartuchos para trocar o programa executado pelo hardware. A arquitetura simples exigia que os jogos controlassem a geração da imagem em tempo real, produzindo soluções criativas para cenários e movimentos."
+    ]
+  },
+  "playstation-2": {
+    "base": [
+      "O PlayStation 2 estreou no Japão em 2000. A leitura de DVDs permitiu distribuir jogos em discos de maior capacidade que os CDs do primeiro PlayStation.",
+      "A biblioteca inclui aventuras de ação, jogos de corrida e RPGs de diferentes estúdios."
+    ],
+    "append": [
+      "O leitor de DVD abriu acesso a jogos maiores e filmes no mesmo aparelho. A ampla base instalada incentivou uma biblioteca extensa, enquanto revisões Slim reduziram o volume e alteraram componentes internos."
+    ]
+  },
+  "gamecube": {
+    "base": [
+      "O GameCube estreou no Japão em 2001. O gabinete compacto incorporava uma alça e usava discos ópticos de tamanho reduzido.",
+      "O controle reuniu um direcional, dois analógicos e gatilhos com diferentes respostas."
+    ],
+    "append": [
+      "O GameCube adotou discos ópticos compactos e priorizou controles com botões de tamanhos distintos. O acessório Game Boy Player permitia usar cartuchos portáteis por meio de hardware adicional conectado ao console."
+    ]
+  },
+  "xbox": {
+    "base": [
+      "O primeiro Xbox chegou à América do Norte em 2001 e marcou a entrada da Microsoft no mercado de consoles domésticos.",
+      "O aparelho trouxe disco rígido interno e conexão Ethernet, recursos que ganharam importância com o Xbox Live."
+    ],
+    "append": [
+      "O Xbox original combinou disco rígido interno e conexão Ethernet em uma arquitetura próxima à de computadores da época. O armazenamento local era usado para dados e trilhas em títulos compatíveis."
+    ]
+  },
+  "xbox-360": {
+    "base": [
+      "O Xbox 360 estreou em 2005 com controles sem fio e integração ao Xbox Live.",
+      "Os modelos variaram na presença de disco rígido e em suas conexões. Confira o modelo antes de procurar acessórios."
+    ],
+    "append": [
+      "O Xbox 360 consolidou a distribuição digital e conquistas integradas ao perfil. O Kinect acrescentou rastreamento corporal por acessório. Revisões posteriores alteraram refrigeração, portas e opções de armazenamento."
+    ]
+  },
+  "playstation-3": {
+    "base": [
+      "O PlayStation 3 chegou em 2006 ao Japão e à América do Norte. O formato Blu-ray foi usado para distribuir jogos e filmes.",
+      "As revisões Slim e Super Slim reduziram dimensões e alteraram aspectos do aparelho original."
+    ],
+    "append": [
+      "O Cell dividia o processamento entre um núcleo principal e unidades especializadas. A arquitetura exigiu adaptação dos estúdios. Além de jogos, o Blu-ray ampliou o papel do aparelho como reprodutor de filmes. A retrocompatibilidade com PS2 varia por modelo."
+    ]
+  },
+  "wii": {
+    "base": [
+      "O Wii estreou em 2006. Seu controle principal combinava botões e sensores de movimento, com o Nunchuk como extensão.",
+      "O console também ofereceu uma loja digital com parte do catálogo histórico da Nintendo. A disponibilidade dessa loja mudou ao longo dos anos."
+    ],
+    "append": [
+      "O Wii priorizou o controle por apontamento e movimento. A barra sensora auxilia a leitura de posição do Wii Remote. A biblioteca incluiu jogos que usam movimentos amplos e outros com controles tradicionais, conforme compatibilidade."
+    ]
+  },
+  "playstation-4": {
+    "base": [
+      "O PlayStation 4 chegou em 2013 com arquitetura x86-64 e foco em jogos conectados e compartilhamento.",
+      "As versões Slim e Pro mudaram o desenho do gabinete; a Pro ampliou a capacidade gráfica."
+    ],
+    "append": [
+      "A arquitetura x86-64 aproximou o desenvolvimento do console de ferramentas comuns a computadores. O DualShock 4 acrescentou touchpad e botão de compartilhamento. O PS4 Pro ampliou a capacidade gráfica sem criar uma biblioteca exclusiva."
+    ]
+  },
+  "xbox-one": {
+    "base": [
+      "O Xbox One estreou em 2013. A proposta original reuniu jogos, entretenimento e integração com serviços online.",
+      "A família recebeu os modelos One S e One X, com diferenças de tamanho, conectividade e desempenho."
+    ],
+    "append": [
+      "A família Xbox One combinou jogos em disco e distribuição digital. O One S reduziu o tamanho e acrescentou reprodução de Blu-ray UHD. O One X aumentou a capacidade gráfica para resoluções mais altas em jogos compatíveis."
+    ]
+  },
+  "nintendo-switch": {
+    "base": [
+      "O Nintendo Switch chegou em 2017 com a possibilidade de jogar na televisão ou levar a tela e os controles para outros lugares.",
+      "A família inclui o Switch Lite, dedicado ao uso portátil, e o modelo OLED com tela e suporte diferentes."
+    ],
+    "append": [
+      "O Switch alterna entre a base ligada à TV e o uso portátil. Os Joy-Con destacáveis permitem configurações diferentes de controle. O Lite integra os controles ao corpo e o OLED modifica tela, suporte e base."
+    ]
+  },
+  "playstation-5": {
+    "base": [
+      "O PlayStation 5 estreou em 2020 com armazenamento SSD e o controle DualSense.",
+      "O armazenamento M.2 compatível permite ampliar o espaço para jogos de PS5. As exigências de instalação são publicadas pela Sony."
+    ],
+    "append": [
+      "O SSD e a arquitetura de entrada e saída foram centrais para reduzir carregamentos e transmitir dados durante o jogo. O DualSense acrescentou resposta háptica e gatilhos adaptáveis. Revisões mudaram dimensões, armazenamento e opções de leitor."
+    ]
+  },
+  "xbox-series-x": {
+    "base": [
+      "O Xbox Series X estreou em 2020 ao lado do Series S. Os dois compartilham a família de software, com capacidades e configurações diferentes.",
+      "O Series X original inclui leitor de discos e armazenamento SSD interno. Revisões posteriores têm configurações distintas."
+    ],
+    "append": [
+      "A família Series introduziu SSD e uma arquitetura gráfica baseada em RDNA 2. Quick Resume permite alternar entre jogos compatíveis preservando estados. O Series S pertence à mesma geração, mas tem especificações e resolução-alvo diferentes."
+    ]
+  }
+}

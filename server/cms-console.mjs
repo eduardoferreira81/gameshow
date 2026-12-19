@@ -1,3 +1,4 @@
+import consoleNavigation from '../catalog/console-navigation.cjs';
 import React from 'react';
 import { consoleCatalog } from './console-presentation.mjs';
 import { filterPreviewConsoles } from '../catalog/console-query.mjs';
@@ -27,14 +28,15 @@ export async function cmsConsoleItems(newsroom) {
 export function cmsConsoleCatalog(items,filters) {
   return consoleCatalog('/assets/next-level/',filters,filterPreviewConsoles(items,filters));
 }
-export function cmsConsoleDetail(item,path,articles=[],items=[],query=new URLSearchParams()) {
+export function cmsConsoleDetail(item,path,articles=[],items=[],query=new URLSearchParams(),settings) {
   const base='/consoles/'+item.id+'/',full=true;
   const section=(id,title,...body)=>h('section',{className:'gs-panel',key:id,'aria-labelledby':id},h('h2',{id},title),...body);
   const link=(url,label)=>typeof url==='string'&&/^https:\/\//.test(url)?h('a',{href:url,rel:'noopener noreferrer'},label):label;
   const pairs=rows=>h('dl',{className:'gs-console-specs'},...(rows??[]).filter(x=>Array.isArray(x)&&x.length===2).map(([k,v])=>
     h('div',{key:k},h('dt',null,k),h('dd',null,v))));
-  const view=query.get('view')==='brand'?'brand':'generation';
-  const nav=timeline.neighbors(items,item,view),markKey=Object.hasOwn(item,'logoKey')?item.logoKey:item.id;
+  const config=consoleNavigation.navigation(settings);
+  const view=['brand','generation'].includes(query.get('view'))?query.get('view'):config.defaultView;
+  const nav=timeline.neighbors(items,item,view,config),markKey=Object.hasOwn(item,'logoKey')?item.logoKey:item.id;
   const mark=Object.hasOwn(timeline.marks,markKey)?timeline.marks[markKey]:null;
   const step=(entry,previous)=>entry&&h('a',{
     href:'/consoles/'+entry.id+'/ficha/?view='+view+'&type='+nav.type,
@@ -42,7 +44,7 @@ export function cmsConsoleDetail(item,path,articles=[],items=[],query=new URLSea
   },previous?'← ':'',entry.name,previous?'':' →');
   const navigation=h('nav',{className:'console-timeline-nav','aria-label':'Navegação de plataformas'},
     h('a',{href:'/consoles/?tipo='+(nav.type==='mesa'?'home':'handheld')},'Plataformas'),
-    h('span',null,(item.generation?item.generation+'ª geração · ':'')+(item.kind==='hybrid'?'Híbrido':nav.type==='mesa'?'Mesa':'Portáteis')),
+    h('span',null,(item.generation?item.generation+'ª geração · ':'')+(item.kind==='hybrid'?'Híbrido':config.families[nav.type])),
     ...['generation','brand'].map(v=>h('a',{key:v,href:base+'ficha/?view='+v,'aria-current':view===v?'true':undefined},
       v==='generation'?'Por geração':'Por fabricante')),
     step(nav.previous,true),step(nav.next,false));
@@ -59,7 +61,7 @@ export function cmsConsoleDetail(item,path,articles=[],items=[],query=new URLSea
       h('h1',{className:'nl-heading'},item.name),
       h('ul',{className:'gs-tags console-generation-tag','aria-label':'Identificação da plataforma'},
         item.generation&&h('li',null,item.generation+'ª geração'),
-        h('li',null,item.kind==='hybrid'?'Híbrido':nav.type==='mesa'?'Mesa':'Portáteis')),
+        h('li',null,item.kind==='hybrid'?'Híbrido':config.families[nav.type])),
       h('p',{className:'gs-lede'},item.description),
       image),consoleFacts(item)),
     consoleVariants(item),
