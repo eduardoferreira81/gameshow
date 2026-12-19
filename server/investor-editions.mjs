@@ -39,7 +39,7 @@ function header(theme,path){
 function footer(path){
  return '<footer class="pc-footer"><div>'+brand()+'<p>Jogos, cultura e memória dos videogames.</p></div>'+nav(path)+'<div class="pc-footer-end">© Gameshow · Portal editorial de games '+link('/creditos/','Créditos',path)+'</div></footer>';
 }
-function cardFrom(a,kind=''){
+export function cardFrom(a,kind=''){
  if(!a)return null;
  let href=a.attribs?.href;if(!href||!/^\/(?!\/)/.test(href))return null;
  href=href.replace(/^\/plataformas\//,'/consoles/');
@@ -61,7 +61,7 @@ function card(c,style='',i=0){
   (c.desc?'<p>'+esc(c.desc)+'</p>':'')+'</div></a></article>';
 }
 function cards(items,style=''){return items.map((c,i)=>card(c,style,i)).join('')}
-function panelData(main){
+export function panelData(main){
  const lead=cls(main,'home-lead'),hero=cardFrom(cls(lead??{},'home-hero__link'),'Em destaque');
  const rail=all(cls(lead??{},'home-rail')??{},n=>n.name==='a').map(a=>cardFrom(a)).filter(Boolean);
  const panels=all(main,n=>n.name==='section'&&has(n,'ds-panel')).map(n=>{

@@ -16,5 +16,5 @@ test('five independent shells retain the same editorial story and navigation',()
 test('gallery links all five experiences without changing settings',()=>{
  const out=investorGallery();
  for(const t of ['arcade-ink','signal','museum','prism','broadcast'])assert.ok(out.includes('/?tema-preview='+t));
- assert.ok(presentSite(fixture,{path:'/',query:new URLSearchParams({'comparar-layouts':'1'})}).includes('iv-show-grid'));
+ assert.ok(presentSite(fixture,{path:'/',query:new URLSearchParams({'comparar-layouts':'1'})}).includes('gc-gallery-grid'));
 });

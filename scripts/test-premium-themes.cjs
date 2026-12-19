@@ -41,7 +41,26 @@ const {chromium}=require('playwright-core');
   }
   assert.equal(layouts.size,5);assert.equal(accents.size,5);
   await page.goto(base+'/?comparar-layouts=1');
-  assert.equal(await page.locator('.iv-show-card').count(),5);
+  assert.equal(await page.locator('.gc-gallery-card').count(),5);
+  const concepts=['spotlight','playdeck','checkpoint','console-hub','arcade-grid'];
+  for(const theme of concepts){
+   await page.goto(base+'/?tema-preview='+theme);
+   assert.equal(await page.locator('html').getAttribute('data-gs-theme'),theme);
+   assert.equal(await page.locator('.gc-header').count(),1);
+   assert.equal(await page.locator('.gc-footer').count(),1);
+   assert.ok(await page.locator('.gc-main h1').count());
+   if(theme==='playdeck' && await page.locator('[data-gc-slide]').count()>1){
+    await page.locator('[data-gc-next]').click();
+    assert.equal(await page.locator('[data-gc-slide]:not([hidden])').count(),1);
+    await page.locator('[data-gc-prev]').click();
+   }
+   await page.goto(base+'/materias/teste/?tema-preview='+theme);
+   assert.equal(await page.locator('.gc-inner').count(),1);
+   await page.setViewportSize({width:390,height:844});
+   await page.goto(base+'/?tema-preview='+theme);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),theme+' mobile overflow');
+   await page.setViewportSize({width:1440,height:900});
+  }
   await page.route('**/api/cms/**',async route=>{
    const url=new URL(route.request().url()),path=url.pathname;
    const game={slug:'teste',state:'published',revision:1,payload:{title:'Jogo de teste',description:'Descrição',platforms:['PC']}};

@@ -152,11 +152,11 @@
   const read=()=>rows.map(r=>Object.fromEntries(Object.entries(r.fields).map(([k,v])=>[k,v.value.trim()])));read.add=add;return read;
  }
  const themes=[
-  ['arcade-ink','Nexus','Interface gamer futurista com destaque imersivo e módulos de conteúdo.'],
-  ['signal','Atlas','Central de exploração com navegação lateral e módulos de consulta.'],
-  ['museum','Vault','Coleção retro digital com vitrines e navegação por acervo.'],
-  ['prism','Cinema','Capa panorâmica, faixa de destaques e sessões visuais.'],
-  ['broadcast','Arcade','Navegação lateral de destaques e fluxo editorial contínuo.']
+  ['spotlight','Spotlight','Destaque amplo e notícias laterais.'],
+  ['playdeck','Playdeck','Capa cinematográfica navegável e prateleiras visuais.'],
+  ['checkpoint','Checkpoint','Destaque dividido e fluxo de notícias.'],
+  ['console-hub','Console Hub','Navegação por plataformas e trilhas de conteúdo.'],
+  ['arcade-grid','Arcade Grid','Mosaico de capas e acesso rápido às editorias.']
  ];
  async function consoleNavigation(){
   const record=(await request('records?kind=settings')).find(r=>r.slug==='console-navigation');
