@@ -48,6 +48,7 @@ function adminPage(assets,version) {
 export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,assets,mediaDir=null,pool,analytics=null}) {
   if(!auth||!newsroom||!authBrowser||new URL(origin).origin!==origin||!origin.startsWith('https://')||
     !Buffer.isBuffer(csrfKey)||csrfKey.length<32)throw Error('Configuração inválida.');
+  const version=buildInfo();
   const press=createPressDesk(pool);
   const csrf=token=>createHmac('sha256',csrfKey).update(token).digest('hex');
   const validCsrf=(value,token)=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value)&&
