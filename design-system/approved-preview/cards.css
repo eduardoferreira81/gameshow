@@ -1,0 +1,246 @@
+
+/* Gameshow DS — material do card extraído do Retro Lab aprovado. */
+:root[data-direction="next-level"]{
+ --ds-card-panel-fill:var(--premium-fill,linear-gradient(145deg,#252b52,#161c39 65%));
+ --ds-card-panel-edge:var(--premium-line,#343e64);
+ --ds-card-panel-shadow:var(--premium-shadow,0 8px 24px #05081735,inset 0 1px 0 #ffffff0c);
+ --ds-card-item-fill:linear-gradient(135deg,rgba(54,61,116,.52),rgba(24,29,70,.73) 46%,rgba(15,19,53,.70));
+ --ds-card-item-glow:0 0 17px #616fd33b,0 5px 15px #070a292e,inset 0 1px 0 #bac5ff30;
+ --ds-card-hover-glow:0 0 0 1px #9aabef80,0 0 24px #7183ed70,inset 0 1px 0 #c2ccff66;
+ --ds-card-radius:16px;
+ --ds-card-item-radius:12px;
+ --ds-card-padding:clamp(12px,1.1vw,18px);
+}
+:root[data-direction="next-level"][data-theme="light"]{
+ --ds-card-item-fill:linear-gradient(135deg,rgba(255,255,255,.88),rgba(231,234,250,.78));
+ --ds-card-item-glow:0 0 16px #6476ad30,0 4px 14px #33416519,inset 0 1px 0 #fff;
+ --ds-card-hover-glow:0 0 20px #6476ad40,inset 0 1px 0 #fff;
+}
+@media(prefers-color-scheme:light){
+ :root[data-direction="next-level"]:not([data-theme]){
+  --ds-card-item-fill:linear-gradient(135deg,rgba(255,255,255,.88),rgba(231,234,250,.78));
+  --ds-card-item-glow:0 0 16px #6476ad30,0 4px 14px #33416519,inset 0 1px 0 #fff;
+  --ds-card-hover-glow:0 0 20px #6476ad40,inset 0 1px 0 #fff;
+ }
+}
+[data-direction="next-level"] .ds-card-surface--panel:not(:has(.reading-layout)){
+ background:var(--ds-card-panel-fill)!important;border:1px solid var(--ds-card-panel-edge)!important;
+ border-radius:var(--ds-card-radius)!important;box-shadow:var(--ds-card-panel-shadow)!important;
+}
+[data-direction="next-level"] .ds-card-surface--item{
+ background:var(--ds-card-item-fill)!important;border:0!important;
+ border-radius:var(--ds-card-item-radius)!important;box-shadow:var(--ds-card-item-glow)!important;
+ transition:box-shadow .18s ease,transform .18s ease!important;text-decoration:none!important;
+}
+[data-direction="next-level"] .ds-card-surface--item:is(:hover,:focus-visible,:focus-within){
+ border:0!important;box-shadow:var(--ds-card-hover-glow)!important;transform:translateY(-2px)!important;
+}
+[data-direction="next-level"] .home-feature-grid .ds-feature-card{
+ display:flex;flex-direction:column;padding:var(--ds-card-padding)!important;min-height:0;overflow:visible;
+}
+[data-direction="next-level"] .home-feature-grid .ds-feature-card>div{padding:0!important}
+[data-direction="next-level"] .home-feature-grid .ds-feature-card h3{margin:0 0 4px}
+[data-direction="next-level"] .home-feature-grid .ds-feature-card p{margin:0 0 10px;line-height:1.45}
+[data-direction="next-level"] .home-feature-grid .ds-feature-card .ds-action{display:inline-flex}
+[data-direction="next-level"] .ds-card-surface--item:focus-visible{outline:2px solid #b8f51c;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){[data-direction="next-level"] .ds-card-surface--item{transition:none!important;transform:none!important}}
+
+
+[data-direction="next-level"] .home-feature-grid .ds-calendar-list{display:flex!important;flex-direction:column;gap:var(--ds-card-padding)!important;flex:1}
+[data-direction="next-level"] .home-feature-grid .ds-calendar-list li{display:flex!important;flex:1;min-width:0}
+[data-direction="next-level"] .home-feature-grid .ds-calendar-list .ds-feature-card{width:100%;cursor:pointer}
+
+/* Interactive panel: its own destination stays distinct from nested cards. */
+[data-direction="next-level"] .ds-card-surface--panel.ds-card-surface--interactive {
+ cursor:pointer;
+
+}
+[data-direction="next-level"] .ds-card-surface--interactive .ds-card-surface--item {cursor:pointer}
+
+/* Compact release variant of the shared card surface. */
+[data-direction="next-level"] .ds-calendar-release {
+ display:grid;grid-template-columns:2.4rem clamp(6rem,9vw,9.5rem) minmax(0,1fr);
+ align-items:center;gap:10px;padding:12px 14px!important;min-width:0;
+ color:var(--ed-ink);text-decoration:none!important;
+}
+[data-direction="next-level"] .ds-calendar-release time {
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ background:transparent!important;color:inherit!important;line-height:1;
+}
+.ds-calendar-release time b{font-size:1.45rem;font-weight:850}
+.ds-calendar-release time small{font-size:.72rem;font-weight:750}
+.ds-calendar-release__art{display:flex;align-items:center;justify-content:center;aspect-ratio:3.25/1;overflow:hidden;border-radius:6px}
+.ds-calendar-release__art img{width:100%;height:100%;object-fit:cover}
+.ds-calendar-release__art--placeholder{background:#c4cce1;color:#54617f}
+.ds-calendar-release__art svg{width:18px;height:18px}
+.ds-calendar-release__copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ds-calendar-release__copy b{font-weight:750;line-height:1.2}
+.ds-calendar-release__copy small{color:var(--ed-muted);font-size:.78rem;line-height:1.35}
+[data-direction="next-level"] .home-feature-grid .ds-calendar-list .ds-calendar-release{width:100%}
+@media(max-width:480px){
+ [data-direction="next-level"] .ds-calendar-release{grid-template-columns:2rem 5rem minmax(0,1fr);gap:7px;padding:10px!important}
+}
+[data-direction="next-level"] .home-feature-grid .ds-calendar-list li{flex:0 0 auto}
+/* Keep the game above any panel decoration and give it the shared item interaction. */
+[data-direction="next-level"] .ds-calendar-release{position:relative;z-index:2;cursor:pointer}
+[data-direction="next-level"] .ds-calendar-panel .ds-text-link::after{content:none!important;pointer-events:none!important}
+[data-direction="next-level"] .ds-calendar-release{
+ grid-template-columns:3.1rem minmax(3.5rem,5.5rem) minmax(5rem,1fr) minmax(0,auto);
+ gap:clamp(6px,1vw,12px);
+}
+.ds-calendar-release time small{font-size:.64rem;white-space:nowrap}
+.ds-calendar-release__art{aspect-ratio:16/10}
+.ds-calendar-release__platforms{display:flex;flex-wrap:wrap;align-items:center;gap:3px;max-width:12rem}
+.ds-calendar-release__platforms .platform-mark{display:inline-flex;align-items:center;justify-content:center;min-width:25px;height:19px;padding:2px 4px;border-radius:4px;background:#e9edf7;color:#202641;font-size:.63rem}
+.ds-calendar-release__platforms .platform-mark img{width:auto;max-width:30px;height:14px;object-fit:contain}
+@media(max-width:680px){
+ [data-direction="next-level"] .ds-calendar-release{grid-template-columns:3rem 4.5rem minmax(0,1fr);gap:8px}
+ .ds-calendar-release__platforms{grid-column:3;max-width:none}
+}
+[data-direction="next-level"] .ds-release-grid .release-item{min-width:0;width:100%}
+[data-direction="next-level"] .ds-release-grid .ds-calendar-release{width:100%;height:100%;grid-template-columns:3.5rem 7rem minmax(7rem,1fr) minmax(0,auto)}
+[data-direction="next-level"] [data-directory-display="grid"] .ds-release-grid .ds-calendar-release{
+ grid-template-columns:3rem 4.5rem minmax(0,1fr)
+}
+[data-direction="next-level"] .ds-release-grid .ds-calendar-release__platforms{
+ max-width:none;flex-wrap:nowrap;gap:6px;justify-content:flex-start;
+}
+[data-direction="next-level"] .ds-release-grid .ds-calendar-release__platforms .platform-mark{
+ flex:0 0 auto;min-width:32px;height:24px;
+}
+[data-direction="next-level"] .ds-release-grid .ds-calendar-release__platforms .platform-mark img{max-width:42px;height:17px}
+[data-direction="next-level"] [data-directory-display="grid"] .ds-release-grid .ds-calendar-release__platforms{
+ grid-column:1/-1;max-width:100%;overflow-x:auto;flex-wrap:nowrap;
+}
+.ds-home-release-compact time small,.ds-home-release-compact time b{white-space:nowrap}
+@media(max-width:1000px){
+ [data-direction="next-level"] .ds-release-grid .ds-calendar-release__platforms{overflow-x:auto;max-width:100%}
+}
+[data-direction="next-level"] [data-directory-display="grid"] .ds-calendar-release__platforms{grid-column:3;max-width:none}
+@media(max-width:760px){
+ [data-direction="next-level"] .ds-release-grid .ds-calendar-release{grid-template-columns:3rem 4.5rem minmax(0,1fr)}
+ .ds-release-grid .ds-calendar-release__platforms{grid-column:3;max-width:none}
+}
+
+/* Editorial media reaches the card edges in both display modes. */
+[data-direction="next-level"] .ds-card:has(> .ds-card__link > .ds-card__media){
+ padding:0!important;overflow:hidden!important;
+}
+[data-direction="next-level"] .ds-card:has(> .ds-card__link > .ds-card__media) > .ds-card__link{
+ display:flex!important;flex-direction:column!important;gap:0!important;align-items:stretch!important;
+ height:100%;min-width:0;
+}
+[data-direction="next-level"] .ds-card__link > .ds-card__media{
+ display:block;position:relative!important;width:100%!important;aspect-ratio:16/9!important;
+ margin:0!important;padding:0!important;border-radius:0!important;overflow:hidden!important;flex:none;
+}
+[data-direction="next-level"] .ds-card__link > .ds-card__media img{
+ display:block;width:100%!important;height:100%!important;object-fit:cover!important;
+ object-position:var(--image-focus,center 35%);margin:0!important;
+}
+[data-direction="next-level"] .ds-card__link > .ds-card__body{
+ padding:var(--ds-card-padding)!important;min-width:0;gap:8px;
+}
+[data-direction="next-level"] [data-directory-display="list"] .ds-card:has(> .ds-card__link > .ds-card__media) > .ds-card__link{
+ flex-direction:row!important;
+}
+[data-direction="next-level"] [data-directory-display="list"] .ds-card__link > .ds-card__media{
+ width:clamp(110px,20vw,320px)!important;align-self:stretch;aspect-ratio:16/9!important;
+}
+[data-direction="next-level"] [data-directory-display="list"] .ds-card__link > .ds-card__media img,
+[data-direction="next-level"] [data-directory-display="list"] .ds-card__link > .ds-card__media .ds-card__placeholder{
+ position:absolute;inset:0;width:100%!important;height:100%!important;
+}
+@media(max-width:480px){
+ [data-direction="next-level"] [data-directory-display="list"] .ds-card__link > .ds-card__media{width:clamp(90px,29vw,140px)!important}
+}
+
+/* Article images share the available reading width, including gallery slides. */
+[data-direction="next-level"] .ve-article .ds-article-image{
+ width:100%!important;max-width:none!important;min-width:0!important;
+}
+[data-direction="next-level"] .ve-article .ds-article-image img{
+ display:block!important;width:100%!important;max-width:none!important;
+ height:auto!important;max-height:none!important;object-fit:cover!important;
+}
+[data-direction="next-level"] .ve-article .ds-article-image .gallery-frame,
+[data-direction="next-level"] .ve-article .ds-article-image .gallery-open{
+ display:block!important;position:static!important;width:100%!important;height:auto!important;
+ max-width:none!important;max-height:none!important;aspect-ratio:auto!important;
+ padding:0!important;background:transparent!important;overflow:hidden;
+}
+
+/* Compact editorial cards use the same edge-to-edge media treatment. */
+[data-direction="next-level"] .ds-review-card:has(> .ds-review-card__link > img){
+ padding:0!important;overflow:hidden!important;
+}
+[data-direction="next-level"] .ds-review-card__link:has(> img){
+ --ds-compact-media-width:32%;
+ position:relative!important;display:flex!important;align-items:center!important;
+ min-height:94px;height:100%;gap:8px!important;
+ padding:10px 12px 10px calc(var(--ds-compact-media-width) + 12px)!important;
+}
+[data-direction="next-level"] .ds-review-card__link > img{
+ position:absolute!important;inset:0 auto 0 0!important;
+ width:var(--ds-compact-media-width)!important;height:100%!important;
+ max-width:none!important;max-height:none!important;
+ margin:0!important;padding:0!important;border-radius:0!important;object-fit:cover!important;
+ object-position:var(--image-focus,center 35%);
+}
+@media(max-width:480px){
+ [data-direction="next-level"] .ds-review-card__link:has(> img){--ds-compact-media-width:30%;min-height:76px}
+}
+
+/* Platform detail header and gallery. */
+[data-direction="next-level"] .gs-console-hub-hero{
+ display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+ align-items:center!important;gap:clamp(20px,3vw,48px)!important;
+ padding:clamp(18px,2.4vw,36px)!important;overflow:hidden;
+}
+[data-direction="next-level"] .gs-console-hub-hero > div{min-width:0}
+[data-direction="next-level"] .console-mark-block{margin:12px 0}
+[data-direction="next-level"] .console-mark{
+ width:150px!important;height:48px!important;min-height:0!important;
+ background:transparent!important;padding:0!important;margin:0!important;
+}
+[data-direction="next-level"] .console-mark img{max-width:100%!important;max-height:100%!important;object-fit:contain!important}
+[data-direction="next-level"] .console-mark-credit{margin:4px 0 0!important;font-size:.72rem}
+[data-direction="next-level"] .gs-console-hub-hero .console-product-gallery{
+ display:grid!important;grid-template-columns:28px minmax(0,1fr) 28px;
+ align-items:center;gap:0 6px;width:100%;min-width:0;padding:0!important;margin:0!important;
+}
+[data-direction="next-level"] .console-product-gallery .ds-gallery__slides{
+ grid-column:2;grid-row:1;min-width:0;
+}
+[data-direction="next-level"] .console-product-gallery .gallery-frame{
+ display:block!important;position:relative;aspect-ratio:16/9!important;
+ width:100%;height:auto!important;max-height:none!important;background:transparent!important;
+}
+[data-direction="next-level"] .console-product-gallery .gallery-open{
+ display:block!important;position:absolute!important;inset:0;width:100%!important;
+ height:100%!important;padding:0!important;
+}
+[data-direction="next-level"] .console-product-gallery .gallery-open img{
+ width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;
+}
+[data-direction="next-level"] .console-product-gallery .ds-article-image{margin:0!important;width:100%}
+[data-direction="next-level"] .console-product-gallery figcaption{
+ margin:6px 0 0!important;font-size:.72rem;line-height:1.4;overflow-wrap:anywhere;
+}
+[data-direction="next-level"] .console-product-gallery .ds-gallery__controls{
+ display:contents!important;position:static!important;inset:auto!important;margin:0!important;
+}
+[data-direction="next-level"] .console-product-gallery .ds-gallery__controls[hidden],
+[data-direction="next-level"] .console-product-gallery [data-gallery-slide][hidden]{display:none!important}
+[data-direction="next-level"] .console-product-gallery [data-gallery-prev]{grid-column:1;grid-row:1}
+[data-direction="next-level"] .console-product-gallery [data-gallery-next]{grid-column:3;grid-row:1}
+[data-direction="next-level"] .console-product-gallery .ds-gallery__controls button{
+ width:28px!important;height:44px!important;min-width:0!important;padding:0!important;
+ border-radius:6px;cursor:pointer;
+}
+[data-direction="next-level"] .console-product-gallery [data-gallery-status]{
+ grid-column:2;grid-row:2;justify-self:center;margin:6px 0 0!important;
+}
+@media(max-width:760px){
+ [data-direction="next-level"] .gs-console-hub-hero{grid-template-columns:minmax(0,1fr)!important}
+}

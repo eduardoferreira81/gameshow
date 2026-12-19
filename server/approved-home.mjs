@@ -151,7 +151,10 @@ export function approvedConsoleDirectory(body,records) {
    const view=group.attribs['data-console-group'];
    for(const section of all(group,n=>Boolean(n.attribs?.['data-console-type']))){
      const type=section.attribs['data-console-type'];
-     const rows=sorted.filter(r=>(r.payload.kind==='handheld'||r.payload.type==='handheld'||r.payload.type==='portatil'?'portatil':'mesa')===type);
+     const rows=sorted.filter(r=>{
+       const kind=r.payload.kind??r.payload.type;
+       return (['handheld','hybrid','portatil'].includes(kind)?'portatil':'mesa')===type;
+     });
      const template=by(section,'console-group');
      if(!template)continue;
      const buckets=new Map();

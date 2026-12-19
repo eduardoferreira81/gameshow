@@ -5,6 +5,7 @@ import { createGameshow } from './app.mjs';
 import { consoleSeed } from '../cms/console-seed.mjs';
 import { htmlToDOM } from 'html-react-parser';
 import { previewBundle } from './full-preview.mjs';
+import { approvedConsoleDirectory } from './approved-home.mjs';
 
 const plain=s=>htmlToDOM(s).map(function read(n){return n.type==='text'?n.data:(n.children??[]).map(read).join('')}).join('');
 const article=(slug,type,title)=>({slug,title,summary:'Resumo '+title,body:'Primeiro parágrafo.\nSegundo parágrafo.',
@@ -18,6 +19,20 @@ const newsroom={
   publicRecord:async()=>null,publicRecords:async kind=>records[kind]??[],
   publicCalendar:async()=>[],publicGet:async slug=>articles.find(a=>a.slug===slug)
 };
+test('approved console filters include hybrids and handhelds',async()=>{
+ const bundle=await previewBundle();
+ const records=consoleSeed().map(r=>({...r,payload:{...r.payload,coverPath:r.payload.image.path}}));
+ const html=approvedConsoleDirectory(bundle.pages['/consoles/'].body,records);
+ const root=htmlToDOM(html).find(n=>n.name==='main');
+ function collect(n,predicate){return [...(predicate(n)?[n]:[]),...(n.children??[]).flatMap(c=>collect(c,predicate))]}
+ const sections=collect(root,n=>n.attribs?.['data-console-type']==='portatil');
+ assert.ok(sections.length);
+ for(const section of sections){
+   const links=collect(section,n=>n.name==='a').map(n=>n.attribs.href);
+   for(const slug of ['nintendo-switch','nintendo-switch-2','game-boy','nintendo-ds','nintendo-3ds','psp'])
+     assert.ok(links.some(h=>h.includes('/consoles/'+slug+'/')),slug);
+ }
+});
 test('production uses approved preview structures with live CMS data',async t=>{
  const server=createGameshow({fullPreview:true,newsroom}).listen(0,'127.0.0.1');
  await once(server,'listening');t.after(()=>server.close());

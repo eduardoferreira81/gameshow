@@ -4,7 +4,9 @@ import { consoleSeed, isCatalogImage } from '../cms/console-seed.mjs';
 import { publicUrl } from '../cms/newsroom.mjs';
 import { calendarDate } from '../design-system/calendar.mjs';
 test('initial console catalog has sourced profiles and licensed images',()=>{
-  const entries=consoleSeed();assert.equal(entries.length,19);
+  const entries=consoleSeed();assert.equal(entries.length,24);
+  assert.equal(new Set(entries.map(e=>e.slug)).size,entries.length);
+  for(const slug of ['nintendo-switch-2','game-boy','nintendo-ds','nintendo-3ds','psp'])assert.ok(entries.some(e=>e.slug===slug));
   for(const {slug,payload:p} of entries){
     assert.ok(slug&&p.history.length&&p.specs.length&&p.games.length&&p.sales);
     assert.ok(p.sources.every(([,url])=>publicUrl(url)));

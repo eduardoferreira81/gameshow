@@ -1,0 +1,382 @@
+[
+  {
+    "slug": "nintendo-switch-2",
+    "payload": {
+      "title": "Nintendo Switch 2",
+      "maker": "Nintendo",
+      "makerId": "nintendo",
+      "year": 2025,
+      "generation": "9",
+      "kind": "hybrid",
+      "description": "A Nintendo apresentou o Switch 2 como sucessor do Switch. O aparelho mantém a proposta híbrida e introduz controles Joy-Con 2 que se conectam magneticamente ao console.",
+      "history": [
+        "A Nintendo apresentou o Switch 2 como sucessor do Switch. O aparelho mantém a proposta híbrida e introduz controles Joy-Con 2 que se conectam magneticamente ao console.",
+        "O lançamento foi acompanhado por Mario Kart World. A tela LCD de 7,9 polegadas oferece resolução de 1080p e suporte a até 120 Hz em modo portátil."
+      ],
+      "specs": [
+        [
+          "Processamento",
+          "Tela LCD de 7,9 polegadas"
+        ],
+        [
+          "Gráficos e áudio",
+          "256 GB de armazenamento interno"
+        ],
+        [
+          "Memória",
+          "Cartões microSD Express para expansão"
+        ],
+        [
+          "Mídia e recursos",
+          "Saída de TV até 4K a 60 fps em software compatível"
+        ],
+        [
+          "Fabricante",
+          "Nintendo"
+        ],
+        [
+          "Estreia mundial",
+          "5 de junho de 2025"
+        ],
+        [
+          "Armazenamento",
+          "256 GB"
+        ],
+        [
+          "Vídeo na TV",
+          "Até 4K a 60 fps em software compatível"
+        ],
+        [
+          "Controles",
+          "Joy-Con 2"
+        ]
+      ],
+      "games": [
+        {
+          "name": "Mario Kart World",
+          "reason": "corrida que acompanha o lançamento do console."
+        },
+        {
+          "name": "Donkey Kong Bananza",
+          "reason": "aventura de plataforma com cenários destrutíveis."
+        }
+      ],
+      "sources": [
+        [
+          "Nintendo · informações oficiais do Switch 2",
+          "https://www.nintendo.com/us/gaming-systems/switch-2/"
+        ]
+      ],
+      "sales": "Dados em apuração.",
+      "accessories": [],
+      "image": {
+        "path": "/assets/next-level/media/nintendo-switch-2.webp",
+        "source": "https://commons.wikimedia.org/wiki/File:Nintendo_Switch_2_console_in_handheld_mode.png",
+        "credit": "AOMAF2024",
+        "license": "CC0",
+        "width": 900,
+        "height": 900
+      }
+    }
+  },
+  {
+    "slug": "game-boy",
+    "payload": {
+      "title": "Game Boy",
+      "maker": "Nintendo",
+      "makerId": "nintendo",
+      "year": 1989,
+      "generation": "4",
+      "kind": "handheld",
+      "description": "O Game Boy chegou ao Japão em 1989. A equipe da Nintendo liderada por Gunpei Yokoi combinou controles simples, cartuchos intercambiáveis e uma tela monocromática em um aparelho alimentado por pilhas.",
+      "history": [
+        "O Game Boy chegou ao Japão em 1989. A equipe da Nintendo liderada por Gunpei Yokoi combinou controles simples, cartuchos intercambiáveis e uma tela monocromática em um aparelho alimentado por pilhas.",
+        "Tetris ajudou a apresentar o portátil a públicos variados. O cabo Game Link permitiu partidas entre dois aparelhos em jogos compatíveis. A família cresceu com revisões menores e, mais tarde, com a transição para a cor."
+      ],
+      "specs": [
+        [
+          "Fabricante",
+          "Nintendo"
+        ],
+        [
+          "Estreia",
+          "1989"
+        ],
+        [
+          "CPU",
+          "CPU Sharp LR35902"
+        ],
+        [
+          "Memória",
+          "8 KB de RAM principal"
+        ],
+        [
+          "Tela",
+          "Tela LCD monocromática 160 × 144"
+        ],
+        [
+          "Mídia",
+          "Cartuchos Game Boy"
+        ],
+        [
+          "Alimentação",
+          "Quatro pilhas AA no modelo original"
+        ],
+        [
+          "Conexão",
+          "Porta Game Link"
+        ]
+      ],
+      "games": [
+        {
+          "name": "Tetris",
+          "reason": "encaixe de peças com modo competitivo via cabo."
+        },
+        {
+          "name": "Super Mario Land",
+          "reason": "plataforma criado para a estreia do portátil."
+        },
+        {
+          "name": "The Legend of Zelda",
+          "reason": " Link’s Awakening:aventura com exploração e masmorras."
+        }
+      ],
+      "sources": [],
+      "sales": "Dados em apuração.",
+      "accessories": [],
+      "image": {
+        "path": "/assets/next-level/media/game-boy.webp",
+        "source": "https://commons.wikimedia.org/wiki/File:Game-Boy-FL.png",
+        "credit": "Evan-Amos",
+        "license": "Domínio público (fotografia)",
+        "width": 900,
+        "height": 900
+      }
+    }
+  },
+  {
+    "slug": "nintendo-ds",
+    "payload": {
+      "title": "Nintendo DS",
+      "maker": "Nintendo",
+      "makerId": "nintendo",
+      "year": 2004,
+      "generation": "7",
+      "kind": "handheld",
+      "description": "O Nintendo DS estreou em 2004. Duas telas, uma sensível ao toque, abriram espaço para interfaces que separavam mapa, ação e comandos. O aparelho também mantinha botões e direcional tradicionais.",
+      "history": [
+        "O Nintendo DS estreou em 2004. Duas telas, uma sensível ao toque, abriram espaço para interfaces que separavam mapa, ação e comandos. O aparelho também mantinha botões e direcional tradicionais.",
+        "A comunicação sem fio local favoreceu partidas próximas. A linha recebeu revisões com mudanças na carcaça, iluminação e funções, e a entrada de cartuchos GBA foi removida no DSi."
+      ],
+      "specs": [
+        [
+          "Fabricante",
+          "Nintendo"
+        ],
+        [
+          "Estreia",
+          "2004"
+        ],
+        [
+          "CPU",
+          "ARM9 e ARM7"
+        ],
+        [
+          "Memória",
+          "4 MB de RAM principal"
+        ],
+        [
+          "Telas",
+          "Duas telas de 256 × 192"
+        ],
+        [
+          "Toque",
+          "Tela inferior resistiva"
+        ],
+        [
+          "Mídia",
+          "Cartões DS e slot GBA no modelo original"
+        ],
+        [
+          "Rede",
+          "Wi-Fi e comunicação local"
+        ]
+      ],
+      "games": [
+        {
+          "name": "New Super Mario Bros.",
+          "reason": "plataforma lateral com movimentos clássicos."
+        },
+        {
+          "name": "Mario Kart DS",
+          "reason": "corrida com multiplayer local."
+        },
+        {
+          "name": "The World Ends with You",
+          "reason": "combate que distribui ações pelas duas telas."
+        }
+      ],
+      "sources": [],
+      "sales": "Dados em apuração.",
+      "accessories": [],
+      "image": {
+        "path": "/assets/next-level/media/nintendo-ds.webp",
+        "source": "https://commons.wikimedia.org/wiki/File:Nintendo-DS-Fat-Blue.jpg",
+        "credit": "Evan-Amos",
+        "license": "Domínio público (fotografia)",
+        "width": 900,
+        "height": 900
+      }
+    }
+  },
+  {
+    "slug": "nintendo-3ds",
+    "payload": {
+      "title": "Nintendo 3DS",
+      "maker": "Nintendo",
+      "makerId": "nintendo",
+      "year": 2011,
+      "generation": "8",
+      "kind": "handheld",
+      "description": "O Nintendo 3DS chegou em 2011 com duas telas e profundidade estereoscópica na superior, sem necessidade de óculos. A tela inferior continuou sensível ao toque.",
+      "history": [
+        "O Nintendo 3DS chegou em 2011 com duas telas e profundidade estereoscópica na superior, sem necessidade de óculos. A tela inferior continuou sensível ao toque.",
+        "O sistema recebeu modelos maiores e versões sem efeito 3D. A biblioteca inclui jogos que usam a profundidade para leitura de distância, embora muitos títulos possam ser jogados com o efeito desligado."
+      ],
+      "specs": [
+        [
+          "Fabricante",
+          "Nintendo"
+        ],
+        [
+          "Estreia",
+          "2011"
+        ],
+        [
+          "CPU",
+          "Processador ARM da plataforma 3DS"
+        ],
+        [
+          "GPU",
+          "GPU PICA200"
+        ],
+        [
+          "Memória",
+          "128 MB de memória principal no original"
+        ],
+        [
+          "Tela",
+          "Tela superior 400 × 240 por olho em modo 3D"
+        ],
+        [
+          "Mídia",
+          "Cartões 3DS e compatibilidade com muitos jogos DS"
+        ],
+        [
+          "Alimentação",
+          "Bateria recarregável"
+        ]
+      ],
+      "games": [
+        {
+          "name": "Super Mario 3D Land",
+          "reason": "plataforma que explora percepção de profundidade."
+        },
+        {
+          "name": "Fire Emblem Awakening",
+          "reason": "estratégia por turnos com relações entre unidades."
+        },
+        {
+          "name": "The Legend of Zelda",
+          "reason": " A Link Between Worlds:aventura com mecânica de parede."
+        }
+      ],
+      "sources": [],
+      "sales": "Dados em apuração.",
+      "accessories": [],
+      "image": {
+        "path": "/assets/next-level/media/nintendo-3ds.webp",
+        "source": "https://commons.wikimedia.org/wiki/File:Nintendo-3DS-AquaOpen.jpg",
+        "credit": "Evan-Amos",
+        "license": "Domínio público (fotografia)",
+        "width": 900,
+        "height": 900
+      }
+    }
+  },
+  {
+    "slug": "psp",
+    "payload": {
+      "title": "PlayStation Portable",
+      "maker": "Sony",
+      "makerId": "sony",
+      "year": 2004,
+      "generation": "7",
+      "kind": "handheld",
+      "description": "O PlayStation Portable chegou ao Japão em 2004. A Sony levou jogos em mídia UMD para um aparelho de tela widescreen, acompanhado de recursos de áudio e vídeo.",
+      "history": [
+        "O PlayStation Portable chegou ao Japão em 2004. A Sony levou jogos em mídia UMD para um aparelho de tela widescreen, acompanhado de recursos de áudio e vídeo.",
+        "A conexão Wi-Fi permitia multiplayer local em modo ad hoc e acesso a redes compatíveis. Revisões reduziram peso e alteraram memória e saídas de vídeo. O PSP Go trocou a entrada UMD por armazenamento interno."
+      ],
+      "specs": [
+        [
+          "Fabricante",
+          "Sony"
+        ],
+        [
+          "Estreia",
+          "2004"
+        ],
+        [
+          "CPU",
+          "CPU MIPS Allegrex"
+        ],
+        [
+          "GPU",
+          "Graphics Engine da Sony"
+        ],
+        [
+          "Memória",
+          "32 MB de RAM no modelo inicial"
+        ],
+        [
+          "Tela",
+          "Tela LCD 480 × 272"
+        ],
+        [
+          "Mídia",
+          "UMD e Memory Stick Duo"
+        ],
+        [
+          "Rede",
+          "Wi-Fi nos modelos compatíveis"
+        ]
+      ],
+      "games": [
+        {
+          "name": "Monster Hunter Freedom Unite",
+          "reason": "caçadas cooperativas e progressão por equipamentos."
+        },
+        {
+          "name": "God of War",
+          "reason": " Chains of Olympus:ação em terceira pessoa."
+        },
+        {
+          "name": "LocoRoco",
+          "reason": "plataforma controlado pela inclinação do cenário via botões."
+        }
+      ],
+      "sources": [],
+      "sales": "Dados em apuração.",
+      "accessories": [],
+      "image": {
+        "path": "/assets/next-level/media/psp.webp",
+        "source": "https://commons.wikimedia.org/wiki/File:Sony-PSP-1000-Body.jpg",
+        "credit": "Evan-Amos",
+        "license": "Domínio público (fotografia)",
+        "width": 900,
+        "height": 900
+      }
+    }
+  }
+]
