@@ -1,6 +1,15 @@
 import {decodeHTML} from 'entities';
 // Interface strings shared by every public edition. Editorial text is localized separately.
 const rows=[
+ ['Navegação móvel','Mobile navigation','Navegación móvil'],
+ ['Espaço publicitário reservado','Reserved advertising space','Espacio publicitario reservado'],
+ ['728 × 90 · Anuncie no portal','728 × 90 · Advertise on the portal','728 × 90 · Anuncia en el portal'],
+ ['Corrida em pista de SuperTuxKart','A race on a SuperTuxKart track','Una carrera en una pista de SuperTuxKart'],
+ ['Pista de SuperTuxKart 0.9','SuperTuxKart 0.9 track','Pista de SuperTuxKart 0.9'],
+ ['Cena de 0 A.D.','0 A.D. scene','Escena de 0 A.D.'],
+ ['Ponto de controle em SuperTux','Checkpoint in SuperTux','Punto de control en SuperTux'],
+ ['Mapa de Freeciv em 3D','3D map in Freeciv','Mapa en 3D de Freeciv'],
+ ['Tela de abertura de OpenTTD','OpenTTD title screen','Pantalla de inicio de OpenTTD'],
  ['Pular para o conteúdo','Skip to content','Saltar al contenido'],
  ['Início','Home','Inicio'],['Notícias','News','Noticias'],['Reviews','Reviews','Reseñas'],
  ['Análises','Analysis','Análisis'],['Guias','Guides','Guías'],['Lançamentos','Releases','Lanzamientos'],
@@ -81,6 +90,8 @@ export function localizeInterface(html,locale){
  const translate=s=>{
   s=decodeHTML(s);
   if(dict.has(s))return dict.get(s);
+  const capture=s.match(/^Captura oficial de Factorio (\d+)$/);
+  if(capture)return (locale==='en'?'Official Factorio screenshot ':'Captura oficial de Factorio ')+capture[1];
   if(s.startsWith('Ler matéria: '))return (locale==='en'?'Read story: ':'Leer artículo: ')+s.slice(13);
   if(s==='Gameshow · Início')return locale==='en'?'Gameshow · Home':'Gameshow · Inicio';
   if(s.startsWith('Gameshow · '))return s;
