@@ -60,7 +60,7 @@ const {chromium}=require('playwright-core');
   assert.equal(await page.locator('.nr-version').first().innerText(),'Versão 1');
   assert.match(await page.locator('.nr-guide').innerText(),/plataformas/);
   await page.getByRole('button',{name:'Editar',exact:true}).click();
-  await page.locator('input[name="title"]').waitFor();
+  await page.locator('input[name="title"]').first().waitFor();
   assert.match(await page.locator('.nr-guide').innerText(),/capa/);
   assert.deepEqual(errors,[]);
  }finally{await browser?.close();server.close();}
