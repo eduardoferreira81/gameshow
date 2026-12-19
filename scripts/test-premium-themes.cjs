@@ -40,6 +40,14 @@ const {chromium}=require('playwright-core');
    await page.setViewportSize({width:1440,height:900});
   }
   assert.equal(layouts.size,5);assert.equal(accents.size,5);
+  await page.setViewportSize({width:390,height:844});
+  for(const path of ['/','/consoles/','/lancamentos/','/noticias/']){
+   await page.goto(base+path);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),path+' overflow');
+   const logo=page.locator('.gs-site-footer .footer-word .gs-controller-mark');
+   if(await logo.count())assert.ok((await logo.boundingBox()).width<=32,path+' footer logo');
+  }
+  await page.setViewportSize({width:1440,height:900});
   await page.goto(base+'/?comparar-layouts=1');
   assert.equal(await page.locator('.iv-show-card').count(),5);
   await page.route('**/api/cms/**',async route=>{
