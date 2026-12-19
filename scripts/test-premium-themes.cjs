@@ -17,11 +17,12 @@ const {chromium}=require('playwright-core');
   browser=await chromium.launch({headless:true});
   const page=await browser.newPage({viewport:{width:1440,height:900}}),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  const base='http://127.0.0.1:'+server.address().port,layouts=new Set();
+  const base='http://127.0.0.1:'+server.address().port,layouts=new Set(),accents=new Set();
   for(const theme of ['arcade-ink','signal','museum','prism','broadcast']){
    await page.goto(base+'/?tema-preview='+theme);
    assert.equal(await page.locator('html').getAttribute('data-gs-theme'),theme);
    assert.equal(await page.locator('.iv-header').count(),1);
+   accents.add(await page.locator('html').evaluate(e=>getComputedStyle(e).getPropertyValue('--iv-accent').trim()));
    assert.equal(await page.locator('.iv-footer').count(),1);
    layouts.add(await page.locator('.iv-home > div').first().getAttribute('class'));
    assert.ok((await page.locator('.iv-nav a').first().getAttribute('href')).includes('tema-preview='+theme));
@@ -38,7 +39,7 @@ const {chromium}=require('playwright-core');
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
    await page.setViewportSize({width:1440,height:900});
   }
-  assert.equal(layouts.size,5);
+  assert.equal(layouts.size,5);assert.equal(accents.size,5);
   await page.goto(base+'/?comparar-layouts=1');
   assert.equal(await page.locator('.iv-show-card').count(),5);
   await page.route('**/api/cms/**',async route=>{
