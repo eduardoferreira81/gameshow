@@ -1,3 +1,4 @@
+import {localizeArticle,localizedArticleMap,articleTranslationHash} from './localized-content.mjs';
 import { companyDirectory } from './company-directory.mjs';
 import { createHmac, timingSafeEqual, createHash } from 'node:crypto';
 import { mkdir, writeFile, readFile } from 'node:fs/promises';
@@ -37,7 +38,7 @@ function adminPage(assets) {
         h('div',{id:'nr-workspace',hidden:true},h('nav',{id:'nr-nav','aria-label':'Módulos da redação'}),
           h('section',{id:'nr-content'})),h('p',{id:'nr-status',role:'status','aria-live':'polite'})))));
 }
-export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,assets,mediaDir=null,pool}) {
+export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,assets,mediaDir=null,pool,analytics=null}) {
   if(!auth||!newsroom||!authBrowser||new URL(origin).origin!==origin||!origin.startsWith('https://')||
     !Buffer.isBuffer(csrfKey)||csrfKey.length<32)throw Error('Configuração inválida.');
   const press=createPressDesk(pool);
@@ -86,6 +87,23 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
       if(req.method==='GET') {
         const url=new URL(req.url,origin);
         const key=url.searchParams.get('key'),kind=url.searchParams.get('kind');
+        if(op==='article-localizations'){
+          const article=await newsroom.get(who,key);
+          const translations={};
+          for(const lang of ['en','es']){
+            const embedded=article.metadata?.translations?.[lang];
+            if(embedded){translations[lang]={...embedded,stale:embedded.sourceHash!==articleTranslationHash(article)};continue;}
+            const legacy=localizeArticle(article,lang,await localizedArticleMap(newsroom,lang));
+            if(legacy)translations[lang]={title:legacy.title,summary:legacy.summary,body:legacy.body,state:'ready',sourceHash:articleTranslationHash(article)};
+          }
+          return send(res,200,translations);
+        }
+        if(op==='analytics'){
+          if(!['admin','publisher','editor'].includes(who.role))return send(res,403,{error:'FORBIDDEN'});
+          const days=Number(url.searchParams.get('days')??30);
+          if(![7,30,90].includes(days))return send(res,400,{error:'INVALID'});
+          return send(res,200,analytics?{enabled:true,...await analytics.report(days)}:{enabled:false});
+        }
         const data=op==='press'?await press.dashboard(who):op==='articles'?await newsroom.list(who):op==='article'?await newsroom.get(who,key):
           op==='records'?await newsroom.records(who,kind):op==='audit'?await newsroom.auditLog(who):
           op==='discoveries'?await newsroom.discoveries(who):op==='tasks'?await newsroom.tasks(who):

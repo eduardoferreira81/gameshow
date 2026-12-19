@@ -17,7 +17,11 @@ const gameArticles={
 export function localizeRecord(kind,row,locale){
  if(!row||!['en','es'].includes(locale))return row;
  const p=row.payload,override=p.localizations?.[locale];
- if(override)return {...row,payload:{...p,...override}};
+ if(override&&Object.keys(override).length){
+  const translated={...p,description:'',history:'',announcements:[],genre:'',specialty:'',specialties:[],...override};
+  if(override.specialty)translated.specialties=[override.specialty];
+  return {...row,payload:translated};
+ }
  if(kind==='profile'&&profiles[row.slug]){
   const a=profiles[row.slug],i=locale==='en'?0:2;
   return {...row,payload:{...p,specialty:a[i],description:a[i+1],specialties:[a[i]]}};

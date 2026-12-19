@@ -59,7 +59,7 @@ export async function fullPreviewHtml(newsroom=null,locale='pt-BR') {
   if(!newsroom)return b.html;
   const [articles,curation,media,releases,consoles]=await Promise.all([
     newsroom.publicList(),newsroom.publicRecord('curation','home'),newsroom.publicRecords('media'),
-    calendarRecords(newsroom),newsroom.publicRecords('console')]);
+    calendarRecords(newsroom,locale),newsroom.publicRecords('console')]);
   const assets=new Map(media.filter(m=>m.payload.verified&&m.payload.proof&&m.payload.license).map(m=>[m.slug,m.payload]));
   const page=b.pages['/'];
   const localized=await localizedArticles(newsroom,articles,locale);
@@ -76,7 +76,7 @@ export async function approvedPublicPage(newsroom,route,locale='pt-BR') {
     const [articles,media]=await Promise.all([newsroom.publicList(types[route]),newsroom.publicRecords('media')]);
     const assets=new Map(media.filter(m=>m.payload.verified&&m.payload.proof&&m.payload.license).map(m=>[m.slug,m.payload]));
     body=approvedDirectory(page.body,(await localizedArticles(newsroom,articles,locale)).map(a=>({...a,media:assets.get(a.metadata?.media)})));
-  } else if(route==='/lancamentos/')body=approvedCalendar(page.body,await calendarRecords(newsroom),locale);
+  } else if(route==='/lancamentos/')body=approvedCalendar(page.body,await calendarRecords(newsroom,locale),locale);
   else if(route==='/consoles/'){
     const [records,media,navigation]=await Promise.all([newsroom.publicRecords('console'),newsroom.publicRecords('media'),newsroom.publicRecord('settings','console-navigation')]);
     const assets=new Map(media.filter(m=>m.payload.verified&&m.payload.proof&&m.payload.license).map(m=>[m.slug,m.payload]));
@@ -94,4 +94,4 @@ export async function previewPublicShell(html,route){
   const title=html.match(/<title>([\s\S]*?)<\/title>/)?.[1];
   return title?result.replace('<title>Gameshow</title>','<title>'+title+'</title>'):result;
 }
-export const fullPreviewCsp="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; frame-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'self'; object-src 'none'; frame-ancestors 'self'";
+export const fullPreviewCsp="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; frame-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'; frame-ancestors 'self'";

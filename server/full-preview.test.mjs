@@ -11,7 +11,7 @@ test('full visual preview is isolated from the CMS routes', async t => {
   for(const path of ['/']) {
     const response=await fetch(base+path);
     assert.equal(response.headers.get('x-gameshow-renderer'),'full-preview');
-    assert.match(response.headers.get('content-security-policy'),/connect-src 'none'/);
+    assert.match(response.headers.get('content-security-policy'),/connect-src 'self'/);
     const html=await response.text();
     assert.ok(html.includes('const {pages,styles,scripts,assets,searchIndex}='));
     assert.ok(html.length>1000000);

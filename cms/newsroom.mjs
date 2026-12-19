@@ -1,5 +1,5 @@
 import {editorialLocalizations} from './editorial-localizations.mjs';
-import {sourceHash} from './localized-content.mjs';
+import {sourceHash,articleTranslationHash} from './localized-content.mjs';
 import consoleNavigation from '../catalog/console-navigation.cjs';
 import enrichment from './console-preview-enrichment.json' with {type:'json'};
 import { companyDirectory } from './company-directory.mjs';
@@ -76,13 +76,31 @@ function metadata(input={}) {
   for(const key of ['profile','event','game','console','evaluation','seoTitle','seoDescription','correction']) {
     const v=input[key]??'';check(text(v,1000,true),'Campo inválido.');result[key]=v;
   }
+  if(input.translations!==undefined){
+    const t=input.translations;
+    check(t&&typeof t==='object'&&!Array.isArray(t)&&Object.keys(t).every(k=>['en','es'].includes(k)),'Idiomas inválidos.');
+    result.translations={};
+    for(const [lang,v] of Object.entries(t)){
+      check(v&&text(v.title??'',200,true)&&text(v.summary??'',1200,true)&&text(v.body??'',50000,true)&&
+        ['draft','ready'].includes(v.state??'draft')&&
+        (v.sourceHash===undefined||/^[a-f0-9]{64}$/.test(v.sourceHash)),'Tradução inválida.');
+      if(v.state==='ready')check(text(v.title,200)&&text(v.summary,1200)&&text(v.body,50000),'Tradução pronta exige título, resumo e texto.');
+      result.translations[lang]={title:v.title??'',summary:v.summary??'',body:v.body??'',state:v.state??'draft',
+        ...(v.sourceHash?{sourceHash:v.sourceHash}:{}),...(v.confirmSource===true?{confirmSource:true}:{})};
+    }
+  }
   return result;
 }
 function articleInput(input) {
   check(input&&slug(input.slug)&&text(input.title,200)&&text(input.summary??'',600,true)&&text(input.body,50000),'Matéria inválida.');
   check(types.includes(input.type)&&facts.includes(input.factState),'Classificação inválida.');
-  return {slug:input.slug,title:input.title.trim(),summary:(input.summary??'').trim(),body:input.body,
+  const result={slug:input.slug,title:input.title.trim(),summary:(input.summary??'').trim(),body:input.body,
     type:input.type,factState:input.factState,metadata:metadata(input.metadata)};
+  for(const v of Object.values(result.metadata.translations??{})){
+    if(v.confirmSource||!v.sourceHash)v.sourceHash=articleTranslationHash(result);
+    delete v.confirmSource;
+  }
+  return result;
 }
 function actorName(actor) {
   if(!actor||!['admin','publisher','editor','contributor','agent'].includes(actor.role)||!text(actor.id,100))
@@ -561,6 +579,14 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
         Number.isFinite(Date.parse(payload.date))&&(!payload.gameSlug||slug(payload.gameSlug))&&(!payload.imageMedia||slug(payload.imageMedia)),'Lançamento inválido.');
       if(kind==='game'&&payload.imageMedia)check(slug(payload.imageMedia),'Capa do jogo inválida.');
       if(['console','game','profile'].includes(kind))check(text(payload.title,200)&&text(payload.description??'',10000,true),'Registro editorial inválido.');
+      if(['event','release','game','profile'].includes(kind)&&payload.localizations!==undefined){
+        const local=payload.localizations;
+        check(local&&typeof local==='object'&&!Array.isArray(local)&&Object.keys(local).every(k=>['en','es'].includes(k)),'Traduções inválidas.');
+        for(const v of Object.values(local)){
+          check(v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).every(k=>['title','description','specialty','genre'].includes(k))&&
+            Object.entries(v).every(([k,x])=>text(x,k==='description'?10000:200,true)),'Tradução inválida.');
+        }
+      }
       if(kind==='console'){
         if(payload.localizations!==undefined){
           const local=payload.localizations;

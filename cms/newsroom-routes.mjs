@@ -6,7 +6,7 @@ import { newsroomHome, newsroomSection, newsroomArticle, newsroomRecord, newsroo
 const h=React.createElement;
 const withIllustration=(_a,media)=>media??null;
 const sections={'/noticias/':'news','/reviews/':'review','/analises/':'analysis','/guias/':'guide','/hardware/':'hardware','/retro-lab/':'retro'};
-export async function calendarRecords(newsroom) {
+export async function calendarRecords(newsroom,locale='pt-BR') {
   const [manual,linked,games,media]=await Promise.all([newsroom.publicRecords('release'),newsroom.publicCalendar?newsroom.publicCalendar():[],
     newsroom.publicRecords('game'),newsroom.publicRecords('media')]);
   const byKey=new Map(manual.map(r=>[r.slug,r]));
@@ -14,7 +14,8 @@ export async function calendarRecords(newsroom) {
   const gameMap=new Map(games.map(r=>[r.slug,r.payload])),assets=new Map(media.filter(r=>r.payload.verified&&r.payload.proof&&r.payload.license).map(r=>[r.slug,r.payload]));
   return [...byKey.values()].map(r=>{
     const game=gameMap.get(r.payload.gameSlug),image=assets.get(game?.imageMedia??r.payload.imageMedia);
-    return {...r,payload:{...r.payload,gameSlug:game?r.payload.gameSlug:null,coverPath:image?.assetPath??null}};
+    const localized=localizeRecord('release',r,locale);
+    return {...localized,payload:{...localized.payload,gameSlug:game?r.payload.gameSlug:null,coverPath:image?.assetPath??null}};
   }).sort((a,b)=>a.payload.date.localeCompare(b.payload.date));
 }
 export async function renderNewsroomRoute(newsroom,path,{locale='pt-BR'}={}) {
@@ -26,8 +27,9 @@ export async function renderNewsroomRoute(newsroom,path,{locale='pt-BR'}={}) {
   }
   if(sections[path]) {
     const [articles,media]=await Promise.all([newsroom.publicList(sections[path]),newsroom.publicRecords('media')]);
+    const translations=await localizedArticleMap(newsroom,locale);
     const assets=new Map(media.filter(m=>m.payload.verified&&m.payload.proof&&m.payload.license).map(m=>[m.slug,m.payload]));
-    return renderNewsroom(path,newsroomSection(path,articles.map(a=>({...a,media:withIllustration(a,assets.get(a.metadata.media))}))),path.split('/')[1]);
+    return renderNewsroom(path,newsroomSection(path,articles.map(a=>localizeArticle(a,locale,translations)).filter(Boolean).map(a=>({...a,media:withIllustration(a,assets.get(a.metadata.media))}))),path.split('/')[1]);
   }
   const article=/^\/materias\/([a-z0-9-]+)\/$/.exec(path);
   if(article) {
@@ -58,7 +60,11 @@ export async function renderNewsroomRoute(newsroom,path,{locale='pt-BR'}={}) {
   if(profile) {
     const raw=await newsroom.publicRecord('profile',profile[1]);if(!raw)return null;
     const r=localizeRecord('profile',raw,locale);
-    const articles=newsroom.publicProfileArticles?await newsroom.publicProfileArticles(profile[1]):[];
+    let articles=newsroom.publicProfileArticles?await newsroom.publicProfileArticles(profile[1]):[];
+    if(['en','es'].includes(locale)){
+      const translations=await localizedArticleMap(newsroom,locale);
+      articles=(await Promise.all(articles.map(async a=>{const full=await newsroom.publicGet(a.slug);return full?localizeArticle(full,locale,translations):null;}))).filter(Boolean);
+    }
     return renderNewsroom(path,newsroomRecord('profile',{...r,articles}),r.payload.title);
   }
   if(path==='/equipe/') {
@@ -78,7 +84,7 @@ export async function renderNewsroomRoute(newsroom,path,{locale='pt-BR'}={}) {
   if(path==='/especiais/')return renderNewsroom(path,newsroomRecords('event',(await newsroom.publicRecords('event')).map(r=>localizeRecord('event',r,locale)),'Especiais'),'Especiais');
   if(['/eventos/','/lancamentos/'].includes(path)) {
     const kind=path==='/eventos/'?'event':path==='/lancamentos/'?'release':'console';
-    const records=kind==='release'?await calendarRecords(newsroom):await newsroom.publicRecords(kind);
+    const records=kind==='release'?await calendarRecords(newsroom,locale):await newsroom.publicRecords(kind);
     if(records.length||kind==='event')return renderNewsroom(path,newsroomRecords(kind,records.map(r=>localizeRecord(kind,r,locale))),kind);
   }
   return null;

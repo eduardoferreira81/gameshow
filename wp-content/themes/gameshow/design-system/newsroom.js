@@ -20,7 +20,7 @@
  }
  const types=[['news','Notícia'],['review','Review'],['analysis','Análise'],['guide','Guia'],['release','Lançamento'],['hardware','Hardware'],['retro','Retro Lab']];
  const facts=[['rumor','Rumor'],['confirmed','Confirmado'],['official','Anúncio oficial'],['leak','Vazamento'],['denied','Desmentido'],['updated','Atualizado'],['investigating','Em apuração']];
- const modules=['Painel','Operação','Matérias','Correções','Radar','Tarefas','Fontes','Mídia','Autorizações de mídia','Assessorias','Eventos','Lançamentos','Consoles','Jogos','Equipe','Empresas','Curadoria','Traduções','Aparência','Configurações','Usuários','Auditoria'];
+ const modules=['Painel','Estatísticas','Operação','Matérias','Correções','Radar','Tarefas','Fontes','Mídia','Autorizações de mídia','Assessorias','Eventos','Lançamentos','Consoles','Jogos','Equipe','Empresas','Curadoria','Traduções','Aparência','Configurações','Usuários','Auditoria'];
  const kinds={'Fontes':'source','Mídia':'media','Eventos':'event','Lançamentos':'release','Consoles':'console','Jogos':'game','Equipe':'profile','Empresas':'source','Curadoria':'curation','Traduções':'translation','Configurações':'settings'};
  const examples={
   source:{name:'',url:'https://',kind:'primary',feedUrl:'',enabled:false},
@@ -34,6 +34,7 @@
   settings:{autoDraft:false,priorities:[],allowedSources:[],blockedSources:[],maxDailyTopics:10}
  };
  const help={
+  'Estatísticas':'Métricas do portal público. Sessões são estimadas por identificadores temporários do navegador; prévias e robôs conhecidos são excluídos.',
   'Painel':'Visão geral da redação e atalhos para as tarefas mais usadas.',
   'Operação':'Acompanhe a fila editorial e pause ou retome o processamento automático.',
   'Matérias':'Crie e edite textos. Envie para revisão antes de aprovar, agendar ou publicar.',
@@ -83,6 +84,25 @@
   }
   search.oninput=draw;input.setGame=(value,cover='')=>{game=value||'';input.gameCover=cover;allImages=false;draw();};draw();return input;
  }
+ function recordTranslations(parent,initial={},keys=['title','description']){
+  const box=node('fieldset',null),groups={};box.append(node('legend','Versões em inglês e espanhol'),
+    node('p','Preencha manualmente os campos traduzidos. As versões acompanham o estado do cadastro.'));
+  parent.append(box);
+  const labels={title:'Título traduzido',description:'Descrição traduzida',specialty:'Especialidade traduzida',genre:'Gênero traduzido'};
+  for(const [lang,label] of [['en','English'],['es','Español']]){
+   const group=node('details',null);group.append(node('summary',label));box.append(group);
+   const fields={};for(const k of keys)fields[k]=field(group,labels[k]??k,k,initial[lang]?.[k]??'',k==='description'?'textarea':'text');
+   groups[lang]=fields;
+  }
+  return ()=>{
+   const result={};
+   for(const [lang,fields] of Object.entries(groups)){
+    const values=Object.fromEntries(Object.entries(fields).filter(([,v])=>v.value.trim()).map(([k,v])=>[k,v.value.trim()]));
+    if(Object.keys(values).length)result[lang]=values;
+   }
+   return result;
+  };
+ }
  function repeatFields(parent,label,initial,schema){
   const group=node('fieldset',null),list=node('div',null),rows=[];
   group.append(node('legend',label),list);parent.append(group);
@@ -121,6 +141,31 @@
    await show('Consoles');status('Regras de navegação salvas.');
   }catch(err){status(err.message);}};
   c.append(button('Voltar',()=>show('Consoles')));
+ }
+ async function analyticsPage(c){
+  const form=node('form',null),period=field(form,'Período','days','30','select',[['7','7 dias'],['30','30 dias'],['90','90 dias']]);
+  c.append(form);const output=node('div',null);c.append(output);
+  async function draw(){
+   const r=await request('analytics?days='+period.value);output.replaceChildren();
+   if(!r.enabled){output.append(node('p','Métricas indisponíveis. Verifique a migração e a configuração do CMS.'));return;}
+   const n=v=>Number(v)||0,t=r.totals??{},grid=node('div',null,{class:'nr-grid'});
+   for(const [label,value] of [['Visualizações',n(t.views)],['Sessões estimadas',n(t.sessions)],['Compartilhamentos iniciados',n(t.shares)],
+      ['Tempo ativo médio por visualização',n(t.views)?Math.round(n(t.seconds)/n(t.views))+' s':'0 s']]){
+    const card=node('article',null,{class:'nr-stat'});card.append(node('strong',String(value)),node('p',label));grid.append(card);
+   }output.append(grid);
+   function table(title,rows,labelKey='label',valueKey='total'){
+    output.append(node('h2',title));const list=node('div',null,{class:'nr-list'});output.append(list);
+    if(!rows?.length){list.append(node('p','Sem dados no período.'));return;}
+    const max=Math.max(1,...rows.map(x=>n(x[valueKey])));
+    for(const row of rows){const line=node('div',null,{class:'nr-item'}),bar=node('progress',null,{max:String(max),value:String(n(row[valueKey])),'aria-label':String(row[labelKey])});
+     line.append(node('span',String(row[labelKey])+' · '+n(row[valueKey])),bar);list.append(line);}
+   }
+   table('Visualizações por dia',r.daily,'day','views');table('Páginas mais acessadas',r.pages);
+   table('Origens externas',r.referrers);table('Dispositivos',r.devices);table('Navegadores',r.browsers);
+   table('Idiomas',r.locales);table('Compartilhamentos por canal',r.shares);
+   output.append(node('p','Contagens estimadas por sessão, sem cookies de rastreamento. O tempo depende do envio do navegador ao sair da página.'));
+  }
+  period.onchange=()=>run(draw);form.onsubmit=e=>e.preventDefault();await draw();
  }
  async function appearance(c){
   const rows=await request('records?kind=settings'),record=rows.find(r=>r.slug==='site-design');
@@ -168,6 +213,8 @@
  async function show(m) {
   current=m;nav();const c=content(m);if(help[m])helpBox(c,help[m]);
   if(m==='Aparência')return appearance(c);
+  if(m==='Estatísticas')return analyticsPage(c);
+
   if(m==='Painel'){
    const [articles,media,sources]=await Promise.all([request('articles'),request('records?kind=media'),request('records?kind=source')]);
    const grid=node('div',null,{class:'nr-grid'});
@@ -319,16 +366,23 @@
   form.append(localeDetails);
   const localeFields={};
   for(const lang of ['en','es']){
-   localeFields[lang]=field(localeDetails,lang==='en'?'English · JSON':'Español · JSON','local-'+lang,
-     p.localizations?.[lang]?JSON.stringify(p.localizations[lang],null,2):'','textarea');
+   const group=node('details',null);group.append(node('summary',lang==='en'?'English':'Español'));localeDetails.append(group);
+   const l=p.localizations?.[lang]??{};
+   const description=field(group,'Descrição','description',l.description??'','textarea');
+   const history=field(group,'História (um parágrafo por linha)','history',(l.history??[]).join('\n'),'textarea');
+   const extra=Object.fromEntries(Object.entries(l).filter(([k])=>!['description','history'].includes(k)));
+   const advanced=node('details',null);advanced.append(node('summary','Campos adicionais em JSON'));group.append(advanced);
+   const json=field(advanced,'Ficha, jogos, vendas e fontes','extra',Object.keys(extra).length?JSON.stringify(extra,null,2):'','textarea');
+   localeFields[lang]=()=>({...((json.value.trim())?JSON.parse(json.value):{}),
+    ...(description.value.trim()?{description:description.value}:{}),
+    ...(history.value.trim()?{history:history.value.split('\n').map(v=>v.trim()).filter(Boolean)}:{})});
   }
-  localeDetails.append(node('p','Campos opcionais: description, history, specs, games, sales, variants, accessories, sources.'));
   const state=field(form,'Estado','state',record?.state??'draft','select',[['draft','Rascunho'],['published','Publicado'],['archived','Arquivado']]);
   form.append(node('button','Salvar console',{type:'submit'}));
   form.onsubmit=e=>{e.preventDefault();run(async()=>{
    const payload={...p};for(const [k,f] of Object.entries(fields))payload[k]=['year','generation'].includes(k)?(k==='year'?Number(f.value):f.value):f.value;
    const localizations={};
-   for(const [lang,f] of Object.entries(localeFields))if(f.value.trim())localizations[lang]=JSON.parse(f.value);
+   for(const [lang,read] of Object.entries(localeFields)){const value=read();if(Object.keys(value).length)localizations[lang]=value;}
    payload.localizations=localizations;
    payload.history=history.value.split('\n').map(v=>v.trim()).filter(Boolean);
    const pairs=read=>read().filter(r=>r.name||r.value).map(r=>[r.name,r.value]);
@@ -482,10 +536,11 @@
   const specialty=field(f,'Especialidade','specialty',p.specialty??'');
   const description=field(f,'Descrição','description',p.description??'','textarea');
   const portrait=field(f,'Retrato','portrait',p.portrait??'','select',[['','Sem retrato'],...['racing','fighting','rpg','retro','adventure','strategy'].map(k=>['/assets/next-level/media/critic-'+k+'.webp',k])]);
+  const readLocales=recordTranslations(f,p.localizations??{},['title','specialty','description']);
   const state=field(f,'Estado','state',record?.state??'draft','select',[['draft','Rascunho'],['published','Publicado'],['archived','Arquivado']]);
   f.append(node('button','Salvar integrante',{type:'submit'}));f.onsubmit=e=>{e.preventDefault();run(async()=>{
    await request('record',{kind:'profile',slug:key.value,revision:record?.revision??0,state:state.value,
-    payload:{...p,title:title.value,specialty:specialty.value,description:description.value,portrait:portrait.value,specialties:[specialty.value]}});
+    payload:{...p,title:title.value,specialty:specialty.value,description:description.value,portrait:portrait.value,specialties:[specialty.value],localizations:readLocales()}});
    await show('Equipe');status('Integrante salvo.');
   });};c.append(f,button('Voltar',()=>show('Equipe')));
  }
@@ -514,12 +569,14 @@
    cover=picker(f,media,p.imageMedia??'');
   }
   const platforms=kind==='game'||kind==='release'?field(f,'Plataformas (separadas por vírgula)','platforms',(p.platforms??[]).join(', ')):null;
+  const readLocales=['event','release','game'].includes(kind)?recordTranslations(f,p.localizations??{},kind==='release'?['title']:['title','description']):null;
   const state=field(f,'Estado do cadastro','state',record?.state??'draft','select',[['draft','Rascunho'],['published','Ativo / publicado'],['archived','Arquivado']]);
   f.append(node('button','Salvar registro',{type:'submit'}));f.onsubmit=e=>{e.preventDefault();run(async()=>{
    const payload={...p};
    for(const [k,v] of Object.entries(fields))payload[k]=arrays.has(k)?v.value.split(',').map(x=>x.trim()).filter(Boolean):v.type==='checkbox'?v.checked:v.type==='number'?Number(v.value):v.value;
    if(platforms)payload.platforms=platforms.value.split(',').map(x=>x.trim()).filter(Boolean);
    if(cover)payload.imageMedia=cover.value;
+   if(readLocales)payload.localizations=readLocales();
    await request('record',{kind,slug:key.value,payload,state:state.value,revision:record?.revision??0});await show(current);status('Registro salvo.');
   });};c.append(f,button('Voltar',()=>show(current)));
  }
@@ -545,6 +602,26 @@
   const title=field(form,'Título','title',a?.title??'');
   const summary=field(form,'Resumo','summary',a?.summary??'','textarea');
   const body=field(form,'Texto (parágrafos separados por linha)','body',a?.body??'','textarea');body.className='nr-body';
+  const translationBox=node('fieldset',null);
+  translationBox.append(node('legend','Versões em inglês e espanhol'),
+   node('p','Escreva as versões manualmente. Marque como pronta para incluí-la na revisão e publicação da matéria. Se o original mudar, confirme novamente a tradução.'));
+  form.append(translationBox);
+  const existing=a?await request('article-localizations?key='+encodeURIComponent(a.slug)):{};
+  const translations={};
+  for(const [lang,label] of [['en','English'],['es','Español']]){
+   const t=existing[lang]??{},group=node('details',null);group.append(node('summary',label));translationBox.append(group);
+   const translatedTitle=field(group,'Título traduzido','title',t.title??'');
+   const translatedSummary=field(group,'Resumo traduzido','summary',t.summary??'','textarea');
+   const translatedBody=field(group,'Texto traduzido','body',t.body??'','textarea');translatedBody.className='nr-body';
+   const ready=field(group,'Pronta para revisão e publicação','ready','','checkbox');ready.checked=t.state==='ready'&&!t.stale;
+   if(t.stale)group.append(node('p','O original mudou. Confira a tradução antes de marcá-la como pronta.'));
+   const confirmSource=field(group,'Conferi a tradução com o original atual','confirmSource','','checkbox');
+   translations[lang]=()=>({title:translatedTitle.value,summary:translatedSummary.value,body:translatedBody.value,
+    state:ready.checked?'ready':'draft',...(t.sourceHash?{sourceHash:t.sourceHash}:{}),confirmSource:confirmSource.checked});
+  }
+  function readTranslations(){
+   return Object.fromEntries(Object.entries(translations).map(([lang,read])=>[lang,read()]).filter(([,t])=>t.title||t.summary||t.body||t.state==='ready'));
+  }
   const type=field(form,'Tipo','type',a?.type??'news','select',types);
   const fact=field(form,'Estado da informação','fact',a?.factState??'investigating','select',facts);
   const mediaBox=node('fieldset',null), mediaList=node('div',null);
@@ -627,7 +704,7 @@
   const correction=field(metaBox,'Nota de correção (opcional)','correction',previous.correction??'','textarea');
   function readMetadata(){
    const split=f=>f.value.split(',').map(v=>v.trim()).filter(Boolean);
-   return {...previous,sources:sourceRows().filter(r=>r.name||r.url),platforms:split(platforms),tags:split(tags),related:split(related),
+   return {...previous,translations:readTranslations(),sources:sourceRows().filter(r=>r.name||r.url),platforms:split(platforms),tags:split(tags),related:split(related),
     score:score.value===''?null:Number(score.value),evaluation:evaluation.value,seoTitle:seoTitle.value,seoDescription:seoDescription.value,
     correction:correction.value,releaseEvents:releaseRows.map(r=>({key:r.key.value.trim(),title:r.title.value.trim(),date:r.date.value,status:r.state.value,
      platforms:r.platforms.value.split(',').map(v=>v.trim()).filter(Boolean),sourceUrl:r.source.value.trim(),gameSlug:r.gameSlug.value.trim()})),

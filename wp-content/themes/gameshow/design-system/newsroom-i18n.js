@@ -1,6 +1,8 @@
 'use strict';
 (() => {
  const entries=[
+ ['Estatísticas','Analytics','Estadísticas'],['Período','Period','Período'],['Versões em inglês e espanhol','English and Spanish versions','Versiones en inglés y español'],
+ ['Pronta para revisão e publicação','Ready for review and publication','Lista para revisión y publicación'],['Conferi a tradução com o original atual','Checked against the current original','Verifiqué la traducción con el original actual'],
  ['Painel','Dashboard','Panel'],['Operação','Operations','Operación'],['Matérias','Articles','Artículos'],['Correções','Corrections','Correcciones'],
  ['Radar','Radar','Radar'],['Tarefas','Tasks','Tareas'],['Fontes','Sources','Fuentes'],['Mídia','Media','Medios'],
  ['Autorizações de mídia','Media permissions','Permisos de medios'],['Assessorias','Press contacts','Prensa'],

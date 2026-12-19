@@ -1,3 +1,4 @@
+import {engagementMarkup} from './public-engagement.mjs';
 import {publicSearch} from './public-search.mjs';
 import {localizeArticle,localizedArticleMap} from '../cms/localized-content.mjs';
 import { presentSite, themeIds, locales } from './site-presentation.mjs';
@@ -46,12 +47,14 @@ export function indexableHtml(page,origin,path) {
   return page.replace(/<meta\b[^>]*name=["']robots["'][^>]*>/gi,'')
     .replace('</head>',`<link rel="canonical" href="${url}"/><meta property="og:url" content="${url}"/></head>`);
 }
-export function createGameshow({fullPreview=false,publicSiteOrigin=null,editorial=null,qaWrites=false,revision=null,admin=null,consoleArticles=null,consoleLibrary=null,newsroom=null}={}) {
+export function createGameshow({fullPreview=false,publicSiteOrigin=null,editorial=null,qaWrites=false,revision=null,admin=null,analytics=null,consoleArticles=null,consoleLibrary=null,newsroom=null}={}) {
   if (revision !== null && !/^[a-f0-9]{40}$/.test(revision)) throw Error('Revisão inválida');
   return createServer(async (req,res)=>{
     let siteTheme='next-level',url,locale='pt-BR',reviewing=false,publicPath;
     const send = (status,type,body,more={}) => {
       if(fullPreview&&typeof body==='string'&&type.startsWith('text/html')&&url)body=presentSite(body,{path:publicPath??url.pathname,query:url.searchParams,theme:siteTheme});
+      if(status===200&&fullPreview&&typeof body==='string'&&type.startsWith('text/html')&&url)
+        body=engagementMarkup(body,publicPath??url.pathname,locale,{reviewing,tracking:Boolean(analytics)});
       if(reviewing&&typeof body==='string'&&type.startsWith('text/html')){
         body=body.replace(/\b(href|action)="\/(?!\/|assets(?:\/|")|cms-media(?:\/|")|wp-content(?:\/|")|redacao(?:\/|")|api(?:\/|"))([^"]*)"/g,(_,attr,tail)=>attr+'="/homologacao/'+tail+'"');
         body=body.replace(/(<div class="gs-preview-banner">[\s\S]*?<a href=")\/homologacao\//,'$1/');
@@ -68,6 +71,20 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
       if(reviewing&&(!fullPreview||!newsroom))return send(503,'text/plain; charset=utf-8','Prévia indisponível sem acesso ao CMS de produção.');
       if(reviewing&&(!/^\/(?:$|(?:consoles|materias|noticias|reviews|analises|guias|hardware|retro-lab|lancamentos|equipe|jogos|busca|especiais|creditos)(?:\/|$))/.test(path)||/\.\.|%|\\/.test(path)))return send(404,'text/plain; charset=utf-8','Página não encontrada.');
       locale=locales.includes(url.searchParams.get('lang'))?url.searchParams.get('lang'):'pt-BR';
+      if(path==='/api/public/analytics'){
+        const headers={'Cache-Control':'no-store','Content-Type':'application/json; charset=utf-8','X-Content-Type-Options':'nosniff'};
+        const reply=(status,data)=>{res.writeHead(status,headers);res.end(JSON.stringify(data));};
+        if(req.method!=='POST')return reply(405,{error:'METHOD'});
+        if(!analytics||req.headers.origin!==analytics.origin)return reply(403,{error:'FORBIDDEN'});
+        if(req.headers['content-type']?.split(';')[0]!=='application/json')return reply(400,{error:'INVALID'});
+        let size=0;const chunks=[];
+        for await(const chunk of req){size+=chunk.length;if(size>2048)return reply(413,{error:'TOO_LARGE'});chunks.push(chunk);}
+        try {
+          const event=JSON.parse(Buffer.concat(chunks).toString('utf8'));
+          const ok=await analytics.collect(event,req.headers['user-agent']);
+          return reply(ok?200:400,{ok});
+        }catch{return reply(400,{error:'INVALID'});}
+      }
       if (!reviewing && admin && await admin(req,res,path)) return;
       if (!reviewing && await handleEditorialRequest(req,res,{pathname:path,editorial,enabled:qaWrites})) return;
       if (req.method!=='GET' && req.method!=='HEAD')

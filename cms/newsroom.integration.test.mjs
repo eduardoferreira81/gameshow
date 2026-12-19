@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { migrateEditorial } from './migrate.mjs';
+import {createPublicAnalytics} from './public-analytics.mjs';
+import {localizeArticle} from './localized-content.mjs';
 import { createNewsroom } from './newsroom.mjs';
 import { createNewsroomWorker } from './newsroom-worker.mjs';
 
@@ -22,7 +24,7 @@ test('isolated MySQL newsroom: human approval, corrections, scheduling, roles an
     const n=createNewsroom(pool),other=createNewsroom(pool,{siteId:'other'});
     const admin={role:'admin',id:'1'},writer={role:'agent',id:'writer'},reviewer={role:'agent',id:'reviewer'};
     const a={slug:'gta-news',title:'Anúncio GTA',summary:'Resumo',body:'Texto original.',type:'news',factState:'official',
-      metadata:{sources:[{name:'Rockstar',url:'https://www.rockstargames.com/news',kind:'primary',evidence:'Anúncio oficial verificado.'}]}};
+      metadata:{translations:{en:{title:'GTA announcement',summary:'Summary',body:'English text.',state:'ready'},es:{title:'Anuncio',summary:'Resumen',body:'Texto español.',state:'draft'}},sources:[{name:'Rockstar',url:'https://www.rockstargames.com/news',kind:'primary',evidence:'Anúncio oficial verificado.'}]}};
     let r=await n.create(writer,a);
     assert.equal(await n.publicGet(a.slug),null);
     await assert.rejects(n.action(writer,a.slug,'publish',r.revision),{code:'FORBIDDEN'});
@@ -34,6 +36,16 @@ test('isolated MySQL newsroom: human approval, corrections, scheduling, roles an
     r=await n.action(admin,a.slug,'approve',r.revision);
     r=await n.action(admin,a.slug,'publish',r.revision);
     assert.equal((await n.publicGet(a.slug)).title,a.title);
+    const published=await n.publicGet(a.slug);
+    assert.equal(localizeArticle(published,'en').title,'GTA announcement');
+    assert.equal(localizeArticle(published,'es'),null);
+    const analytics=createPublicAnalytics(pool,{key:Buffer.alloc(32,2),origin:'https://gameshow.test'});
+    const visit={type:'view',path:'/materias/gta-news/',locale:'en',session:'a'.repeat(32)};
+    assert.ok(await analytics.collect(visit,'Mozilla Windows Chrome/123'));
+    assert.ok(await analytics.collect({...visit,type:'share',detail:'whatsapp'},'Mozilla Windows Chrome/123'));
+    const report=await analytics.report(7);
+    assert.equal(Number(report.totals.views),1);assert.equal(Number(report.totals.sessions),1);
+    assert.equal(Number(report.totals.shares),1);assert.equal(report.pages[0].label,visit.path);
     await n.saveRecord(admin,'translation','en-gta-news',{locale:'en',articleSlug:a.slug,title:'GTA announcement',summary:'Summary',body:'English text.'},0,'published');
     assert.equal((await n.publicRecord('translation','en-gta-news')).payload.title,'GTA announcement');
     await assert.rejects(n.saveRecord(admin,'translation','es-missing',{locale:'es',articleSlug:'missing',title:'Título',summary:'Resumen',body:'Texto'},0,'published'),{code:'INVALID'});

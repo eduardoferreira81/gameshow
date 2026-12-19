@@ -1,0 +1,7 @@
+
+.gs-share{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:14px 0;margin:12px 0;border-block:1px solid currentColor;font:600 14px/1.4 system-ui,sans-serif}
+.gs-share>div{display:flex;flex-wrap:wrap;gap:7px}
+.gs-share button{border:1px solid currentColor;border-radius:20px;padding:7px 12px;background:transparent;color:inherit;cursor:pointer;font:inherit}
+.gs-share button:hover,.gs-share button:focus-visible{background:#263c60;color:white}
+.gs-share button[hidden]{display:none!important}
+.gs-share-status{font-size:12px}

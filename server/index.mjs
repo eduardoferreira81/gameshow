@@ -1,3 +1,5 @@
+import {createPublicAnalytics} from '../cms/public-analytics.mjs';
+import {migrateEditorial} from '../cms/migrate.mjs';
 import { setupNewsroom } from '../cms/setup.mjs';
 import { createAdminAuth } from '../cms/admin-auth.mjs';
 import { createAdminBrowser } from '../cms/admin-browser.mjs';
@@ -17,7 +19,7 @@ const port=Number(process.env.PORT ?? 3000);
 if (!Number.isInteger(port)||port<1||port>65535) throw Error('PORT inválida');
 const mode = process.env.GAMESHOW_MODE ?? 'preview';
 if (!['preview','editorial'].includes(mode)) throw Error('GAMESHOW_MODE inválido');
-let pool, editorial, consoleArticles, consoleLibrary, newsroom, admin;
+let pool, editorial, consoleArticles, consoleLibrary, newsroom, admin, analytics;
 if (mode === 'editorial') {
   pool = createPool({...resolveMysqlConfig(),connectionLimit:4,
     waitForConnections:true,queueLimit:12,connectTimeout:4000,timezone:'Z',dateStrings:true});
@@ -67,9 +69,19 @@ if(process.env.GAMESHOW_CMS_ENABLED==='yes') {
       const csrfKey=Buffer.from(hex,'hex');
       const candidate=createNewsroom(pool,{siteId:'gameshow'});
       await candidate.publicList();
+      // Apply the additive analytics migration only after the existing schema is verified.
+      try {
+        const connection=await pool.getConnection();
+        try {
+          const plan=await migrateEditorial(connection);
+          if(plan.pending.length===1&&plan.pending[0]==='007-public-analytics.sql')await migrateEditorial(connection,{apply:true});
+          else if(plan.pending.length)throw Error('schema_pending');
+          analytics=createPublicAnalytics(pool,{key:csrfKey,origin});
+        } finally {connection.release();}
+      } catch {console.error('Public analytics disabled: schema migration unavailable');}
       const auth=createAdminAuth(pool,{siteId:'gameshow'});
       const authBrowser=createAdminBrowser({auth,origin,csrfKey});
-      const browser=createNewsroomBrowser({auth,newsroom:candidate,origin,csrfKey,authBrowser,pool,
+      const browser=createNewsroomBrowser({auth,newsroom:candidate,origin,csrfKey,authBrowser,pool,analytics,
         assets:'/assets/next-level/',mediaDir:process.env.GAMESHOW_MEDIA_DIR??null});
       newsroom=candidate;
       admin=browser;
@@ -78,7 +90,7 @@ if(process.env.GAMESHOW_CMS_ENABLED==='yes') {
     }
   }
 }
-const server = createGameshow({fullPreview:process.env.GAMESHOW_FULL_PREVIEW!=='no',publicSiteOrigin:process.env.GAMESHOW_PUBLIC_INDEXING==='yes'?process.env.GAMESHOW_PUBLIC_ORIGIN:null,editorial,consoleArticles,consoleLibrary,newsroom,admin,revision:process.env.GAMESHOW_REVISION ?? null});
+const server = createGameshow({fullPreview:process.env.GAMESHOW_FULL_PREVIEW!=='no',publicSiteOrigin:process.env.GAMESHOW_PUBLIC_INDEXING==='yes'?process.env.GAMESHOW_PUBLIC_ORIGIN:null,editorial,consoleArticles,consoleLibrary,newsroom,admin,analytics,revision:process.env.GAMESHOW_REVISION ?? null});
 server.listen(port,process.env.HOST ?? (process.env.NODE_ENV==='production'?'0.0.0.0':'127.0.0.1'),
   ()=>console.log('Gameshow SSR ready'));
 for (const signal of ['SIGTERM','SIGINT']) process.once(signal,()=>server.close(()=>pool?.end()));
