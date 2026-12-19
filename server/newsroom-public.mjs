@@ -37,7 +37,7 @@ function Card({article:a}) {
     h('div',{className:'ds-card__body'},h('h3',null,a.title),h('p',null,a.summary),h(Tag,null,factLabels[a.fact_state]??''))));
 }
 function shell(...children){return h('main',{id:'conteudo',className:'editorial-home'},h('div',{className:'home-shell'},...children));}
-export function newsroomHome(articles,curation,events,{releases=[],profiles=[]}={}) {
+export function newsroomHome(articles,curation,events,{releases=[]}={}) {
   const order=curation?.payload?.slugs??[];
   const ranked=[...articles].sort((a,b)=>(order.includes(a.slug)?order.indexOf(a.slug):10000)-(order.includes(b.slug)?order.indexOf(b.slug):10000));
   if(!order.length)ranked.sort((a,b)=>Number(Boolean(artFor(b)))-Number(Boolean(artFor(a))));
@@ -72,8 +72,6 @@ export function newsroomHome(articles,curation,events,{releases=[],profiles=[]}=
       h(CalendarPanel,{releases}),
       feature(retro,'lab','Retro Lab','/retro-lab/'),feature(hardware,'chip','Hardware & Tecnologia','/hardware/')),
     h('div',{className:'home-bottom-grid'},
-      panel('team','Equipe Editorial','/equipe/',h('div',{className:'ds-team-grid'},...profiles.map(p=>
-        h(Surface,{key:p.slug,className:'ds-team-card'},h('a',{href:profilePath(p.slug)},validPortrait(p.payload.portrait)&&h('img',{src:p.payload.portrait,alt:'',loading:'lazy'}),h('b',null,p.payload.title),h('small',null,p.payload.specialty??p.payload.description)))))),
       panel('layers','Mais Conteúdos','/guias/',h('div',{className:'ds-more-grid'},...[
         ['gamepad','Guias e Detonados','/guias/'],['book','Análises Técnicas','/analises/'],['team','Retro Lab','/retro-lab/'],['grid','Consoles','/consoles/']
       ].map(([icon,title,url])=>h(Surface,{as:'a',className:'ds-more-card',href:url,key:title},h(Icon,{name:icon}),h('span',null,title)))))),

@@ -63,9 +63,6 @@ export function HomeEditorial({assets,published=[]}){
  const hardware=panel(heading('chip','Hardware & Tecnologia','/hardware/','Ver mais'),
    h(Surface,{className:'ds-hardware-card'},media('hardware'),h('div',null,h('h3',null,'Novo controle promete mais precisão e durabilidade.'),
      h('p',null,'Conheça a tecnologia dos controles.'),h(Action,{href:'/previa/controle/',size:'sm',label:'Ver hardware'},h(Icon,{name:'arrow'})))));
- const teamPanel=panel(heading('team','Equipe Editorial','/redacao/','Conheça a equipe'),
-   group('ds-team-grid',...homeTeam.map(({name,area,image,slug})=>h(Surface,{className:'ds-team-card',key:slug},
-     h('a',{href:'/redacao/'+slug+'/'},media(image),h('div',null,h('b',null,name),h('small',null,area)))))));
  const morePanel=panel(heading('layers','Mais Conteúdos'),
    group('ds-more-grid',...more.map(([icon,title,href])=>h(Surface,{as:'a',className:'ds-more-card',href,key:title},h(Icon,{name:icon}),h('span',null,title)))));
  return h('main',{id:'conteudo',className:'editorial-home'},group('home-shell',
@@ -73,7 +70,7 @@ export function HomeEditorial({assets,published=[]}){
    h('aside',{className:'home-ad','aria-label':'Espaço publicitário reservado'},h(Icon,{name:'gamepad'}),
      h('div',null,h('b',null,'Espaço publicitário'),h('small',null,'728 × 90 · Anuncie no portal'))),
    group('home-news-grid',newsPanel,reviewPanel),group('home-feature-grid',calendar,retro,hardware),
-   group('home-bottom-grid',teamPanel,morePanel),h('p',{className:'home-demo-note'},'Prévia editorial · Imagens e pautas demonstrativas.')));
+   group('home-bottom-grid',morePanel),h('p',{className:'home-demo-note'},'Prévia editorial · Imagens e pautas demonstrativas.')));
 }
 export function TeamPage({slug,assets}){
  const person=homeTeam.find(p=>p.slug===slug);if(!person)return null;
