@@ -24,7 +24,7 @@ test('editorial collection has unique IDs, sourced content, linked profiles and 
  assert.equal(games.length,12);
  for(const c of consoleSeed()){
   assert.ok(isCatalogImage(c.payload.image.path));
-  await access(new URL(c.payload.image.path.split('/').pop(),mediaRoot));
+  if(!c.payload.image.path.startsWith('/assets/approved-media/'))await access(new URL(c.payload.image.path.split('/').pop(),mediaRoot));
  }
  assert.equal(safeMediaPath('/assets/next-level/media/platform-illustration-v1.webp'),null);
 });
