@@ -4,9 +4,10 @@ const {chromium}=require('playwright-core');
 (async()=>{
  const {createGameshow}=await import('../server/app.mjs');
  const {createNewsroomBrowser}=await import('../cms/newsroom-browser.mjs');
- const article={slug:'teste',title:'Matéria de teste',summary:'Resumo editorial',body:'Texto.',content_type:'news',fact_state:'confirmed',metadata:{platforms:[],sources:[]}};
+ const article={slug:'teste',title:'Matéria de teste',summary:'Resumo editorial',body:'Texto.',content_type:'news',fact_state:'confirmed',metadata:{media:'cover',platforms:[],sources:[]}};
+ const media={slug:'cover',payload:{assetPath:'/assets/next-level/media/game-factorio-14.webp',alt:'Captura de jogo',verified:true,proof:'fonte',license:'licença'}};
  const newsroom={publicList:async type=>!type||type==='news'?[article]:[],publicGet:async()=>article,
-  publicRecords:async()=>[],publicRecord:async()=>null,publicCalendar:async()=>[]};
+  publicRecords:async kind=>kind==='media'?[media]:[],publicRecord:async()=>null,publicCalendar:async()=>[]};
  const admin=createNewsroomBrowser({auth:{},newsroom,origin:'https://example.test',csrfKey:Buffer.alloc(32,1),
   authBrowser:async()=>false,assets:'/assets/next-level/',pool:{}});
  const server=createGameshow({fullPreview:true,newsroom,admin}).listen(0,'127.0.0.1');
@@ -20,12 +21,26 @@ const {chromium}=require('playwright-core');
   for(const theme of ['arcade-ink','signal','museum','prism','broadcast']){
    await page.goto(base+'/?tema-preview='+theme);
    assert.equal(await page.locator('html').getAttribute('data-gs-theme'),theme);
-   assert.equal(await page.locator('.gs-controller-mark').count(),2);
-   layouts.add(await page.locator('.edition-home > div:nth-child(2)').getAttribute('class'));
-   assert.equal(await page.locator('.edition-story h1').count(),1);
-   assert.ok((await page.locator('nav.nl-desktop-nav a').first().getAttribute('href')).includes('tema-preview='+theme));
+   assert.equal(await page.locator('.iv-header').count(),1);
+   assert.equal(await page.locator('.iv-footer').count(),1);
+   layouts.add(await page.locator('.iv-home > div').first().getAttribute('class'));
+   assert.ok((await page.locator('.iv-nav a').first().getAttribute('href')).includes('tema-preview='+theme));
+   const cover=page.locator('.iv-hero img').first();
+   await cover.waitFor();
+   assert.ok(await cover.evaluate(e=>e.complete && e.naturalWidth>0));
+   await page.goto(base+'/materias/teste/?tema-preview='+theme);
+   assert.equal(await page.locator('.iv-reading h1').count(),1);
+   await page.goto(base+'/noticias/?tema-preview='+theme);
+   assert.equal(await page.locator('.iv-directory h1').count(),1);
+   await page.setViewportSize({width:390,height:844});
+   await page.goto(base+'/?tema-preview='+theme);
+   assert.ok(await page.locator('.iv-menu').isVisible());
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
+   await page.setViewportSize({width:1440,height:900});
   }
   assert.equal(layouts.size,5);
+  await page.goto(base+'/?comparar-layouts=1');
+  assert.equal(await page.locator('.iv-show-card').count(),5);
   await page.route('**/api/cms/**',async route=>{
    const path=new URL(route.request().url()).pathname;
    await route.fulfill({json:path.endsWith('/session')?{role:'admin',csrf:'test'}:[]});
