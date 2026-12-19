@@ -51,7 +51,7 @@ export function createPublicAnalytics(pool,{siteId='gameshow',key,origin}={}){
    const base=[siteId,days],where='site_id=? AND occurred_at>=UTC_TIMESTAMP()-INTERVAL ? DAY';
    const q=async sql=>(await pool.execute(sql,base))[0];
    const [totals,daily,pages,referrers,devices,browsers,langs,shares]=await Promise.all([
-    q(`SELECT SUM(event_type='view') AS views,COUNT(DISTINCT CASE WHEN event_type='view' THEN session_hash END) AS sessions,SUM(event_type='share') AS shares,COALESCE(SUM(seconds_spent),0) AS seconds FROM gs_public_analytics WHERE ${where}`),
+    q(`SELECT SUM(event_type='view') AS views,COUNT(DISTINCT CASE WHEN event_type='view' THEN session_hash END) AS sessions,SUM(event_type='share') AS shares,COALESCE(SUM(seconds_spent),0) AS seconds,MAX(CASE WHEN event_type='view' THEN occurred_at END) AS last_view_utc FROM gs_public_analytics WHERE ${where}`),
     q(`SELECT DATE_FORMAT(occurred_at,'%Y-%m-%d') AS day,SUM(event_type='view') AS views,COUNT(DISTINCT CASE WHEN event_type='view' THEN session_hash END) AS sessions FROM gs_public_analytics WHERE ${where} GROUP BY day ORDER BY day`),
     q(`SELECT page_path AS label,COUNT(*) AS total FROM gs_public_analytics WHERE ${where} AND event_type='view' GROUP BY page_path ORDER BY total DESC LIMIT 25`),
     ...[['referrer_host',"AND referrer_host<>''"],['device',''],['browser',''],['locale',''],['detail',"AND event_type='share'"]].map(([col,extra])=>

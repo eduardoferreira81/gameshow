@@ -48,6 +48,7 @@ test('isolated MySQL newsroom: human approval, corrections, scheduling, roles an
     const report=await analytics.report(7);
     assert.equal(Number(report.totals.views),1);assert.equal(Number(report.totals.sessions),1);
     assert.equal(Number(report.totals.shares),1);assert.equal(report.pages[0].label,visit.path);
+    assert.ok(report.totals.last_view_utc);
     await n.saveRecord(admin,'translation','en-gta-news',{locale:'en',articleSlug:a.slug,title:'GTA announcement',summary:'Summary',body:'English text.'},0,'published');
     assert.equal((await n.publicRecord('translation','en-gta-news')).payload.title,'GTA announcement');
     await assert.rejects(n.saveRecord(admin,'translation','es-missing',{locale:'es',articleSlug:'missing',title:'Título',summary:'Resumen',body:'Texto'},0,'published'),{code:'INVALID'});

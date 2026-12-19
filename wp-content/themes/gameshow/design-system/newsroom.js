@@ -188,6 +188,10 @@
       ['Tempo ativo médio por visualização',n(t.views)?Math.round(n(t.seconds)/n(t.views))+' s':'0 s']]){
     const card=node('article',null,{class:'nr-stat'});card.append(node('strong',String(value)),node('p',label));grid.append(card);
    }output.append(grid);
+   const stamp=t.last_view_utc&&new Date(String(t.last_view_utc).replace(' ','T')+'Z');
+   output.append(node('p',stamp&&!Number.isNaN(stamp.getTime())
+    ?'Última visualização gravada no banco: '+stamp.toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})+' (Brasília).'
+    :'Nenhuma visualização gravada neste período. Abra uma página pública e atualize o relatório.'));
    function table(title,rows,labelKey='label',valueKey='total'){
     output.append(node('h2',title));const list=node('div',null,{class:'nr-list'});output.append(list);
     if(!rows?.length){list.append(node('p','Sem dados no período.'));return;}
