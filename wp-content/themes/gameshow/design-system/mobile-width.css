@@ -1,0 +1,83 @@
+/* The approved editorial bundle is shared across pages. Keep its shell within
+   the viewport when mobile navigation and translated labels are present. */
+@media (max-width: 760px) {
+  html[data-direction="next-level"] {
+    overflow-x: clip;
+  }
+  html[data-direction="next-level"] body {
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  html[data-direction="next-level"] :is(main, .home-shell, .nl-wrap, .nl-head-row,
+    .home-lead, .home-rail, .home-news-grid, .home-feature-grid, .home-bottom-grid,
+    .ds-panel, .reading-layout, .footer-main, .footer-bottom) {
+    min-width: 0;
+    max-width: 100% !important;
+  }
+  html[data-direction="next-level"] .nl-head-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 5px !important;
+    padding-inline: max(8px, env(safe-area-inset-left, 0px)) max(8px, env(safe-area-inset-right, 0px)) !important;
+    width: 100% !important;
+  }
+  html[data-direction="next-level"] .nl-head-row .ve-signature {
+    flex: 0 1 auto;
+    min-width: 0;
+    gap: 4px;
+  }
+  html[data-direction="next-level"] .nl-head-row .ve-signature svg {
+    width: 27px !important;
+    height: 25px !important;
+    flex: 0 0 27px;
+  }
+  html[data-direction="next-level"] .nl-head-row .ve-signature-word {
+    font-size: clamp(19px, 6vw, 26px) !important;
+    letter-spacing: -.04em;
+  }
+  html[data-direction="next-level"] .nl-head-row .gs-language {
+    flex: 0 0 auto;
+    gap: 0;
+  }
+  html[data-direction="next-level"] .nl-head-row .gs-language a {
+    padding: 5px 3px;
+    font-size: 11px;
+  }
+  html[data-direction="next-level"] .nl-head-row .nl-head-controls {
+    flex: 0 0 auto;
+    gap: 2px !important;
+    margin-inline-start: auto;
+  }
+  html[data-direction="next-level"] .nl-head-row :is(.nl-search-link, .gs-theme-menu > summary, .gs-mobile-menu > summary) {
+    width: 36px !important;
+    min-width: 36px !important;
+    height: 40px;
+    min-height: 40px !important;
+    padding: 0;
+  }
+  html[data-direction="next-level"] .nl-head-row :is(.nl-search-link, .gs-theme-menu > summary, .gs-mobile-menu > summary) svg {
+    width: 22px;
+    height: 22px;
+  }
+  html[data-direction="next-level"] :is(.home-lead, .home-news-grid, .home-feature-grid,
+    .home-bottom-grid, .home-rail, .reading-layout) > * {
+    min-width: 0;
+  }
+  html[data-direction="next-level"] :is(.home-hero__copy, .ds-rail-card > div,
+    .entry-content, .ds-section-heading) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  html[data-direction="next-level"] .gs-viewport-art {
+    width: 100% !important;
+  }
+}
+@media (max-width: 360px) {
+  html[data-direction="next-level"] .nl-head-row { gap: 3px !important; padding-inline: 6px !important; }
+  html[data-direction="next-level"] .nl-head-row :is(.nl-search-link, .gs-theme-menu > summary, .gs-mobile-menu > summary) {
+    width: 32px !important; min-width: 32px !important;
+  }
+  html[data-direction="next-level"] .nl-head-row .gs-language a { padding-inline: 2px; }
+}
