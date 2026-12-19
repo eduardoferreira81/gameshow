@@ -283,3 +283,4 @@ html:has(body.pc-theme--signal){background:#eaf0f5!important}
 html:has(body.pc-theme--museum){background:#f3ecdd!important}
 html:has(body.pc-theme--prism){background:#09090d!important}
 html:has(body.pc-theme--broadcast){background:#191029!important}
+.pc-theme .gs-viewport-art{display:none!important}
