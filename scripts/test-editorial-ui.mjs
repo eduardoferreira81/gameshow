@@ -24,12 +24,12 @@ try {
    assert.equal(await page.locator('main h1').count(),1);
    assert.equal(await page.locator('.home-rail .ds-rail-card').count(),3);
    assert.equal(await page.locator('.home-news-cards .ds-card').count(),3);
-   assert.equal(await page.locator('.ds-team-card').count(),4);
+   assert.equal(await page.locator('.ds-team-card').count(),0);
    assert.equal(await page.locator('.ds-calendar li').count(),3);
    assert.equal(await page.locator('.home-news-cards .ds-surface').count(),3);
    assert.equal(await page.locator('.home-reviews .ds-surface').count(),2);
    assert.equal(await page.locator('.ds-more-grid .ds-surface').count(),4);
-   const surfaceStyles=await page.evaluate(()=>['.ds-card','.ds-review-card','.ds-more-card','.ds-team-card','.ds-feature-card','.ds-hardware-card'].map(selector=>{
+   const surfaceStyles=await page.evaluate(()=>['.ds-card','.ds-review-card','.ds-more-card','.ds-rail-card','.ds-feature-card','.ds-hardware-card'].map(selector=>{
     const style=getComputedStyle(document.querySelector(selector));
     return [style.backdropFilter,style.boxShadow];
    }));
@@ -60,7 +60,7 @@ try {
    if(await page.locator('.gs-theme-menu summary').isVisible()) await page.locator('.gs-theme-menu summary').click();
    await page.getByRole('button',{name:'Escuro',exact:true}).click();
    assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
-   const links=await page.locator('main a[href^="/previa/"],main .ds-team-card a').evaluateAll(xs=>xs.map(x=>x.getAttribute('href')));
+   const links=await page.locator('main a[href^="/previa/"]').evaluateAll(xs=>xs.map(x=>x.getAttribute('href')));
    for(const link of new Set(links)){
     const response=await context.request.get(base+link.split('#')[0]);
     assert.equal(response.status(),200,link);
