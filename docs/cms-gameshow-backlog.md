@@ -23,3 +23,11 @@ CMS-01 e CMS-02 dependem da fundação existente e da validação de segurança.
 ## Evidência por incremento
 
 Registrar revisão de código, testes executados, resultados, pendências, riscos e ambiente. Testes destrutivos usam apenas banco descartável. A aprovação de uma entrega de código não habilita publicação automática ou consumo pago de IA.
+
+## Pendência operacional na Hostinger
+
+- Verificar se `GAMESHOW_MEDIA_DIR` aponta para um diretório privado e persistente.
+- Confirmar que os uploads do CMS sobrevivem a redeploys e reinícios.
+- Verificar backup e testar a restauração dos arquivos e dos metadados MySQL em ambiente separado.
+
+Estado: pendente de verificação na Hostinger.
