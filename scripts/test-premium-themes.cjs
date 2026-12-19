@@ -16,15 +16,16 @@ const {chromium}=require('playwright-core');
   browser=await chromium.launch({headless:true});
   const page=await browser.newPage({viewport:{width:1440,height:900}}),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  const base='http://127.0.0.1:'+server.address().port,colors=new Set();
+  const base='http://127.0.0.1:'+server.address().port,layouts=new Set();
   for(const theme of ['arcade-ink','signal','museum','prism','broadcast']){
    await page.goto(base+'/?tema-preview='+theme);
    assert.equal(await page.locator('html').getAttribute('data-gs-theme'),theme);
    assert.equal(await page.locator('.gs-controller-mark').count(),2);
-   colors.add(await page.locator('html').evaluate(e=>getComputedStyle(e).getPropertyValue('--nl-lime-400').trim()));
+   layouts.add(await page.locator('.edition-home > div:nth-child(2)').getAttribute('class'));
+   assert.equal(await page.locator('.edition-story h1').count(),1);
    assert.ok((await page.locator('nav.nl-desktop-nav a').first().getAttribute('href')).includes('tema-preview='+theme));
   }
-  assert.equal(colors.size,5);
+  assert.equal(layouts.size,5);
   await page.route('**/api/cms/**',async route=>{
    const path=new URL(route.request().url()).pathname;
    await route.fulfill({json:path.endsWith('/session')?{role:'admin',csrf:'test'}:[]});

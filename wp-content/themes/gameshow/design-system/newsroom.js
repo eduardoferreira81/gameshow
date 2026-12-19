@@ -64,18 +64,24 @@
  function picker(parent,records,initial=''){
   const wrap=node('div',null),gallery=node('div',null,{class:'nr-gallery'}),search=node('input',null,{type:'search',placeholder:'Buscar imagem por nome ou crédito','aria-label':'Buscar imagens'});
   const input=node('input',null,{type:'hidden'});input.value=initial;
-  const chosen=node('p','');wrap.append(search,chosen,gallery,input);parent.append(wrap);
+  let game='',allImages=false;
+  const scope=node('p',''),toggle=button('Ver toda a biblioteca',async()=>{allImages=!allImages;draw();});
+  const chosen=node('p','');wrap.append(scope,toggle,search,chosen,gallery,input);parent.append(wrap);
   const usable=records.filter(r=>r.state==='published'&&r.payload?.verified&&r.payload.proof&&r.payload.license);
   function draw(){
    gallery.replaceChildren();
+   scope.textContent=game?'Imagens vinculadas ao jogo · '+game:'Selecione o jogo da matéria para filtrar as imagens.';
+   toggle.hidden=!game;toggle.textContent=allImages?'Ver imagens do jogo':'Ver toda a biblioteca';
+   const scoped=game&&!allImages?usable.filter(r=>(r.gameSlugs??[]).includes(game)||r.payload.gameSlug===game||r.slug===input.gameCover):usable;
+   if(game&&!allImages&&!scoped.length)gallery.append(node('p','Nenhuma imagem autorizada vinculada a este jogo. Vincule uma imagem na seção Mídia ou consulte a biblioteca.'));
    chosen.textContent=input.value?'Selecionada · '+input.value:'Nenhuma imagem selecionada';
    const none=button('Sem imagem',async()=>{input.value='';draw();});none.setAttribute('aria-pressed',String(!input.value));gallery.append(none);
-   for(const r of usable.filter(r=>(r.slug+' '+r.payload.credit+' '+r.payload.alt).toLowerCase().includes(search.value.toLowerCase()))){
+   for(const r of scoped.filter(r=>(r.slug+' '+r.payload.credit+' '+r.payload.alt).toLowerCase().includes(search.value.toLowerCase()))){
     const b=button('',async()=>{input.value=r.slug;draw();});b.setAttribute('aria-pressed',String(input.value===r.slug));
     thumb(b,r.payload.assetPath,r.payload.alt??r.slug);b.append(node('span',r.payload.alt||r.slug));gallery.append(b);
    }
   }
-  search.oninput=draw;draw();return input;
+  search.oninput=draw;input.setGame=(value,cover='')=>{game=value||'';input.gameCover=cover;allImages=false;draw();};draw();return input;
  }
  function repeatFields(parent,label,initial,schema){
   const group=node('fieldset',null),list=node('div',null),rows=[];
@@ -91,19 +97,22 @@
   const read=()=>rows.map(r=>Object.fromEntries(Object.entries(r.fields).map(([k,v])=>[k,v.value.trim()])));read.add=add;return read;
  }
  const themes=[
-  ['arcade-ink','Arcade Ink','Contraste forte e capas amplas.','#151827','#d4f541'],
-  ['signal','Signal','Azul elétrico e grades compactas.','#102438','#72e2ff'],
-  ['museum','Museum','Papel quente e tipografia serifada.','#302821','#efc67c'],
-  ['prism','Prism','Violeta e superfícies arredondadas.','#2b1d40','#f5a9ec'],
-  ['broadcast','Broadcast','Faixas editoriais e vermelho suave.','#302128','#ffae9e']
+  ['arcade-ink','Revista','Capa editorial com destaque lateral e colunas de leitura.'],
+  ['signal','Atlas','Biblioteca de jogos com prateleiras e módulos de consulta.'],
+  ['museum','Arquivo','Catálogo tipográfico, índice de matérias e leitura de acervo.'],
+  ['prism','Cinema','Capa panorâmica, faixa de destaques e sessões visuais.'],
+  ['broadcast','Arcade','Navegação lateral de destaques e fluxo editorial contínuo.']
  ];
  async function appearance(c){
   const rows=await request('records?kind=settings'),record=rows.find(r=>r.slug==='site-design');
   const active=record?.state==='published'?record.payload.theme:'next-level';
   const grid=node('div',null,{class:'nr-grid'});c.append(grid);
-  for(const [id,name,desc,bg,accent] of [['next-level','Next Level','Visual atual do portal.','#1a1c2c','#c5f52a'],...themes]){
+  for(const [id,name,desc] of [['next-level','Next Level','Visual atual do portal.'],...themes]){
    const card=node('article',null,{class:'nr-theme'}),sample=node('div',null,{class:'nr-theme-sample'});
-   sample.dataset.theme=id;sample.append(node('i',null),node('i',null));
+   sample.dataset.theme=id;sample.setAttribute('aria-hidden','true');
+   const miniature=node('div',null,{class:'nr-theme-mini'});
+   for(let i=0;i<6;i++)miniature.append(node('i',null));
+   sample.append(miniature);
    card.append(sample,node('h2',name),node('p',desc));
    const preview=node('a','Abrir prévia',{href:'/?tema-preview='+id,target:'_blank',rel:'noopener'});card.append(preview);
    if(active===id)card.append(node('p','Tema ativo'));
@@ -400,6 +409,10 @@
   const p=record?.payload??seed,c=content('Imagem editorial'),f=node('form',null);
   const id=field(f,'Identificador','id',record?.slug??'');if(record)id.readOnly=true;
   thumb(c,p.assetPath,p.alt??'Prévia da imagem');
+  const gameRecords=await request('records?kind=game');
+  const game=field(f,'Jogo da imagem','gameSlug',p.gameSlug??(record?.gameSlugs??[])[0]??'','select',
+    [['','Sem jogo associado'],...gameRecords.filter(r=>r.state==='published').map(r=>[r.slug,r.payload.title])]);
+  f.append(node('p','O vínculo disponibiliza esta imagem no seletor das matérias desse jogo.'));
   const path=field(f,'Arquivo no CMS','path',p.assetPath??'');path.readOnly=true;
   const url=field(f,'URL original da imagem','url',p.sourceUrl??'','url');
   const credit=field(f,'Crédito','credit',p.credit??'');
@@ -413,7 +426,7 @@
   const state=field(f,'Estado','state',record?.state??'draft','select',[['draft','Rascunho'],['published','Ativa'],['archived','Arquivada']]);
   f.append(node('button','Salvar imagem',{type:'submit'}));
   f.onsubmit=e=>{e.preventDefault();run(async()=>{
-   await request('record',{kind:'media',slug:id.value,payload:{assetPath:path.value,sourceUrl:url.value,credit:credit.value,alt:alt.value,
+   await request('record',{kind:'media',slug:id.value,payload:{...p,gameSlug:game.value,assetPath:path.value,sourceUrl:url.value,credit:credit.value,alt:alt.value,
      policyId:policy.value,license:license.value,proof:proof.value,verified:verified.checked},state:state.value,revision:record?.revision??0});
    await show('Mídia');status('Imagem salva.');
   });};c.append(f,button('Voltar',()=>show('Mídia')));
@@ -432,7 +445,7 @@
    await show('Equipe');status('Integrante salvo.');
   });};c.append(f,button('Voltar',()=>show('Equipe')));
  }
- function structuredForm(kind,record=null,seed={}){
+ async function structuredForm(kind,record=null,seed={}){
   const p=record?.payload??seed,c=content(record?'Editar registro':'Novo registro'),f=node('form',null);
   helpBox(c,help[current]??'Preencha os dados e salve o registro.');
   const key=field(f,'Identificador','slug',record?.slug??(kind==='settings'?'editorial':kind==='curation'?'home':''));if(record)key.readOnly=true;
@@ -450,12 +463,19 @@
    fields[k]=field(f,label+(arrays.has(k)?' (separados por vírgula)':''),k,value,type,options);
    if(type==='checkbox')fields[k].checked=!!p[k];
   }
+  let cover=null;
+  if(kind==='game'){
+   const media=await request('records?kind=media');
+   f.append(node('p','Capa do jogo · disponível também nas matérias vinculadas a este jogo.'));
+   cover=picker(f,media,p.imageMedia??'');
+  }
   const platforms=kind==='game'||kind==='release'?field(f,'Plataformas (separadas por vírgula)','platforms',(p.platforms??[]).join(', ')):null;
   const state=field(f,'Estado do cadastro','state',record?.state??'draft','select',[['draft','Rascunho'],['published','Ativo / publicado'],['archived','Arquivado']]);
   f.append(node('button','Salvar registro',{type:'submit'}));f.onsubmit=e=>{e.preventDefault();run(async()=>{
    const payload={...p};
    for(const [k,v] of Object.entries(fields))payload[k]=arrays.has(k)?v.value.split(',').map(x=>x.trim()).filter(Boolean):v.type==='checkbox'?v.checked:v.type==='number'?Number(v.value):v.value;
    if(platforms)payload.platforms=platforms.value.split(',').map(x=>x.trim()).filter(Boolean);
+   if(cover)payload.imageMedia=cover.value;
    await request('record',{kind,slug:key.value,payload,state:state.value,revision:record?.revision??0});await show(current);status('Registro salvo.');
   });};c.append(f,button('Voltar',()=>show(current)));
  }
@@ -495,11 +515,13 @@
   }
   const rows=[];
   const available=await request('records?kind=media');
+  const games=await request('records?kind=game');
+  let selectedGame=games.find(r=>r.slug===a?.metadata?.game||r.payload.title===a?.metadata?.game)?.slug??'';
 
   function addImage(item={}) {
    if(rows.length>=12)return;
    const box=node('div',null,{class:'nr-item'});mediaList.append(box);
-   const select=picker(box,available,item.media??'');
+   const select=picker(box,available,item.media??'');select.setGame(selectedGame,games.find(g=>g.slug===selectedGame)?.payload.imageMedia);
    const after=field(box,'Após parágrafo (opcional, começa em 1)','after',item.after==null?'':item.after+1,'number');
    after.min='1';after.max='500';
    const row={box,select,after};rows.push(row);
@@ -533,9 +555,9 @@
   const profiles=await request('records?kind=profile');
   const profileLink=field(form,'Integrante da equipe','profileLink',a?.metadata?.profile??'','select',
    [['','Sem integrante'],...profiles.filter(r=>r.state==='published').map(r=>[r.slug,r.payload.title])]);
-  const games=await request('records?kind=game');
-  const gameLink=field(form,'Jogo relacionado','gameLink',a?.metadata?.game??'','select',
-   [['','Sem jogo'],...games.filter(r=>r.state==='published').map(r=>[r.payload.title,r.payload.title])]);
+  const gameLink=field(form,'Jogo relacionado','gameLink',selectedGame,'select',
+   [['','Sem jogo'],...games.filter(r=>r.state==='published').map(r=>[r.slug,r.payload.title])]);
+  gameLink.onchange=()=>{selectedGame=gameLink.value;rows.forEach(r=>r.select.setGame(selectedGame,games.find(g=>g.slug===selectedGame)?.payload.imageMedia));};
   const previous=a?.metadata??{};
   const metaBox=node('fieldset',null);metaBox.append(node('legend','Fontes e publicação'),
     node('p','Informe a origem e a evidência de cada afirmação. Fontes primárias ajudam a validar a publicação.'));
