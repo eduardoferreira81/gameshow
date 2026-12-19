@@ -278,3 +278,148 @@ html[data-gs-theme="broadcast"][data-theme="light"] .iv-arcade-cover .iv-hero{ba
 .iv-arcade-trends .iv-card-copy p{display:none}
 .iv-arcade-trends .iv-card-copy h3{font-size:15px;line-height:1.25;overflow-wrap:normal}
 .iv-arcade-trends .iv-card-image img{object-fit:cover}
+
+/* Five independent visual directions. */
+.gs-investor .iv-home :is(section,aside,article,div){min-width:0}
+[data-gs-theme="arcade-ink"] .iv-home{width:min(1600px,calc(100% - 48px))}
+.nx-stage{position:relative;background:var(--iv-surface);border:1px solid #7766bc;box-shadow:0 0 42px #7960ed32;clip-path:polygon(0 0,calc(100% - 28px) 0,100% 28px,100% 100%,28px 100%,0 calc(100% - 28px))}
+.nx-stage-label,.arcade-live-label{display:flex;justify-content:space-between;gap:10px;padding:10px 18px;color:var(--iv-accent);font:800 11px var(--iv-font);letter-spacing:.16em}
+.nx-stage .iv-hero{border:0;border-radius:0;background:transparent}
+.nx-stage .iv-hero>a{display:grid;grid-template-columns:1fr 1.35fr;min-height:clamp(340px,35vw,600px)}
+.nx-stage .iv-card-image{grid-column:2;grid-row:1;clip-path:polygon(9% 0,100% 0,100% 100%,0 100%);aspect-ratio:auto}
+.nx-stage .iv-card-copy{grid-column:1;grid-row:1;align-self:center;padding:clamp(24px,4vw,70px)}
+.nx-stage h1{font-style:italic;text-transform:uppercase}
+.nx-launchpad{margin:24px 0;padding:18px 0;border-block:1px solid var(--iv-line)}
+.nx-launchpad>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:12px}
+.nx-launchpad .iv-card>a{display:grid;grid-template-columns:38% 1fr}
+.nx-launchpad .iv-card-image{aspect-ratio:auto;min-height:100px}
+.nx-launchpad .iv-card-copy{padding:12px}
+
+html[data-gs-theme="signal"]{--iv-bg:#e7f2f1;--iv-surface:#fff;--iv-raised:#d3e8e6;--iv-text:#10323a;--iv-muted:#42616a;--iv-line:#b2cdcb;--iv-accent:#006b68;--iv-on:#fff;color-scheme:light}
+html[data-gs-theme="signal"][data-theme="dark"]{--iv-bg:#101c23;--iv-surface:#192b34;--iv-raised:#213945;--iv-text:#e9faff;--iv-muted:#a9c4ce;--iv-line:#35515d;--iv-accent:#62e0d0;--iv-on:#101c23;color-scheme:dark}
+[data-gs-theme="signal"] .iv-header{border-bottom:4px solid var(--iv-accent)}
+[data-gs-theme="signal"] .iv-atlas-workspace{width:100%;max-width:1800px;grid-template-columns:240px minmax(0,1fr);gap:0}
+[data-gs-theme="signal"] .iv-atlas-sidebar{background:var(--iv-surface);padding:26px 18px;border-right:1px solid var(--iv-line);min-height:100vh}
+[data-gs-theme="signal"] .iv-atlas-workspace .iv-home,[data-gs-theme="signal"] .iv-atlas-workspace .iv-inner{padding:28px clamp(18px,3vw,48px)}
+.atlas-welcome{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center}
+.atlas-welcome h1{font:800 clamp(38px,5vw,78px)/1 var(--iv-font);letter-spacing:-.07em}
+.atlas-welcome p{margin-top:12px;color:var(--iv-muted)}
+.atlas-feature .iv-hero>a{display:grid;grid-template-columns:42% 1fr}
+.atlas-feature .iv-card-image{aspect-ratio:auto;min-height:150px}
+.atlas-feature .iv-card-copy{align-self:center}
+.atlas-catalog{margin-top:24px}
+.atlas-catalog-head{border-bottom:2px solid var(--iv-accent);padding-bottom:8px}
+.atlas-catalog .iv-panel{border:0!important;padding:0!important}
+.atlas-catalog .iv-panel-items{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.atlas-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.atlas-results .iv-card>a,.atlas-recommendations .iv-card>a{display:grid;grid-template-columns:30% minmax(0,1fr)}
+.atlas-results .iv-card-image,.atlas-recommendations .iv-card-image{aspect-ratio:auto;min-height:76px}
+.atlas-results .iv-panel-items{grid-template-columns:1fr!important}
+.atlas-recommendations .iv-card{display:inline-block;width:31%;vertical-align:top;margin:1%}
+
+html[data-gs-theme="museum"]{--iv-bg:#eee5d2;--iv-surface:#fff8e8;--iv-raised:#dfd1b5;--iv-text:#302419;--iv-muted:#66533c;--iv-line:#b9a17a;--iv-accent:#805015;--iv-on:#fff;color-scheme:light}
+html[data-gs-theme="museum"][data-theme="dark"]{--iv-bg:#171713;--iv-surface:#25241e;--iv-raised:#323027;--iv-text:#f9efd8;--iv-muted:#c8bda4;--iv-line:#514936;--iv-accent:#efbd67;--iv-on:#171713;color-scheme:dark}
+[data-gs-theme="museum"] .iv-header{background:#31271a;color:#fff1d2;border-bottom:4px double #b28a4b}
+[data-gs-theme="museum"] .iv-header :is(.iv-brand,.iv-nav a,.iv-strap){color:#fff1d2!important}
+[data-gs-theme="museum"] .iv-home{max-width:1320px}
+.vault-exhibition{display:grid;grid-template-columns:.8fr 1.2fr;gap:0;border:5px double var(--iv-line);background:var(--iv-surface)}
+.vault-exhibition-title{padding:clamp(24px,5vw,75px);align-self:center}
+.vault-exhibition-title span,.vault-collection-label span{font:700 12px var(--iv-font);letter-spacing:.2em;color:var(--iv-accent)}
+.vault-exhibition-title h1{font:800 clamp(44px,6vw,96px)/.92 var(--iv-display);text-transform:uppercase;margin:16px 0}
+.vault-exhibition-title p{color:var(--iv-muted);line-height:1.5}
+.vault-display{background:#30281c;padding:14px;border-left:5px double #987641}
+.vault-display .iv-hero{border:1px solid #a18554;border-radius:0;background:#30281c}
+.vault-display .iv-card-copy :is(h2,p){color:#fff1d2}
+.vault-display .iv-card-image{aspect-ratio:16/9}
+.vault-collection{margin-top:28px;border-block:3px double var(--iv-line);padding:18px 0}
+.vault-collection-label{display:flex;align-items:baseline;gap:20px}
+.vault-platforms .iv-section-head{display:none}
+.vault-platforms .iv-panel-items{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.vault-platforms .iv-card{border:4px double var(--iv-line);border-radius:0}
+.vault-archive{display:grid;grid-template-columns:230px minmax(0,1fr);gap:24px}
+.vault-archive-index{align-self:start;border:4px double var(--iv-line);padding:18px;margin-top:30px}
+.vault-archive-index a{display:block;padding:10px 0;border-bottom:1px solid var(--iv-line)}
+.vault-index .iv-panel-items{grid-template-columns:1fr!important}
+.vault-index .iv-card>a{display:grid;grid-template-columns:150px minmax(0,1fr)}
+.vault-index .iv-card-image{aspect-ratio:auto;min-height:90px}
+
+[data-gs-theme="prism"] .iv-header{background:#0a0a0d;color:#fff}
+[data-gs-theme="prism"] .iv-home{width:100%;padding-top:0}
+[data-gs-theme="prism"] .iv-cinema-stage .iv-hero>a{min-height:clamp(430px,52vw,840px)}
+[data-gs-theme="prism"] .iv-cinema-stage .iv-card-copy{max-width:950px}
+[data-gs-theme="prism"] .iv-cinema-stage h1{font:800 clamp(38px,5.6vw,92px)/.98 var(--iv-font)}
+.cinema-library{padding:0 clamp(18px,4vw,70px)}
+[data-gs-theme="prism"] .cinema-library>*{width:100%!important}
+.cinema-section-title{display:flex;align-items:baseline;gap:12px}
+.cinema-section-title span{font:700 12px var(--iv-font);color:var(--iv-accent)}
+[data-gs-theme="prism"] .cinema-shelf .iv-card{background:transparent;border:0;border-radius:0}
+[data-gs-theme="prism"] .cinema-shelf .iv-card-copy{padding:12px 0}
+[data-gs-theme="prism"] .cinema-shelf .iv-card-image{aspect-ratio:16/9}
+[data-gs-theme="prism"] .cinema-shelf .iv-section-head{border-bottom:1px solid var(--iv-line);padding-bottom:10px}
+
+[data-gs-theme="broadcast"] .iv-home{width:min(1600px,calc(100% - 40px))}
+.arcade-broadcast{border:2px solid var(--iv-accent);background:var(--iv-surface)}
+.arcade-live-label{background:var(--iv-accent);color:var(--iv-on);align-items:center}
+.arcade-live-label b{padding:3px 8px;border:1px solid currentColor}
+.iv-arcade-cover{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:0}
+.iv-arcade-cover .iv-hero{border:0;border-radius:0}
+.iv-arcade-cover .iv-hero>a{display:flex;flex-direction:column}
+.iv-arcade-cover .iv-hero .iv-card-image{order:-1;min-height:0;aspect-ratio:2.2/1}
+.iv-arcade-cover .iv-hero .iv-card-copy{align-self:stretch;padding:20px}
+.iv-arcade-cover .iv-hero h1{font-size:clamp(30px,3.7vw,62px);line-height:1}
+.iv-arcade-trends{border:0;border-left:2px solid var(--iv-line);border-radius:0;padding:14px}
+.iv-arcade-trends .iv-card>a{grid-template-columns:64px minmax(0,1fr)}
+.iv-arcade-trends .iv-card-image{grid-column:auto;grid-row:auto}
+.arcade-ticker{display:flex;align-items:center;gap:16px;border-block:2px solid var(--iv-accent);margin-top:24px;padding:12px 0}
+.arcade-ticker>strong{color:var(--iv-accent);font:800 17px var(--iv-display)}
+.arcade-ticker .iv-panel{margin:0;flex:1}
+.arcade-ticker .iv-section-head{display:none}
+.arcade-ticker .iv-panel-items{display:flex;overflow-x:auto}
+.arcade-ticker .iv-card{flex:0 0 160px}
+.iv-arcade-grid .iv-panel-items{grid-template-columns:repeat(2,minmax(0,1fr))}
+[data-gs-theme="broadcast"] .iv-section-head{background:var(--iv-accent);color:var(--iv-on);padding:8px 12px;border:0}
+[data-gs-theme="broadcast"] .iv-section-head h2,[data-gs-theme="broadcast"] .iv-section-head a{color:var(--iv-on)!important}
+
+@media(max-width:900px){
+ .nx-stage .iv-hero>a,.vault-exhibition,.vault-archive,.atlas-welcome,.atlas-results,.iv-arcade-cover{grid-template-columns:1fr}
+ .nx-stage .iv-card-image{grid-column:1;grid-row:1;clip-path:none;aspect-ratio:16/9}
+ .nx-stage .iv-card-copy{grid-column:1;grid-row:2}
+ .vault-archive-index{display:none}
+ .vault-display{border-left:0;border-top:5px double #987641}
+ [data-gs-theme="signal"] .iv-atlas-workspace{display:block}
+ [data-gs-theme="signal"] .iv-atlas-sidebar{display:none}
+ .iv-arcade-trends{border-left:0;border-top:1px solid var(--iv-line)}
+ .nx-launchpad>div,.vault-platforms .iv-panel-items,.atlas-catalog .iv-panel-items{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:540px){
+ .nx-launchpad>div,.vault-platforms .iv-panel-items,.atlas-catalog .iv-panel-items,.iv-arcade-grid .iv-panel-items{grid-template-columns:1fr!important}
+ .atlas-recommendations .iv-card{width:100%;margin:4px 0}
+ .arcade-ticker{display:block}
+ .vault-index .iv-card>a,.atlas-feature .iv-hero>a{grid-template-columns:100px minmax(0,1fr)}
+ .iv-footer,.iv-footer-grid,.iv-footer-grid .iv-nav{min-width:0;max-width:100%}
+}
+
+/* Each direction continues through the archive and reading pages. */
+[data-gs-theme="arcade-ink"] .iv-directory .ds-directory-head{background:linear-gradient(115deg,var(--iv-raised),var(--iv-surface));border-left:5px solid var(--iv-accent);padding:24px}
+[data-gs-theme="arcade-ink"] .iv-directory .home-news-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+[data-gs-theme="arcade-ink"] .iv-directory .ds-card__link{display:flex;flex-direction:column}
+[data-gs-theme="signal"] .iv-directory .ds-directory-head{border-bottom:3px solid var(--iv-accent);padding-bottom:18px}
+[data-gs-theme="signal"] .iv-directory .home-news-cards .ds-card__link{display:grid;grid-template-columns:32% minmax(0,1fr)}
+[data-gs-theme="signal"] .iv-directory .ds-card__media{aspect-ratio:auto}
+[data-gs-theme="museum"] .iv-directory .ds-directory{border:4px double var(--iv-line)!important;border-radius:0}
+[data-gs-theme="museum"] .iv-directory .home-news-cards .ds-card__link{display:grid;grid-template-columns:180px minmax(0,1fr)}
+[data-gs-theme="museum"] .iv-directory .ds-card__media{aspect-ratio:auto;min-height:110px}
+[data-gs-theme="prism"] .iv-directory .ds-directory{background:transparent!important;border:0!important}
+[data-gs-theme="prism"] .iv-directory .home-news-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+[data-gs-theme="prism"] .iv-directory .ds-card{background:transparent!important;border:0!important}
+[data-gs-theme="prism"] .iv-directory .ds-card__link{display:flex;flex-direction:column}
+[data-gs-theme="broadcast"] .iv-directory .ds-directory-head{border-block:3px solid var(--iv-accent);padding:16px 0}
+[data-gs-theme="broadcast"] .iv-directory .home-news-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+[data-gs-theme="broadcast"] .iv-directory .ds-card{border-left:4px solid var(--iv-accent)!important}
+[data-gs-theme="broadcast"] .iv-directory .ds-card__link{display:grid;grid-template-columns:38% minmax(0,1fr)}
+@media(max-width:767px){
+ [data-gs-theme] .iv-directory .home-news-cards{grid-template-columns:1fr!important}
+ [data-gs-theme="museum"] .iv-directory .home-news-cards .ds-card__link,
+ [data-gs-theme="signal"] .iv-directory .home-news-cards .ds-card__link,
+ [data-gs-theme="broadcast"] .iv-directory .home-news-cards .ds-card__link{grid-template-columns:100px minmax(0,1fr)}
+}
