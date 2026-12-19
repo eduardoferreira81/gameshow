@@ -1,3 +1,4 @@
+import { companyDirectory } from './company-directory.mjs';
 import { isEditorialAsset, editorialMedia, critics, companies, games, collectionArticles } from './editorial-collection.mjs';
 import timeline from '../catalog/console-timeline.cjs';
 import { consoleSeed, isCatalogImage } from './console-seed.mjs';
@@ -14,9 +15,19 @@ const slug=s=>typeof s==='string' && s.length<=120 && /^[a-z0-9]+(?:-[a-z0-9]+)*
 const text=(s,n,empty=false)=>typeof s==='string' && s.length<=n && (empty||s.trim().length>0);
 const types=['news','review','analysis','guide','release','hardware','retro'];
 const facts=['rumor','confirmed','official','leak','denied','updated','investigating'];
-const kinds=['source','media','event','release','console','game','profile','settings','curation'];
+const kinds=['source','media','event','release','console','game','profile','settings','curation','translation'];
 const parse=v=>typeof v==='string'?JSON.parse(v):v;
 const json=v=>JSON.stringify(v);
+// Translations use a reserved settings namespace, compatible with existing MySQL schemas.
+const translationPrefix='translation-v1-';
+const storedKind=kind=>kind==='translation'?'settings':kind;
+const storedKey=(kind,key)=>kind==='translation'?translationPrefix+createHash('sha256').update(key).digest('hex'):key;
+const recordScope=kind=>kind==='translation'?" AND slug LIKE 'translation-v1-%'":
+  kind==='settings'?" AND slug NOT LIKE 'translation-v1-%'":'';
+function logicalRecord(kind,row){
+  const payload=parse(row.payload);
+  return {...row,slug:kind==='translation'?payload.locale+'-'+payload.articleSlug:row.slug,payload};
+}
 export const fingerprint=s=>createHash('sha256').update(s).digest('hex');
 export function publicUrl(value) {
   try {const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&
@@ -385,22 +396,36 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
     },
     async records(actor,kind) {
       actorName(actor);check(kinds.includes(kind),'Tipo inválido.');
-      const [rows]=await pool.execute('SELECT slug,payload,state,revision FROM gs_newsroom_record WHERE site_id=? AND kind=? ORDER BY slug LIMIT 500',[siteId,kind]);
-      return rows.map(r=>({...r,payload:parse(r.payload)}));
+      const [rows]=await pool.execute('SELECT slug,payload,state,revision FROM gs_newsroom_record WHERE site_id=? AND kind=?'+recordScope(kind)+' ORDER BY slug LIMIT 500',[siteId,storedKind(kind)]);
+      return rows.map(r=>logicalRecord(kind,r));
     },
     async publicRecords(kind) {
       check(kinds.includes(kind),'Tipo inválido.');
-      const [rows]=await pool.execute("SELECT slug,payload,revision FROM gs_newsroom_record WHERE site_id=? AND kind=? AND state='published' ORDER BY slug LIMIT 500",[siteId,kind]);
-      const result=rows.map(r=>({...r,payload:parse(r.payload)}));
+      const [rows]=await pool.execute("SELECT slug,payload,revision FROM gs_newsroom_record WHERE site_id=? AND kind=? AND state='published'"+recordScope(kind)+" ORDER BY slug LIMIT 500",[siteId,storedKind(kind)]);
+      const result=rows.map(r=>logicalRecord(kind,r));
       if(kind==='media')return (await Promise.all(result.map(async r=>await activeMedia(pool,siteId,r.payload)?r:null))).filter(Boolean);
       return result;
     },
     async publicRecord(kind,key) {
       check(kinds.includes(kind)&&slug(key),'Registro inválido.');
-      const [rows]=await pool.execute("SELECT slug,payload,revision FROM gs_newsroom_record WHERE site_id=? AND kind=? AND slug=? AND state='published'",[siteId,kind,key]);
-      const record=rows[0]?{...rows[0],payload:parse(rows[0].payload)}:null;
+      if(kind==='settings'&&key.startsWith(translationPrefix))return null;
+      const [rows]=await pool.execute("SELECT slug,payload,revision FROM gs_newsroom_record WHERE site_id=? AND kind=? AND slug=? AND state='published'",[siteId,storedKind(kind),storedKey(kind,key)]);
+      const record=rows[0]?logicalRecord(kind,rows[0]):null;
       if(kind==='media'&&record&&!await activeMedia(pool,siteId,record.payload))return null;
       return record;
+    },
+    async importCompanyDirectory(actor) {
+      human(actor);if(actor.role!=='admin')fail('FORBIDDEN');
+      let created=0,skipped=0;
+      const existing=await this.records(actor,'source');
+      const hosts=new Set(existing.filter(r=>r.payload.category==='company').map(r=>new URL(r.payload.url).hostname.replace(/^www\./,'')));
+      for(const entry of companyDirectory){
+        const host=new URL(entry.payload.url).hostname.replace(/^www\./,'');
+        if(hosts.has(host)){skipped++;continue;}
+        try{await this.saveRecord(actor,'source',entry.slug,entry.payload,0,'draft');created++;hosts.add(host);}
+        catch(e){if(e.code==='CONFLICT'){skipped++;continue;}throw e;}
+      }
+      return {created,skipped};
     },
     async importEditorialCollection(actor) {
       human(actor);
@@ -461,9 +486,19 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       return {created,updated};
     },
     async saveRecord(actor,kind,key,payload,n=0,state='draft') {
-      human(actor);check(!(kind==='settings'&&key?.startsWith('press-')),'Use o módulo de assessorias.');
+      human(actor);check(!(kind==='settings'&&key?.startsWith(translationPrefix)),'Identificador reservado.');
+      check(!(kind==='settings'&&key?.startsWith('press-')),'Use o módulo de assessorias.');
       check(kinds.includes(kind)&&slug(key)&&payload&&typeof payload==='object'&&!Array.isArray(payload)&&json(payload).length<=16000,'Registro inválido.');
       check(['draft','published','archived'].includes(state),'Estado inválido.');
+      if(kind==='translation'){
+        check(['en','es'].includes(payload.locale)&&slug(payload.articleSlug)&&key===payload.locale+'-'+payload.articleSlug&&
+          text(payload.title,200)&&text(payload.summary,1200)&&text(payload.body,14000),'Tradução inválida.');
+        if(state==='published'){
+          const [articles]=await pool.execute("SELECT slug FROM gs_article WHERE site_id=? AND slug=? AND state='published'",[siteId,payload.articleSlug]);
+          check(articles.length===1,'A matéria original precisa estar publicada.');
+        }
+      }
+      if(kind==='settings'&&key==='site-design')check(['next-level','arcade-ink','signal','museum','prism','broadcast'].includes(payload.theme),'Tema inválido.');
       if(kind==='source')check(publicUrl(payload.url)&&['primary','discovery','secondary','licensed'].includes(payload.kind)&&
         text(payload.name,180)&&(!payload.feedUrl||publicUrl(payload.feedUrl)),'Fonte inválida.');
       if(kind==='settings'&&key.startsWith('rights-')) {
@@ -517,11 +552,11 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
           check(await activeMedia(c,siteId,image),'Imagem do console sem autorização verificada.');
         }
         if(n===0) {
-          try {await c.execute('INSERT INTO gs_newsroom_record(site_id,kind,slug,payload,state) VALUES(?,?,?,?,?)',[siteId,kind,key,json(payload),state]);}
+          try {await c.execute('INSERT INTO gs_newsroom_record(site_id,kind,slug,payload,state) VALUES(?,?,?,?,?)',[siteId,storedKind(kind),storedKey(kind,key),json(payload),state]);}
           catch(e){if(e.code==='ER_DUP_ENTRY')fail('CONFLICT');throw e;}
         } else {
           const [r]=await c.execute('UPDATE gs_newsroom_record SET payload=?,state=?,revision=revision+1 WHERE site_id=? AND kind=? AND slug=? AND revision=?',
-            [json(payload),state,siteId,kind,key,n]);if(r.affectedRows!==1)fail('CONFLICT');
+            [json(payload),state,siteId,storedKind(kind),storedKey(kind,key),n]);if(r.affectedRows!==1)fail('CONFLICT');
         }
         await audit(c,actor,'record:'+state,kind+':'+key,{revision:n+1});
         return {slug:key,revision:n+1,state};

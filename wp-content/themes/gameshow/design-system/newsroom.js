@@ -1,10 +1,10 @@
 'use strict';
 (() => {
  const el=id=>document.getElementById(id);
- const node=(tag,txt,attrs={})=>{const n=document.createElement(tag);if(txt!==null)n.textContent=txt;for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n;};
+ const node=(tag,txt,attrs={})=>{const n=document.createElement(tag);if(txt!==null)n.append(window.GSAdminI18n?window.GSAdminI18n.make(String(txt)):document.createTextNode(String(txt)));for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n;};
  const button=(label,fn)=>{const b=node('button',label,{type:'button'});b.onclick=()=>run(fn);return b;};
  const status=message=>{el('nr-status').textContent=message;};
- let csrf='',role='',current='Matérias';
+ let csrf='',role='',current='Painel';
  async function request(path,body) {
   const r=await fetch('/api/cms/workspace/'+path,{method:body?'POST':'GET',credentials:'same-origin',
    headers:body?{'Content-Type':'application/json','X-CSRF-Token':csrf}:{},body:body?JSON.stringify(body):undefined});
@@ -15,12 +15,13 @@
   const wrap=node('label',label),input=node(type==='textarea'?'textarea':type==='select'?'select':'input',null,{name});
   if(type==='select')for(const [v,t] of choices)input.append(node('option',t,{value:v}));
   else if(type!=='textarea')input.type=type;
-  input.value=value??'';wrap.append(input);form.append(wrap);return input;
+  if(type==='select'&&(value==null||value==='')&&choices.length)input.selectedIndex=0;else input.value=value??'';
+  wrap.append(input);form.append(wrap);return input;
  }
  const types=[['news','Notícia'],['review','Review'],['analysis','Análise'],['guide','Guia'],['release','Lançamento'],['hardware','Hardware'],['retro','Retro Lab']];
  const facts=[['rumor','Rumor'],['confirmed','Confirmado'],['official','Anúncio oficial'],['leak','Vazamento'],['denied','Desmentido'],['updated','Atualizado'],['investigating','Em apuração']];
- const modules=['Operação','Matérias','Correções','Radar','Tarefas','Fontes','Mídia','Autorizações de mídia','Assessorias','Eventos','Lançamentos','Consoles','Jogos','Equipe','Empresas','Curadoria','Configurações','Usuários','Auditoria'];
- const kinds={'Fontes':'source','Mídia':'media','Eventos':'event','Lançamentos':'release','Consoles':'console','Jogos':'game','Equipe':'profile','Empresas':'source','Curadoria':'curation','Configurações':'settings'};
+ const modules=['Painel','Operação','Matérias','Correções','Radar','Tarefas','Fontes','Mídia','Autorizações de mídia','Assessorias','Eventos','Lançamentos','Consoles','Jogos','Equipe','Empresas','Curadoria','Traduções','Aparência','Configurações','Usuários','Auditoria'];
+ const kinds={'Fontes':'source','Mídia':'media','Eventos':'event','Lançamentos':'release','Consoles':'console','Jogos':'game','Equipe':'profile','Empresas':'source','Curadoria':'curation','Traduções':'translation','Configurações':'settings'};
  const examples={
   source:{name:'',url:'https://',kind:'primary',feedUrl:'',enabled:false},
   media:{assetPath:'',sourceUrl:'',policyId:'',credit:'',license:'',proof:'',alt:'',verified:false},
@@ -32,6 +33,88 @@
   curation:{slugs:[]},
   settings:{autoDraft:false,priorities:[],allowedSources:[],blockedSources:[],maxDailyTopics:10}
  };
+ const help={
+  'Painel':'Visão geral da redação e atalhos para as tarefas mais usadas.',
+  'Operação':'Acompanhe a fila editorial e pause ou retome o processamento automático.',
+  'Matérias':'Crie e edite textos. Envie para revisão antes de aprovar, agendar ou publicar.',
+  'Correções':'Decida propostas de alteração de matérias já publicadas.',
+  'Radar':'Pautas encontradas nas fontes cadastradas. Confira a origem antes de preparar um texto.',
+  'Tarefas':'Veja a fila de consultas e rascunhos e tente novamente quando uma tarefa falhar.',
+  'Fontes':'Cadastre páginas e feeds usados na pesquisa editorial. A URL identifica a origem; habilitar a fonte permite consultas automáticas conforme as configurações.',
+  'Empresas':'Diretório de fabricantes, estúdios e distribuidoras. Os cadastros sugeridos entram como rascunho e com consultas automáticas desativadas.',
+  'Mídia':'Biblioteca de imagens. Confira a miniatura, os créditos e a licença antes de usar em uma matéria.',
+  'Autorizações de mídia':'Registre os comprovantes e o escopo das permissões de uso de imagens.',
+  'Consoles':'Edite as fichas, datas por mercado, imagens e especificações exibidas no portal.',
+  'Jogos':'Cadastre jogos e plataformas para relacioná-los aos lançamentos.',
+  'Lançamentos':'Organize datas e plataformas que alimentam o calendário editorial.',
+  'Eventos':'Registre eventos e links oficiais para a agenda.',
+  'Equipe':'Gerencie perfis editoriais e especialidades.',
+  'Curadoria':'Defina a ordem dos destaques da página inicial usando os identificadores das matérias.',
+  'Traduções':'Crie versões em inglês e espanhol de matérias publicadas. Sem tradução publicada, o portal identifica o original em português.',
+  'Aparência':'Explore as propostas em uma prévia do portal. Ativar um tema altera a apresentação pública para todos os visitantes.',
+  'Configurações':'Controle limites e fontes do fluxo editorial automático.',
+  'Usuários':'Gerencie contas e papéis de acesso à redação.',
+  'Auditoria':'Consulte o histórico de operações registradas.'
+ };
+ function helpBox(c,message){const box=node('aside',null,{class:'nr-help'});box.append(node('p',message));c.append(box);}
+ function thumb(parent,path,alt='Prévia da imagem'){
+  if(!/^\/(cms-media\/[a-f0-9]{64}\.(png|jpg|webp)|assets\/next-level\/media\/[a-z0-9-]+\.webp)$/.test(path??''))return;
+  parent.append(node('img',null,{src:path,alt,class:'nr-thumb',loading:'lazy'}));
+ }
+ function picker(parent,records,initial=''){
+  const wrap=node('div',null),gallery=node('div',null,{class:'nr-gallery'}),search=node('input',null,{type:'search',placeholder:'Buscar imagem por nome ou crédito','aria-label':'Buscar imagens'});
+  const input=node('input',null,{type:'hidden'});input.value=initial;
+  const chosen=node('p','');wrap.append(search,chosen,gallery,input);parent.append(wrap);
+  const usable=records.filter(r=>r.state==='published'&&r.payload?.verified&&r.payload.proof&&r.payload.license);
+  function draw(){
+   gallery.replaceChildren();
+   chosen.textContent=input.value?'Selecionada · '+input.value:'Nenhuma imagem selecionada';
+   const none=button('Sem imagem',async()=>{input.value='';draw();});none.setAttribute('aria-pressed',String(!input.value));gallery.append(none);
+   for(const r of usable.filter(r=>(r.slug+' '+r.payload.credit+' '+r.payload.alt).toLowerCase().includes(search.value.toLowerCase()))){
+    const b=button('',async()=>{input.value=r.slug;draw();});b.setAttribute('aria-pressed',String(input.value===r.slug));
+    thumb(b,r.payload.assetPath,r.payload.alt??r.slug);b.append(node('span',r.payload.alt||r.slug));gallery.append(b);
+   }
+  }
+  search.oninput=draw;draw();return input;
+ }
+ function repeatFields(parent,label,initial,schema){
+  const group=node('fieldset',null),list=node('div',null),rows=[];
+  group.append(node('legend',label),list);parent.append(group);
+  function add(value){
+   const box=node('div',null,{class:'nr-item'}),fields={};
+   for(const [key,title,type,options] of schema)fields[key]=field(box,title,key,value?.[key]??'',type??'text',options??[]);
+   const row={box,fields};rows.push(row);list.append(box);
+   box.append(button('Remover',async()=>{rows.splice(rows.indexOf(row),1);box.remove();}));
+  }
+  for(const value of initial??[])add(value);
+  group.append(button('Adicionar item',async()=>add({})));
+  const read=()=>rows.map(r=>Object.fromEntries(Object.entries(r.fields).map(([k,v])=>[k,v.value.trim()])));read.add=add;return read;
+ }
+ const themes=[
+  ['arcade-ink','Arcade Ink','Contraste forte e capas amplas.','#151827','#d4f541'],
+  ['signal','Signal','Azul elétrico e grades compactas.','#102438','#72e2ff'],
+  ['museum','Museum','Papel quente e tipografia serifada.','#302821','#efc67c'],
+  ['prism','Prism','Violeta e superfícies arredondadas.','#2b1d40','#f5a9ec'],
+  ['broadcast','Broadcast','Faixas editoriais e vermelho suave.','#302128','#ffae9e']
+ ];
+ async function appearance(c){
+  const rows=await request('records?kind=settings'),record=rows.find(r=>r.slug==='site-design');
+  const active=record?.state==='published'?record.payload.theme:'next-level';
+  const grid=node('div',null,{class:'nr-grid'});c.append(grid);
+  for(const [id,name,desc,bg,accent] of [['next-level','Next Level','Visual atual do portal.','#1a1c2c','#c5f52a'],...themes]){
+   const card=node('article',null,{class:'nr-theme'}),sample=node('div',null,{class:'nr-theme-sample'});
+   sample.dataset.theme=id;sample.append(node('i',null),node('i',null));
+   card.append(sample,node('h2',name),node('p',desc));
+   const preview=node('a','Abrir prévia',{href:'/?tema-preview='+id,target:'_blank',rel:'noopener'});card.append(preview);
+   if(active===id)card.append(node('p','Tema ativo'));
+   else if(['admin','publisher'].includes(role))card.append(button('Ativar tema',async()=>{
+    if(!confirm('Ativar '+name+' no portal público?'))return;
+    await request('record',{kind:'settings',slug:'site-design',payload:{theme:id},revision:record?.revision??0,state:'published'});
+    await show('Aparência');status('Tema ativado.');
+   }));
+   grid.append(card);
+  }
+ }
  function content(title){const c=el('nr-content');c.replaceChildren(node('h1',title));return c;}
  function nav(){const n=el('nr-nav');n.replaceChildren();
   for(const m of modules){if(m==='Usuários'&&role!=='admin')continue;const b=button(m,()=>show(m));if(m===current)b.setAttribute('aria-current','true');n.append(b);}
@@ -54,7 +137,18 @@
   c.append(f,button('Voltar',()=>show('Matérias')));
  }
  async function show(m) {
-  current=m;nav();const c=content(m);
+  current=m;nav();const c=content(m);if(help[m])helpBox(c,help[m]);
+  if(m==='Aparência')return appearance(c);
+  if(m==='Painel'){
+   const [articles,media,sources]=await Promise.all([request('articles'),request('records?kind=media'),request('records?kind=source')]);
+   const grid=node('div',null,{class:'nr-grid'});
+   for(const [label,count,target] of [['Matérias',articles.length,'Matérias'],['Rascunhos',articles.filter(a=>a.state==='draft').length,'Matérias'],
+    ['Imagens cadastradas',media.length,'Mídia'],['Fontes e empresas',sources.length,'Fontes']]){
+    const card=node('article',null,{class:'nr-stat'});card.append(node('strong',String(count)),node('p',label),button('Abrir',()=>show(target)));grid.append(card);
+   }
+   c.append(grid,node('h2','Ações rápidas'),button('Nova matéria',()=>articleForm()),button('Biblioteca de mídia',()=>show('Mídia')),button('Explorar propostas de layout',()=>show('Aparência')));
+   return;
+  }
   if(m==='Matérias'){
    if(role==='admin')c.append(button('Publicar curadoria inicial',async()=>{
     if(!confirm('Publicar a curadoria documental, equipe, jogos e empresas? Registros existentes serão preservados.'))return;
@@ -106,6 +200,23 @@
   if(m==='Assessorias')return pressPage(c);
   if(m==='Autorizações de mídia')return rightsPage(c);
   const kind=kinds[m];if(!kind)return;
+  if(m==='Empresas'){
+   const directory=await request('company-directory'),existing=new Set((await request('records?kind=source')).map(r=>r.slug));
+   const pending=directory.filter(r=>!existing.has(r.slug));
+   const details=node('details',null),summary=node('summary',pending.length+' sugestões disponíveis no diretório');
+   details.append(summary);
+   for(const entry of pending){
+    const row=node('div',null,{class:'nr-item'});
+    row.append(node('span',entry.payload.name),node('a','Site sugerido',{href:entry.payload.url,target:'_blank',rel:'noopener noreferrer'}),
+      button('Cadastrar rascunho',()=>recordForm('source',null,{...entry.payload,suggestedSlug:entry.slug})));
+    details.append(row);
+   }
+   c.append(details);
+  }
+  if(m==='Empresas'&&role==='admin')c.append(button('Importar diretório de empresas',async()=>{
+   if(!confirm('Adicionar sugestões como rascunho sem ativar consultas?'))return;
+   const r=await request('company-import',{});await show(m);status(r.created+' empresas adicionadas; '+r.skipped+' existentes preservadas.');
+  }));
   if(kind==='console'&&['admin','publisher'].includes(role))
    c.append(button('Importar e publicar catálogo inicial',async()=>{
     if(!confirm('Importar consoles ausentes e complementar datas e logos ainda não cadastrados? Os demais dados serão preservados.'))return;
@@ -118,8 +229,8 @@
     const v=await request('upload',{base64:data});await recordForm(kind,null,v);}));
   }
   c.append(button('Novo registro',()=>recordForm(kind)));
-  const list=node('div',null,{class:'nr-list'});c.append(list);
-  for(const r of (await request('records?kind='+kind)).filter(r=>kind!=='source'||(m==='Empresas'?r.payload.category==='company':r.payload.category!=='company'))){const row=node('div',null,{class:'nr-item'});row.append(node('span',r.slug+' · '+r.state+' · r'+r.revision),button('Editar',()=>recordForm(kind,r)));list.append(row);}
+  const list=node('div',null,{class:kind==='media'?'nr-gallery nr-media-library':'nr-list'});c.append(list);
+  for(const r of (await request('records?kind='+kind)).filter(r=>(kind!=='settings'||r.slug==='editorial')&&(kind!=='source'||(m==='Empresas'?r.payload.category==='company':r.payload.category!=='company')))){const row=node('div',null,{class:'nr-item'});if(kind==='media')thumb(row,r.payload.assetPath,r.payload.alt);row.append(node('span',(r.payload.title||r.payload.name||r.slug)+' · '+r.state+' · r'+r.revision),button('Editar',()=>recordForm(kind,r)));list.append(row);}
  }
  function accountForm(a=null) {
   const c=content(a?'Alterar acesso':'Criar usuário'),f=node('form',null);
@@ -153,18 +264,24 @@
   datesBox.append(button('Adicionar região',()=>addDate()));
   const mark=field(form,'Logo da plataforma','logoKey',p.logoKey??'','select',
    [['','Sem logo'],...([record?.slug].filter(s=>['sega-saturn','nintendo-64','playstation'].includes(s))).map(s=>[s,'Marca colorida da plataforma'])]);
-  const lists={};
-  for(const [k,label] of [['history','História (lista de parágrafos JSON)'],['specs','Ficha técnica (pares nome e valor JSON)'],
-   ['games','Jogos (objetos com name e reason JSON)'],['accessories','Acessórios (pares JSON)'],
-   ['revisions','Modelos e revisões (pares JSON)'],['variants','Variações (JSON com name, description e imageMedia opcional)'],['sources','Fontes (pares título e URL JSON)']])
-   lists[k]=field(form,label,k,JSON.stringify(p[k]??[],null,2),'textarea');
+  const history=field(form,'História (um parágrafo por linha)','history',(p.history??[]).join('\n'),'textarea');
+  const specs=repeatFields(form,'Ficha técnica',(p.specs??[]).map(([name,value])=>({name,value})),[['name','Componente'],['value','Especificação']]);
+  const games=repeatFields(form,'Jogos marcantes',p.games??[],[['name','Jogo'],['reason','Importância','textarea']]);
+  const accessories=repeatFields(form,'Acessórios',(p.accessories??[]).map(([name,value])=>({name,value})),[['name','Acessório'],['value','Descrição']]);
+  const revisions=repeatFields(form,'Modelos anteriores',(p.revisions??[]).map(([name,value])=>({name,value})),[['name','Modelo'],['value','Descrição']]);
+  const variants=repeatFields(form,'Variações',p.variants??[],[['name','Modelo / cor'],['description','Descrição','textarea'],['imageMedia','Identificador de imagem autorizada'],['sourceUrl','Fonte HTTPS','url']]);
+  const sources=repeatFields(form,'Fontes da ficha',(p.sources??[]).map(([name,url])=>({name,url})),[['name','Título'],['url','URL HTTPS','url']]);
   const media=await request('records?kind=media');
-  const image=field(form,'Imagem autorizada do CMS','imageMedia',p.imageMedia??'','select',[['','Manter imagem do catálogo'],...media.filter(r=>r.state==='published'&&r.payload.verified).map(r=>[r.slug,r.slug])]);
+  const image=picker(form,media,p.imageMedia??'');
   const state=field(form,'Estado','state',record?.state??'draft','select',[['draft','Rascunho'],['published','Publicado'],['archived','Arquivado']]);
   form.append(node('button','Salvar console',{type:'submit'}));
   form.onsubmit=e=>{e.preventDefault();run(async()=>{
    const payload={...p};for(const [k,f] of Object.entries(fields))payload[k]=['year','generation'].includes(k)?(k==='year'?Number(f.value):f.value):f.value;
-   for(const [k,f] of Object.entries(lists))payload[k]=JSON.parse(f.value);
+   payload.history=history.value.split('\n').map(v=>v.trim()).filter(Boolean);
+   const pairs=read=>read().filter(r=>r.name||r.value).map(r=>[r.name,r.value]);
+   payload.specs=pairs(specs);payload.accessories=pairs(accessories);payload.revisions=pairs(revisions);
+   payload.games=games().filter(r=>r.name);payload.variants=variants().filter(r=>r.name);
+   payload.sources=sources().filter(r=>r.name||r.url).map(r=>[r.name,r.url]);
    payload.releaseDates=dateRows.map(r=>({region:r.region.value.trim(),date:r.date.value.trim(),sourceUrl:r.source.value.trim(),launchPrice:r.price.value.trim()}));
    payload.logoKey=mark.value||null;
    payload.imageMedia=image.value||null;
@@ -247,9 +364,42 @@
    await show('Autorizações de mídia');status('Autorização salva.');
   });};c.append(f,button('Voltar',()=>show('Autorizações de mídia')));
  }
+ function sourceForm(record=null,seed={}){
+  const p=record?.payload??seed,c=content(record?'Editar fonte':'Nova fonte'),f=node('form',null);
+  helpBox(c,help[current]??help.Fontes);
+  const key=field(f,'Identificador (letras minúsculas e hífens)','slug',record?.slug??seed.suggestedSlug??'');if(record)key.readOnly=true;
+  const name=field(f,'Nome da organização ou publicação','name',p.name??'');
+  const url=field(f,'Página oficial HTTPS','url',p.url??'','url');
+  const feed=field(f,'Feed RSS/Atom opcional','feed',p.feedUrl??'','url');
+  const kind=field(f,'Tipo de fonte','kind',p.kind??'primary','select',[['primary','Primária · fabricante ou autor'],['secondary','Secundária · cobertura editorial'],['discovery','Descoberta · pistas para apuração'],['licensed','Licenciada']]);
+  const enabled=field(f,'Permitir consultas automáticas','enabled','','checkbox');enabled.checked=!!p.enabled;
+  const state=field(f,'Estado do cadastro','state',record?.state??'draft','select',[['draft','Rascunho'],['published','Ativo no cadastro'],['archived','Arquivado']]);
+  f.append(node('button','Salvar fonte',{type:'submit'}));f.onsubmit=e=>{e.preventDefault();run(async()=>{
+   await request('record',{kind:'source',slug:key.value,payload:{...p,name:name.value,url:url.value,feedUrl:feed.value,kind:kind.value,
+    enabled:enabled.checked,category:current==='Empresas'?'company':p.category??'source'},state:state.value,revision:record?.revision??0});
+   await show(current);status('Fonte salva.');
+  });};c.append(f,button('Voltar',()=>show(current)));
+ }
+ async function translationForm(record=null){
+  const p=record?.payload??{},c=content(record?'Editar tradução':'Nova tradução'),f=node('form',null);
+  const articles=await request('articles');
+  const article=field(f,'Matéria original','article',p.articleSlug??'','select',[['','Selecione'],...articles.filter(a=>a.state==='published').map(a=>[a.slug,a.title])]);
+  const locale=field(f,'Idioma de destino','locale',p.locale??'en','select',[['en','English'],['es','Español']]);
+  if(record){article.disabled=true;locale.disabled=true;}
+  const title=field(f,'Título traduzido','title',p.title??'');
+  const summary=field(f,'Resumo traduzido','summary',p.summary??'','textarea');
+  const body=field(f,'Texto traduzido','body',p.body??'','textarea');body.className='nr-body';
+  const state=field(f,'Estado','state',record?.state??'draft','select',[['draft','Rascunho'],['published','Publicado'],['archived','Arquivado']]);
+  f.append(node('button','Salvar tradução',{type:'submit'}));f.onsubmit=e=>{e.preventDefault();run(async()=>{
+   if(!article.value)throw Error('Selecione a matéria original.');
+   await request('record',{kind:'translation',slug:locale.value+'-'+article.value,payload:{articleSlug:article.value,locale:locale.value,title:title.value,summary:summary.value,body:body.value},state:state.value,revision:record?.revision??0});
+   await show('Traduções');status('Tradução salva.');
+  });};c.append(f,button('Voltar',()=>show('Traduções')));
+ }
  async function mediaForm(record=null,seed={}) {
   const p=record?.payload??seed,c=content('Imagem editorial'),f=node('form',null);
   const id=field(f,'Identificador','id',record?.slug??'');if(record)id.readOnly=true;
+  thumb(c,p.assetPath,p.alt??'Prévia da imagem');
   const path=field(f,'Arquivo no CMS','path',p.assetPath??'');path.readOnly=true;
   const url=field(f,'URL original da imagem','url',p.sourceUrl??'','url');
   const credit=field(f,'Crédito','credit',p.credit??'');
@@ -282,7 +432,37 @@
    await show('Equipe');status('Integrante salvo.');
   });};c.append(f,button('Voltar',()=>show('Equipe')));
  }
+ function structuredForm(kind,record=null,seed={}){
+  const p=record?.payload??seed,c=content(record?'Editar registro':'Novo registro'),f=node('form',null);
+  helpBox(c,help[current]??'Preencha os dados e salve o registro.');
+  const key=field(f,'Identificador','slug',record?.slug??(kind==='settings'?'editorial':kind==='curation'?'home':''));if(record)key.readOnly=true;
+  const fields={};
+  const schemas={
+   event:[['title','Nome'],['startsAt','Início com fuso ISO, ex. 2027-01-10T12:00:00-03:00'],['url','Página oficial','url'],['description','Descrição','textarea']],
+   release:[['title','Jogo'],['date','Data','date'],['gameSlug','Identificador do jogo'],['articleSlug','Matéria relacionada'],['imageMedia','Identificador da imagem'],['status','Estado','select',[['confirmed','Confirmado'],['rumor','Rumor']]]],
+   game:[['title','Nome'],['description','Descrição','textarea']],
+   curation:[['slugs','Identificadores das matérias na ordem desejada']],
+   settings:[['paused','Pausar worker','checkbox'],['autoDraft','Gerar rascunhos automaticamente','checkbox'],['maxDailyTopics','Limite diário de pautas','number'],['priorities','Prioridades'],['allowedSources','Fontes permitidas'],['blockedSources','Fontes bloqueadas']]
+  };
+  const arrays=new Set(['slugs','priorities','allowedSources','blockedSources']);
+  for(const [k,label,type='text',options=[]] of schemas[kind]??[]){
+   const value=arrays.has(k)?(p[k]??[]).join(', '):p[k]??'';
+   fields[k]=field(f,label+(arrays.has(k)?' (separados por vírgula)':''),k,value,type,options);
+   if(type==='checkbox')fields[k].checked=!!p[k];
+  }
+  const platforms=kind==='game'||kind==='release'?field(f,'Plataformas (separadas por vírgula)','platforms',(p.platforms??[]).join(', ')):null;
+  const state=field(f,'Estado do cadastro','state',record?.state??'draft','select',[['draft','Rascunho'],['published','Ativo / publicado'],['archived','Arquivado']]);
+  f.append(node('button','Salvar registro',{type:'submit'}));f.onsubmit=e=>{e.preventDefault();run(async()=>{
+   const payload={...p};
+   for(const [k,v] of Object.entries(fields))payload[k]=arrays.has(k)?v.value.split(',').map(x=>x.trim()).filter(Boolean):v.type==='checkbox'?v.checked:v.type==='number'?Number(v.value):v.value;
+   if(platforms)payload.platforms=platforms.value.split(',').map(x=>x.trim()).filter(Boolean);
+   await request('record',{kind,slug:key.value,payload,state:state.value,revision:record?.revision??0});await show(current);status('Registro salvo.');
+  });};c.append(f,button('Voltar',()=>show(current)));
+ }
  function recordForm(kind,record=null,seed={}) {
+  if(['event','release','game','curation','settings'].includes(kind))return structuredForm(kind,record,seed);
+  if(kind==='source')return sourceForm(record,seed);
+  if(kind==='translation')return translationForm(record);
   if(kind==='media')return mediaForm(record,seed);
   if(kind==='console')return consoleForm(record);
   if(kind==='profile')return profileForm(record);
@@ -315,12 +495,11 @@
   }
   const rows=[];
   const available=await request('records?kind=media');
-  const choices=available.filter(r=>r.state==='published'&&r.payload.verified&&r.payload.proof&&r.payload.license)
-    .map(r=>[r.slug,r.slug+' · '+r.payload.credit]);
+
   function addImage(item={}) {
    if(rows.length>=12)return;
    const box=node('div',null,{class:'nr-item'});mediaList.append(box);
-   const select=field(box,'Imagem autorizada','image',item.media??'','select',[['','Selecionar'],...choices]);
+   const select=picker(box,available,item.media??'');
    const after=field(box,'Após parágrafo (opcional, começa em 1)','after',item.after==null?'':item.after+1,'number');
    after.min='1';after.max='500';
    const row={box,select,after};rows.push(row);
@@ -357,15 +536,37 @@
   const games=await request('records?kind=game');
   const gameLink=field(form,'Jogo relacionado','gameLink',a?.metadata?.game??'','select',
    [['','Sem jogo'],...games.filter(r=>r.state==='published').map(r=>[r.payload.title,r.payload.title])]);
-  const meta=field(form,'Fontes, relações e SEO (JSON)','metadata',JSON.stringify(a?.metadata??{sources:[],platforms:[],tags:[],related:[],score:null,evaluation:''},null,2),'textarea');meta.className='nr-json';
+  const previous=a?.metadata??{};
+  const metaBox=node('fieldset',null);metaBox.append(node('legend','Fontes e publicação'),
+    node('p','Informe a origem e a evidência de cada afirmação. Fontes primárias ajudam a validar a publicação.'));
+  form.append(metaBox);
+  const sourceRows=repeatFields(metaBox,'Fontes',previous.sources,[
+   ['name','Nome da fonte'],['url','URL HTTPS','url'],
+   ['kind','Tipo','select',[['primary','Primária'],['secondary','Secundária'],['discovery','Descoberta'],['licensed','Licenciada']]],
+   ['evidence','Evidência / trecho de referência','textarea'],['author','Autor'],['publishedOn','Data da fonte'],['checkedAt','Data da consulta']
+  ]);
+  const library=(await request('records?kind=source')).filter(r=>r.state==='published');
+  const sourceChoice=field(metaBox,'Adicionar fonte do cadastro','sourceChoice','','select',[['','Selecione'],...library.map(r=>[r.slug,r.payload.name])]);
+  metaBox.append(button('Adicionar fonte cadastrada',async()=>{
+   const entry=library.find(r=>r.slug===sourceChoice.value);if(!entry)throw Error('Selecione uma fonte.');
+   sourceRows.add({name:entry.payload.name,url:entry.payload.url,kind:entry.payload.kind,evidence:''});
+  }));
+  const platforms=field(metaBox,'Plataformas (separadas por vírgula)','platforms',(previous.platforms??[]).join(', '));
+  const tags=field(metaBox,'Marcadores (separados por vírgula)','tags',(previous.tags??[]).join(', '));
+  const related=field(metaBox,'Matérias relacionadas (identificadores separados por vírgula)','related',(previous.related??[]).join(', '));
+  const score=field(metaBox,'Nota de review (0 a 10, opcional)','score',previous.score??'','number');score.min='0';score.max='10';score.step='0.1';
+  const evaluation=field(metaBox,'Justificativa da nota','evaluation',previous.evaluation??'','textarea');
+  const seoTitle=field(metaBox,'Título para busca (opcional)','seoTitle',previous.seoTitle??'');
+  const seoDescription=field(metaBox,'Descrição para busca (opcional)','seoDescription',previous.seoDescription??'','textarea');
+  const correction=field(metaBox,'Nota de correção (opcional)','correction',previous.correction??'','textarea');
   function readMetadata(){
-   const m=JSON.parse(meta.value);
-   m.releaseEvents=releaseRows.map(r=>({key:r.key.value.trim(),title:r.title.value.trim(),date:r.date.value,status:r.state.value,
-    platforms:r.platforms.value.split(',').map(v=>v.trim()).filter(Boolean),sourceUrl:r.source.value.trim(),gameSlug:r.gameSlug.value.trim()}));
-   m.console=consoleLink.value;m.profile=profileLink.value;m.game=gameLink.value;
-   m.media=null;m.mediaLayout=layout.value;
-   m.mediaItems=rows.filter(r=>r.select.value).map(r=>({media:r.select.value,after:r.after.value===''?null:Number(r.after.value)-1}));
-   return m;
+   const split=f=>f.value.split(',').map(v=>v.trim()).filter(Boolean);
+   return {...previous,sources:sourceRows().filter(r=>r.name||r.url),platforms:split(platforms),tags:split(tags),related:split(related),
+    score:score.value===''?null:Number(score.value),evaluation:evaluation.value,seoTitle:seoTitle.value,seoDescription:seoDescription.value,
+    correction:correction.value,releaseEvents:releaseRows.map(r=>({key:r.key.value.trim(),title:r.title.value.trim(),date:r.date.value,status:r.state.value,
+     platforms:r.platforms.value.split(',').map(v=>v.trim()).filter(Boolean),sourceUrl:r.source.value.trim(),gameSlug:r.gameSlug.value.trim()})),
+    console:consoleLink.value,profile:profileLink.value,game:gameLink.value,media:null,mediaLayout:layout.value,
+    mediaItems:rows.filter(r=>r.select.value).map(r=>({media:r.select.value,after:r.after.value===''?null:Number(r.after.value)-1}))};
   }
   const save=node('button','Salvar rascunho',{type:'submit'});form.append(save);if(a&&a.state!=='draft'&&a.state!=='published')save.disabled=true;
   if(a?.state==='published')save.textContent='Propor correção';
@@ -401,7 +602,7 @@
   c.append(button('Voltar',()=>show('Matérias')));
  }
  async function session(){const r=await fetch('/api/cms/auth/session');if(!r.ok)return;const data=await r.json();csrf=data.csrf;role=data.role;
-  el('nr-login').hidden=true;el('nr-workspace').hidden=false;await show('Matérias');}
+  el('nr-login').hidden=true;el('nr-workspace').hidden=false;await show('Painel');}
  el('nr-login-form').onsubmit=e=>{e.preventDefault();run(async()=>{
   const f=new FormData(e.target),r=await fetch('/api/cms/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(f))});
   if(!r.ok)throw Error('Acesso negado ou temporariamente limitado.');e.target.reset();await session();

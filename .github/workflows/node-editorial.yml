@@ -43,6 +43,7 @@ jobs:
           GS_TEST_SQL_PORT: ${{ job.services.mysql.ports[3306] }}
           GS_TEST_SQL_PASSWORD: ci-disposable-root
       - run: npx playwright-core install chromium --with-deps
+      - run: node scripts/test-premium-themes.cjs
       - name: Verify routes and Next Level in React SSR
         run: |
           GAMESHOW_FULL_PREVIEW=no PORT=43331 node server/index.mjs > /tmp/gameshow-ssr.log 2>&1 &

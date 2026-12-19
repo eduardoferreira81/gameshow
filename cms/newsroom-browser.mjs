@@ -1,3 +1,4 @@
+import { companyDirectory } from './company-directory.mjs';
 import { createHmac, timingSafeEqual, createHash } from 'node:crypto';
 import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
@@ -27,8 +28,8 @@ function adminPage(assets) {
     h('head',null,h('meta',{charSet:'utf-8'}),h('meta',{name:'viewport',content:'width=device-width, initial-scale=1'}),
       h('meta',{name:'robots',content:'noindex,nofollow'}),h('title',null,'Redação · Gameshow'),
       h('link',{rel:'stylesheet',href:assets+'editorial-ui.css'}),h('link',{rel:'stylesheet',href:assets+'newsroom.css'}),
-      h('script',{src:assets+'newsroom.js',defer:true})),
-    h('body',{className:'newsroom'},h('header',{className:'nr-header'},h('strong',null,'Gameshow · Redação'),h('a',{href:'/'},'Ver portal')),
+      h('script',{src:assets+'newsroom-i18n.js',defer:true}),h('script',{src:assets+'newsroom.js',defer:true})),
+    h('body',{className:'newsroom'},h('header',{className:'nr-header'},h('strong',null,'Gameshow · Estúdio editorial'),h('a',{href:'/'},'Ver portal')),
       h('main',{id:'nr-main'},h('section',{id:'nr-login'},h('h1',null,'Acessar redação'),
         h('form',{id:'nr-login-form'},h('label',null,'Usuário',h('input',{name:'username',autoComplete:'username',required:true})),
           h('label',null,'Senha',h('input',{name:'password',type:'password',autoComplete:'current-password',required:true})),
@@ -89,7 +90,7 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
           op==='records'?await newsroom.records(who,kind):op==='audit'?await newsroom.auditLog(who):
           op==='discoveries'?await newsroom.discoveries(who):op==='tasks'?await newsroom.tasks(who):
           op==='proposals'?await newsroom.proposals(who):op==='accounts'?await newsroom.accounts(who):
-          op==='history'?await newsroom.history(who,key):op==='operations'?await newsroom.operations(who):null;
+          op==='history'?await newsroom.history(who,key):op==='operations'?await newsroom.operations(who):op==='company-directory'?companyDirectory:null;
         return data===null?send(res,404,{error:'NOT_FOUND'}):send(res,200,data);
       }
       if(req.method!=='POST')return send(res,405,{error:'METHOD'});
@@ -108,6 +109,7 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
       else if(op==='task-retry')result=await newsroom.retryTask(who,b.id);
       else if(op==='account-create')result=await newsroom.createAccount(who,b.login,b.password,b.role);
       else if(op==='account-update')result=await newsroom.updateAccount(who,b.id,b.role,b.disabled);
+      else if(op==='company-import')result=await newsroom.importCompanyDirectory(who);
       else if(op==='collection-import')result=await newsroom.importEditorialCollection(who);
       else if(op==='console-import')result=await newsroom.importConsoleCatalog(who);
       else if(op==='record')result=await newsroom.saveRecord(who,b.kind,b.slug,b.payload,b.revision??0,b.state??'draft');

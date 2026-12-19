@@ -102,7 +102,7 @@ export function newsroomArticle(a,media=null,items=[]) {
   const profile=typeof m.profile==='string'&&/^[a-z0-9-]+$/.test(m.profile)?m.profile:null;
   const header=h('header',{className:'ds-article-head'},
     h('div',{className:'ds-article-kickers'},h(Tag,{'data-content-type':a.content_type},labels[a.content_type]),h(Tag,null,factLabels[a.fact_state])),
-    h('h1',null,a.title),h('p',{className:'gs-lede'},a.summary),
+    h('h1',null,a.title),a.languageFallback&&h('p',{role:'note'},'Original em português · Translation unavailable / Traducción no disponible'),h('p',{className:'gs-lede'},a.summary),
     h('div',{className:'ds-article-dates'},...articleDates(a).map(d=>h('span',{key:d.label},d.label+' ',h('time',{dateTime:d.iso},d.labelDate)))),
     profile&&h('a',{className:'ds-article-author',href:'/equipe/'+profile+'/'},'Equipe editorial · '+(a.profileTitle??profile)));
   const sources=h('footer',null,h('h2',null,'Fontes e créditos'),h('ul',null,...(m.sources??[]).filter(s=>/^https:\/\//.test(s.url)).map(s=>

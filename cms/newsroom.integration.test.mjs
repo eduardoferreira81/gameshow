@@ -34,6 +34,18 @@ test('isolated MySQL newsroom: human approval, corrections, scheduling, roles an
     r=await n.action(admin,a.slug,'approve',r.revision);
     r=await n.action(admin,a.slug,'publish',r.revision);
     assert.equal((await n.publicGet(a.slug)).title,a.title);
+    await n.saveRecord(admin,'translation','en-gta-news',{locale:'en',articleSlug:a.slug,title:'GTA announcement',summary:'Summary',body:'English text.'},0,'published');
+    assert.equal((await n.publicRecord('translation','en-gta-news')).payload.title,'GTA announcement');
+    await assert.rejects(n.saveRecord(admin,'translation','es-missing',{locale:'es',articleSlug:'missing',title:'Título',summary:'Resumen',body:'Texto'},0,'published'),{code:'INVALID'});
+    await n.saveRecord(admin,'settings','site-design',{theme:'signal'},0,'published');
+    assert.equal((await n.publicRecord('settings','site-design')).payload.theme,'signal');
+    await assert.rejects(n.saveRecord(admin,'settings','site-design',{theme:'unknown'},1,'published'),{code:'INVALID'});
+    await assert.rejects(n.importCompanyDirectory({role:'publisher',id:'4'}),{code:'FORBIDDEN'});
+    const companies=await n.importCompanyDirectory(admin);
+    assert.ok(companies.created>=100);
+    assert.equal((await n.importCompanyDirectory(admin)).created,0);
+    assert.equal(await n.publicRecord('source','company-ubisoft'),null);
+
     assert.equal(await other.publicGet(a.slug),null);
     await n.propose(admin,a.slug,{...a,title:'Título corrigido'},r.revision,'Atualização confirmada.');
     assert.equal((await n.publicGet(a.slug)).title,a.title);
