@@ -1,3 +1,4 @@
+import {localizeArticle,localizedArticleMap} from '../cms/localized-content.mjs';
 import { readFile } from 'node:fs/promises';
 import { gunzip } from 'node:zlib';
 import { promisify } from 'node:util';
@@ -50,12 +51,8 @@ function documentFor(b,page,body,route){
 }
 export async function localizedArticles(newsroom,articles,locale='pt-BR'){
   if(!['en','es'].includes(locale))return articles;
-  const rows=await newsroom.publicRecords('translation');
-  const translations=new Map(rows.filter(r=>r.payload.locale===locale).map(r=>[r.payload.articleSlug,r.payload]));
-  return articles.map(a=>{
-    const t=translations.get(a.slug);
-    return t?{...a,title:t.title,summary:t.summary}:a;
-  });
+  const translations=await localizedArticleMap(newsroom,locale);
+  return articles.map(a=>localizeArticle(a,locale,translations)).filter(Boolean);
 }
 export async function fullPreviewHtml(newsroom=null,locale='pt-BR') {
   const b=await previewBundle();
@@ -67,7 +64,7 @@ export async function fullPreviewHtml(newsroom=null,locale='pt-BR') {
   const page=b.pages['/'];
   const localized=await localizedArticles(newsroom,articles,locale);
   const body=approvedHome(page.body,{articles:localized.map(a=>({...a,media:assets.get(a.metadata?.media)})),
-    curation,releases,consoles:consoles.map(r=>({...r,payload:{...r.payload,coverPath:safeMediaPath(assets.get(r.payload.imageMedia)?.assetPath)??(isCatalogImage(r.payload.image?.path)?r.payload.image.path:null)}}))});
+    curation,releases,locale,consoles:consoles.map(r=>({...r,payload:{...r.payload,coverPath:safeMediaPath(assets.get(r.payload.imageMedia)?.assetPath)??(isCatalogImage(r.payload.image?.path)?r.payload.image.path:null)}}))});
   return documentFor(b,page,body,'/');
 }
 export async function approvedPublicPage(newsroom,route,locale='pt-BR') {
@@ -79,7 +76,7 @@ export async function approvedPublicPage(newsroom,route,locale='pt-BR') {
     const [articles,media]=await Promise.all([newsroom.publicList(types[route]),newsroom.publicRecords('media')]);
     const assets=new Map(media.filter(m=>m.payload.verified&&m.payload.proof&&m.payload.license).map(m=>[m.slug,m.payload]));
     body=approvedDirectory(page.body,(await localizedArticles(newsroom,articles,locale)).map(a=>({...a,media:assets.get(a.metadata?.media)})));
-  } else if(route==='/lancamentos/')body=approvedCalendar(page.body,await calendarRecords(newsroom));
+  } else if(route==='/lancamentos/')body=approvedCalendar(page.body,await calendarRecords(newsroom),locale);
   else if(route==='/consoles/'){
     const [records,media,navigation]=await Promise.all([newsroom.publicRecords('console'),newsroom.publicRecords('media'),newsroom.publicRecord('settings','console-navigation')]);
     const assets=new Map(media.filter(m=>m.payload.verified&&m.payload.proof&&m.payload.license).map(m=>[m.slug,m.payload]));

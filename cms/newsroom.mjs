@@ -1,3 +1,5 @@
+import {editorialLocalizations} from './editorial-localizations.mjs';
+import {sourceHash} from './localized-content.mjs';
 import consoleNavigation from '../catalog/console-navigation.cjs';
 import enrichment from './console-preview-enrichment.json' with {type:'json'};
 import { companyDirectory } from './company-directory.mjs';
@@ -488,6 +490,24 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       }
       return {created,updated};
     },
+    async importEditorialLocalizations(actor) {
+      human(actor);
+      let created=0,skipped=0;
+      for(const t of editorialLocalizations){
+        const article=await this.publicGet(t.slug);
+        if(!article||article.title!==t.source.title||article.body!==t.source.body){skipped++;continue;}
+        const key=t.locale+'-'+t.slug;
+        const [existing]=await pool.execute("SELECT slug FROM gs_newsroom_record WHERE site_id=? AND kind='settings' AND slug=?",
+          [siteId,storedKey('translation',key)]);
+        if(existing.length){skipped++;continue;}
+        try{
+          await this.saveRecord(actor,'translation',key,{articleSlug:t.slug,locale:t.locale,title:t.title,
+            summary:t.summary,body:t.body,sourceHash:sourceHash(article)},0,'published');
+          created++;
+        }catch(e){if(e.code!=='CONFLICT')throw e;skipped++;}
+      }
+      return {created,skipped};
+    },
     async enrichConsoleCatalog(actor) {
       human(actor);
       let updated=0,skipped=0;
@@ -510,7 +530,8 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       check(['draft','published','archived'].includes(state),'Estado inválido.');
       if(kind==='translation'){
         check(['en','es'].includes(payload.locale)&&slug(payload.articleSlug)&&key===payload.locale+'-'+payload.articleSlug&&
-          text(payload.title,200)&&text(payload.summary,1200)&&text(payload.body,14000),'Tradução inválida.');
+          text(payload.title,200)&&text(payload.summary,1200)&&text(payload.body,14000)&&
+          (payload.sourceHash===undefined||/^[a-f0-9]{64}$/.test(payload.sourceHash)),'Tradução inválida.');
         if(state==='published'){
           const [articles]=await pool.execute("SELECT slug FROM gs_article WHERE site_id=? AND slug=? AND state='published'",[siteId,payload.articleSlug]);
           check(articles.length===1,'A matéria original precisa estar publicada.');
@@ -541,6 +562,19 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       if(kind==='game'&&payload.imageMedia)check(slug(payload.imageMedia),'Capa do jogo inválida.');
       if(['console','game','profile'].includes(kind))check(text(payload.title,200)&&text(payload.description??'',10000,true),'Registro editorial inválido.');
       if(kind==='console'){
+        if(payload.localizations!==undefined){
+          const local=payload.localizations;
+          check(local&&typeof local==='object'&&!Array.isArray(local)&&Object.keys(local).every(k=>['en','es'].includes(k)),'Traduções inválidas.');
+          for(const p of Object.values(local)){
+            check(p&&typeof p==='object'&&!Array.isArray(p)&&json(p).length<=12000,'Tradução inválida.');
+            for(const k of Object.keys(p))check(['description','history','specs','games','sales','variants','accessories','sources'].includes(k),'Campo traduzido inválido.');
+            if(p.description!==undefined)check(text(p.description,2000,true),'Descrição traduzida inválida.');
+            if(p.sales!==undefined)check(text(p.sales,3000,true),'Vendas traduzidas inválidas.');
+            if(p.history!==undefined)check(Array.isArray(p.history)&&p.history.length<=30&&p.history.every(v=>text(v,3000)),'História traduzida inválida.');
+            for(const k of ['specs','accessories','sources'])if(p[k]!==undefined)check(Array.isArray(p[k])&&p[k].length<=80&&p[k].every(v=>Array.isArray(v)&&v.length===2&&v.every(x=>text(x,1000,true))),'Lista traduzida inválida.');
+            for(const k of ['games','variants'])if(p[k]!==undefined)check(Array.isArray(p[k])&&p[k].length<=80&&p[k].every(v=>v&&text(v.name,200)&&text(v.reason??v.description??'',2000,true)),'Lista traduzida inválida.');
+          }
+        }
         if(payload.releaseDates!==undefined)check(timeline.validReleaseDates(payload.releaseDates),'Datas regionais inválidas.');
         if(payload.variants!==undefined)check(Array.isArray(payload.variants)&&payload.variants.length<=50&&
           payload.variants.every(v=>v&&text(v.name,200)&&text(v.description,2000)&&

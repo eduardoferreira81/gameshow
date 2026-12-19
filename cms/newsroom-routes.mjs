@@ -1,3 +1,5 @@
+import {localizeRecord} from './record-locales.mjs';
+import {localizeArticle,localizedArticleMap} from './localized-content.mjs';
 import React from 'react';
 import { renderNewsroom } from '../server/presentation.mjs';
 import { newsroomHome, newsroomSection, newsroomArticle, newsroomRecord, newsroomRecords } from '../server/newsroom-public.mjs';
@@ -29,14 +31,12 @@ export async function renderNewsroomRoute(newsroom,path,{locale='pt-BR'}={}) {
   }
   const article=/^\/materias\/([a-z0-9-]+)\/$/.exec(path);
   if(article) {
-    const a=await newsroom.publicGet(article[1]);if(!a)return null;
+    let a=await newsroom.publicGet(article[1]);if(!a)return null;
     if(['en','es'].includes(locale)){
-      const key=locale+'-'+article[1];
-      const translation=key.length<=120?await newsroom.publicRecord('translation',key):null;
-      if(translation?.payload?.articleSlug===a.slug&&translation.payload.locale===locale){
-        Object.assign(a,{title:translation.payload.title,summary:translation.payload.summary,body:translation.payload.body});
-        a.metadata={...a.metadata,seoTitle:translation.payload.title,seoDescription:translation.payload.summary};
-      } else a.languageFallback=true;
+      const localized=localizeArticle(a,locale,await localizedArticleMap(newsroom,locale));
+      if(!localized)return renderNewsroom(path,h('main',{id:'conteudo'},h('h1',null,locale==='en'?'Translation currently unavailable.':'Traducción no disponible por el momento.'),
+        h('a',{href:path+'?lang=pt-BR'},locale==='en'?'Read the Portuguese original':'Leer el original en portugués')),'Gameshow');
+      a=localized;
     }
 
     if(a.metadata.profile&&/^[a-z0-9-]+$/.test(a.metadata.profile)){
@@ -56,29 +56,30 @@ export async function renderNewsroomRoute(newsroom,path,{locale='pt-BR'}={}) {
   }
   const profile=/^\/equipe\/([a-z0-9-]+)\/$/.exec(path);
   if(profile) {
-    const r=await newsroom.publicRecord('profile',profile[1]);if(!r)return null;
+    const raw=await newsroom.publicRecord('profile',profile[1]);if(!raw)return null;
+    const r=localizeRecord('profile',raw,locale);
     const articles=newsroom.publicProfileArticles?await newsroom.publicProfileArticles(profile[1]):[];
     return renderNewsroom(path,newsroomRecord('profile',{...r,articles}),r.payload.title);
   }
   if(path==='/equipe/') {
-    const profiles=await newsroom.publicRecords('profile');
+    const profiles=(await newsroom.publicRecords('profile')).map(r=>localizeRecord('profile',r,locale));
     return renderNewsroom(path,newsroomRecords('profile',profiles),'Equipe editorial');
   }
   const gamePath=/^\/jogos\/([a-z0-9-]+)\/$/.exec(path);
   if(gamePath){
     const game=await newsroom.publicRecord('game',gamePath[1]);
-    if(game)return renderNewsroom(path,newsroomRecord('game',game),game.payload.title);
+    if(game)return renderNewsroom(path,newsroomRecord('game',localizeRecord('game',game,locale)),game.payload.title);
   }
   const record=/^\/(eventos|consoles|equipe)\/([a-z0-9-]+)\/(?:ficha\/)?$/.exec(path);
   if(record && record[1]!=='consoles') {
     const kind=record[1]==='eventos'?'event':record[1]==='equipe'?'profile':'console',r=await newsroom.publicRecord(kind,record[2]);
-    if(r)return renderNewsroom(path,newsroomRecord(kind,r),r.payload.title);
+    if(r)return renderNewsroom(path,newsroomRecord(kind,localizeRecord(kind,r,locale)),r.payload.title);
   }
-  if(path==='/especiais/')return renderNewsroom(path,newsroomRecords('event',await newsroom.publicRecords('event'),'Especiais'),'Especiais');
+  if(path==='/especiais/')return renderNewsroom(path,newsroomRecords('event',(await newsroom.publicRecords('event')).map(r=>localizeRecord('event',r,locale)),'Especiais'),'Especiais');
   if(['/eventos/','/lancamentos/'].includes(path)) {
     const kind=path==='/eventos/'?'event':path==='/lancamentos/'?'release':'console';
     const records=kind==='release'?await calendarRecords(newsroom):await newsroom.publicRecords(kind);
-    if(records.length||kind==='event')return renderNewsroom(path,newsroomRecords(kind,records),kind);
+    if(records.length||kind==='event')return renderNewsroom(path,newsroomRecords(kind,records.map(r=>localizeRecord(kind,r,locale))),kind);
   }
   return null;
 }

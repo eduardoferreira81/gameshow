@@ -1,3 +1,4 @@
+import {localizeConsole} from '../cms/console-technical-locales.mjs';
 import consoleNavigation from '../catalog/console-navigation.cjs';
 import React from 'react';
 import { consoleCatalog } from './console-presentation.mjs';
@@ -8,7 +9,7 @@ import timeline from '../catalog/console-timeline.cjs';
 import { consoleFacts, consoleVariants } from './console-facts.mjs';
 const h=React.createElement;
 const safeUpload=p=>typeof p==='string'&&/^\/cms-media\/[a-f0-9]{64}\.(png|jpg|webp)$/.test(p);
-export async function cmsConsoleItems(newsroom) {
+export async function cmsConsoleItems(newsroom,locale='pt-BR') {
   const rows=await newsroom.publicRecords('console');
   return Promise.all(rows.map(async r=>{
     const p=r.payload;
@@ -22,7 +23,7 @@ export async function cmsConsoleItems(newsroom) {
       return {...v,assetPath:m?.verified&&m.proof&&m.license&&safeUpload(m.assetPath)?m.assetPath:null,
         imageCredit:m?.credit,sourceUrl:m?.sourceUrl,license:m?.license};
     }));
-    return {...p,variants,id:r.slug,name:p.title,image:undefined,assetPath:path,imageCredit:img,profile:true,photoHeight:img?.height??500};
+    return localizeConsole({...p,variants,id:r.slug,name:p.title,image:undefined,assetPath:path,imageCredit:img,profile:true,photoHeight:img?.height??500},locale);
   }));
 }
 export function cmsConsoleCatalog(items,filters) {
@@ -54,6 +55,8 @@ export function cmsConsoleDetail(item,path,articles=[],items=[],query=new URLSea
     h('figcaption',{className:'gs-console-credit'},link(item.imageCredit?.source,item.imageCredit?.credit??'Crédito'), ' · '+(item.imageCredit?.license??''),item.imageCredit?.licenseUrl&&h('a',{href:item.imageCredit.licenseUrl},' · Licença'),item.imageCredit?.licenseUrl&&' · Recorte e conversão para WebP'));
   return {title:full?item.name+' · Ficha técnica':item.name+' · Matérias',description:item.description,children:[
     navigation,
+    item.translationPartial&&h('p',{role:'note'},query.get('lang')==='es'?'Algunos detalles sin traducción están disponibles en portugués. ':'Some details without translations are available in Portuguese. ',
+      h('a',{href:base+'ficha/?lang=pt-BR'},query.get('lang')==='es'?'Leer el original':'Read the original')),
     h('div',{className:'console-profile-layout'},h('div',{className:'console-profile-main'},
       h('a',{href:'/consoles/'},'Todos os consoles'),
       mark&&h('div',{className:'console-timeline-mark'},h('img',{src:'/assets/next-level/media/marks/'+mark.file,alt:mark.label}),
@@ -62,7 +65,7 @@ export function cmsConsoleDetail(item,path,articles=[],items=[],query=new URLSea
       h('ul',{className:'gs-tags console-generation-tag','aria-label':'Identificação da plataforma'},
         item.generation&&h('li',null,item.generation+'ª geração'),
         h('li',null,item.kind==='hybrid'?'Híbrido':config.families[nav.type])),
-      h('p',{className:'gs-lede'},item.description),
+      item.description&&h('p',{className:'gs-lede'},item.description),
       image),consoleFacts(item)),
     consoleVariants(item),
     ...(full?[

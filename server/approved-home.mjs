@@ -55,7 +55,7 @@ function cards(container,selector,items,bind){
   const next=items.filter(a=>validSlug(a.slug)).map(a=>bind(copy(links.get(articleHref(a))??samples[0]),a));
   replaceChildren(container,next);
 }
-export function approvedHome(body,{articles=[],curation=null,releases=[],consoles=[]}={}){
+export function approvedHome(body,{articles=[],curation=null,releases=[],consoles=[],locale='pt-BR'}={}){
  const root=parse(body).find(n=>n.name==='main');
  if(!root)throw Error('Prévia sem conteúdo principal.');
  const order=curation?.payload?.slugs??[];
@@ -82,7 +82,7 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
    const sample=tag(calendar,'li');
    if(sample)replaceChildren(calendar,releases.filter(r=>/^\d{4}-\d\d-\d\d$/.test(r.payload?.date??'')).slice(0,3).map(r=>{
      const n=copy(sample),p=r.payload,d=new Date(p.date+'T12:00:00Z'),a=tag(n,'a'),t=tag(n,'time');
-     attr(t,'datetime',p.date);set(tag(t,'b'),p.date.slice(8));set(tag(t,'small'),new Intl.DateTimeFormat('pt-BR',{month:'short',timeZone:'UTC'}).format(d).replace('.','').toUpperCase()+' '+p.date.slice(0,4));
+     attr(t,'datetime',p.date);set(tag(t,'b'),p.date.slice(8));set(tag(t,'small'),new Intl.DateTimeFormat(locale,{month:'short',timeZone:'UTC'}).format(d).replace('.','').toUpperCase()+' '+p.date.slice(0,4));
      const c=by(n,'home-release-copy');set(tag(c,'b'),p.title);set(tag(c,'small'),(p.platforms??[]).join(' · '));
      attr(a,'href',validSlug(p.gameSlug)?'/jogos/'+p.gameSlug+'/':validSlug(p.articleSlug)?'/materias/'+p.articleSlug+'/':'/lancamentos/');
      return n;
@@ -115,7 +115,7 @@ export function approvedDirectory(body,articles) {
  return body.replace(/<main\b[\s\S]*?<\/main>/,()=>render(root));
 }
 
-export function approvedCalendar(body,releases) {
+export function approvedCalendar(body,releases,locale='pt-BR') {
  const root=parse(body).find(n=>n.name==='main'),list=by(root,'ds-release-grid');
  if(!list)return null;
  const sample=by(list,'release-item');if(!sample)return null;
@@ -124,7 +124,7 @@ export function approvedCalendar(body,releases) {
    const n=copy(sample),p=r.payload,a=tag(n,'a'),t=tag(n,'time'),d=new Date(p.date+'T12:00:00Z');
    attr(a,'href',validSlug(p.gameSlug)?'/jogos/'+p.gameSlug+'/':validSlug(p.articleSlug)?'/materias/'+p.articleSlug+'/':'/lancamentos/');
    attr(t,'datetime',p.date);set(tag(t,'b'),p.date.slice(8));
-   set(tag(t,'small'),new Intl.DateTimeFormat('pt-BR',{month:'short',timeZone:'UTC'}).format(d).replace('.','').toUpperCase()+' '+p.date.slice(0,4));
+   set(tag(t,'small'),new Intl.DateTimeFormat(locale,{month:'short',timeZone:'UTC'}).format(d).replace('.','').toUpperCase()+' '+p.date.slice(0,4));
    set(tag(by(n,'ds-calendar-release__copy'),'b'),p.title);
    const art=by(n,'ds-calendar-release__art'),src=consoleImage(p.coverPath);
    if(src&&art){replaceChildren(art,parse('<img alt="" loading="lazy">'));attr(tag(art,'img'),'src',src)}

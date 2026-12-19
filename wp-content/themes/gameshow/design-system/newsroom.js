@@ -125,7 +125,7 @@
  async function appearance(c){
   const rows=await request('records?kind=settings'),record=rows.find(r=>r.slug==='site-design');
   const active=record?.state==='published'?record.payload.theme:'next-level';
-  c.append(node('a','Comparar as cinco propostas',{href:'/?comparar-layouts=1',target:'_blank',rel:'noopener'}));
+  c.append(node('a','Comparar as cinco propostas',{href:'/homologacao/?comparar-layouts=1',target:'_blank',rel:'noopener'}));
   const grid=node('div',null,{class:'nr-grid'});c.append(grid);
   for(const [id,name,desc] of [['next-level','Next Level','Visual atual do portal.'],...themes]){
    const card=node('article',null,{class:'nr-theme'}),sample=node('div',null,{class:'nr-theme-sample'});
@@ -246,6 +246,12 @@
    if(!confirm('Adicionar sugestões como rascunho sem ativar consultas?'))return;
    const r=await request('company-import',{});await show(m);status(r.created+' empresas adicionadas; '+r.skipped+' existentes preservadas.');
   }));
+  if(kind==='translation'&&['admin','publisher'].includes(role)){
+   c.append(button('Importar traduções editoriais disponíveis',async()=>{
+    if(!confirm('Publicar traduções correspondentes às matérias originais, preservando traduções já cadastradas?'))return;
+    const r=await request('localization-import',{});await show(m);status(r.created+' traduções publicadas; '+r.skipped+' preservadas ou sem correspondência.');
+   }));
+  }
   if(kind==='console'&&['admin','publisher'].includes(role)){
    c.append(button('Configurar navegação',consoleNavigation));
    c.append(button('Complementar histórias da prévia',async()=>{
@@ -309,10 +315,21 @@
   const sources=repeatFields(form,'Fontes da ficha',(p.sources??[]).map(([name,url])=>({name,url})),[['name','Título'],['url','URL HTTPS','url']]);
   const media=await request('records?kind=media');
   const image=picker(form,media,p.imageMedia??'');
+  const localeDetails=node('details',null);localeDetails.append(node('summary','Traduções da ficha'));
+  form.append(localeDetails);
+  const localeFields={};
+  for(const lang of ['en','es']){
+   localeFields[lang]=field(localeDetails,lang==='en'?'English · JSON':'Español · JSON','local-'+lang,
+     p.localizations?.[lang]?JSON.stringify(p.localizations[lang],null,2):'','textarea');
+  }
+  localeDetails.append(node('p','Campos opcionais: description, history, specs, games, sales, variants, accessories, sources.'));
   const state=field(form,'Estado','state',record?.state??'draft','select',[['draft','Rascunho'],['published','Publicado'],['archived','Arquivado']]);
   form.append(node('button','Salvar console',{type:'submit'}));
   form.onsubmit=e=>{e.preventDefault();run(async()=>{
    const payload={...p};for(const [k,f] of Object.entries(fields))payload[k]=['year','generation'].includes(k)?(k==='year'?Number(f.value):f.value):f.value;
+   const localizations={};
+   for(const [lang,f] of Object.entries(localeFields))if(f.value.trim())localizations[lang]=JSON.parse(f.value);
+   payload.localizations=localizations;
    payload.history=history.value.split('\n').map(v=>v.trim()).filter(Boolean);
    const pairs=read=>read().filter(r=>r.name||r.value).map(r=>[r.name,r.value]);
    payload.specs=pairs(specs);payload.accessories=pairs(accessories);payload.revisions=pairs(revisions);

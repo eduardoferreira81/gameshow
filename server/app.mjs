@@ -1,3 +1,5 @@
+import {publicSearch} from './public-search.mjs';
+import {localizeArticle,localizedArticleMap} from '../cms/localized-content.mjs';
 import { presentSite, themeIds, locales } from './site-presentation.mjs';
 import { fullPreviewHtml, fullPreviewCss, fullPreviewCsp, previewAsset, previewPublicShell, approvedPublicPage } from './full-preview.mjs';
 import { cmsConsoleItems, cmsConsoleCatalog, cmsConsoleDetail, cmsConsoleMain } from './cms-console.mjs';
@@ -64,7 +66,7 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
       reviewing=url.pathname==='/homologacao'||url.pathname.startsWith('/homologacao/');
       const path=publicPath=reviewing?(url.pathname.slice('/homologacao'.length)||'/'):url.pathname;
       if(reviewing&&(!fullPreview||!newsroom))return send(503,'text/plain; charset=utf-8','Prévia indisponível sem acesso ao CMS de produção.');
-      if(reviewing&&(!/^\/(?:$|(?:consoles|materias|noticias|reviews|analises|guias|hardware|retro-lab|lancamentos|equipe|jogos)(?:\/|$))/.test(path)||/\.\.|%|\\/.test(path)))return send(404,'text/plain; charset=utf-8','Página não encontrada.');
+      if(reviewing&&(!/^\/(?:$|(?:consoles|materias|noticias|reviews|analises|guias|hardware|retro-lab|lancamentos|equipe|jogos|busca|especiais|creditos)(?:\/|$))/.test(path)||/\.\.|%|\\/.test(path)))return send(404,'text/plain; charset=utf-8','Página não encontrada.');
       locale=locales.includes(url.searchParams.get('lang'))?url.searchParams.get('lang'):'pt-BR';
       if (!reviewing && admin && await admin(req,res,path)) return;
       if (!reviewing && await handleEditorialRequest(req,res,{pathname:path,editorial,enabled:qaWrites})) return;
@@ -100,6 +102,10 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
       }
       if(indexOrigin&&path==='/robots.txt')return send(200,'text/plain; charset=utf-8',
         'User-agent: *\nDisallow: /redacao/\nDisallow: /api/\nSitemap: '+indexOrigin+'/sitemap.xml\n',{'X-Robots-Tag':'index, follow'});
+      if(fullPreview&&newsroom&&path==='/busca/'){
+        const html=await publicSearch(newsroom,url.searchParams,locale);
+        return send(200,'text/html; charset=utf-8',await previewPublicShell(html,path),{'Content-Security-Policy':fullPreviewCsp});
+      }
       if(fullPreview&&newsroom){
         const approved=await approvedPublicPage(newsroom,path,locale);
         if(approved){
@@ -110,7 +116,7 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
       }
       const cmsConsoleRoute=/^\/consoles\/(?:([a-z0-9-]+)\/(ficha\/)?)?$/.exec(path);
       if(newsroom&&cmsConsoleRoute&&cmsConsoleRoute[1]!=='creditos'){
-        const items=await cmsConsoleItems(newsroom);
+        const items=await cmsConsoleItems(newsroom,locale);
         if(items.length){
           let page;
           if(!cmsConsoleRoute[1]){
@@ -119,7 +125,14 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
           }else{
             const item=items.find(x=>x.id===cmsConsoleRoute[1]);
             if(!item)return send(404,'text/plain; charset=utf-8','Página não encontrada.');
-            const articles=await newsroom.publicConsoleArticles(item.id);
+            let articles=await newsroom.publicConsoleArticles(item.id);
+            if(locale!=='pt-BR'){
+              const translations=await localizedArticleMap(newsroom,locale);
+              articles=(await Promise.all(articles.map(async a=>{
+                const full=await newsroom.publicGet(a.slug);
+                return full?localizeArticle(full,locale,translations):null;
+              }))).filter(Boolean);
+            }
             const navigation=await newsroom.publicRecord('settings','console-navigation');
             page=cmsConsoleDetail(item,path,articles,items,url.searchParams,navigation?.payload);
           }

@@ -181,3 +181,9 @@ html[data-gs-theme="broadcast"][data-theme="light"]{--edition-paper:#eaf1e9;--ed
 html[data-gs-theme]:not([data-gs-theme="next-level"]) .nl-head-row{gap:clamp(5px,.65vw,12px)}
 html[data-gs-theme]:not([data-gs-theme="next-level"]) .nl-desktop-nav{gap:clamp(2px,.4vw,8px)}
 html[data-gs-theme]:not([data-gs-theme="next-level"]) .nl-desktop-nav .ds-nav-link{font-size:clamp(11px,1vw,15px);padding-inline:clamp(4px,.45vw,9px)}
+/* Keep the footer mark compact at every viewport width. */
+.footer-word{display:inline-flex!important;align-items:center;gap:7px;max-width:100%}
+.footer-word .gs-controller-mark,.gs-site-footer .gs-controller-mark{
+ display:block!important;width:32px!important;height:27px!important;
+ max-width:32px!important;max-height:27px!important;flex:0 0 32px!important
+}
