@@ -1,6 +1,7 @@
 import { consoles } from '../catalog/consoles.mjs';
 import timeline from '../catalog/console-timeline.cjs';
 import { expandedConsoles } from './console-expansion.mjs';
+import approved from './console-preview-catalog.json' with {type:'json'};
 
 // Editorial notes describe recognizable features of each title.
 const gameNotes={
@@ -45,7 +46,8 @@ const gameNotes={
 };
 // The initial catalog remains editable after import. Existing CMS records are never replaced.
 export function consoleSeed() {
-  return consoles.filter(c=>c.profile).map(c=>({slug:c.id,payload:{
+  const approvedBySlug=new Map(approved.map(r=>[r.slug,r]));
+  const original=consoles.filter(c=>c.profile).map(c=>({slug:c.id,payload:{
     title:c.name,description:c.profile.history[0],maker:c.maker,makerId:c.makerId,
     year:c.year,generation:c.generation,kind:c.kind,history:c.profile.history,
     specs:c.profile.specs,games:c.profile.gameEntries??c.profile.games.map(name=>({name,reason:gameNotes[c.id]?.[name]??''})),
@@ -53,11 +55,15 @@ export function consoleSeed() {
     revisions:c.profile.revisions??[],image:{path:'/assets/next-level/media/'+c.image,
       width:900,height:c.photoHeight,source:c.source,credit:'Evan-Amos / Vanamo Online Game Museum',
       license:c.license}
-  }})).concat(expandedConsoles()).map(entry=>({...entry,payload:{...entry.payload,
+  }})).concat(expandedConsoles());
+  const existing=new Set(original.map(r=>r.slug));
+  return original.concat(approved.filter(r=>!existing.has(r.slug))).map(entry=>({...entry,payload:{...entry.payload,
+    ...(approvedBySlug.has(entry.slug)?{image:approvedBySlug.get(entry.slug).payload.image}:{}),
     ...(timeline.knownReleases[entry.slug]?{releaseDates:timeline.knownReleases[entry.slug]}:{}),
     ...(timeline.knownVariants[entry.slug]?{variants:timeline.knownVariants[entry.slug]}:{}),
     ...(timeline.marks[entry.slug]?{logoKey:entry.slug}:{})}}));
 }
 export function isCatalogImage(path) {
-  return consoleSeed().some(c=>c.payload.image.path===path);
+  return consoleSeed().some(c=>c.payload.image.path===path)||
+    ['/assets/next-level/media/wii.webp','/assets/next-level/media/nintendo-switch.webp'].includes(path);
 }
