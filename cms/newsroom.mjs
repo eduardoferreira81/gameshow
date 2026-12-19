@@ -1,3 +1,4 @@
+import { companyDirectory } from './company-directory.mjs';
 import { isEditorialAsset, editorialMedia, critics, companies, games, collectionArticles } from './editorial-collection.mjs';
 import timeline from '../catalog/console-timeline.cjs';
 import { consoleSeed, isCatalogImage } from './console-seed.mjs';
@@ -14,7 +15,7 @@ const slug=s=>typeof s==='string' && s.length<=120 && /^[a-z0-9]+(?:-[a-z0-9]+)*
 const text=(s,n,empty=false)=>typeof s==='string' && s.length<=n && (empty||s.trim().length>0);
 const types=['news','review','analysis','guide','release','hardware','retro'];
 const facts=['rumor','confirmed','official','leak','denied','updated','investigating'];
-const kinds=['source','media','event','release','console','game','profile','settings','curation'];
+const kinds=['source','media','event','release','console','game','profile','settings','curation','translation'];
 const parse=v=>typeof v==='string'?JSON.parse(v):v;
 const json=v=>JSON.stringify(v);
 export const fingerprint=s=>createHash('sha256').update(s).digest('hex');
@@ -402,6 +403,19 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       if(kind==='media'&&record&&!await activeMedia(pool,siteId,record.payload))return null;
       return record;
     },
+    async importCompanyDirectory(actor) {
+      human(actor);if(actor.role!=='admin')fail('FORBIDDEN');
+      let created=0,skipped=0;
+      const existing=await this.records(actor,'source');
+      const hosts=new Set(existing.filter(r=>r.payload.category==='company').map(r=>new URL(r.payload.url).hostname.replace(/^www\./,'')));
+      for(const entry of companyDirectory){
+        const host=new URL(entry.payload.url).hostname.replace(/^www\./,'');
+        if(hosts.has(host)){skipped++;continue;}
+        try{await this.saveRecord(actor,'source',entry.slug,entry.payload,0,'draft');created++;hosts.add(host);}
+        catch(e){if(e.code==='CONFLICT'){skipped++;continue;}throw e;}
+      }
+      return {created,skipped};
+    },
     async importEditorialCollection(actor) {
       human(actor);
       if(actor.role!=='admin')fail('FORBIDDEN');
@@ -464,6 +478,15 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       human(actor);check(!(kind==='settings'&&key?.startsWith('press-')),'Use o módulo de assessorias.');
       check(kinds.includes(kind)&&slug(key)&&payload&&typeof payload==='object'&&!Array.isArray(payload)&&json(payload).length<=16000,'Registro inválido.');
       check(['draft','published','archived'].includes(state),'Estado inválido.');
+      if(kind==='translation'){
+        check(['en','es'].includes(payload.locale)&&slug(payload.articleSlug)&&key===payload.locale+'-'+payload.articleSlug&&
+          text(payload.title,200)&&text(payload.summary,1200)&&text(payload.body,14000),'Tradução inválida.');
+        if(state==='published'){
+          const [articles]=await pool.execute("SELECT slug FROM gs_article WHERE site_id=? AND slug=? AND state='published'",[siteId,payload.articleSlug]);
+          check(articles.length===1,'A matéria original precisa estar publicada.');
+        }
+      }
+      if(kind==='settings'&&key==='site-design')check(['next-level','arcade-ink','signal','museum','prism','broadcast'].includes(payload.theme),'Tema inválido.');
       if(kind==='source')check(publicUrl(payload.url)&&['primary','discovery','secondary','licensed'].includes(payload.kind)&&
         text(payload.name,180)&&(!payload.feedUrl||publicUrl(payload.feedUrl)),'Fonte inválida.');
       if(kind==='settings'&&key.startsWith('rights-')) {
