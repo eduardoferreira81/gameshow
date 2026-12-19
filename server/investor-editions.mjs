@@ -87,24 +87,30 @@ function home(main,theme){
  const h=card(hero,['signal','museum'].includes(theme)?'iv-hero iv-secondary-hero':'iv-hero'),r=cards(rail,'iv-trend');
  let content='';
  if(theme==='arcade-ink'){
-  content='<div class="iv-nexus-cover">'+h+'</div><section class="iv-nexus-spotlights"><div class="iv-section-head"><h2>Em destaque</h2></div><div>'+r+'</div></section>'+
+  content='<div class="nx-stage"><div class="nx-stage-label"><span>GAMESHOW / NEXUS</span><span>DESTAQUE</span></div>'+h+'</div>'+
+   '<section class="nx-launchpad"><h2>Em destaque</h2><div>'+r+'</div></section>'+
    '<div class="iv-nexus-columns"><div>'+panel(news,'nexus-news')+panel(guides,'nexus-guides')+'</div><aside>'+panel(analysis,'nexus-side')+panel(calendar,'nexus-side')+'</aside></div>'+
    panel(platforms,'nexus-platforms')+panel(retro,'nexus-retro');
  }else if(theme==='signal'){
-  content='<div class="iv-atlas-intro"><div><span class="iv-kicker">Seleção editorial</span><h1>Explore o universo dos games.</h1></div>'+h+'</div>'+
-   panel(platforms,'atlas-platforms')+'<div class="iv-atlas-grid">'+panel(news,'atlas-news')+panel(analysis,'atlas-analysis')+panel(guides,'atlas-guides')+panel(calendar,'atlas-calendar')+'</div>'+panel(retro,'atlas-retro')+
-   '<aside class="iv-atlas-related"><h2>Em destaque</h2>'+r+'</aside>';
+  content='<div class="atlas-welcome"><div><span class="iv-kicker">Biblioteca Gameshow</span><h1>Explore os games</h1><p>Encontre matérias, plataformas e lançamentos.</p></div><div class="atlas-feature">'+h+'</div></div>'+
+   '<div class="atlas-catalog"><div class="atlas-catalog-head"><h2>Catálogo de plataformas</h2></div>'+panel(platforms,'atlas-platforms')+'</div>'+
+   '<div class="atlas-results">'+panel(news,'atlas-results-news')+panel(analysis,'atlas-results-analysis')+panel(guides,'atlas-results-guides')+panel(calendar,'atlas-results-calendar')+'</div>'+
+   panel(retro,'atlas-retro')+'<section class="atlas-recommendations"><h2>Seleção editorial</h2>'+r+'</section>';
  }else if(theme==='museum'){
-  content='<div class="iv-vault-cover"><div class="iv-vault-caption"><span>Gameshow Vault</span><h1>O acervo dos games</h1><p>Histórias, plataformas e jogos que merecem ser revisitados.</p></div>'+h+'</div>'+
-   '<div class="iv-vault-columns"><aside class="iv-vault-index"><h2>Navegar no acervo</h2>'+panels.map((p,i)=>link(p.href,String(i+1).padStart(2,'0')+' · '+p.title,'')).join('')+'</aside><div>'+
-   panel(news,'vault-index')+panel(analysis,'vault-index')+panel(guides,'vault-index')+panel(retro,'vault-index')+'</div></div>'+panel(platforms,'vault-platforms')+panel(calendar,'vault-index')+'<section class="iv-vault-related"><h2>Em destaque</h2>'+r+'</section>';
+  content='<div class="vault-exhibition"><div class="vault-exhibition-title"><span>GAMESHOW / VAULT</span><h1>Acervo dos games</h1><p>Uma coleção de histórias, jogos e plataformas.</p></div><div class="vault-display">'+h+'</div></div>'+
+   '<section class="vault-collection"><div class="vault-collection-label"><span>01 / COLEÇÃO</span><h2>Plataformas</h2></div>'+panel(platforms,'vault-platforms')+'</section>'+
+   '<div class="vault-archive"><aside class="vault-archive-index"><h2>Índice do acervo</h2>'+panels.map((p,i)=>link(p.href,String(i+1).padStart(2,'0')+' / '+p.title,'')).join('')+'</aside><div>'+
+   panel(retro,'vault-index')+panel(analysis,'vault-index')+panel(guides,'vault-index')+panel(news,'vault-index')+panel(calendar,'vault-index')+'</div></div>'+
+   '<section class="iv-vault-related"><h2>Em destaque</h2>'+r+'</section>';
  }else if(theme==='prism'){
-  content='<div class="iv-cinema-stage">'+h+'</div><section class="iv-cinema-trends"><h2>Em destaque</h2><div>'+r+'</div></section>'+
-   panel(news,'cinema-shelf')+panel(analysis,'cinema-shelf')+panel(guides,'cinema-shelf')+panel(platforms,'cinema-shelf')+panel(calendar,'cinema-shelf')+panel(retro,'cinema-shelf');
+  content='<div class="iv-cinema-stage">'+h+'</div><div class="cinema-library"><section class="iv-cinema-trends"><div class="cinema-section-title"><span>01</span><h2>Em destaque</h2></div><div>'+r+'</div></section>'+
+   panel(analysis,'cinema-shelf')+panel(guides,'cinema-shelf')+panel(news,'cinema-shelf')+panel(platforms,'cinema-shelf')+panel(calendar,'cinema-shelf')+panel(retro,'cinema-shelf')+'</div>';
  }else{
-  content='<div class="iv-arcade-cover"><aside class="iv-arcade-trends"><h2>Em alta</h2>'+cards(rail,'numbered iv-trend')+'</aside>'+h+'</div>'+
+  content='<div class="arcade-broadcast"><div class="arcade-live-label"><span>GAMESHOW / ARCADE</span><b>EM JOGO</b></div><div class="iv-arcade-cover">'+h+
+   '<aside class="iv-arcade-trends"><h2>Em alta</h2>'+cards(rail,'numbered iv-trend')+'</aside></div></div>'+
+   '<div class="arcade-ticker"><strong>PLATAFORMAS</strong>'+panel(platforms,'arcade-platforms')+'</div>'+
    '<div class="iv-arcade-grid">'+panel(news,'arcade-grid-news')+panel(analysis,'arcade-grid-analysis')+panel(calendar,'arcade-grid-calendar')+panel(guides,'arcade-grid-guides')+'</div>'+
-   panel(platforms,'arcade-platforms')+panel(retro,'arcade-retro');
+   panel(retro,'arcade-retro');
  }
  return '<main id="conteudo" class="iv-home">'+content+extra.map(p=>panel(p,'iv-extra')).join('')+'</main>';
 }
@@ -127,7 +133,8 @@ function inner(main,theme,path){
   }
  }
  const breadcrumb='<div class="iv-reading-label">'+link('/','Gameshow','')+' / '+esc(names[theme])+' / '+(root?'Leitura':'Acervo')+'</div>';
- return '<main id="conteudo" class="iv-inner '+(root?'iv-reading':'iv-directory')+'">'+
+ const display=['list','grid'].includes(main.attribs?.['data-directory-display'])?' data-directory-display="'+main.attribs['data-directory-display']+'"':'';
+ return '<main id="conteudo"'+display+' class="iv-inner '+(root?'iv-reading':'iv-directory')+'">'+
   (theme==='museum'?breadcrumb:'')+'<div class="iv-inner-content">'+content+'</div></main>';
 }
 // Serialize the original content with entities intact and preserve form controls and links.
