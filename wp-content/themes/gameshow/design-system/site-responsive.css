@@ -1,0 +1,19 @@
+/* Shared responsive constraints for the approved site and all previews. */
+html[data-direction="next-level"] {overflow-x:clip}
+html[data-direction="next-level"] body {min-width:0;max-width:100%}
+html[data-direction="next-level"] :is(main,header,footer,.home-shell,.nl-wrap,.footer-main,.footer-brand,.footer-bottom,.reading-layout,.gs-internal) {min-width:0}
+html[data-direction="next-level"] :is(img,video) {max-width:100%}
+html[data-direction="next-level"] .gs-site-footer .footer-word {display:inline-flex;align-items:center;gap:6px;max-width:100%;line-height:1}
+html[data-direction="next-level"] .gs-site-footer .footer-word .gs-controller-mark {display:block;width:30px;height:25px;flex:0 0 30px;color:var(--action,#a9ed19)}
+html[data-direction="next-level"] .gs-site-footer .footer-word span {display:inline}
+@media(max-width:767px){
+ html[data-direction="next-level"] :is(.home-shell,.nl-wrap,.gs-crumb-shell) {max-width:100%!important;min-width:0!important}
+ html[data-direction="next-level"] :is(.footer-main,.footer-bottom) {width:100%;min-width:0;box-sizing:border-box}
+ html[data-direction="next-level"] .footer-main {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+ html[data-direction="next-level"] .footer-brand {grid-column:1/-1}
+ html[data-direction="next-level"] .gs-site-footer .footer-word {font-size:1.5rem!important;white-space:normal}
+ html[data-direction="next-level"] .gs-site-footer .footer-word .gs-controller-mark {width:26px;height:22px;flex-basis:26px}
+ html[data-direction="next-level"] .footer-bottom {flex-wrap:wrap;gap:8px}
+ html[data-direction="next-level"] :is(.gs-console-grid,.ds-console-showcase,.ds-release-grid,.reading-layout,.ds-panel,.home-lead) {min-width:0;max-width:100%}
+ html[data-direction="next-level"] :is(.footer-main nav,.footer-brand,.gs-console-filters,.gs-console-filter) {min-width:0;overflow-wrap:anywhere}
+}

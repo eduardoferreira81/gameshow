@@ -4,7 +4,7 @@ import { consoleSeed, isCatalogImage } from '../cms/console-seed.mjs';
 import { publicUrl } from '../cms/newsroom.mjs';
 import { calendarDate } from '../design-system/calendar.mjs';
 test('initial console catalog has sourced profiles and licensed images',()=>{
-  const entries=consoleSeed();assert.equal(entries.length,19);
+  const entries=consoleSeed();assert.equal(entries.length,33);
   for(const {slug,payload:p} of entries){
     assert.ok(slug&&p.history.length&&p.specs.length&&p.games.length&&p.sales);
     assert.ok(p.sources.every(([,url])=>publicUrl(url)));

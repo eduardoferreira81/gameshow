@@ -106,7 +106,7 @@ test('isolated MySQL newsroom: human approval, corrections, scheduling, roles an
     assert.ok((await n.auditLog(admin)).length>5);
     await assert.rejects(n.importEditorialCollection(editor),{code:'FORBIDDEN'});
     const counts=await n.importEditorialCollection(admin);
-    assert.equal(counts.consoles,19);
+    assert.equal(counts.consoles,33);
     assert.equal(counts.profiles,6);
     assert.equal(counts.companies,10);
     assert.equal(counts.articles,16);

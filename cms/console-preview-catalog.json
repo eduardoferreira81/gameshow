@@ -1,0 +1,1272 @@
+[
+  {
+    "slug": "wii",
+    "payload": {
+      "title": "Nintendo Wii",
+      "description": "O Wii estreou em 2006. Seu controle principal combinava botões e sensores de movimento, com o Nunchuk como extensão.",
+      "maker": "Nintendo",
+      "makerId": "nintendo",
+      "year": 2006,
+      "generation": "7",
+      "kind": "home",
+      "history": [
+        "O Wii estreou em 2006. Seu controle principal combinava botões e sensores de movimento, com o Nunchuk como extensão.",
+        "O console também ofereceu uma loja digital com parte do catálogo histórico da Nintendo. A disponibilidade dessa loja mudou ao longo dos anos.",
+        "O Wii priorizou o controle por apontamento e movimento. A barra sensora auxilia a leitura de posição do Wii Remote. A biblioteca incluiu jogos que usam movimentos amplos e outros com controles tradicionais, conforme compatibilidade."
+      ],
+      "specs": [
+        [
+          "Processamento",
+          "CPU Broadway"
+        ],
+        [
+          "Gráficos e áudio",
+          "GPU Hollywood"
+        ],
+        [
+          "Memória",
+          "Memórias internas divididas entre conjuntos"
+        ],
+        [
+          "Mídia e recursos",
+          "Discos Wii e compatibilidade GameCube em modelos selecionados"
+        ],
+        [
+          "CPU",
+          "IBM Broadway"
+        ],
+        [
+          "Mídia",
+          "Discos Wii e, em modelos compatíveis, GameCube"
+        ],
+        [
+          "Armazenamento",
+          "Memória interna e cartão SD"
+        ],
+        [
+          "Controle",
+          "Wii Remote"
+        ]
+      ],
+      "games": [
+        {
+          "name": "Wii Sports",
+          "reason": "Coleção de esportes com gestos usando o Wii Remote."
+        },
+        {
+          "name": "Super Mario Galaxy",
+          "reason": "Plataforma em pequenas áreas com gravidade variável."
+        },
+        {
+          "name": "Mario Kart Wii",
+          "reason": "Corridas de kart e moto com itens e multiplayer."
+        }
+      ],
+      "sales": "Total mundial não confirmado neste cadastro.",
+      "sources": [
+        [
+          "Nintendo: vendas históricas",
+          "https://www.nintendo.co.jp/ir/en/sale/hard_soft/index.html"
+        ]
+      ],
+      "image": {
+        "path": "/assets/approved-media/76",
+        "source": "https://commons.wikimedia.org/wiki/File:Wii-Console.png",
+        "credit": "Evan-Amos",
+        "license": "Domínio público (fotografia)",
+        "width": 300,
+        "height": 180
+      }
+    }
+  },
+  {
+    "slug": "nintendo-switch",
+    "payload": {
+      "title": "Nintendo Switch",
+      "description": "O Nintendo Switch chegou em 2017 com a possibilidade de jogar na televisão ou levar a tela e os controles para outros lugares.",
+      "maker": "Nintendo",
+      "makerId": "nintendo",
+      "year": 2017,
+      "generation": "8",
+      "kind": "hybrid",
+      "history": [
+        "O Nintendo Switch chegou em 2017 com a possibilidade de jogar na televisão ou levar a tela e os controles para outros lugares.",
+        "A família inclui o Switch Lite, dedicado ao uso portátil, e o modelo OLED com tela e suporte diferentes.",
+        "O Switch alterna entre a base ligada à TV e o uso portátil. Os Joy-Con destacáveis permitem configurações diferentes de controle. O Lite integra os controles ao corpo e o OLED modifica tela, suporte e base."
+      ],
+      "specs": [
+        [
+          "Processamento",
+          "SoC NVIDIA Tegra personalizado"
+        ],
+        [
+          "Gráficos e áudio",
+          "Tela LCD de 6,2 polegadas no modelo original"
+        ],
+        [
+          "Memória",
+          "32 GB no original"
+        ],
+        [
+          "Mídia e recursos",
+          "Cartões de jogo e armazenamento microSD"
+        ],
+        [
+          "Tela do modelo original",
+          "LCD de 6,2 polegadas"
+        ],
+        [
+          "Mídia",
+          "Cartão de jogo e download"
+        ],
+        [
+          "Controles",
+          "Joy-Con"
+        ],
+        [
+          "Modos",
+          "TV, mesa e portátil no modelo original"
+        ]
+      ],
+      "games": [
+        {
+          "name": "The Legend of Zelda: Breath of the Wild",
+          "reason": "Exploração aberta com física e clima interativos."
+        },
+        {
+          "name": "Super Mario Odyssey",
+          "reason": "Plataforma 3D com transformações por meio de Cappy."
+        },
+        {
+          "name": "Mario Kart 8 Deluxe",
+          "reason": "Corridas com pistas antigravidade e modos locais."
+        }
+      ],
+      "sales": "Total mundial não confirmado neste cadastro.",
+      "sources": [
+        [
+          "Nintendo: suporte",
+          "https://www.nintendo.com/pt-br/suporte/"
+        ],
+        [
+          "Nintendo: vendas históricas",
+          "https://www.nintendo.co.jp/ir/en/sale/hard_soft/index.html"
+        ]
+      ],
+      "image": {
+        "path": "/assets/approved-media/78",
+        "source": "https://commons.wikimedia.org/wiki/File:Nintendo-Switch-wJoyCons-BlRd-Standing-FL.png",
+        "credit": "Evan-Amos, modificação de Gunnar.offel",
+        "license": "Domínio público",
+        "width": 300,
+        "height": 180
+      }
+    }
+  },
+  {
+    "slug": "3do",
+    "payload": {
+      "title": "3DO",
+      "description": "A 3DO propôs uma plataforma licenciada para fabricantes de eletrônicos. A Panasonic lançou o FZ-1 em 1993; outras empresas, como GoldStar, também produziram aparelhos compatíveis.",
+      "maker": "3DO Company",
+      "makerId": "3do-company",
+      "year": 1993,
+      "generation": "5",
+      "kind": "home",
+      "history": [
+        "A 3DO propôs uma plataforma licenciada para fabricantes de eletrônicos. A Panasonic lançou o FZ-1 em 1993; outras empresas, como GoldStar, também produziram aparelhos compatíveis.",
+        "O CD dava espaço a áudio, vídeo e apresentações cinematográficas. A variedade de fabricantes permitiu formatos físicos diferentes para a mesma biblioteca, mas os preços iniciais limitaram o alcance comercial."
+      ],
+      "specs": [
+        [
+          "Fabricante",
+          "3DO Company"
+        ],
+        [
+          "Estreia",
+          "1993"
+        ],
+        [
+          "CPU",
+          "ARM60"
+        ],
+        [
+          "Memória",
+          "2 MB de RAM principal"
+        ],
+        [
+          "Vídeo",
+          "Processadores gráficos de vídeo da plataforma"
+        ],
+        [
+          "Mídia",
+          "CD-ROM"
+        ],
+        [
+          "Saídas",
+          "Saída de vídeo composta e outras conforme modelo"
+        ],
+        [
+          "Controle",
+          "Controle com porta para encadeamento"
+        ]
+      ],
+      "games": [
+        {
+          "name": "The Need for Speed",
+          "reason": "estreia da série de corridas com carros licenciados."
+        },
+        {
+          "name": "Return Fire",
+          "reason": "combate com veículos de funções distintas."
+        },
+        {
+          "name": "Road Rash",
+          "reason": "corrida de motos com combate e vídeo."
+        }
+      ],
+      "sales": "Total mundial não confirmado neste cadastro.",
+      "sources": [
+        [
+          "Evan-Amos",
+          "https://commons.wikimedia.org/wiki/File:3DO-FZ1-Console-Set.png"
+        ]
+      ],
+      "image": {
+        "path": "/assets/approved-media/89",
+        "source": "https://commons.wikimedia.org/wiki/File:3DO-FZ1-Console-Set.png",
+        "credit": "Evan-Amos",
+        "license": "CC BY-SA 3.0",
+        "width": 300,
+        "height": 180
+      }
+    }
+  },
+  {
+    "slug": "atari-jaguar",
+    "payload": {
+      "title": "Atari Jaguar",
+      "description": "O Jaguar estreou em 1993 como tentativa da Atari de voltar ao mercado de consoles domésticos. Seu desenho combinava chips especializados para gráficos e áudio com um processador Motorola.",
+      "maker": "Atari",
+      "makerId": "atari",
+      "year": 1993,
+      "generation": "5",
+      "kind": "home",
+      "history": [
+        "O Jaguar estreou em 1993 como tentativa da Atari de voltar ao mercado de consoles domésticos. Seu desenho combinava chips especializados para gráficos e áudio com um processador Motorola.",
+        "A arquitetura exigia coordenar diferentes componentes. O controle tinha teclado numérico e sobreposições para comandos adicionais. O Jaguar CD ampliou a biblioteca com discos, mas dependia do console original."
+      ],
+      "specs": [
+        [
+          "Fabricante",
+          "Atari"
+        ],
+        [
+          "Estreia",
+          "1993"
+        ],
+        [
+          "CPU",
+          "Motorola 68000 e chips Tom e Jerry"
+        ],
+        [
+          "Gráficos",
+          "GPU e DSP integrados aos chips personalizados"
+        ],
+        [
+          "Memória",
+          "2 MB de RAM principal"
+        ],
+        [
+          "Mídia",
+          "Cartuchos"
+        ],
+        [
+          "Controle",
+          "Controle com teclado numérico"
+        ],
+        [
+          "Expansão",
+          "Jaguar CD vendido como expansão"
+        ]
+      ],
+      "games": [
+        {
+          "name": "Tempest 2000",
+          "reason": "releitura de arcade com vetores e música eletrônica."
+        },
+        {
+          "name": "Alien vs Predator",
+          "reason": "ação em primeira pessoa com campanhas distintas."
+        },
+        {
+          "name": "Rayman",
+          "reason": "plataforma com animações desenhadas."
+        }
+      ],
+      "sales": "Total mundial não confirmado neste cadastro.",
+      "sources": [
+        [
+          "Evan-Amos, modificação de Gunnar.offel",
+          "https://commons.wikimedia.org/wiki/File:Atari-Jaguar-Bare-HL.png"
+        ]
+      ],
+      "image": {
+        "path": "/assets/approved-media/90",
+        "source": "https://commons.wikimedia.org/wiki/File:Atari-Jaguar-Bare-HL.png",
+        "credit": "Evan-Amos, modificação de Gunnar.offel",
+        "license": "Domínio público",
+        "width": 300,
+        "height": 180
+      }
+    }
+  },
+  {
+    "slug": "sega-32x",
+    "payload": {
+      "title": "Sega 32X",
+      "description": "O 32X chegou em 1994 como expansão do Mega Drive. Encaixado na entrada de cartuchos, acrescentava dois processadores Hitachi SH-2 e hardware gráfico próprio.",
+      "maker": "Sega",
+      "makerId": "sega",
+      "year": 1994,
+      "generation": "5",
+      "kind": "special",
+      "history": [
+        "O 32X chegou em 1994 como expansão do Mega Drive. Encaixado na entrada de cartuchos, acrescentava dois processadores Hitachi SH-2 e hardware gráfico próprio.",
+        "A expansão coexistiu com o Sega CD e com a preparação do Saturn. A necessidade de cabos, fonte e cartuchos específicos tornou a montagem mais complexa. Alguns jogos exigiam também o leitor de CD."
+      ],
+      "specs": [
+        [
+          "Fabricante",
+          "Sega"
+        ],
+        [
+          "Estreia",
+          "1994"
+        ],
+        [
+          "CPU",
+          "Dois Hitachi SH-2"
+        ],
+        [
+          "Vídeo",
+          "Controlador de vídeo próprio"
+        ],
+        [
+          "Áudio",
+          "Áudio PWM"
+        ],
+        [
+          "Mídia",
+          "Cartuchos de 32X"
+        ],
+        [
+          "Conexão",
+          "Entrada AV com cabo de ligação ao Mega Drive"
+        ],
+        [
+          "Alimentação",
+          "Requer fonte própria"
+        ]
+      ],
+      "games": [
+        {
+          "name": "Star Wars Arcade",
+          "reason": "adaptação do combate espacial dos fliperamas."
+        },
+        {
+          "name": "Virtua Racing Deluxe",
+          "reason": "corrida poligonal com pistas adicionais."
+        },
+        {
+          "name": "Knuckles Chaotix",
+          "reason": "plataforma centrado na dupla conectada por um anel."
+        }
+      ],
+      "sales": "Total mundial não confirmado neste cadastro.",
+      "sources": [
+        [
+          "Evan-Amos",
+          "https://commons.wikimedia.org/wiki/File:Sega-Genesis-Model2-32X.jpg"
+        ]
+      ],
+      "image": {
+        "path": "/assets/approved-media/88",
+        "source": "https://commons.wikimedia.org/wiki/File:Sega-Genesis-Model2-32X.jpg",
+        "credit": "Evan-Amos",
+        "license": "Domínio público",
+        "width": 300,
+        "height": 180
+      }
+    }
+  },
+  {
+    "slug": "sega-cd",
+    "payload": {
+      "title": "Sega CD / Mega-CD",
+      "description": "O Mega-CD chegou primeiro ao Japão como unidade de CD para o Mega Drive. Na América do Norte, recebeu o nome Sega CD. O aparelho trabalha conectado ao console de base.",
+      "maker": "Sega",
+      "makerId": "sega",
+      "year": 1991,
+      "generation": "4",
+      "kind": "special",
+      "history": [
+        "O Mega-CD chegou primeiro ao Japão como unidade de CD para o Mega Drive. Na América do Norte, recebeu o nome Sega CD. O aparelho trabalha conectado ao console de base.",
+        "O disco abriu espaço para áudio em CD e sequências de vídeo. O processador adicional também permitia distribuir tarefas entre a expansão e o Mega Drive, embora o resultado variasse bastante entre jogos."
+      ],
+      "specs": [
+        [
+          "Fabricante",
+          "Sega"
+        ],
+        [
+          "Estreia",
+          "1991"
+        ],
+        [
+          "CPU",
+          "Motorola 68000 adicional"
+        ],
+        [
+          "Memória",
+          "Memória dedicada de programa e dados"
+        ],
+        [
+          "Áudio",
+          "Áudio PCM e leitura de CD"
+        ],
+        [
+          "Mídia",
+          "Mídia CD-ROM"
+        ],
+        [
+          "Compatibilidade",
+          "Requer Mega Drive ou Genesis compatível"
+        ],
+        [
+          "Alimentação",
+          "Alimentação e cabos dependem da revisão"
+        ]
+      ],
+      "games": [
+        {
+          "name": "Sonic CD",
+          "reason": "plataforma com viagens entre períodos das fases."
+        },
+        {
+          "name": "Lunar",
+          "reason": "The Silver Star:RPG com cenas e trilha em CD."
+        },
+        {
+          "name": "Snatcher",
+          "reason": "aventura investigativa adaptada do jogo da Konami."
+        }
+      ],
+      "sales": "Total mundial não confirmado neste cadastro.",
+      "sources": [
+        [
+          "Evan-Amos",
+          "https://commons.wikimedia.org/wiki/File:Sega-CD-Model1-Set.jpg"
+        ]
+      ],
+      "image": {
+        "path": "/assets/approved-media/87",
+        "source": "https://commons.wikimedia.org/wiki/File:Sega-CD-Model1-Set.jpg",
+        "credit": "Evan-Amos",
+        "license": "Domínio público",
+        "width": 300,
+        "height": 180
+      }
+    }
+  },
+  {
+    "slug": "master-system",
+    "payload": {
+      "title": "Sega Master System",
+      "description": "O Mark III japonês serviu de base para o Master System internacional. A Sega redesenhou a carcaça e a apresentação comercial para disputar espaço nas salas de estar.",
+      "maker": "Sega",
+      "makerId": "sega",
+      "year": 1985,
+      "generation": "3",
+      "kind": "home",
+      "history": [
+        "O Mark III japonês serviu de base para o Master System internacional. A Sega redesenhou a carcaça e a apresentação comercial para disputar espaço nas salas de estar.",
+        "No Brasil, a distribuição da Tec Toy prolongou a presença da plataforma. A biblioteca local recebeu adaptações e jogos publicados muito depois do auge internacional."
+      ],
+      "specs": [
+        [
+          "Fabricante",
+          "Sega"
+        ],
+        [
+          "Estreia",
+          "1985"
+        ],
+        [
+          "CPU",
+          "Z80A"
+        ],
+        [
+          "Vídeo",
+          "VDP da Sega"
+        ],
+        [
+          "Memória",
+          "8 KB de RAM principal"
+        ],
+        [
+          "Mídia",
+          "Cartuchos e Sega Card"
+        ],
+        [
+          "Controle",
+          "Controle de dois botões"
+        ],
+        [
+          "Saída",
+          "Saída varia por revisão"
+        ]
+      ],
+      "games": [
+        {
+          "name": "Alex Kidd in Miracle World",
+          "reason": "plataforma com rotas e disputas de pedra, papel e tesoura."
+        },
+        {
+          "name": "Phantasy Star",
+          "reason": "RPG com exploração e masmorras em primeira pessoa."
+        },
+        {
+          "name": "Out Run",
+          "reason": "conversão de corrida com caminhos alternativos."
+        }
+      ],
+      "sales": "Total mundial não confirmado neste cadastro.",
+      "sources": [
+        [
+          "Evan-Amos",
+          "https://commons.wikimedia.org/wiki/File:Sega-Master-System-Set.png"
+        ]
+      ],
+      "image": {
+        "path": "/assets/approved-media/86",
+        "source": "https://commons.wikimedia.org/wiki/File:Sega-Master-System-Set.png",
+        "credit": "Evan-Amos",
+        "license": "Domínio público",
+        "width": 300,
+        "height": 180
+      }
+    }
+  },
+  {
+    "slug": "nintendo-switch-2",
+    "payload": {
+      "title": "Nintendo Switch 2",
+      "description": "A Nintendo apresentou o Switch 2 como sucessor do Switch. O aparelho mantém a proposta híbrida e introduz controles Joy-Con 2 que se conectam magneticamente ao console.",
+      "maker": "Nintendo",
+      "makerId": "nintendo",
+      "year": 2025,
+      "generation": "9",
+      "kind": "hybrid",
+      "history": [
+        "A Nintendo apresentou o Switch 2 como sucessor do Switch. O aparelho mantém a proposta híbrida e introduz controles Joy-Con 2 que se conectam magneticamente ao console.",
+        "O lançamento foi acompanhado por Mario Kart World. A tela LCD de 7,9 polegadas oferece resolução de 1080p e suporte a até 120 Hz em modo portátil."
+      ],
+      "specs": [
+        [
+          "Processamento",
+          "Tela LCD de 7,9 polegadas"
+        ],
+        [
+          "Gráficos e áudio",
+          "256 GB de armazenamento interno"
+        ],
+        [
+          "Memória",
+          "Cartões microSD Express para expansão"
+        ],
+        [
+          "Mídia e recursos",
+          "Saída de TV até 4K a 60 fps em software compatível"
+        ],
+        [
+          "Fabricante",
+          "Nintendo"
+        ],
+        [
+          "Estreia mundial",
+          "5 de junho de 2025"
+        ],
+        [
+          "Armazenamento",
+          "256 GB"
+        ],
+        [
+          "Vídeo na TV",
+          "Até 4K a 60 fps em software compatível"
+        ],
+        [
+          "Controles",
+          "Joy-Con 2"
+        ]
+      ],
+      "games": [
+        {
+          "name": "Mario Kart World",
+          "reason": "corrida que acompanha o lançamento do console."
+        },
+        {
+          "name": "Donkey Kong Bananza",
+          "reason": "aventura de plataforma com cenários destrutíveis."
+        }
+      ],
+      "sales": "Total mundial não confirmado neste cadastro.",
+      "sources": [
+        [
+          "Nintendo · informações oficiais do Switch 2",
+          "https://www.nintendo.com/us/gaming-systems/switch-2/"
+        ]
+      ],
+      "image": {
+        "path": "/assets/approved-media/80",
+        "source": "https://commons.wikimedia.org/wiki/File:Nintendo_Switch_2_console_in_handheld_mode.png",
+        "credit": "AOMAF2024",
+        "license": "CC0",
+        "width": 300,
+        "height": 180
+      }
+    }
+  },
+  {
+    "slug": "nintendo-3ds",
+    "payload": {
+      "title": "Nintendo 3DS",
+      "description": "O Nintendo 3DS chegou em 2011 com duas telas e profundidade estereoscópica na superior, sem necessidade de óculos. A tela inferior continuou sensível ao toque.",
+      "maker": "Nintendo",
+      "makerId": "nintendo",
+      "year": 2011,
+      "generation": "8",
+      "kind": "handheld",
+      "history": [
+        "O Nintendo 3DS chegou em 2011 com duas telas e profundidade estereoscópica na superior, sem necessidade de óculos. A tela inferior continuou sensível ao toque.",
+        "O sistema recebeu modelos maiores e versões sem efeito 3D. A biblioteca inclui jogos que usam a profundidade para leitura de distância, embora muitos títulos possam ser jogados com o efeito desligado."
+      ],
+      "specs": [
+        [
+          "Fabricante",
+          "Nintendo"
+        ],
+        [
+          "Estreia",
+          "2011"
+        ],
+        [
+          "CPU",
+          "Processador ARM da plataforma 3DS"
+        ],
+        [
+          "GPU",
+          "GPU PICA200"
+        ],
+        [
+          "Memória",
+          "128 MB de memória principal no original"
+        ],
+        [
+          "Tela",
+          "Tela superior 400 × 240 por olho em modo 3D"
+        ],
+        [
+          "Mídia",
+          "Cartões 3DS e compatibilidade com muitos jogos DS"
+        ],
+        [
+          "Alimentação",
+          "Bateria recarregável"
+        ]
+      ],
+      "games": [
+        {
+          "name": "Super Mario 3D Land",
+          "reason": "plataforma que explora percepção de profundidade."
+        },
+        {
+          "name": "Fire Emblem Awakening",
+          "reason": "estratégia por turnos com relações entre unidades."
+        },
+        {
+          "name": "The Legend of Zelda",
+          "reason": "A Link Between Worlds:aventura com mecânica de parede."
+        }
+      ],
+      "sales": "Total mundial não confirmado neste cadastro.",
+      "sources": [
+        [
+          "Evan-Amos",
+          "https://commons.wikimedia.org/wiki/File:Nintendo-3DS-AquaOpen.jpg"
+        ]
+      ],
+      "image": {
+        "path": "/assets/approved-media/96",
+        "source": "https://commons.wikimedia.org/wiki/File:Nintendo-3DS-AquaOpen.jpg",
+        "credit": "Evan-Amos",
+        "license": "Domínio público",
+        "width": 300,
+        "height": 180
+      }
+    }
+  },
+  {
+    "slug": "nintendo-ds",
+    "payload": {
+      "title": "Nintendo DS",
+      "description": "O Nintendo DS estreou em 2004. Duas telas, uma sensível ao toque, abriram espaço para interfaces que separavam mapa, ação e comandos. O aparelho também mantinha botões e direcional tradicionais.",
+      "maker": "Nintendo",
+      "makerId": "nintendo",
+      "year": 2004,
+      "generation": "7",
+      "kind": "handheld",
+      "history": [
+        "O Nintendo DS estreou em 2004. Duas telas, uma sensível ao toque, abriram espaço para interfaces que separavam mapa, ação e comandos. O aparelho também mantinha botões e direcional tradicionais.",
+        "A comunicação sem fio local favoreceu partidas próximas. A linha recebeu revisões com mudanças na carcaça, iluminação e funções, e a entrada de cartuchos GBA foi removida no DSi."
+      ],
+      "specs": [
+        [
+          "Fabricante",
+          "Nintendo"
+        ],
+        [
+          "Estreia",
+          "2004"
+        ],
+        [
+          "CPU",
+          "ARM9 e ARM7"
+        ],
+        [
+          "Memória",
+          "4 MB de RAM principal"
+        ],
+        [
+          "Telas",
+          "Duas telas de 256 × 192"
+        ],
+        [
+          "Toque",
+          "Tela inferior resistiva"
+        ],
+        [
+          "Mídia",
+          "Cartões DS e slot GBA no modelo original"
+        ],
+        [
+          "Rede",
+          "Wi-Fi e comunicação local"
+        ]
+      ],
+      "games": [
+        {
+          "name": "New Super Mario Bros.",
+          "reason": "plataforma lateral com movimentos clássicos."
+        },
+        {
+          "name": "Mario Kart DS",
+          "reason": "corrida com multiplayer local."
+        },
+        {
+          "name": "The World Ends with You",
+          "reason": "combate que distribui ações pelas duas telas."
+        }
+      ],
+      "sales": "Total mundial não confirmado neste cadastro.",
+      "sources": [
+        [
+          "Evan-Amos",
+          "https://commons.wikimedia.org/wiki/File:Nintendo-DS-Fat-Blue.jpg"
+        ]
+      ],
+      "image": {
+        "path": "/assets/approved-media/95",
+        "source": "https://commons.wikimedia.org/wiki/File:Nintendo-DS-Fat-Blue.jpg",
+        "credit": "Evan-Amos",
+        "license": "Domínio público",
+        "width": 300,
+        "height": 180
+      }
+    }
+  },
+  {
+    "slug": "psp",
+    "payload": {
+      "title": "PlayStation Portable",
+      "description": "O PlayStation Portable chegou ao Japão em 2004. A Sony levou jogos em mídia UMD para um aparelho de tela widescreen, acompanhado de recursos de áudio e vídeo.",
+      "maker": "Sony",
+      "makerId": "sony",
+      "year": 2004,
+      "generation": "7",
+      "kind": "handheld",
+      "history": [
+        "O PlayStation Portable chegou ao Japão em 2004. A Sony levou jogos em mídia UMD para um aparelho de tela widescreen, acompanhado de recursos de áudio e vídeo.",
+        "A conexão Wi-Fi permitia multiplayer local em modo ad hoc e acesso a redes compatíveis. Revisões reduziram peso e alteraram memória e saídas de vídeo. O PSP Go trocou a entrada UMD por armazenamento interno."
+      ],
+      "specs": [
+        [
+          "Fabricante",
+          "Sony"
+        ],
+        [
+          "Estreia",
+          "2004"
+        ],
+        [
+          "CPU",
+          "CPU MIPS Allegrex"
+        ],
+        [
+          "GPU",
+          "Graphics Engine da Sony"
+        ],
+        [
+          "Memória",
+          "32 MB de RAM no modelo inicial"
+        ],
+        [
+          "Tela",
+          "Tela LCD 480 × 272"
+        ],
+        [
+          "Mídia",
+          "UMD e Memory Stick Duo"
+        ],
+        [
+          "Rede",
+          "Wi-Fi nos modelos compatíveis"
+        ]
+      ],
+      "games": [
+        {
+          "name": "Monster Hunter Freedom Unite",
+          "reason": "caçadas cooperativas e progressão por equipamentos."
+        },
+        {
+          "name": "God of War",
+          "reason": "Chains of Olympus:ação em terceira pessoa."
+        },
+        {
+          "name": "LocoRoco",
+          "reason": "plataforma controlado pela inclinação do cenário via botões."
+        }
+      ],
+      "sales": "Total mundial não confirmado neste cadastro.",
+      "sources": [
+        [
+          "Evan-Amos",
+          "https://commons.wikimedia.org/wiki/File:Sony-PSP-1000-Body.jpg"
+        ]
+      ],
+      "image": {
+        "path": "/assets/approved-media/97",
+        "source": "https://commons.wikimedia.org/wiki/File:Sony-PSP-1000-Body.jpg",
+        "credit": "Evan-Amos",
+        "license": "Domínio público",
+        "width": 300,
+        "height": 180
+      }
+    }
+  },
+  {
+    "slug": "game-boy-advance",
+    "payload": {
+      "title": "Game Boy Advance",
+      "description": "O Game Boy Advance estreou em 2001 com formato horizontal e tela maior que a da família anterior. A arquitetura de 32 bits permitiu cenários e efeitos mais próximos de consoles domésticos da época.",
+      "maker": "Nintendo",
+      "makerId": "nintendo",
+      "year": 2001,
+      "generation": "6",
+      "kind": "handheld",
+      "history": [
+        "O Game Boy Advance estreou em 2001 com formato horizontal e tela maior que a da família anterior. A arquitetura de 32 bits permitiu cenários e efeitos mais próximos de consoles domésticos da época.",
+        "A compatibilidade com cartuchos antigos manteve acesso à biblioteca Game Boy. A revisão SP incorporou dobradiça e iluminação, enquanto o Micro priorizou dimensões reduzidas e deixou de executar os cartuchos anteriores."
+      ],
+      "specs": [
+        [
+          "Fabricante",
+          "Nintendo"
+        ],
+        [
+          "Estreia",
+          "2001"
+        ],
+        [
+          "CPU",
+          "ARM7TDMI"
+        ],
+        [
+          "Tela",
+          "Tela LCD 240 × 160"
+        ],
+        [
+          "Memória",
+          "32 KB de RAM interna rápida e 256 KB externa"
+        ],
+        [
+          "Mídia",
+          "Cartuchos Game Boy Advance"
+        ],
+        [
+          "Alimentação",
+          "Duas pilhas AA no original"
+        ],
+        [
+          "Conexão",
+          "Cabo de ligação próprio"
+        ]
+      ],
+      "games": [
+        {
+          "name": "Metroid Fusion",
+          "reason": "ação e exploração em uma estação espacial."
+        },
+        {
+          "name": "Advance Wars",
+          "reason": "estratégia por turnos com unidades terrestres e aéreas."
+        },
+        {
+          "name": "Golden Sun",
+          "reason": "RPG com poderes usados também nos mapas."
+        }
+      ],
+      "sales": "Total mundial não confirmado neste cadastro.",
+      "sources": [
+        [
+          "Evan-Amos",
+          "https://commons.wikimedia.org/wiki/File:Nintendo-Game-Boy-Advance-Black-FL.png"
+        ]
+      ],
+      "image": {
+        "path": "/assets/approved-media/94",
+        "source": "https://commons.wikimedia.org/wiki/File:Nintendo-Game-Boy-Advance-Black-FL.png",
+        "credit": "Evan-Amos",
+        "license": "Domínio público",
+        "width": 300,
+        "height": 180
+      }
+    }
+  },
+  {
+    "slug": "game-boy-color",
+    "payload": {
+      "title": "Game Boy Color",
+      "description": "O Game Boy Color chegou em 1998 preservando o formato vertical e ampliando a experiência com uma tela colorida. Também executava a maior parte dos cartuchos do Game Boy original.",
+      "maker": "Nintendo",
+      "makerId": "nintendo",
+      "year": 1998,
+      "generation": "5",
+      "kind": "handheld",
+      "history": [
+        "O Game Boy Color chegou em 1998 preservando o formato vertical e ampliando a experiência com uma tela colorida. Também executava a maior parte dos cartuchos do Game Boy original.",
+        "Cartuchos exclusivos aproveitaram a paleta ampliada e o processador mais rápido. Jogos antigos podiam receber combinações de cores escolhidas na inicialização, sem ganhar uma versão nativa nova."
+      ],
+      "specs": [
+        [
+          "Fabricante",
+          "Nintendo"
+        ],
+        [
+          "Estreia",
+          "1998"
+        ],
+        [
+          "CPU",
+          "CPU da família LR35902 com modo rápido"
+        ],
+        [
+          "Memória",
+          "32 KB de RAM principal"
+        ],
+        [
+          "Tela",
+          "Tela LCD colorida 160 × 144"
+        ],
+        [
+          "Mídia",
+          "Cartuchos Game Boy e Game Boy Color compatíveis"
+        ],
+        [
+          "Alimentação",
+          "Duas pilhas AA"
+        ],
+        [
+          "Conexão",
+          "Game Link"
+        ]
+      ],
+      "games": [
+        {
+          "name": "Pokémon Crystal",
+          "reason": "RPG com mudanças na apresentação e na campanha."
+        },
+        {
+          "name": "The Legend of Zelda",
+          "reason": "Oracle of Ages:aventura centrada em viagens no tempo."
+        },
+        {
+          "name": "Shantae",
+          "reason": "plataforma com transformações."
+        }
+      ],
+      "sales": "Total mundial não confirmado neste cadastro.",
+      "sources": [
+        [
+          "Evan-Amos, modificação de Gunnar.offel",
+          "https://commons.wikimedia.org/wiki/File:Nintendo-Game-Boy-Color-FL.png"
+        ]
+      ],
+      "image": {
+        "path": "/assets/approved-media/93",
+        "source": "https://commons.wikimedia.org/wiki/File:Nintendo-Game-Boy-Color-FL.png",
+        "credit": "Evan-Amos, modificação de Gunnar.offel",
+        "license": "Domínio público",
+        "width": 300,
+        "height": 180
+      }
+    }
+  },
+  {
+    "slug": "atari-lynx",
+    "payload": {
+      "title": "Atari Lynx",
+      "description": "O Lynx chegou em 1989 com tela colorida retroiluminada, uma diferença importante diante dos portáteis monocromáticos contemporâneos. A Epyx iniciou o projeto e a Atari levou o aparelho ao mercado.",
+      "maker": "Atari",
+      "makerId": "atari",
+      "year": 1989,
+      "generation": "4",
+      "kind": "handheld",
+      "history": [
+        "O Lynx chegou em 1989 com tela colorida retroiluminada, uma diferença importante diante dos portáteis monocromáticos contemporâneos. A Epyx iniciou o projeto e a Atari levou o aparelho ao mercado.",
+        "O sistema permitia conectar vários aparelhos pelo ComLynx. A interface podia ser invertida em jogos compatíveis, favorecendo diferentes formas de segurar o portátil. O consumo de pilhas e o tamanho pesaram na portabilidade."
+      ],
+      "specs": [
+        [
+          "Fabricante",
+          "Atari"
+        ],
+        [
+          "Estreia",
+          "1989"
+        ],
+        [
+          "CPU",
+          "65SC02"
+        ],
+        [
+          "Vídeo e áudio",
+          "Chips Mikey e Suzy"
+        ],
+        [
+          "Memória",
+          "64 KB de RAM"
+        ],
+        [
+          "Tela",
+          "Tela colorida 160 × 102"
+        ],
+        [
+          "Mídia",
+          "Cartuchos próprios"
+        ],
+        [
+          "Alimentação",
+          "Seis pilhas AA"
+        ]
+      ],
+      "games": [
+        {
+          "name": "Blue Lightning",
+          "reason": "combate aéreo com perspectiva pseudo-3D."
+        },
+        {
+          "name": "California Games",
+          "reason": "compilação de esportes de verão."
+        },
+        {
+          "name": "Chip’s Challenge",
+          "reason": "quebra-cabeças em grades."
+        }
+      ],
+      "sales": "Total mundial não confirmado neste cadastro.",
+      "sources": [
+        [
+          "Evan-Amos",
+          "https://commons.wikimedia.org/wiki/File:Atari-Lynx-I-Handheld.png"
+        ]
+      ],
+      "image": {
+        "path": "/assets/approved-media/98",
+        "source": "https://commons.wikimedia.org/wiki/File:Atari-Lynx-I-Handheld.png",
+        "credit": "Evan-Amos",
+        "license": "Domínio público",
+        "width": 300,
+        "height": 180
+      }
+    }
+  },
+  {
+    "slug": "game-boy",
+    "payload": {
+      "title": "Game Boy",
+      "description": "O Game Boy chegou ao Japão em 1989. A equipe da Nintendo liderada por Gunpei Yokoi combinou controles simples, cartuchos intercambiáveis e uma tela monocromática em um aparelho alimentado por pilhas.",
+      "maker": "Nintendo",
+      "makerId": "nintendo",
+      "year": 1989,
+      "generation": "4",
+      "kind": "handheld",
+      "history": [
+        "O Game Boy chegou ao Japão em 1989. A equipe da Nintendo liderada por Gunpei Yokoi combinou controles simples, cartuchos intercambiáveis e uma tela monocromática em um aparelho alimentado por pilhas.",
+        "Tetris ajudou a apresentar o portátil a públicos variados. O cabo Game Link permitiu partidas entre dois aparelhos em jogos compatíveis. A família cresceu com revisões menores e, mais tarde, com a transição para a cor."
+      ],
+      "specs": [
+        [
+          "Fabricante",
+          "Nintendo"
+        ],
+        [
+          "Estreia",
+          "1989"
+        ],
+        [
+          "CPU",
+          "CPU Sharp LR35902"
+        ],
+        [
+          "Memória",
+          "8 KB de RAM principal"
+        ],
+        [
+          "Tela",
+          "Tela LCD monocromática 160 × 144"
+        ],
+        [
+          "Mídia",
+          "Cartuchos Game Boy"
+        ],
+        [
+          "Alimentação",
+          "Quatro pilhas AA no modelo original"
+        ],
+        [
+          "Conexão",
+          "Porta Game Link"
+        ]
+      ],
+      "games": [
+        {
+          "name": "Tetris",
+          "reason": "encaixe de peças com modo competitivo via cabo."
+        },
+        {
+          "name": "Super Mario Land",
+          "reason": "plataforma criado para a estreia do portátil."
+        },
+        {
+          "name": "The Legend of Zelda",
+          "reason": "Link’s Awakening:aventura com exploração e masmorras."
+        }
+      ],
+      "sales": "Total mundial não confirmado neste cadastro.",
+      "sources": [
+        [
+          "Evan-Amos",
+          "https://commons.wikimedia.org/wiki/File:Game-Boy-FL.png"
+        ]
+      ],
+      "image": {
+        "path": "/assets/approved-media/99",
+        "source": "https://commons.wikimedia.org/wiki/File:Game-Boy-FL.png",
+        "credit": "Evan-Amos",
+        "license": "Domínio público",
+        "width": 300,
+        "height": 180
+      }
+    }
+  },
+  {
+    "slug": "game-gear",
+    "payload": {
+      "title": "Game Gear",
+      "description": "O Game Gear estreou no Japão em 1990. A Sega aproveitou elementos da arquitetura de sua linha doméstica para construir um portátil colorido com tela retroiluminada.",
+      "maker": "Sega",
+      "makerId": "sega",
+      "year": 1990,
+      "generation": "4",
+      "kind": "handheld",
+      "history": [
+        "O Game Gear estreou no Japão em 1990. A Sega aproveitou elementos da arquitetura de sua linha doméstica para construir um portátil colorido com tela retroiluminada.",
+        "O formato horizontal favorecia a pegada, mas a tela e a eletrônica elevavam o consumo de pilhas. Um sintonizador de TV vendido separadamente ampliava o uso do aparelho, dependendo do sinal disponível."
+      ],
+      "specs": [
+        [
+          "Fabricante",
+          "Sega"
+        ],
+        [
+          "Estreia",
+          "1990"
+        ],
+        [
+          "CPU",
+          "Z80"
+        ],
+        [
+          "Memória",
+          "8 KB de RAM principal"
+        ],
+        [
+          "Tela",
+          "Tela LCD colorida 160 × 144"
+        ],
+        [
+          "Mídia",
+          "Cartuchos Game Gear"
+        ],
+        [
+          "Alimentação",
+          "Seis pilhas AA"
+        ],
+        [
+          "Conexão",
+          "Porta de conexão entre portáteis"
+        ]
+      ],
+      "games": [
+        {
+          "name": "Sonic the Hedgehog",
+          "reason": "plataforma portátil com fases próprias."
+        },
+        {
+          "name": "Columns",
+          "reason": "quebra-cabeça de pedras coloridas."
+        },
+        {
+          "name": "Shinobi",
+          "reason": "ação de ninjas com troca de habilidades."
+        }
+      ],
+      "sales": "Total mundial não confirmado neste cadastro.",
+      "sources": [
+        [
+          "Evan-Amos",
+          "https://commons.wikimedia.org/wiki/File:Game-Gear-Handheld.jpg"
+        ]
+      ],
+      "image": {
+        "path": "/assets/approved-media/92",
+        "source": "https://commons.wikimedia.org/wiki/File:Game-Gear-Handheld.jpg",
+        "credit": "Evan-Amos",
+        "license": "Domínio público",
+        "width": 300,
+        "height": 180
+      }
+    }
+  }
+]

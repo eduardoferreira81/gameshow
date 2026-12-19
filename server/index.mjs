@@ -1,3 +1,4 @@
+import {restoreApprovedConsoles} from '../cms/restore-approved-consoles.mjs';
 import { setupNewsroom } from '../cms/setup.mjs';
 import { createAdminAuth } from '../cms/admin-auth.mjs';
 import { createAdminBrowser } from '../cms/admin-browser.mjs';
@@ -67,6 +68,8 @@ if(process.env.GAMESHOW_CMS_ENABLED==='yes') {
       const csrfKey=Buffer.from(hex,'hex');
       const candidate=createNewsroom(pool,{siteId:'gameshow'});
       await candidate.publicList();
+      const restored=await restoreApprovedConsoles(pool,'gameshow');
+      console.log('Approved console catalog restored: '+JSON.stringify(restored));
       const auth=createAdminAuth(pool,{siteId:'gameshow'});
       const authBrowser=createAdminBrowser({auth,origin,csrfKey});
       const browser=createNewsroomBrowser({auth,newsroom:candidate,origin,csrfKey,authBrowser,pool,

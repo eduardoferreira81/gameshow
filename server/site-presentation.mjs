@@ -28,7 +28,7 @@ export function presentSite(html,{path,query,theme='next-level'}){
  html=html.replace(/<html\b([^>]*)>/i,(_,attrs)=>'<html lang="'+lang+'"'+attrs.replace(/\s(?:lang|data-gs-theme)="[^"]*"/g,'')+' data-gs-theme="'+chosen+'">');
  html=html.replace(/(<a[^>]*class="ve-signature"[^>]*>)<svg[\s\S]*?<\/svg>/g,'$1'+controllerMark);
  html=html.replace(/(<a\b[^>]*class="footer-word"[^>]*>)/g,'$1'+controllerMark);
- html=html.replace('</head>','<link rel="stylesheet" href="/assets/next-level/'+(chosen==='next-level'?'premium-themes.css':'investor-editions.css')+'"></head>');
+ html=html.replace('</head>','<link rel="stylesheet" href="/assets/next-level/'+(chosen==='next-level'?'premium-themes.css':'investor-editions.css')+'"><link rel="stylesheet" href="/assets/next-level/site-responsive.css"></head>');
  if(lang!=='pt-BR'){
    const dict=replacements[lang];
    html=html.replace(/>([^<>]+)</g,(m,t)=>dict.has(t)?'>'+dict.get(t)+'<':m);
