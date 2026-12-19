@@ -55,7 +55,8 @@ function metadata(input={}) {
   check(['auto','cover','gallery','inline'].includes(mediaLayout),'Formato de mídia inválido.');
   const mediaItems=input.mediaItems??[];
   check(Array.isArray(mediaItems)&&mediaItems.length<=12&&mediaItems.every(v=>v&&slug(v.media)&&
-    (v.after==null||Number.isSafeInteger(v.after)&&v.after>=0&&v.after<500))&&
+    (v.after==null||Number.isSafeInteger(v.after)&&v.after>=0&&v.after<500)&&
+    text(v.caption??'',500,true)&&text(v.alt??'',220,true))&&
     new Set(mediaItems.map(v=>v.media)).size===mediaItems.length,'Galeria inválida.');
   const releaseEvents=input.releaseEvents??[];
   check(Array.isArray(releaseEvents)&&releaseEvents.length<=20&&releaseEvents.every(e=>e&&slug(e.key)&&text(e.title,200)&&
@@ -67,7 +68,7 @@ function metadata(input={}) {
   check(score===null||typeof score==='number'&&Number.isFinite(score)&&score>=0&&score<=10,'Nota inválida.');
   const candidates=input.mediaCandidates??[];
   check(Array.isArray(candidates)&&candidates.length<=24&&candidates.every(v=>v&&publicUrl(v.url)&&publicUrl(v.pageUrl)&&text(v.alt??'',220,true)),'Candidatos de mídia inválidos.');
-  const result={sources:normalized,mediaCandidates:candidates.map(v=>({url:v.url,pageUrl:v.pageUrl,alt:v.alt??'',rights:'unverified'})),media,mediaLayout,mediaItems:mediaItems.map(v=>({media:v.media,after:v.after??null})),releaseEvents:releaseEvents.map(e=>({key:e.key,title:e.title,date:e.date,status:e.status,platforms:e.platforms??[],sourceUrl:e.sourceUrl??'',gameSlug:e.gameSlug??''})),related:refs,score};
+  const result={sources:normalized,mediaCandidates:candidates.map(v=>({url:v.url,pageUrl:v.pageUrl,alt:v.alt??'',rights:'unverified'})),media,mediaLayout,mediaItems:mediaItems.map(v=>({media:v.media,after:v.after??null,caption:v.caption??'',alt:v.alt??''})),releaseEvents:releaseEvents.map(e=>({key:e.key,title:e.title,date:e.date,status:e.status,platforms:e.platforms??[],sourceUrl:e.sourceUrl??'',gameSlug:e.gameSlug??''})),related:refs,score};
   for(const key of ['platforms','tags']) {
     const a=input[key]??[];
     check(Array.isArray(a)&&a.length<=30&&a.every(v=>text(v,80)),'Lista inválida.');

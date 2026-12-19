@@ -111,9 +111,9 @@
    const scoped=game&&!allImages?usable.filter(r=>(r.gameSlugs??[]).includes(game)||r.payload.gameSlug===game||r.slug===input.gameCover):usable;
    if(game&&!allImages&&!scoped.length)gallery.append(node('p','Nenhuma imagem autorizada vinculada a este jogo. Vincule uma imagem na seção Mídia ou consulte a biblioteca.'));
    chosen.textContent=input.value?'Selecionada · '+input.value:'Nenhuma imagem selecionada';
-   const none=button('Sem imagem',async()=>{input.value='';draw();});none.setAttribute('aria-pressed',String(!input.value));gallery.append(none);
+   const none=button('Sem imagem',async()=>{input.value='';draw();input.dispatchEvent(new Event('change',{bubbles:true}));});none.setAttribute('aria-pressed',String(!input.value));gallery.append(none);
    for(const r of scoped.filter(r=>(r.slug+' '+r.payload.credit+' '+r.payload.alt).toLowerCase().includes(search.value.toLowerCase()))){
-    const b=button('',async()=>{input.value=r.slug;draw();});b.setAttribute('aria-pressed',String(input.value===r.slug));
+    const b=button('',async()=>{input.value=r.slug;draw();input.dispatchEvent(new Event('change',{bubbles:true}));});b.setAttribute('aria-pressed',String(input.value===r.slug));
     thumb(b,r.payload.assetPath,r.payload.alt??r.slug);b.append(node('span',r.payload.alt||r.slug));gallery.append(b);
    }
   }
@@ -699,7 +699,7 @@
    for(const item of a.metadata.mediaCandidates){const link=node('a',item.alt||item.url,{href:item.url,target:'_blank',rel:'noopener noreferrer'});candidates.append(link);}
    mediaBox.append(candidates);
   }
-  const rows=[];
+  const rows=[];let studio=null;
   const available=await request('records?kind=media');
   const games=await request('records?kind=game');
   let selectedGame=games.find(r=>r.slug===a?.metadata?.game||r.payload.title===a?.metadata?.game)?.slug??'';
@@ -708,15 +708,22 @@
    if(rows.length>=12)return;
    const box=node('div',null,{class:'nr-item'});mediaList.append(box);
    const select=picker(box,available,item.media??'');select.setGame(selectedGame,games.find(g=>g.slug===selectedGame)?.payload.imageMedia);
-   const after=field(box,'Após parágrafo (opcional, começa em 1)','after',item.after==null?'':item.after+1,'number');
-   after.min='1';after.max='500';
-   const row={box,select,after};rows.push(row);
-   box.append(button('Remover',async()=>{rows.splice(rows.indexOf(row),1);box.remove();}));
+   const after=field(box,'Posição no texto','after',item.after==null?'':item.after+1,'select',
+    [['','Distribuição automática'],...(body.value.split('\n').filter(Boolean).map((p,i)=>[String(i+1),(i+1)+' · '+p.slice(0,65)]))]);
+   const caption=field(box,'Legenda nesta matéria (opcional)','caption',item.caption??'');
+   const alt=field(box,'Texto alternativo nesta matéria (opcional)','imageAlt',item.alt??'');
+   caption.maxLength=500;alt.maxLength=220;
+   const credit=node('small','Crédito e licença são mantidos no cadastro da mídia.');box.append(credit);
+   const row={box,select,after,caption,alt};rows.push(row);
+   box.append(button('Remover',async()=>{rows.splice(rows.indexOf(row),1);box.remove();studio?.refresh();}));
+   studio?.refresh();
   }
   const initial=a?.metadata?.mediaItems??[];
   if(initial.length)initial.forEach(addImage);
   if(a?.metadata?.media&&!initial.some(v=>v.media===a.metadata.media))addImage({media:a.metadata.media});
   mediaBox.append(button('Adicionar imagem',async()=>addImage()));
+  if(window.GSArticleStudio)studio=window.GSArticleStudio({body,title,summary,layout,rows,available,addImage,mediaBox,node,button});
+  else body.parentElement.hidden=false;
   const calendarBox=node('fieldset',null),calendarList=node('div',null),releaseRows=[];
   calendarBox.append(node('legend','Calendário de lançamentos'),node('p','Os lançamentos aparecem no calendário após a publicação da matéria.'),calendarList);
   form.append(calendarBox);
@@ -774,11 +781,18 @@
     correction:correction.value,releaseEvents:releaseRows.map(r=>({key:r.key.value.trim(),title:r.title.value.trim(),date:r.date.value,status:r.state.value,
      platforms:r.platforms.value.split(',').map(v=>v.trim()).filter(Boolean),sourceUrl:r.source.value.trim(),gameSlug:r.gameSlug.value.trim()})),
     console:consoleLink.value,profile:profileLink.value,game:gameLink.value,media:null,mediaLayout:layout.value,
-    mediaItems:rows.filter(r=>r.select.value).map(r=>({media:r.select.value,after:r.after.value===''?null:Number(r.after.value)-1}))};
+    mediaItems:rows.filter(r=>r.select.value).map(r=>({media:r.select.value,after:r.after.value===''?null:Number(r.after.value)-1,caption:r.caption.value,alt:r.alt.value}))};
   }
+  function collapse(section,label){
+   const details=node('details',null,{class:'nr-editor-section'});details.append(node('summary',label));
+   section.replaceWith(details);details.append(section);
+  }
+  collapse(translationBox,'Traduções em inglês e espanhol');
+  collapse(calendarBox,'Vincular lançamentos ao calendário');
+  collapse(metaBox,'Fontes, SEO e informações editoriais');
   const save=node('button','Salvar rascunho',{type:'submit'});form.append(save);if(a&&a.state!=='draft'&&a.state!=='published')save.disabled=true;
   if(a?.state==='published')save.replaceChildren(node('span','Propor correção'));
-  form.onsubmit=e=>{e.preventDefault();run(async()=>{const article={slug:slug.value,title:title.value,summary:summary.value,body:body.value,type:type.value,factState:fact.value,metadata:readMetadata()};
+  form.onsubmit=e=>{e.preventDefault();run(async()=>{studio?.validate();const article={slug:slug.value,title:title.value,summary:summary.value,body:body.value,type:type.value,factState:fact.value,metadata:readMetadata()};
    if(a?.state==='published'){
     const reason=prompt('Motivo da correção');if(!reason)return;
     await request('propose',{article,slug:slug.value,revision:a.revision,reason});status('Correção enviada para decisão.');return;

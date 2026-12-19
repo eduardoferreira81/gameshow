@@ -11,6 +11,7 @@ test('automatic layouts and explicit overrides',()=>{
  assert.equal(mediaLayoutFor('review','auto',3),'inline');
  assert.equal(mediaLayoutFor('guide','gallery',2),'gallery');
  assert.equal(mediaLayoutFor('news','gallery',1),'cover');
+ assert.equal(mediaLayoutFor('news','inline',1),'inline');
  assert.equal(safeMediaPath('https://example.com/image.png'),null);
 });
 test('gallery exposes credits and progressive controls; inline follows paragraph placement',()=>{
@@ -27,4 +28,10 @@ test('publication and modification dates use Brazilian time and omit unchanged u
  const dates=articleDates({published_at:'2026-12-18 12:00:00.000000',updated_at:'2026-12-18 15:00:00.000000'});
  assert.equal(dates.length,2);assert.match(dates[0].labelDate,/09:00/);
  assert.equal(articleDates({published_at:'2026-12-18 12:00:00',updated_at:'2026-12-18 12:00:00'}).length,1);
+});
+
+test('one inline image follows its selected paragraph',()=>{
+ const html=renderToStaticMarkup(newsroomArticle({...article,metadata:{mediaLayout:'inline'}},null,[{image:image(1),after:1}]));
+ assert.ok(html.indexOf('Segundo')<html.indexOf('Crédito 1'));
+ assert.ok(html.indexOf('Crédito 1')<html.indexOf('Terceiro'));
 });

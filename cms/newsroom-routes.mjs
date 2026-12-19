@@ -49,7 +49,7 @@ export async function renderNewsroomRoute(newsroom,path,{locale='pt-BR'}={}) {
     const ids=[...new Set([...(a.metadata.mediaItems??[]).map(v=>v.media),a.metadata.media].filter(Boolean))];
     const resolved=await Promise.all(ids.map(async id=>[id,valid(await newsroom.publicRecord('media',id))]));
     const byId=new Map(resolved);
-    const items=(a.metadata.mediaItems??[]).map(v=>({image:byId.get(v.media),after:v.after})).filter(v=>v.image);
+    const items=(a.metadata.mediaItems??[]).map(v=>({image:byId.has(v.media)?{...byId.get(v.media),caption:v.caption??'',alt:v.alt||byId.get(v.media).alt}:null,after:v.after})).filter(v=>v.image);
     if(a.metadata.media&&!items.some(v=>v.image===byId.get(a.metadata.media))&&byId.get(a.metadata.media))
       items.unshift({image:byId.get(a.metadata.media),after:0});
     return renderNewsroom(path,newsroomArticle(a,withIllustration(a,null),items),a.metadata.seoTitle||a.title,

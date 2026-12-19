@@ -46,7 +46,8 @@ const {chromium}=require('playwright-core');
    const url=new URL(route.request().url()),path=url.pathname;
    const game={slug:'teste',state:'published',revision:1,payload:{title:'Jogo de teste',description:'Descrição',platforms:['PC']}};
    await route.fulfill({json:path.endsWith('/session')?{role:'admin',csrf:'test'}:
-    path.endsWith('/records')&&url.searchParams.get('kind')==='game'?[game]:[]});
+    path.endsWith('/records')&&url.searchParams.get('kind')==='game'?[game]:
+    path.endsWith('/records')&&url.searchParams.get('kind')==='media'?[{slug:'cena',state:'published',payload:{verified:true,proof:'fonte',license:'licença',alt:'Cena teste',credit:'Crédito teste',assetPath:'/assets/next-level/media/game-factorio-14.webp'}}]:[]});
   });
   await page.goto(base+'/redacao/admin/');
   await page.locator('#nr-nav').getByRole('button',{name:'Aparência',exact:true}).click();
@@ -62,6 +63,21 @@ const {chromium}=require('playwright-core');
   await page.getByRole('button',{name:'Editar',exact:true}).click();
   await page.locator('input[name="title"]').first().waitFor();
   assert.match(await page.locator('.nr-guide').innerText(),/capa/);
+  await page.locator('#nr-nav').getByRole('button',{name:'Matérias',exact:true}).click();
+  await page.getByRole('button',{name:'Nova matéria',exact:true}).click();
+  await page.locator('.nr-block textarea').first().fill('Primeiro parágrafo');
+  await page.getByRole('button',{name:'Adicionar parágrafo',exact:true}).click();
+  await page.locator('.nr-block textarea').nth(1).fill('Segundo parágrafo');
+  await page.locator('.nr-block').first().getByRole('button',{name:'Inserir imagem depois'}).click();
+  await page.getByRole('button',{name:/Cena teste/}).click();
+  assert.equal(await page.locator('select[name="mediaLayout"]').inputValue(),'inline');
+  assert.equal(await page.locator('select[name="after"]').inputValue(),'1');
+  await page.locator('.nr-live-preview summary').click();
+  await page.locator('.nr-live-preview select').selectOption('mobile');
+  assert.equal(await page.locator('.nr-preview-page img').count(),1);
+  assert.equal(await page.locator('textarea[name="body"]').first().inputValue(),'Primeiro parágrafo\nSegundo parágrafo');
+  await page.locator('.nr-block').first().getByRole('button',{name:'Mover parágrafo para baixo'}).click();
+  assert.equal(await page.locator('select[name="after"]').inputValue(),'2');
   assert.deepEqual(errors,[]);
  }finally{await browser?.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});
