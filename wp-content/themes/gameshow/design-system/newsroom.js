@@ -105,7 +105,7 @@
  ];
  async function consoleNavigation(){
   const record=(await request('records?kind=settings')).find(r=>r.slug==='console-navigation');
-  const defaults={families:{mesa:'Mesa',portatil:'Portáteis e híbridos'},kindFamilies:{home:'mesa',handheld:'portatil',hybrid:'portatil',microconsole:'mesa',special:'mesa'},defaultView:'generation',generationOrder:'descending'};
+  const defaults={families:{mesa:'Mesa',portatil:'Portáteis'},kindFamilies:{home:'mesa',handheld:'portatil',hybrid:'mesa',microconsole:'mesa',special:'mesa'},defaultView:'generation',generationOrder:'descending'};
   const p=record?.payload??defaults,c=content('Navegação dos consoles'),form=node('form',null);
   c.append(form);
   const labels={home:'Doméstico',handheld:'Portátil',hybrid:'Híbrido',microconsole:'Microconsole',special:'Especial'};

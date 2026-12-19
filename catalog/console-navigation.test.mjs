@@ -9,7 +9,7 @@ test('CMS controls families, view and generation order',()=>{
  const items=[{id:'a',kind:'home',generation:5},{id:'b',kind:'hybrid',generation:6},{id:'c',kind:'home',generation:7},{id:'d',kind:'handheld',generation:8}];
  assert.equal(timeline.neighbors(items,items[1],'generation',settings).previous.id,'a');
  assert.equal(timeline.neighbors(items,items[1],'generation',settings).next.id,'c');
- assert.equal(timeline.neighbors(items,items[1]).total,2);
+ assert.equal(timeline.neighbors(items,items[1]).total,3);
  assert.equal(config.validNavigation({...settings,generationOrder:'script'}),false);
- assert.equal(config.family('hybrid',{}),'portatil');
+ assert.equal(config.family('hybrid',{}),'mesa');
 });

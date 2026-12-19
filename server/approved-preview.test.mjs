@@ -19,7 +19,7 @@ const newsroom={
   publicRecord:async()=>null,publicRecords:async kind=>records[kind]??[],
   publicCalendar:async()=>[],publicGet:async slug=>articles.find(a=>a.slug===slug)
 };
-test('approved console filters include hybrids and handhelds',async()=>{
+test('approved console filters place hybrids with mesa and handhelds with portatil',async()=>{
  const bundle=await previewBundle();
  const records=consoleSeed().map(r=>({...r,payload:{...r.payload,coverPath:r.payload.image.path}}));
  const html=approvedConsoleDirectory(bundle.pages['/consoles/'].body,records);
@@ -29,9 +29,13 @@ test('approved console filters include hybrids and handhelds',async()=>{
  assert.ok(sections.length);
  for(const section of sections){
    const links=collect(section,n=>n.name==='a').map(n=>n.attribs.href);
-   for(const slug of ['nintendo-switch','nintendo-switch-2','game-boy','nintendo-ds','nintendo-3ds','psp'])
+   for(const slug of ['game-boy','nintendo-ds','nintendo-3ds','psp'])
      assert.ok(links.some(h=>h.includes('/consoles/'+slug+'/')),slug);
  }
+ const desktop=collect(root,n=>n.attribs?.['data-console-type']==='mesa');
+ for(const slug of ['nintendo-switch','nintendo-switch-2'])
+   assert.ok(desktop.some(section=>collect(section,n=>n.name==='a').some(n=>n.attribs.href.includes('/consoles/'+slug+'/'))),slug);
+
 });
 test('every preview console has an importable CMS record and local image',async()=>{
  const bundle=await previewBundle();

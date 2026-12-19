@@ -1,6 +1,6 @@
 const defaults={
-  families:{mesa:'Mesa',portatil:'Portáteis e híbridos'},
-  kindFamilies:{home:'mesa',handheld:'portatil',hybrid:'portatil',microconsole:'mesa',special:'mesa'},
+  families:{mesa:'Mesa',portatil:'Portáteis'},
+  kindFamilies:{home:'mesa',handheld:'portatil',hybrid:'mesa',microconsole:'mesa',special:'mesa'},
   defaultView:'generation',generationOrder:'descending'
 };
 const kinds=Object.keys(defaults.kindFamilies);
