@@ -1,11 +1,12 @@
 import render from 'dom-serializer';
+import {editionLayout} from './edition-layouts.mjs';
 
 export const themes=Object.freeze([
- {id:'arcade-ink',name:'Arcade Ink',description:'Editorial de alto contraste, títulos fortes e capas amplas.'},
- {id:'signal',name:'Signal',description:'Interface precisa, azul elétrico e grades compactas.'},
- {id:'museum',name:'Museum',description:'Papel quente, tipografia serifada e leitura de acervo.'},
- {id:'prism',name:'Prism',description:'Superfícies violetas, composição assimétrica e capas em evidência.'},
- {id:'broadcast',name:'Broadcast',description:'Vermelho editorial, faixas marcadas e ritmo de revista.'}
+ {id:'arcade-ink',name:'Revista',description:'Capa editorial com destaque lateral e colunas de leitura.'},
+ {id:'signal',name:'Atlas',description:'Biblioteca de jogos com prateleiras e módulos de consulta.'},
+ {id:'museum',name:'Arquivo',description:'Catálogo tipográfico, índice de matérias e leitura de acervo.'},
+ {id:'prism',name:'Cinema',description:'Capa panorâmica, faixa de destaques e sessões visuais.'},
+ {id:'broadcast',name:'Arcade',description:'Navegação lateral de destaques e fluxo editorial contínuo.'}
 ]);
 export const themeIds=['next-level',...themes.map(t=>t.id)];
 export const locales=['pt-BR','en','es'];
@@ -22,6 +23,7 @@ export function presentSite(html,{path,query,theme='next-level'}){
  if(!html.includes('</head>')||/^\/(redacao|api|homologacao)(\/|$)/.test(path))return html;
  const requested=query.get('tema-preview'),chosen=themeIds.includes(requested)?requested:themeIds.includes(theme)?theme:'next-level';
  const lang=locales.includes(query.get('lang'))?query.get('lang'):'pt-BR';
+ html=editionLayout(html,chosen,path);
  html=html.replace(/<html\b([^>]*)>/i,(_,attrs)=>'<html lang="'+lang+'"'+attrs.replace(/\s(?:lang|data-gs-theme)="[^"]*"/g,'')+' data-gs-theme="'+chosen+'">');
  html=html.replace(/(<a[^>]*class="ve-signature"[^>]*>)<svg[\s\S]*?<\/svg>/g,'$1'+controllerMark);
  html=html.replace(/(<a\b[^>]*class="footer-word"[^>]*>)/g,'$1'+controllerMark);
