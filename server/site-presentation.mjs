@@ -1,12 +1,13 @@
 import {localizeInterface} from './ui-locales.mjs';
 import {investorEdition} from './investor-editions.mjs';
-import {gameConcepts,conceptIds} from './game-concept-definitions.mjs';
+import {gameConcepts,conceptIds,previousConceptIds} from './game-concept-definitions.mjs';
 import {gameConceptEdition,gameConceptGallery} from './game-concepts.mjs';
+import {gameConceptEdition as legacyConceptEdition} from './game-concepts-legacy.mjs';
 
 export const themes=gameConcepts;
 // Retain previously activated themes for existing installations.
 const legacyThemes=['arcade-ink','signal','museum','prism','broadcast'];
-export const themeIds=['next-level',...conceptIds,...legacyThemes];
+export const themeIds=['next-level',...conceptIds,...previousConceptIds,...legacyThemes];
 export const locales=['pt-BR','en','es'];
 const controllerMark='<svg class="gs-controller-mark" width="32" height="27" viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 7c-5 0-8 4-10 11L3 29c-.8 4 2.5 6.6 5.7 4.1l8-6.5h15l8 6.5c3.2 2.5 6.5-.1 5.7-4.1L43 18c-2-7-5-11-10-11l-5 2h-8z"/><path d="M12 13v9m-4.5-4.5h9M20 20h2m4 0h2"/><circle cx="34" cy="14" r="1.5"/><circle cx="39" cy="18.5" r="1.5"/></svg>';
 export function presentSite(html,{path,query,theme='next-level'}){
@@ -14,16 +15,17 @@ export function presentSite(html,{path,query,theme='next-level'}){
  if(!html.includes('</head>')||/^\/(?:redacao\/admin|api|homologacao)(\/|$)/.test(path))return html;
  const requested=query.get('tema-preview'),chosen=themeIds.includes(requested)?requested:themeIds.includes(theme)?theme:'next-level';
  const lang=locales.includes(query.get('lang'))?query.get('lang'):'pt-BR';
- html=conceptIds.includes(chosen)?gameConceptEdition(html,chosen,path):investorEdition(html,chosen,path);
+ html=conceptIds.includes(chosen)?gameConceptEdition(html,chosen,path):previousConceptIds.includes(chosen)?legacyConceptEdition(html,chosen,path):investorEdition(html,chosen,path);
  html=html.replace(/<html\b([^>]*)>/i,(_,attrs)=>'<html lang="'+lang+'"'+attrs.replace(/\s(?:lang|data-gs-theme)="[^"]*"/g,'')+' data-gs-theme="'+chosen+'">');
  html=html.replace(/(<a[^>]*class="ve-signature"[^>]*>)<svg[\s\S]*?<\/svg>/g,'$1'+controllerMark);
  html=html.replace(/(<a\b[^>]*class="footer-word"[^>]*>)(?:<svg[\s\S]*?<\/svg>)?/g,'$1'+controllerMark);
- html=html.replace('</head>','<link rel="stylesheet" href="/assets/next-level/'+(conceptIds.includes(chosen)?'game-concepts.css':chosen==='next-level'?'premium-themes.css':'premium-concepts.css')+'">'+(conceptIds.includes(chosen)&&path==='/'?'':'<link rel="stylesheet" href="/assets/next-level/mobile-width.css">')+'</head>');
+ html=html.replace('</head>','<link rel="stylesheet" href="/assets/next-level/'+(previousConceptIds.includes(chosen)?'game-concepts-legacy.css':conceptIds.includes(chosen)?'game-concepts.css':chosen==='next-level'?'premium-themes.css':'premium-concepts.css')+'">'+(conceptIds.includes(chosen)&&path==='/'?'':'<link rel="stylesheet" href="/assets/next-level/mobile-width.css">')+'</head>');
  if(conceptIds.includes(chosen)&&path==='/'){
    // The new home compositions own their complete visual system.
    html=html.replace(/<link\b[^>]*rel="stylesheet"[^>]*>/gi,tag=>tag.includes('game-concepts.css')?tag:'')
      .replace(/<div class="gs-viewport-art"[^>]*>[\s\S]*?<\/div>/g,'');
  }
+ if(previousConceptIds.includes(chosen))html=html.replace('</head>','<script src="/assets/next-level/game-concepts-legacy.js" defer></script></head>');
  if(conceptIds.includes(chosen))html=html.replace('</head>','<script src="/assets/next-level/game-concepts.js" defer></script></head>');
  html=localizeInterface(html,lang);
  const localeLinks=locales.map(l=>{
@@ -44,7 +46,7 @@ export function presentSite(html,{path,query,theme='next-level'}){
  html=html.includes('<!--gs-language-->')?html.replace('<!--gs-language-->',languages):html.replace('</nav>','</nav>'+languages);
  if(themeIds.includes(requested)){
    html=html.replace('</head>','<meta name="robots" content="noindex,nofollow"></head>');
-   const name=themes.find(t=>t.id===requested)?.name??'Next Level';
+   const name=themes.find(t=>t.id===requested)?.name??requested;
    const labels=lang==='en'?['Preview','Exit preview','Compare proposals']:lang==='es'?['Vista previa','Salir de la vista previa','Comparar propuestas']:['Prévia','Sair da prévia','Comparar propostas'];
    html=html.replace(/(<body\b[^>]*>)/,'$1<div class="gs-preview-banner">'+labels[0]+' · '+name+' <a href="/">'+labels[1]+'</a> <a href="/?comparar-layouts=1">'+labels[2]+'</a></div>');
  }

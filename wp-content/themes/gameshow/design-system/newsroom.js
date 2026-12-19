@@ -152,11 +152,11 @@
   const read=()=>rows.map(r=>Object.fromEntries(Object.entries(r.fields).map(([k,v])=>[k,v.value.trim()])));read.add=add;return read;
  }
  const themes=[
-  ['spotlight','Spotlight','Destaque amplo e notícias laterais.'],
-  ['playdeck','Playdeck','Capa cinematográfica navegável e prateleiras visuais.'],
-  ['checkpoint','Checkpoint','Destaque dividido e fluxo de notícias.'],
-  ['console-hub','Console Hub','Navegação por plataformas e trilhas de conteúdo.'],
-  ['arcade-grid','Arcade Grid','Mosaico de capas e acesso rápido às editorias.']
+  ['aaa','Gameshow AAA','Capa cinematográfica e destaques em tela cheia.'],
+  ['network','Gameshow Network','Redação digital com hierarquia editorial.'],
+  ['interactive','Gameshow Interactive','Central interativa com navegação lateral.'],
+  ['arena','Gameshow Arena','Painéis inspirados em transmissões competitivas.'],
+  ['universe','Gameshow Universe','Exploração orbital de editorias e plataformas.']
  ];
  async function consoleNavigation(){
   const record=(await request('records?kind=settings')).find(r=>r.slug==='console-navigation');

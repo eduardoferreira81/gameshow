@@ -1,10 +1,11 @@
-# Gameshow · Propostas visuais
-As cinco propostas usam o conteúdo editorial do portal. As prévias ficam em /?comparar-layouts=1 e podem ser abertas sem alterar a aparência publicada. A seleção definitiva é feita em Aparência no CMS.
+# Gameshow — direção de arte
 
-- Spotlight — destaque e fluxo lateral, com referência no GameSpot e PC Gamer.
-- Playdeck — capa cinematográfica e prateleiras, com referência no Flow Games e GameSpot.
-- Checkpoint — destaque dividido e fluxo editorial, com referência no Voxel e Flow Games.
-- Console Hub — navegação por plataformas, com referência no Nintendo Blast.
-- Arcade Grid — composição em mosaico, com referência no Polygon e Nintendo Blast.
+A galeria em `/?comparar-layouts=1` apresenta cinco experiências com o conteúdo publicado no CMS. Cada proposta pode ser ativada em Aparência. A seleção atual permanece intacta até a ativação.
 
-As referências orientam a hierarquia e a navegação. As marcas e os recursos visuais são próprios do portal. Os identificadores antigos permanecem compatíveis com instalações que já os tenham selecionado.
+- Gameshow AAA: capa panorâmica, seleção de matérias e faixas de capas.
+- Gameshow Network: masthead editorial, manchete tipográfica e fluxo de notícias.
+- Gameshow Interactive: navegação lateral e seleção interativa com prateleiras.
+- Gameshow Arena: palco de transmissão, tarja de cobertura e radar editorial.
+- Gameshow Universe: mapa orbital de editorias e galeria de capas.
+
+A arte editorial original `game-world.svg` é usada em destaques sem imagem cadastrada. O gerador está em `scripts/generate-concept-art.mjs`. As imagens de mídia verificadas do CMS têm prioridade. Os identificadores anteriores continuam disponíveis para instalações que já os utilizam.

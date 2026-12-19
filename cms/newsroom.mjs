@@ -1,4 +1,4 @@
-import {conceptIds} from '../server/game-concept-definitions.mjs';
+import {conceptIds,previousConceptIds} from '../server/game-concept-definitions.mjs';
 import {validateDocument,documentText} from '../editor/document.mjs';
 import {editorialLocalizations} from './editorial-localizations.mjs';
 import {sourceHash,articleTranslationHash} from './localized-content.mjs';
@@ -566,7 +566,7 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
         }
       }
       if(kind==='settings'&&key==='console-navigation')check(consoleNavigation.validNavigation(payload),'Regras de navegação inválidas.');
-      if(kind==='settings'&&key==='site-design')check(['next-level',...conceptIds,'arcade-ink','signal','museum','prism','broadcast'].includes(payload.theme),'Tema inválido.');
+      if(kind==='settings'&&key==='site-design')check(['next-level',...conceptIds,...previousConceptIds,'arcade-ink','signal','museum','prism','broadcast'].includes(payload.theme),'Tema inválido.');
       if(kind==='source')check(publicUrl(payload.url)&&['primary','discovery','secondary','licensed'].includes(payload.kind)&&
         text(payload.name,180)&&(!payload.feedUrl||publicUrl(payload.feedUrl)),'Fonte inválida.');
       if(kind==='settings'&&key.startsWith('rights-')) {

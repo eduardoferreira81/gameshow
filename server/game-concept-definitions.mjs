@@ -1,8 +1,9 @@
 export const gameConcepts=Object.freeze([
- {id:'spotlight',name:'Spotlight',description:'Destaque amplo com notícias laterais e leitura direta.',reference:'GameSpot e PC Gamer'},
- {id:'playdeck',name:'Playdeck',description:'Capa cinematográfica navegável e prateleiras visuais.',reference:'Flow Games e GameSpot'},
- {id:'checkpoint',name:'Checkpoint',description:'Página clara com destaque dividido e fluxo de notícias.',reference:'Voxel e Flow Games'},
- {id:'console-hub',name:'Console Hub',description:'Navegação por plataformas e conteúdo organizado em trilhas.',reference:'Nintendo Blast'},
- {id:'arcade-grid',name:'Arcade Grid',description:'Mosaico de capas com acesso rápido às editorias.',reference:'Polygon e Nintendo Blast'}
+ {id:'aaa',name:'Gameshow AAA',description:'Capa cinematográfica em tela cheia, com seleção de destaques e faixas de descoberta.',reference:'Capas de jogos AAA · Flow Games'},
+ {id:'network',name:'Gameshow Network',description:'Masthead editorial e redação digital com alta densidade de notícias.',reference:'GameSpot · PC Gamer'},
+ {id:'interactive',name:'Gameshow Interactive',description:'Central de exploração com trilhos, navegação lateral e seleção interativa.',reference:'Interfaces de jogos · Nintendo Blast'},
+ {id:'arena',name:'Gameshow Arena',description:'Identidade de transmissão com destaques em disputa e cobertura em painéis.',reference:'Transmissões de esports · Flow Games'},
+ {id:'universe',name:'Gameshow Universe',description:'Mapa de editorias e plataformas com capas em uma composição orbital.',reference:'Catálogos de jogos · Voxel'}
 ]);
 export const conceptIds=gameConcepts.map(c=>c.id);
+export const previousConceptIds=['spotlight','playdeck','checkpoint','console-hub','arcade-grid'];

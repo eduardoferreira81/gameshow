@@ -2,109 +2,102 @@ import {htmlToDOM} from 'html-react-parser';
 import render from 'dom-serializer';
 import {panelData,cardFrom} from './investor-editions.mjs';
 import {gameConcepts,conceptIds} from './game-concept-definitions.mjs';
-
-const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
+const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
 const routes=[['/noticias/','Notícias'],['/reviews/','Reviews'],['/analises/','Análises'],['/guias/','Guias'],['/lancamentos/','Lançamentos'],['/consoles/','Consoles'],['/retro-lab/','Retro Lab']];
-const link=(url,label,cls='')=>'<a class="'+cls+'" href="'+esc(url)+'">'+esc(label)+'</a>';
-const brand=()=>'<a class="gc-brand" href="/" aria-label="Gameshow · Início"><span class="gc-brand-icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M31 11H15l-6 6v12h16l6-6v-6H20" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><path d="M8 8h8M25 32h8" stroke="currentColor" stroke-width="3"/></svg></span><span>GAME<b>SHOW</b></span></a>';
-const nav=path=>'<nav class="gc-nav" aria-label="Navegação principal">'+routes.map(([url,label])=>'<a href="'+url+'"'+(path===url?' aria-current="page"':'')+'>'+label+'</a>').join('')+'</nav>';
-const search=()=>link('/busca/','Buscar','gc-search');
+const a=(url,label,cls='')=>'<a class="'+cls+'" href="'+esc(url)+'">'+esc(label)+'</a>';
+const mark='<svg viewBox="0 0 48 40" aria-hidden="true" fill="none"><path d="M15 7c-5 0-8 4-10 11L3 29c-1 4 3 7 6 4l8-6h15l8 6c3 3 7 0 6-4l-3-11c-2-7-5-11-10-11l-5 2h-8z" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M12 14v10m-5-5h10m4 2h3m3 0h3" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="34" cy="14" r="2.5" fill="currentColor"/><circle cx="39" cy="19" r="2.5" fill="currentColor"/></svg>';
+const brand=()=>'<a href="/" class="gx-brand" aria-label="Gameshow · Início"><span>'+mark+'</span><b>GAME<i>SHOW</i></b></a>';
+const nav=path=>'<nav class="gx-nav" aria-label="Editorias">'+routes.map(([url,label])=>'<a href="'+url+'"'+(path===url?' aria-current="page"':'')+'>'+label+'</a>').join('')+'</nav>';
+const search=()=>a('/busca/','Buscar','gx-search');
+const menu=path=>'<details class="gx-menu"><summary>Menu</summary>'+nav(path)+search()+'</details>';
+const language='<!--gs-language-->';
 function header(id,path){
- const b=brand(),n=nav(path),s='<!--gs-language-->'+search();
- const menu='<details class="gc-menu"><summary>Menu</summary>'+n+search()+'</details>';
- const layouts={
-  spotlight:'<div class="gc-head-main">'+b+n+s+menu+'</div>',
-  playdeck:'<div class="gc-head-main">'+b+'<span class="gc-head-caption">Games &amp; culture</span>'+s+menu+'</div><div class="gc-navline">'+n+'</div>',
-  checkpoint:'<div class="gc-head-main">'+b+s+menu+'</div><div class="gc-navline">'+n+'</div>',
-  'console-hub':'<div class="gc-head-main">'+b+s+menu+'</div>',
-  'arcade-grid':'<div class="gc-head-main">'+b+s+menu+'</div><div class="gc-navline">'+n+'</div>'
+ const b=brand(),n=nav(path),m=menu(path),s=search();
+ const heads={
+  aaa:'<div class="gx-bar">'+b+n+language+s+m+'</div>',
+  network:'<div class="gx-network-top"><span>PORTAL DE VIDEOGAMES</span>'+language+s+m+'</div><div class="gx-mast">'+b+'<span>Jogos, cultura e memória</span></div><div class="gx-network-nav">'+n+'</div>',
+  interactive:'<div class="gx-bar">'+b+'<span class="gx-mode">INTERACTIVE / EXPLORE</span>'+language+s+m+'</div>',
+  arena:'<div class="gx-bar">'+b+'<span class="gx-mode">ARENA / TRANSMISSÃO</span>'+language+s+m+'</div><div class="gx-arena-nav">'+n+'</div>',
+  universe:'<div class="gx-bar">'+b+'<span class="gx-mode">UNIVERSE</span>'+language+s+m+'</div>'
  };
- return '<header id="topo" class="gc-header">'+layouts[id]+'</header>';
+ return '<header id="topo" class="gx-header">'+heads[id]+'</header>';
 }
-function art(c){
- if(c?.src&&/^\/(?!\/)/.test(c.src))return '<img src="'+esc(c.src)+'" alt="" loading="lazy" decoding="async">';
- return '<span class="gc-art-placeholder" aria-hidden="true"><i></i><i></i><i></i></span>';
+function art(c,hero=false){
+ if(c?.src&&/^\/(?!\/)/.test(c.src))return '<img src="'+esc(c.src)+'" alt="" decoding="async">';
+ if(hero)return '<img class="gx-world-art" src="/assets/next-level/game-world.svg" alt="" decoding="async">';
+ if(c?.svg)return '<div class="gx-svg-art">'+c.svg+'</div>';
+ return '<div class="gx-artwork" aria-hidden="true"><span class="gx-sun"></span><span class="gx-mountain"></span><span class="gx-grid"></span><span class="gx-orbit"></span></div>';
 }
-function card(c,cls='',index=null){
+function card(c,kind='tile',i=0){
  if(!c?.href||!c.title)return '';
- return '<article class="gc-card '+cls+'"><a href="'+esc(c.href)+'"><div class="gc-art">'+art(c)+'</div><div class="gc-copy">'+
- (index!==null?'<span class="gc-number">'+String(index+1).padStart(2,'0')+'</span>':'')+
- (c.tag?'<span class="gc-tag">'+esc(c.tag)+'</span>':'')+
- (cls==='gc-feature'?'<h1>'+esc(c.title)+'</h1>':'<h3>'+esc(c.title)+'</h3>')+
- (c.desc?'<p>'+esc(c.desc)+'</p>':'')+'</div></a></article>';
+ return '<article class="gx-card gx-'+kind+'"><a href="'+esc(c.href)+'"><div class="gx-art">'+art(c)+'</div><div class="gx-copy">'+
+ '<span class="gx-kicker">'+esc(c.tag||'Gameshow')+'</span><h3>'+esc(c.title)+'</h3>'+
+ (kind==='lead'||kind==='story'?c.desc?'<p>'+esc(c.desc)+'</p>':'':'')+'</div></a></article>';
 }
-const cards=(list,cls='')=>list.map((c,i)=>card(c,cls)).join('');
-function section(title,items,cls='',href=''){
+const list=(items,kind)=>items.map((c,i)=>card(c,kind,i)).join('');
+function section(title,items,cls,url=''){
  if(!items.length)return '';
- return '<section class="gc-section '+cls+'"><div class="gc-section-head"><h2>'+esc(title)+'</h2>'+
- (href?link(href,'Ver seção','gc-more'):'')+'</div><div class="gc-section-items">'+cards(items)+'</div></section>';
+ return '<section class="gx-section '+cls+'"><div class="gx-section-title"><h2>'+esc(title)+'</h2>'+(url?a(url,'Ver seção ↗','gx-more'):'')+'</div><div class="gx-items">'+list(items,'tile')+'</div></section>';
 }
 function unique(items){const seen=new Set();return items.filter(c=>c?.href&&c.title&&!seen.has(c.href)&&seen.add(c.href));}
-function home(main,id){
+function textList(items){return '<ol class="gx-ranked">'+items.map((c,i)=>'<li><span>'+String(i+1).padStart(2,'0')+'</span>'+a(c.href,c.title)+'</li>').join('')+'</ol>';}
+function feature(c){return '<article class="gx-lead"><a href="'+esc(c.href)+'"><div class="gx-lead-art">'+art(c,true)+'</div><div class="gx-lead-copy"><span class="gx-kicker">'+esc(c.tag||'Destaque')+'</span><h1>'+esc(c.title)+'</h1>'+(c.desc?'<p>'+esc(c.desc)+'</p>':'')+'<span class="gx-read">Ler matéria <b>↗</b></span></div></a></article>';}
+function extract(main){
  const {hero,rail,panels}=panelData(main);
- const consoles=[];
- function scan(n){
-  if((n.attribs?.class??'').split(/\s+/).includes('ds-console-showcase-card')){
-   const c=cardFrom(n,'Console');if(c)consoles.push(c);
-  }
-  for(const child of n.children??[])scan(child);
- }
- scan(main);
- const candidates=[hero,...rail,...panels.flatMap(p=>p.items)];
- const enrich=c=>{const hit=candidates.find(x=>x?.href===c.href&&x.src);return hit?{...c,src:hit.src}:c;};
- const all=unique(candidates).map(enrich);
- if(!all.length)return '<main id="conteudo" class="gc-main"><h1>Gameshow</h1><p>Nenhuma matéria publicada.</p></main>';
- const lead=all[0],rest=all.slice(1);
+ function find(n,p){if(p(n))return n;for(const x of n.children??[]){const y=find(x,p);if(y)return y;}return null;}
+ const anchors=[];
+ function walk(n){if(n.name==='a'&&n.attribs?.href?.startsWith('/')){
+  const c=cardFrom(n);if(c){const svg=find(n,x=>x.name==='svg'&&x.attribs?.class?.includes('news-illustration'));if(svg)c.svg=render(svg);anchors.push(c);}
+ }for(const x of n.children??[])walk(x);}
+ walk(main);
+ const all=unique([hero,...rail,...panels.flatMap(p=>p.items)]);
+ for(const c of all){const match=anchors.find(x=>x.href===c.href&&(x.src||x.svg));if(match){c.src ||= match.src;c.svg=match.svg;}}
  const pick=(...terms)=>panels.find(p=>terms.some(t=>p.title.toLowerCase().includes(t)));
- const news=pick('notícias','noticias'),reviews=pick('reviews','análises','analises'),guides=pick('guias'),consolePanel=pick('plataformas','consoles'),calendar=pick('calendário','lançamentos'),retro=pick('retro');
- const newsItems=unique([...(news?.items??[]),...rest]).filter(c=>c.href!==lead.href).map(enrich);
- const featureItems=unique([...rail,...rest]).filter(c=>c.href!==lead.href);
+ return {all,panels,news:pick('notícias','noticias'),reviews:pick('reviews','análises'),retro:pick('retro'),platform:pick('plataformas','consoles'),calendar:pick('calendário','lançamentos')};
+}
+function home(main,id){
+ const {all,panels,news,reviews,retro,platform,calendar}=extract(main);
+ if(!all.length)return '<main id="conteudo" class="gx-main"><h1>Gameshow</h1><p>Nenhuma matéria publicada.</p></main>';
+ const [lead,...rest]=all;
+ const newsItems=unique([...(news?.items??[]),...rest]).filter(c=>c.href!==lead.href);
+ const reviewItems=reviews?.items??[],secondary=unique([...newsItems,...rest]);
  const sectionOf=(p,cls)=>p?section(p.title,p.items,cls,p.href):'';
- const feature=card(lead,'gc-feature');
  let content='';
- if(id==='spotlight'){
-  content='<div class="gc-spotlight-lead">'+feature+'<aside class="gc-spotlight-wire"><h2>Últimas notícias</h2>'+cards(newsItems.slice(0,4),'gc-wire-card')+'</aside></div>'+
-   sectionOf(reviews,'gc-review-row')+sectionOf(guides,'gc-guide-row')+sectionOf(calendar,'gc-compact-row')+sectionOf(retro,'gc-compact-row');
- }else if(id==='playdeck'){
-  const slides=unique([lead,...featureItems]).slice(0,5);
-  content='<section class="gc-stage" data-gc-carousel aria-label="Destaques">'+slides.map((c,i)=>
-   '<div class="gc-slide" data-gc-slide'+(i?' hidden':'')+'><div class="gc-stage-art">'+art(c)+'</div><div class="gc-stage-copy"><span class="gc-tag">'+esc(c.tag||'Destaque')+'</span><h1>'+link(c.href,c.title)+'</h1>'+
-   (c.desc?'<p>'+esc(c.desc)+'</p>':'')+link(c.href,'Ler matéria','gc-cta')+'</div></div>').join('')+
-   '<div class="gc-stage-controls"><button type="button" data-gc-prev aria-label="Destaque anterior">←</button><span data-gc-count aria-live="polite">1 / '+slides.length+'</span><button type="button" data-gc-next aria-label="Próximo destaque">→</button></div></section>'+
-   section('Na sequência',featureItems.slice(0,6),'gc-shelf')+sectionOf(news,'gc-shelf')+sectionOf(reviews,'gc-shelf')+sectionOf(guides,'gc-shelf')+sectionOf(retro,'gc-shelf');
- }else if(id==='checkpoint'){
-  content='<div class="gc-check-lead">'+feature+'</div><div class="gc-check-columns">'+
-   '<section class="gc-section gc-check-feed"><div class="gc-section-head"><h2>Últimas notícias</h2>'+link('/noticias/','Ver todas','gc-more')+'</div>'+cards(newsItems.slice(0,7),'gc-feed-card')+'</section>'+
-   '<aside>'+sectionOf(reviews,'gc-check-side')+sectionOf(calendar,'gc-check-side')+sectionOf(guides,'gc-check-side')+'</aside></div>'+sectionOf(retro,'gc-compact-row');
- }else if(id==='console-hub'){
-  const platformLinks='<div class="gc-platform-links">'+link('/consoles/','Explorar consoles','gc-platform-link')+
-   cards(unique([...consoles,...(consolePanel?.items??[])]).slice(0,5),'gc-platform-card')+'</div>';
-  content='<div class="gc-hub-layout"><aside class="gc-hub-rail"><h2>Explorar</h2>'+nav('/')+search()+'</aside><div class="gc-hub-main">'+
-   '<section class="gc-hub-platforms"><div class="gc-section-head"><h2>Consoles e plataformas</h2>'+link('/consoles/','Ver catálogo','gc-more')+'</div>'+platformLinks+'</section>'+
-   '<div class="gc-hub-lead">'+feature+'</div>'+section('Destaques',featureItems.slice(0,4),'gc-hub-grid')+sectionOf(news,'gc-hub-grid')+sectionOf(reviews,'gc-hub-grid')+sectionOf(retro,'gc-hub-grid')+'</div></div>';
+ if(id==='aaa'){
+  const slides=all.slice(0,5);
+  content='<div class="gx-cinema" data-gx-carousel><div class="gx-scenes">'+slides.map((c,i)=>'<div class="gx-scene" data-gx-slide'+(i?' hidden':'')+'>'+feature(c)+'</div>').join('')+'</div><div class="gx-controls"><button type="button" data-gx-prev aria-label="Anterior">←</button><span data-gx-count aria-live="polite">01 / '+String(slides.length).padStart(2,'0')+'</span><button type="button" data-gx-next aria-label="Próximo">→</button></div></div>'+
+  '<div class="gx-wrap">'+section('Em destaque',secondary.slice(0,4),'gx-shelf')+sectionOf(reviews,'gx-shelf')+sectionOf(news,'gx-shelf')+'</div>';
+ }else if(id==='network'){
+  content='<div class="gx-wrap gx-network-layout"><div class="gx-network-feature">'+feature(lead)+'</div><aside class="gx-wire"><h2>Últimas notícias</h2>'+textList(secondary.slice(0,6))+'</aside>'+
+  '<div class="gx-network-stream">'+sectionOf(reviews,'gx-review-desk')+sectionOf(news,'gx-news-desk')+'</div><aside class="gx-network-side"><h2>Explorar</h2>'+nav('/')+sectionOf(calendar,'gx-calendar')+'</aside></div>';
+ }else if(id==='interactive'){
+  content='<div class="gx-wrap gx-interactive-layout"><aside class="gx-rail"><span class="gx-kicker">Biblioteca</span><h2>Explorar</h2>'+nav('/')+search()+'</aside><div class="gx-console">'+
+  '<div class="gx-console-label"><span>SELEÇÃO EDITORIAL</span></div><div class="gx-interactive-feature" data-gx-carousel>'+all.slice(0,5).map((c,i)=>'<div class="gx-scene" data-gx-slide'+(i?' hidden':'')+'>'+feature(c)+'</div>').join('')+'<div class="gx-controls"><button type="button" data-gx-prev aria-label="Anterior">←</button><span data-gx-count aria-live="polite">01 / '+String(Math.min(5,all.length)).padStart(2,'0')+'</span><button type="button" data-gx-next aria-label="Próximo">→</button></div></div>'+
+  section('Selecionar conteúdo',secondary.slice(0,6),'gx-carousel-shelf')+sectionOf(reviews,'gx-console-shelf')+'</div></div>';
+ }else if(id==='arena'){
+  content='<div class="gx-wrap gx-arena-layout"><div class="gx-arena-feature"><div class="gx-broadcast-label"><span>COBERTURA</span><b>GAMESHOW ARENA</b></div>'+feature(lead)+'</div>'+
+  '<aside class="gx-arena-wire"><h2>Radar editorial</h2>'+textList(secondary.slice(0,5))+'</aside>'+
+  section('No circuito',secondary.slice(0,4),'gx-arena-cards')+sectionOf(reviews,'gx-arena-cards')+sectionOf(calendar,'gx-arena-cards')+'</div>';
  }else{
-  content='<div class="gc-grid-lead">'+feature+'<div class="gc-grid-tiles">'+cards(featureItems.slice(0,4),'gc-grid-tile')+'</div></div>'+
-   '<div class="gc-grid-bands">'+sectionOf(news,'gc-grid-band')+sectionOf(reviews,'gc-grid-band')+'</div>'+sectionOf(guides,'gc-tile-row')+sectionOf(retro,'gc-tile-row')+sectionOf(calendar,'gc-tile-row');
+  content='<div class="gx-wrap gx-universe-layout"><div class="gx-universe-map"><div class="gx-universe-orbits" aria-hidden="true"><i></i><i></i><i></i></div>'+
+  '<div class="gx-universe-center">'+brand()+'<span>EXPLORE O UNIVERSO</span></div><nav class="gx-worlds" aria-label="Mundos editoriais">'+routes.slice(0,6).map(([url,label],i)=>'<a href="'+url+'"><span>0'+(i+1)+'</span>'+esc(label)+'</a>').join('')+'</nav></div>'+
+  '<div class="gx-universe-feature">'+feature(lead)+'</div>'+section('Capas em órbita',secondary.slice(0,4),'gx-world-cards')+sectionOf(reviews,'gx-world-cards')+'</div>';
  }
- // Keep every available editorial section reachable, including sections absent from the chosen composition.
- const covered=new Set([news,reviews,guides,consolePanel,calendar,retro].filter(Boolean));
- content+=panels.filter(p=>!covered.has(p)).map(p=>sectionOf(p,'gc-tile-row')).join('');
- return '<main id="conteudo" class="gc-main gc-main--'+id+'">'+content+'</main>';
+ const used=new Set(id==='aaa'?[news,reviews]:id==='network'?[news,reviews,calendar]:id==='interactive'?[reviews]:id==='arena'?[reviews,calendar]:[reviews]);
+ content+='<div class="gx-wrap gx-extra">'+panels.filter(p=>!used.has(p)).map(p=>sectionOf(p,'gx-extra-section')).join('')+'</div>';
+ return '<main id="conteudo" class="gx-main">'+content+'</main>';
 }
 export function gameConceptEdition(document,id,path){
  if(!conceptIds.includes(id))return document;
  document=document.replace(/<main\b[\s\S]*?<\/main>/,original=>{
-  if(path!=='/')return '<main id="conteudo" class="gc-inner gc-inner--'+id+'">'+original.replace(/^<main\b[^>]*>/,'').replace(/<\/main>$/,'')+'</main>';
-  const main=htmlToDOM(original,{lowerCaseAttributeNames:false}).find(n=>n.name==='main');
-  return main?home(main,id):original;
+  if(path!=='/')return '<main id="conteudo" class="gx-inner">'+original.replace(/^<main\b[^>]*>/,'').replace(/<\/main>$/,'')+'</main>';
+  const main=htmlToDOM(original,{lowerCaseAttributeNames:false}).find(n=>n.name==='main');return main?home(main,id):original;
  });
  return document.replace(/<header\b[^>]*\bid="topo"[^>]*>[\s\S]*?<\/header>/,()=>header(id,path))
-  .replace(/<footer\b[^>]*class="gs-site-footer"[^>]*>[\s\S]*?<\/footer>/,()=>'<footer class="gc-footer">'+brand()+nav(path)+'<p>© Gameshow · Portal editorial de games</p></footer>')
-  .replace(/<body\b([^>]*)>/,(_,attrs)=>'<body'+(attrs.includes('class=')?attrs.replace(/\bclass="([^"]*)"/,'class="$1 gc-site gc-'+id+'"'):attrs+' class="gc-site gc-'+id+'"')+'>');
+ .replace(/<footer\b[^>]*class="gs-site-footer"[^>]*>[\s\S]*?<\/footer>/,()=>'<footer class="gx-footer">'+brand()+nav(path)+'<p>© Gameshow · Portal editorial de games</p></footer>')
+ .replace(/<body\b([^>]*)>/,(_,attrs)=>'<body'+(attrs.includes('class=')?attrs.replace(/\bclass="([^"]*)"/,'class="$1 gx-site gx-'+id+'"'):attrs+' class="gx-site gx-'+id+'"')+'>');
 }
 export function gameConceptGallery(){
- const cards=gameConcepts.map((c,i)=>'<article class="gc-gallery-card gc-gallery-'+c.id+'"><div class="gc-mini" aria-hidden="true"><div class="gc-mini-head"></div><div class="gc-mini-body"><i></i><i></i><i></i><i></i><i></i></div></div>'+
-  '<div class="gc-gallery-copy"><span>Proposta 0'+(i+1)+'</span><h2>'+esc(c.name)+'</h2><p>'+esc(c.description)+'</p><small>Referências · '+esc(c.reference)+'</small>'+
-  link('/?tema-preview='+c.id,'Abrir proposta →','gc-cta')+'</div></article>').join('');
- return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Gameshow · Novas propostas</title><link rel="stylesheet" href="/assets/next-level/game-concepts.css"></head><body class="gc-gallery"><header>'+brand()+'<span>Estúdio visual</span></header><main><p class="gc-gallery-label">Gameshow · Conceitos 2026</p><h1>Cinco novas experiências</h1><p>O mesmo conteúdo editorial em cinco estruturas próprias. Abra cada proposta para navegar.</p><div class="gc-gallery-grid">'+cards+'</div></main></body></html>';
+ const cards=gameConcepts.map((c,i)=>'<article class="gx-gallery-card gx-gallery-'+c.id+'"><div class="gx-gallery-visual"><div class="gx-gallery-shape"></div><b>0'+(i+1)+'</b></div><div class="gx-gallery-copy"><small>PROPOSTA 0'+(i+1)+'</small><h2>'+esc(c.name)+'</h2><p>'+esc(c.description)+'</p>'+a('/?tema-preview='+c.id,'Explorar proposta ↗','gx-gallery-link')+'</div></article>').join('');
+ return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Gameshow · Direção de arte</title><link rel="stylesheet" href="/assets/next-level/game-concepts.css"></head><body class="gx-gallery"><header>'+brand()+'<span>Estúdio visual</span></header><main><small>DIREÇÃO DE ARTE / GAMESHOW</small><h1>Cinco mundos. Uma redação.</h1><p>Explore as propostas com o conteúdo publicado no portal.</p><div class="gx-gallery-grid">'+cards+'</div></main></body></html>';
 }

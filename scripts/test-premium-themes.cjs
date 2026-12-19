@@ -41,21 +41,21 @@ const {chromium}=require('playwright-core');
   }
   assert.equal(layouts.size,5);assert.equal(accents.size,5);
   await page.goto(base+'/?comparar-layouts=1');
-  assert.equal(await page.locator('.gc-gallery-card').count(),5);
-  const concepts=['spotlight','playdeck','checkpoint','console-hub','arcade-grid'];
+  assert.equal(await page.locator('.gx-gallery-card').count(),5);
+  const concepts=['aaa','network','interactive','arena','universe'];
   for(const theme of concepts){
    await page.goto(base+'/?tema-preview='+theme);
    assert.equal(await page.locator('html').getAttribute('data-gs-theme'),theme);
-   assert.equal(await page.locator('.gc-header').count(),1);
-   assert.equal(await page.locator('.gc-footer').count(),1);
-   assert.ok(await page.locator('.gc-main h1').count());
-   if(theme==='playdeck' && await page.locator('[data-gc-slide]').count()>1){
-    await page.locator('[data-gc-next]').click();
-    assert.equal(await page.locator('[data-gc-slide]:not([hidden])').count(),1);
-    await page.locator('[data-gc-prev]').click();
+   assert.equal(await page.locator('.gx-header').count(),1);
+   assert.equal(await page.locator('.gx-footer').count(),1);
+   assert.ok(await page.locator('.gx-main h1').count());
+   if(['aaa','interactive'].includes(theme) && await page.locator('[data-gx-slide]').count()>1){
+    await page.locator('[data-gx-next]').click();
+    assert.equal(await page.locator('[data-gx-slide]:not([hidden])').count(),1);
+    await page.locator('[data-gx-prev]').click();
    }
    await page.goto(base+'/materias/teste/?tema-preview='+theme);
-   assert.equal(await page.locator('.gc-inner').count(),1);
+   assert.equal(await page.locator('.gx-inner').count(),1);
    await page.setViewportSize({width:390,height:844});
    await page.goto(base+'/?tema-preview='+theme);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),theme+' mobile overflow');
