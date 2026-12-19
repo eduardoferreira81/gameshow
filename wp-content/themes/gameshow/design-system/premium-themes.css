@@ -80,3 +80,5 @@
  [data-gs-theme="broadcast"] .editorial-home .home-hero__copy{border-inline-start:7px solid var(--action)}
  [data-gs-theme="broadcast"] .editorial-home .home-news-cards{gap:18px}
 }
+.footer-word{display:inline-flex;align-items:center;gap:7px}
+.footer-word .gs-controller-mark{width:32px;height:28px;color:var(--action,#c5f52a)}
