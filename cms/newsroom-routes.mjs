@@ -1,3 +1,4 @@
+import {profileId,sortProfiles} from './preview-profiles.mjs';
 import {localizeRecord} from './record-locales.mjs';
 import {localizeArticle,localizedArticleMap} from './localized-content.mjs';
 import React from 'react';
@@ -58,9 +59,9 @@ export async function renderNewsroomRoute(newsroom,path,{locale='pt-BR'}={}) {
   }
   const profile=/^\/equipe\/([a-z0-9-]+)\/$/.exec(path);
   if(profile) {
-    const raw=await newsroom.publicRecord('profile',profile[1]);if(!raw)return null;
+    const raw=await newsroom.publicRecord('profile',profileId(profile[1]));if(!raw)return null;
     const r=localizeRecord('profile',raw,locale);
-    let articles=newsroom.publicProfileArticles?await newsroom.publicProfileArticles(profile[1]):[];
+    let articles=newsroom.publicProfileArticles?await newsroom.publicProfileArticles(profileId(profile[1])):[];
     if(['en','es'].includes(locale)){
       const translations=await localizedArticleMap(newsroom,locale);
       articles=(await Promise.all(articles.map(async a=>{const full=await newsroom.publicGet(a.slug);return full?localizeArticle(full,locale,translations):null;}))).filter(Boolean);
@@ -68,7 +69,7 @@ export async function renderNewsroomRoute(newsroom,path,{locale='pt-BR'}={}) {
     return renderNewsroom(path,newsroomRecord('profile',{...r,articles}),r.payload.title);
   }
   if(path==='/equipe/') {
-    const profiles=(await newsroom.publicRecords('profile')).map(r=>localizeRecord('profile',r,locale));
+    const profiles=sortProfiles(await newsroom.publicRecords('profile')).map(r=>localizeRecord('profile',r,locale));
     return renderNewsroom(path,newsroomRecords('profile',profiles),'Equipe editorial');
   }
   const gamePath=/^\/jogos\/([a-z0-9-]+)\/$/.exec(path);

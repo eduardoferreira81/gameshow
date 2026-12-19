@@ -1,3 +1,4 @@
+import {syncPreviewProfiles} from '../cms/preview-profiles.mjs';
 import {createPublicAnalytics} from '../cms/public-analytics.mjs';
 import {migrateEditorial} from '../cms/migrate.mjs';
 import { setupNewsroom } from '../cms/setup.mjs';
@@ -69,6 +70,7 @@ if(process.env.GAMESHOW_CMS_ENABLED==='yes') {
       const csrfKey=Buffer.from(hex,'hex');
       const candidate=createNewsroom(pool,{siteId:'gameshow'});
       await candidate.publicList();
+      try {await syncPreviewProfiles(pool);} catch {console.error('Preview profile synchronization failed');}
       // Apply the additive analytics migration only after the existing schema is verified.
       try {
         const connection=await pool.getConnection();

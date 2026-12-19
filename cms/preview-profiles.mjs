@@ -1,0 +1,61 @@
+// Editorial roster from the approved preview. Existing CMS IDs remain stable so
+// published articles, drafts and historical revisions keep their author links.
+const rows=[
+ ['lia-vetor','Lia Vetor','racing','Corridas','Corridas, física e desenho de pistas.','maya-apex','Maya Apex','Corridas',
+  'Maya começou a explorar jogos de corrida pelo desenho das pistas e pelas diferenças entre acerto e velocidade. Hoje, observa como física, aderência e escolhas de trajetória moldam cada volta.',
+  ['Racing','Maya explores racing games through track design, car setup and speed. Her coverage examines how physics, grip and racing lines shape each lap.'],
+  ['Carreras','Maya explora los juegos de carreras a través del diseño de circuitos, los ajustes y la velocidad. Observa cómo la física, el agarre y la trayectoria moldean cada vuelta.']],
+ ['ryuji-sato','Ryuji Sato','fighting','Luta','Sistemas de combate e jogos de luta.','caio-punho','Caio Punho','Luta',
+  'Caio cresceu acompanhando partidas de fliperama e se interessa pelo espaço entre reflexos, leitura do adversário e domínio de movimentos. Sua cobertura acompanha sistemas de combate e cenas competitivas.',
+  ['Fighting','Caio follows arcade fighting games, combat systems and competitive scenes, with an interest in reactions, reading opponents and mastering moves.'],
+  ['Lucha','Caio sigue los juegos de lucha de arcade, sus sistemas de combate y la escena competitiva. Le interesan los reflejos, la lectura del rival y el dominio de movimientos.']],
+ ['kika-alvor','Kika Alvor','rpg','RPG e JRPG','Narrativas, sistemas e progressão em RPGs.','luna-rune','Luna Rune','RPG e JRPG',
+  'Luna tem fascínio por mundos extensos, fichas de personagens e histórias que mudam com as escolhas. Seu olhar editorial aproxima narrativa, sistemas de progressão e desenho de encontros.',
+  ['RPG and JRPG','Luna explores expansive worlds, character sheets and stories shaped by choices, connecting narrative with progression systems and encounter design.'],
+  ['RPG y JRPG','Luna explora mundos extensos, fichas de personajes e historias que cambian con las decisiones, conectando narrativa, progresión y diseño de encuentros.']],
+ ['pixel','Pixel','retro','Retrogames','História dos consoles e jogos clássicos.','nico-pixel','Nico Pixel','Retrogames',
+  'Nico coleciona memórias de locadoras e cartuchos e gosta de investigar como máquinas antigas resolviam limites técnicos. Escreve sobre a história dos consoles, suas bibliotecas e a preservação dos jogos.',
+  ['Retro games','Nico writes about console history, game libraries and preservation, exploring how older machines worked within technical limits.'],
+  ['Juegos retro','Nico escribe sobre la historia de las consolas, sus bibliotecas y la preservación de juegos, investigando cómo las máquinas antiguas resolvían sus límites técnicos.']],
+ ['nina-vale','Nina Vale','adventure','Aventura e plataforma','Exploração, movimento e desenho de fases.','iris-quest','Iris Quest','Aventura e plataforma',
+  'Iris se interessa pela sensação de movimento e pela curiosidade que leva a explorar cada canto de um cenário. Sua cobertura acompanha aventuras, plataformas e as ideias que tornam uma fase memorável.',
+  ['Adventure and platformers','Iris covers adventures and platformers, focusing on movement, exploration and the ideas that make a level memorable.'],
+  ['Aventura y plataformas','Iris cubre aventuras y plataformas, con interés en el movimiento, la exploración y las ideas que hacen memorable una fase.']],
+ ['dante-moraes','Dante Moraes','strategy','Estratégia e simulação','Sistemas de gestão, mapas e planejamento.','theo-tatico','Theo Tático','Estratégia e simulação',
+  'Theo se interessou por jogos em que uma pequena decisão transforma uma cidade ou uma fábrica. Suas pautas investigam cadeias de produção, economia e planejamento em sistemas complexos.',
+  ['Strategy and simulation','Theo investigates strategy and simulation games through production chains, economies and planning, and how small decisions transform cities or factories.'],
+  ['Estrategia y simulación','Theo investiga juegos de estrategia y simulación a través de cadenas de producción, economía y planificación, y cómo pequeñas decisiones transforman ciudades o fábricas.']]
+];
+export const previewProfiles=rows.map(([id,oldTitle,oldPortrait,oldSpecialty,oldDescription,slug,title,specialty,description,en,es])=>({
+ id,slug,old:{title:oldTitle,specialty:oldSpecialty,description:oldDescription,portrait:'/assets/next-level/media/critic-'+oldPortrait+'.webp'},
+ payload:{title,specialty,description,specialties:[specialty],portrait:'/assets/next-level/media/critic-'+slug+'.webp',
+  localizations:{en:{title,specialty:en[0],description:en[1]},es:{title,specialty:es[0],description:es[1]}}}
+}));
+export const profileById=new Map(previewProfiles.map(p=>[p.id,p]));
+export const profileBySlug=new Map(previewProfiles.map(p=>[p.slug,p]));
+export const profilePath=id=>'/equipe/'+(profileById.get(id)?.slug??id)+'/';
+export const profileId=slug=>profileBySlug.get(slug)?.id??slug;
+export const profilePortraits=new Set(previewProfiles.map(p=>p.payload.portrait));
+export function sortProfiles(records){
+ const rank=id=>{const i=previewProfiles.findIndex(p=>p.id===id);return i<0?999:i;};
+ return [...records].sort((a,b)=>rank(a.slug)-rank(b.slug)||a.slug.localeCompare(b.slug));
+}
+// Only replace unchanged legacy seeds. Editorial modifications remain intact.
+export async function syncPreviewProfiles(pool,siteId='gameshow'){
+ const c=await pool.getConnection();let updated=0;
+ try{
+  await c.beginTransaction();
+  for(const p of previewProfiles){
+   const [rows]=await c.execute("SELECT payload,revision FROM gs_newsroom_record WHERE site_id=? AND kind='profile' AND slug=? FOR UPDATE",[siteId,p.id]);
+   if(!rows.length)continue;
+   const old=typeof rows[0].payload==='string'?JSON.parse(rows[0].payload):rows[0].payload;
+   if(!Object.entries(p.old).every(([k,v])=>old[k]===v))continue;
+   const next={...old,...p.payload};
+   await c.execute("UPDATE gs_newsroom_record SET payload=?,revision=revision+1 WHERE site_id=? AND kind='profile' AND slug=?",[JSON.stringify(next),siteId,p.id]);
+   await c.execute("INSERT INTO gs_newsroom_audit(site_id,actor,action,target,detail) VALUES(?,?,?,?,?)",
+    [siteId,'system:preview-roster','profile-reference-sync','profile:'+p.id,JSON.stringify({previous:old,revision:rows[0].revision+1})]);
+   updated++;
+  }
+  await c.commit();return updated;
+ }catch(e){await c.rollback();throw e;}finally{c.release();}
+}

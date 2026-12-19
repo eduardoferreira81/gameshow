@@ -1,3 +1,4 @@
+import {previewProfiles} from './preview-profiles.mjs';
 // Original editorial briefings based on public primary sources. No unplayed game receives a score.
 const commons='https://commons.wikimedia.org/wiki/File:';
 const mediaRows=[
@@ -21,15 +22,7 @@ editorialMedia.push(...[14,19,21].map(n=>({
  license:'Autorização pública de uso editorial do kit de imprensa',alt:'Captura oficial de Factorio '+n,verified:true}
 })));
 export const isEditorialAsset=p=>editorialMedia.some(x=>x.payload.assetPath===p);
-export const critics=[
- ['lia-vetor','Lia Vetor','racing','Corridas','Corridas, física e desenho de pistas.'],
- ['ryuji-sato','Ryuji Sato','fighting','Luta','Sistemas de combate e jogos de luta.'],
- ['kika-alvor','Kika Alvor','rpg','RPG e JRPG','Narrativas, sistemas e progressão em RPGs.'],
- ['pixel','Pixel','retro','Retrogames','História dos consoles e jogos clássicos.'],
- ['nina-vale','Nina Vale','adventure','Aventura e plataforma','Exploração, movimento e desenho de fases.'],
- ['dante-moraes','Dante Moraes','strategy','Estratégia e simulação','Sistemas de gestão, mapas e planejamento.']
-].map(([slug,title,portrait,specialty,description])=>({slug,payload:{title,description,specialty,
- portrait:'/assets/next-level/media/critic-'+portrait+'.webp',specialties:[specialty]}}));
+export const critics=previewProfiles.map(p=>({slug:p.id,payload:p.payload}));
 export const companies=[
  ['capcom','Capcom','https://www.capcom.com/'],['nintendo','Nintendo','https://www.nintendo.com/'],
  ['sony','Sony Interactive Entertainment','https://www.playstation.com/'],['sega','Sega','https://www.sega.com/'],

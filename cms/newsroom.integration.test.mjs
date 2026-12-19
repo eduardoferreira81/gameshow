@@ -1,3 +1,4 @@
+import {syncPreviewProfiles,previewProfiles} from './preview-profiles.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
@@ -123,6 +124,11 @@ test('isolated MySQL newsroom: human approval, corrections, scheduling, roles an
     assert.equal(counts.profiles,6);
     assert.equal(counts.companies,10);
     assert.equal(counts.articles,16);
+    const legacy=previewProfiles[0];
+    await pool.execute("UPDATE gs_newsroom_record SET payload=? WHERE site_id='gameshow' AND kind='profile' AND slug=?",[JSON.stringify({...legacy.old,specialties:[legacy.old.specialty]}),legacy.id]);
+    assert.equal(await syncPreviewProfiles(pool),1);
+    assert.equal((await n.publicRecord('profile',legacy.id)).payload.title,legacy.payload.title);
+    assert.equal(await syncPreviewProfiles(pool),0);
     assert.ok(await n.publicGet('factorio-automacao'));
     assert.ok((await n.publicProfileArticles('dante-moraes')).length>0);
     assert.ok(await n.publicRecord('media','collection-factorio-14'));

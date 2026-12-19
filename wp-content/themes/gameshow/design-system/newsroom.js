@@ -535,7 +535,7 @@
   const title=field(f,'Nome editorial','title',p.title??'');
   const specialty=field(f,'Especialidade','specialty',p.specialty??'');
   const description=field(f,'Descrição','description',p.description??'','textarea');
-  const portrait=field(f,'Retrato','portrait',p.portrait??'','select',[['','Sem retrato'],...['racing','fighting','rpg','retro','adventure','strategy'].map(k=>['/assets/next-level/media/critic-'+k+'.webp',k])]);
+  const portrait=field(f,'Retrato','portrait',p.portrait??'','select',[['','Sem retrato'],...['maya-apex','caio-punho','luna-rune','nico-pixel','iris-quest','theo-tatico','racing','fighting','rpg','retro','adventure','strategy'].map(k=>['/assets/next-level/media/critic-'+k+'.webp',k])]);
   const readLocales=recordTranslations(f,p.localizations??{},['title','specialty','description']);
   const state=field(f,'Estado','state',record?.state??'draft','select',[['draft','Rascunho'],['published','Publicado'],['archived','Arquivado']]);
   f.append(node('button','Salvar integrante',{type:'submit'}));f.onsubmit=e=>{e.preventDefault();run(async()=>{

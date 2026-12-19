@@ -1,9 +1,17 @@
+import {profilePath,profilePortraits,sortProfiles} from '../cms/preview-profiles.mjs';
 import { CalendarPanel, ReleaseRow } from '../design-system/calendar.mjs';
 import { ArticleImage, ArticleGallery, mediaLayoutFor, safeMediaPath } from '../design-system/article-media.mjs';
 import React from 'react';
 import { Action } from '../design-system/action.mjs';
 import { Icon, Panel, SectionHeading, Score, Surface, Tag } from '../design-system/editorial-ui.mjs';
 const h=React.createElement;
+const validPortrait=p=>profilePortraits.has(p)||typeof p==='string'&&/^\/assets\/next-level\/media\/critic-(racing|fighting|rpg|retro|adventure|strategy)\.webp$/.test(p);
+export function profileCards(profiles,{detailed=false}={}){
+ return h('div',{className:'ds-team-grid'+(detailed?' ds-team-directory':'')},...sortProfiles(profiles).map(p=>
+  h(Surface,{key:p.slug,className:'ds-team-card'},h('a',{href:profilePath(p.slug)},
+   validPortrait(p.payload.portrait)&&h('img',{src:p.payload.portrait,alt:'',loading:'lazy'}),
+   h('div',null,h('b',null,p.payload.title),h('small',null,p.payload.specialty??''),detailed&&h('p',null,p.payload.description??''))))));
+}
 export const labels={news:'Notícias',review:'Reviews',analysis:'Análises',guide:'Guias',release:'Lançamentos',hardware:'Hardware',retro:'Retro Lab'};
 export const factLabels={rumor:'Rumor',confirmed:'Confirmado',official:'Anúncio oficial',leak:'Vazamento',denied:'Desmentido',updated:'Atualizado',investigating:'Em apuração'};
 const sectionTypes={'/noticias/':'news','/reviews/':'review','/analises/':'analysis','/guias/':'guide','/hardware/':'hardware','/retro-lab/':'retro'};
@@ -65,7 +73,7 @@ export function newsroomHome(articles,curation,events,{releases=[],profiles=[]}=
       feature(retro,'lab','Retro Lab','/retro-lab/'),feature(hardware,'chip','Hardware & Tecnologia','/hardware/')),
     h('div',{className:'home-bottom-grid'},
       panel('team','Equipe Editorial','/equipe/',h('div',{className:'ds-team-grid'},...profiles.map(p=>
-        h(Surface,{key:p.slug,className:'ds-team-card'},h('a',{href:'/equipe/'+p.slug+'/'},p.payload.portrait&&/^\/assets\/next-level\/media\/critic-(racing|fighting|rpg|retro|adventure|strategy)\.webp$/.test(p.payload.portrait)&&h('img',{src:p.payload.portrait,alt:'',loading:'lazy'}),h('b',null,p.payload.title),h('small',null,p.payload.specialty??p.payload.description)))))),
+        h(Surface,{key:p.slug,className:'ds-team-card'},h('a',{href:profilePath(p.slug)},validPortrait(p.payload.portrait)&&h('img',{src:p.payload.portrait,alt:'',loading:'lazy'}),h('b',null,p.payload.title),h('small',null,p.payload.specialty??p.payload.description)))))),
       panel('layers','Mais Conteúdos','/guias/',h('div',{className:'ds-more-grid'},...[
         ['gamepad','Guias e Detonados','/guias/'],['book','Análises Técnicas','/analises/'],['team','Retro Lab','/retro-lab/'],['grid','Consoles','/consoles/']
       ].map(([icon,title,url])=>h(Surface,{as:'a',className:'ds-more-card',href:url,key:title},h(Icon,{name:icon}),h('span',null,title)))))),
@@ -104,7 +112,7 @@ export function newsroomArticle(a,media=null,items=[]) {
     h('div',{className:'ds-article-kickers'},h(Tag,{'data-content-type':a.content_type},labels[a.content_type]),h(Tag,null,factLabels[a.fact_state])),
     h('h1',null,a.title),a.languageFallback&&h('p',{role:'note'},'Original em português · Translation unavailable / Traducción no disponible'),h('p',{className:'gs-lede'},a.summary),
     h('div',{className:'ds-article-dates'},...articleDates(a).map(d=>h('span',{key:d.label},d.label+' ',h('time',{dateTime:d.iso},d.labelDate)))),
-    profile&&h('a',{className:'ds-article-author',href:'/equipe/'+profile+'/'},'Equipe editorial · '+(a.profileTitle??profile)));
+    profile&&h('a',{className:'ds-article-author',href:profilePath(profile)},'Equipe editorial · '+(a.profileTitle??profile)));
   const sources=h('footer',null,h('h2',null,'Fontes e créditos'),h('ul',null,...(m.sources??[]).filter(s=>/^https:\/\//.test(s.url)).map(s=>
     h('li',{key:s.url},h('a',{href:s.url,rel:'noopener noreferrer'},s.name)))));
   const article=h('article',{className:'ve-article'},header,
@@ -123,7 +131,7 @@ export function newsroomRecord(kind,r) {
   const p=r.payload;
   if(kind==='profile')return shell(h(Panel,null,
     h('div',{className:'ds-profile-intro'},
-      typeof p.portrait==='string'&&/^\/assets\/next-level\/media\/critic-(racing|fighting|rpg|retro|adventure|strategy)\.webp$/.test(p.portrait)&&h('img',{src:p.portrait,alt:''}),
+      validPortrait(p.portrait)&&h('img',{src:p.portrait,alt:''}),
       h('div',null,h('p',null,p.specialty??'Equipe editorial'),h('h1',null,p.title),h('p',null,p.description))),
     h('h2',null,'Matérias da equipe'),r.articles?.length?h('ul',null,...r.articles.map(a=>h('li',{key:a.slug},h('a',{href:'/materias/'+a.slug+'/'},a.title)))):h('p',null,'Nenhuma matéria vinculada.')));
   return shell(h(Panel,null,h('p',null,kind==='event'?'Evento':kind==='release'?'Lançamento':kind),
@@ -138,6 +146,8 @@ export function newsroomRecords(kind,records,heading=null) {
   if(kind==='release')return shell(h(Panel,null,h('h1',null,'Lançamentos'),
     h('ul',{className:'ds-calendar-list ds-release-directory'},...records.map(r=>
       h('li',{key:r.slug},h(ReleaseRow,{record:r}))))));
+  if(kind==='profile')return shell(h(Panel,null,h('h1',null,heading??'Equipe editorial'),
+    h('p',null,'Conheça os críticos e suas especialidades.'),profileCards(records,{detailed:true})));
   const prefix=kind==='event'?'/eventos/':kind==='profile'?'/equipe/':'/consoles/';
   return shell(h(Panel,null,h('h1',null,heading??(kind==='event'?'Eventos':kind==='release'?'Lançamentos':kind==='profile'?'Equipe editorial':'Consoles')),
     h('ul',null,...records.map(r=>h('li',{key:r.slug},kind==='release'?(r.payload.articleSlug?h('a',{href:'/materias/'+r.payload.articleSlug+'/'},r.payload.date+' · '+r.payload.title):r.payload.date+' · '+r.payload.title):

@@ -1,3 +1,8 @@
+import {sortProfiles} from '../cms/preview-profiles.mjs';
+import {profileCards} from './newsroom-public.mjs';
+import {renderToStaticMarkup} from 'react-dom/server';
+import React from 'react';
+import {localizeRecord} from '../cms/record-locales.mjs';
 import {localizeArticle,localizedArticleMap} from '../cms/localized-content.mjs';
 import { readFile } from 'node:fs/promises';
 import { gunzip } from 'node:zlib';
@@ -57,14 +62,20 @@ export async function localizedArticles(newsroom,articles,locale='pt-BR'){
 export async function fullPreviewHtml(newsroom=null,locale='pt-BR') {
   const b=await previewBundle();
   if(!newsroom)return b.html;
-  const [articles,curation,media,releases,consoles]=await Promise.all([
+  const [articles,curation,media,releases,consoles,profiles]=await Promise.all([
     newsroom.publicList(),newsroom.publicRecord('curation','home'),newsroom.publicRecords('media'),
-    calendarRecords(newsroom,locale),newsroom.publicRecords('console')]);
+    calendarRecords(newsroom,locale),newsroom.publicRecords('console'),newsroom.publicRecords('profile')]);
   const assets=new Map(media.filter(m=>m.payload.verified&&m.payload.proof&&m.payload.license).map(m=>[m.slug,m.payload]));
   const page=b.pages['/'];
   const localized=await localizedArticles(newsroom,articles,locale);
-  const body=approvedHome(page.body,{articles:localized.map(a=>({...a,media:assets.get(a.metadata?.media)})),
+  let body=approvedHome(page.body,{articles:localized.map(a=>({...a,media:assets.get(a.metadata?.media)})),
     curation,releases,locale,consoles:consoles.map(r=>({...r,payload:{...r.payload,coverPath:safeMediaPath(assets.get(r.payload.imageMedia)?.assetPath)??(isCatalogImage(r.payload.image?.path)?r.payload.image.path:null)}}))});
+  if(profiles.length){
+    const cards=renderToStaticMarkup(profileCards(sortProfiles(profiles).map(r=>localizeRecord('profile',r,locale))));
+    const title=locale==='en'?'Editorial team':locale==='es'?'Equipo editorial':'Equipe Editorial';
+    const panel='<section class="ds-panel"><header class="ds-section-heading"><h2>'+title+'</h2><a href="/equipe/">'+title+'</a></header>'+cards+'</section>';
+    body=body.replace('</main>','<div class="home-shell">'+panel+'</div></main>');
+  }
   return documentFor(b,page,body,'/');
 }
 export async function approvedPublicPage(newsroom,route,locale='pt-BR') {
