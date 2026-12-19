@@ -245,3 +245,12 @@
  .nr-item{align-items:flex-start}
 }
 @media(prefers-reduced-motion:reduce){.newsroom button{transition:none}}
+
+/* Running CMS build identity */
+.nr-header{gap:14px;flex-wrap:wrap}
+.nr-version-info{position:relative;color:#e5e9fa;font-size:13px}
+.nr-version-info summary{cursor:pointer;border:1px solid #ffffff40;border-radius:7px;padding:6px 10px;white-space:nowrap}
+.nr-version-info[open]{z-index:2}
+.nr-version-info[open] p,.nr-version-info[open] code{display:block;background:#30364f;margin:0;padding:6px 12px;overflow-wrap:anywhere;max-width:min(440px,85vw)}
+.nr-version-info[open] code{font-size:11px}
+@media(max-width:480px){.nr-header{gap:8px}.nr-header strong{flex:1 1 100%}.nr-header a{margin-left:auto}}
