@@ -1,3 +1,4 @@
+import {decodeHTML} from 'entities';
 // Interface strings shared by every public edition. Editorial text is localized separately.
 const rows=[
  ['Pular para o conteúdo','Skip to content','Saltar al contenido'],
@@ -78,10 +79,13 @@ const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>',
 export function localizeInterface(html,locale){
  const dict=uiStrings[locale];if(!dict)return html;
  const translate=s=>{
+  s=decodeHTML(s);
   if(dict.has(s))return dict.get(s);
   if(s.startsWith('Ler matéria: '))return (locale==='en'?'Read story: ':'Leer artículo: ')+s.slice(13);
   if(s==='Gameshow · Início')return locale==='en'?'Gameshow · Home':'Gameshow · Inicio';
   if(s.startsWith('Gameshow · '))return s;
+  const suffix=s.match(/^(.* · )(\d+)ª geração$/);
+  if(suffix)return suffix[1]+(locale==='en'?'Generation '+suffix[2]:'Generación '+suffix[2]);
   const generation=s.match(/^(\d+)ª geração$/);
   if(generation)return locale==='en'?'Generation '+generation[1]:('Generación '+generation[1]);
   const count=s.match(/^(\d+) (aparelhos e expansões|matérias publicadas)$/);
@@ -90,7 +94,7 @@ export function localizeInterface(html,locale){
  };
  // Only complete text nodes and user-facing attributes. URLs, code and data attributes stay intact.
  html=html.replace(/>([^<>]+)</g,(_,s)=>{
-  const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/);const t=translate(m[2]).replace(/^Ler matéria: /,locale==='en'?'Read story: ':'Leer artículo: ');return '>'+(t===m[2]?s:m[1]+escape(t)+m[3])+'<';
+  const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/);const t=translate(m[2]);return '>'+(t===decodeHTML(m[2])?s:m[1]+escape(t)+m[3])+'<';
  });
- return html.replace(/\b(aria-label|title|placeholder|alt)="([^"]*)"/g,(_,key,value)=>key+'="'+(translate(value)===value?value:escape(translate(value)))+'"');
+ return html.replace(/\b(aria-label|title|placeholder|alt)="([^"]*)"/g,(_,key,value)=>key+'="'+(translate(value)===decodeHTML(value)?value:escape(translate(value)))+'"');
 }

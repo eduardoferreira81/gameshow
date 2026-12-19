@@ -45,7 +45,7 @@ function bindArticle(n,a,kind){
   return n;
 }
 function panel(root,title){return all(root,n=>n.name==='section'&&cls(n,'ds-panel')).find(n=>{
- const head=by(n,'ds-section-heading');return head&&render(tag(head,'h2')).includes(title);
+ const head=by(n,'ds-section-heading'),h=head&&tag(head,'h2');return h&&all(h,x=>x.type==='text').map(x=>x.data).join('').includes(title);
 })}
 function cards(container,selector,items,bind){
   if(!container)return;

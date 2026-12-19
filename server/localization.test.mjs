@@ -27,3 +27,13 @@ test('interface labels and accessible names are localized',()=>{
  const css=readFileSync(new URL('../wp-content/themes/gameshow/design-system/premium-themes.css',import.meta.url),'utf8');
  assert.match(css,/footer-word[\s\S]*?width:\s*32px/);
 });
+test('serialized accents and original home samples are replaced in English',async()=>{
+ const {previewBundle}=await import('./full-preview.mjs');
+ const {approvedHome}=await import('./approved-home.mjs');
+ const b=await previewBundle(),t=editorialLocalizations.find(x=>x.locale==='en'&&x.slug==='xbox-anuncios-game-awards-2026');
+ const a={slug:t.slug,title:t.title,summary:t.summary,body:t.body,content_type:'news',metadata:{}};
+ const html=localizeInterface(approvedHome(b.pages['/'].body,{articles:[a],locale:'en'}),'en');
+ assert.ok(html.includes(t.title));assert.ok(!html.includes('Xbox reúne anúncios'));
+ assert.ok(html.includes('Latest News'));assert.ok(!html.includes('&#218;ltimas Not&#237;cias'));
+ assert.equal(localizeInterface('<p>&#218;ltimas Not&#237;cias</p>','en'),'<p>Latest News</p>');
+});
