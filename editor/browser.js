@@ -266,12 +266,12 @@ export function mount({body,title,summary,layout,rows,available,mediaBox,initial
   }
   const mode=layout?.value||'auto';
   const gallery=mode==='gallery'||mode==='auto'&&imageNodes.length>1&&['news','release','hardware'].includes(type);
-  const cover=mode==='cover'||mode==='auto'&&imageNodes.length===1;
-  if(gallery||cover){
+  const coverOnly=mode==='cover'||mode==='auto'&&imageNodes.length===1;
+  if(gallery||coverOnly){
    const figures=imageNodes.map(n=>n.cloneNode(true));
    imageNodes.forEach(n=>n.remove());
    const frame=el('div',null,{class:'nr-preview-gallery'});
-   figures.slice(0,cover?1:12).forEach((n,i)=>{n.hidden=i!==0;frame.append(n);});
+   figures.slice(0,coverOnly?1:12).forEach((n,i)=>{n.hidden=i!==0;frame.append(n);});
    if(gallery&&figures.length>1){
     let current=0;const controls=el('div',null,{class:'nr-preview-gallery-controls'});
     const show=i=>{current=(i+figures.length)%figures.length;figures.forEach((n,j)=>n.hidden=j!==current);};
