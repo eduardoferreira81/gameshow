@@ -55,6 +55,13 @@
   const rows=records.map(r=>({r,game:imageGames(r)[0]||'',platform:r.payload?.platformSlug||'',company:imageCompany(r)}));
   const companyName=id=>companyNames.get(id)||(id?readable(id):'Sem empresa vinculada');
   const platformName=id=>platformNames.get(id)||(id?readable(id):'Sem plataforma vinculada');
+  function platformDisplay(id,game){
+   if(id)return platformName(id);
+   const ids=gameCatalog.get(game)?.payload?.platformSlugs??[];
+   if(!ids.length)return 'Geral · sem versão identificada';
+   const names=ids.map(platformName);
+   return 'Geral · '+names.slice(0,3).join(', ')+(names.length>3?' +'+(names.length-3):'');
+  }
   const title=id=>id?gameName(id):'Sem jogo vinculado';
   const normalize=id=>id==='__none'?'':id;
   const matches=(r,field,select)=>!select.value||r[field]===normalize(select.value);
@@ -77,7 +84,7 @@
   controls.append(gridButton,listButton);
   const labeled=(label,control)=>{const l=node('label',label);l.append(control);return l;};
   bar.append(labeled('Buscar',search),labeled('Empresa',company),labeled('Plataforma',platform),labeled('Jogo',game));
-  parent.append(bar,controls,count,gallery);
+  parent.append(bar,node('p','Imagens gerais do jogo aparecem sem versão específica. O filtro de plataforma mostra apenas imagens vinculadas àquela versão.',{class:'nr-media-filter-note'}),controls,count,gallery);
   function draw(){
    const q=search.value.trim().toLocaleLowerCase('pt-BR');
    const visible=rows.filter(v=>matches(v,'company',company)&&matches(v,'platform',platform)&&matches(v,'game',game)&&
@@ -90,7 +97,7 @@
      info=node('div',null,{class:'nr-media-card-info'}),links=node('dl',null,{class:'nr-media-links'}),
      footer=node('div',null,{class:'nr-media-card-footer'});
     thumb(visual,r.payload.assetPath,r.payload.alt);
-    for(const [label,value] of [['Empresa',companyName(c)],['Plataforma',platformName(p)],['Jogo',title(g)]]){
+    for(const [label,value] of [['Empresa',companyName(c)],['Plataforma',platformDisplay(p,g)],['Jogo',title(g)]]){
      links.append(node('dt',label),node('dd',value));
     }
     info.append(node('strong',imageName(r),{class:'nr-media-card-title',title:imageName(r)}),links,
