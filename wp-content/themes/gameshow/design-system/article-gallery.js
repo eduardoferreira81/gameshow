@@ -53,7 +53,7 @@ document.addEventListener('click',event=>{
   galleryControllers.get(gallery)?.show(index);
   if(links.length>1){
    thumbs.replaceChildren();
-   links.forEach((l,i)=>{const b=document.createElement('button'),img=l.querySelector('img').cloneNode();b.type='button';b.setAttribute('aria-label','Imagem '+(i+1));b.setAttribute('aria-pressed',String(i===index));b.append(img);b.onclick=()=>{show(i);thumbs.children[i]?.focus();};thumbs.append(b);});
+   links.forEach((l,i)=>{const b=document.createElement('button'),img=l.querySelector('img').cloneNode();b.type='button';b.setAttribute('aria-label','Imagem '+(i+1));b.setAttribute('aria-pressed',String(i===index));img.loading='eager';b.append(img);b.onclick=()=>{show(i);thumbs.children[i]?.focus();};thumbs.append(b);});
   }
  }
  imageDialog.onkeydown=e=>{if(links.length>1&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();show(index+(e.key==='ArrowRight'?1:-1));}};

@@ -140,3 +140,26 @@ html body .ds-gallery__dialog .ds-gallery__thumbs img {
   }
   html body .ds-gallery__dialog {padding:48px 16px 16px!important}
 }
+html body .ds-gallery .ds-gallery__controls:not([hidden]) {
+  left:-36px!important;
+  right:-36px!important;
+}
+html body .ds-gallery .ds-gallery__controls button {
+  width:30px!important;
+  flex-basis:30px!important;
+}
+html body .ds-gallery__dialog .ds-gallery__frame {
+  width:fit-content!important;
+  max-width:100%!important;
+  margin-inline:auto!important;
+}
+html body .ds-gallery__dialog .ds-gallery__frame figure img {
+  width:auto!important;
+  max-width:100%!important;
+  margin-inline:auto!important;
+}
+html body .ds-gallery__dialog .ds-gallery__frame figure {
+  width:fit-content!important;
+  max-width:100%!important;
+  margin:0 auto!important;
+}
