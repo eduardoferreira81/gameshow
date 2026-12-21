@@ -155,3 +155,5 @@
  :root[data-gs-theme="next-level"] .nl-desktop-nav {display:none}
  :root[data-gs-theme="next-level"] .gs-mobile-menu {display:block}
 }
+.gs-rail-credit {font-size:11px;line-height:1.4;opacity:.8;margin:8px 0 0}
+.gs-rail-credit a {color:inherit;text-decoration:underline}

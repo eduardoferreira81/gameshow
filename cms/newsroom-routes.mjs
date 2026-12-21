@@ -3,7 +3,7 @@ import {localizeRecord} from './record-locales.mjs';
 import {localizeArticle,localizedArticleMap} from './localized-content.mjs';
 import React from 'react';
 import { renderNewsroom } from '../server/presentation.mjs';
-import { newsroomHome, newsroomSection, newsroomArticle, newsroomRecord, newsroomRecords } from '../server/newsroom-public.mjs';
+import { newsroomHome, newsroomSection, newsroomArticle, newsroomRecord, newsroomRecords, platformRailThumbnail } from '../server/newsroom-public.mjs';
 const h=React.createElement;
 const withIllustration=(_a,media)=>media??null;
 const sections={'/noticias/':'news','/reviews/':'review','/analises/':'analysis','/guias/':'guide','/hardware/':'hardware','/retro-lab/':'retro'};
@@ -68,7 +68,8 @@ export async function renderNewsroomRoute(newsroom,path,{locale='pt-BR'}={}) {
       if(!id&&/^[a-z0-9-]+$/.test(r.metadata?.console??'')){
         const console=await newsroom.publicRecord('console',r.metadata.console);id=console?.payload?.imageMedia;
       }
-      return {...r,media:id?valid(await newsroom.publicRecord('media',id)):null};
+      const media=id?valid(await newsroom.publicRecord('media',id)):null;
+      return {...r,media,thumbnail:media?null:platformRailThumbnail(r)};
     }));
     return renderNewsroom(path,newsroomArticle(a,withIllustration(a,null),items,related),a.metadata.seoTitle||a.title,
       {description:a.metadata.seoDescription||a.summary,structuredData:{'@context':'https://schema.org','@type':'Article',

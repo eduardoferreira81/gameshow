@@ -1,3 +1,4 @@
+import {consoleSeed,isCatalogImage} from '../cms/console-seed.mjs';
 import {renderEditorialDocument} from '../editor/render.mjs';
 import {profilePath,profilePortraits,sortProfiles} from '../cms/preview-profiles.mjs';
 import { CalendarPanel, ReleaseRow } from '../design-system/calendar.mjs';
@@ -95,6 +96,19 @@ export function articleDates(a) {
   const published=date(a.published_at,'Publicado em'),updated=date(a.updated_at,'Atualizado em');
   return [published,updated&&published&&Date.parse(updated.iso)-Date.parse(published.iso)>1000?updated:null].filter(Boolean);
 }
+// Platform news may use a credited catalog photograph when no article image is linked.
+let railCatalog;
+export function platformRailThumbnail(article) {
+  const title=String(article.title??'');
+  const match=/^Nintendo Switch 2\b/i.test(title)?'nintendo-switch-2':
+    /^Nintendo (?:lista|anuncia|revela).*\bSwitch\b/i.test(title)?'nintendo-switch':
+    /^PlayStation 5\b|^PS5\b/i.test(title)?'playstation-5':
+    /^Xbox (?:Series X|destaca|detalha|reúne)\b/i.test(title)?'xbox-series-x':null;
+  if(!match)return null;
+  railCatalog??=new Map(consoleSeed().map(r=>[r.slug,r.payload]));
+  const image=railCatalog.get(match)?.image;
+  return image&&isCatalogImage(image.path)?{path:image.path,credit:image.credit,license:image.license,source:image.source,title:railCatalog.get(match).title}:null;
+}
 export function newsroomArticle(a,media=null,items=[],related=[]) {
   const m=a.metadata??{};
   const images=items.length?items.map(v=>v.image):media?[media]:[];
@@ -134,8 +148,13 @@ export function newsroomArticle(a,media=null,items=[],related=[]) {
       ...related.map(r=>h('a',{key:r.slug,href:'/materias/'+r.slug+'/',className:'gs-rail-story'},
         h('span',{className:'gs-rail-thumb','aria-hidden':true},
           mediaPath(r.media?.assetPath)?h('img',{src:r.media.assetPath,alt:'',loading:'lazy'}):
+            r.thumbnail?h('img',{src:r.thumbnail.path,alt:'',loading:'lazy',title:r.thumbnail.title+' · '+r.thumbnail.credit+' · '+r.thumbnail.license}):
             h(Icon,{name:({news:'bolt',review:'star',analysis:'book',guide:'gamepad',hardware:'chip',retro:'lab',release:'calendar'})[r.content_type]??'book'})),
-        h('span',{className:'gs-rail-copy'},h('small',null,labels[r.content_type]??'Matéria'),h('b',null,r.title))))),
+        h('span',{className:'gs-rail-copy'},h('small',null,labels[r.content_type]??'Matéria'),h('b',null,r.title)))),
+      related.some(r=>r.thumbnail?.source?.startsWith('https://'))&&h('details',{className:'gs-rail-credit'},
+        h('summary',null,'Créditos das imagens de referência'),
+        ...[...new Map(related.filter(r=>r.thumbnail?.source?.startsWith('https://')).map(r=>[r.thumbnail.path,r.thumbnail])).values()].map(t=>
+          h('p',{key:t.path},h('a',{href:t.source,rel:'noopener noreferrer'},t.title+' · '+t.credit),' · ',t.license)))),
     h('section',{className:'gs-rail-topics'},h('h2',null,'Explore por assunto'),
       h('nav',{'aria-label':'Assuntos'},...[
         ['Notícias','/noticias/'],['Reviews','/reviews/'],['Guias','/guias/'],['Retro Lab','/retro-lab/'],['Plataformas','/consoles/']
