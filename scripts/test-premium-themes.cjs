@@ -61,9 +61,16 @@ const {chromium}=require('playwright-core');
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),theme+' mobile overflow');
    await page.setViewportSize({width:1440,height:900});
   }
+  let proposalPending=true,decisionAttempts=0;
   await page.route('**/api/cms/**',async route=>{
    const url=new URL(route.request().url()),path=url.pathname;
    const game={slug:'teste',state:'published',revision:1,payload:{title:'Jogo de teste',description:'Descrição',platforms:['PC']}};
+   if(path.endsWith('/decide')){
+    decisionAttempts++;
+    if(decisionAttempts===1)return route.fulfill({status:409,json:{error:'SEPARATION',message:'Responsável independente necessário.'}});
+    const data=route.request().postDataJSON();assert.ok(data.overrideReason);proposalPending=false;return route.fulfill({json:{accepted:true}});
+   }
+   if(path.endsWith('/proposals'))return route.fulfill({json:proposalPending?[{id:1,slug:'teste',reason:'Correção',payload:{title:'Título corrigido',summary:'Resumo',body:'Texto'}}]:[]});
    await route.fulfill({json:path.endsWith('/session')?{role:'admin',csrf:'test'}:
     path.endsWith('/records')&&url.searchParams.get('kind')==='game'?[game]:
     path.endsWith('/records')&&url.searchParams.get('kind')==='media'?[{slug:'cena',gameSlugs:['teste'],state:'published',payload:{verified:true,proof:'fonte',license:'licença',alt:'Cena teste',credit:'Crédito teste',assetPath:'/assets/next-level/media/game-factorio-14.webp'}}]:[]});
@@ -85,6 +92,14 @@ const {chromium}=require('playwright-core');
   await page.locator('#nr-nav').getByRole('button',{name:'Aparência',exact:true}).click();
   await page.locator('.nr-theme').first().waitFor();
   assert.equal(await page.locator('.nr-theme').count(),6);
+  await page.locator('#nr-nav').getByRole('button',{name:'Correções',exact:true}).click();
+  await page.getByRole('button',{name:'Aceitar e publicar',exact:true}).click();
+  await page.locator('dialog[open] textarea').fill('Informações conferidas.');
+  await page.locator('dialog[open]').getByRole('button',{name:'Aceitar e publicar'}).click();
+  await page.locator('dialog[open] textarea').fill('Exceção editorial justificada.');
+  await page.locator('dialog[open]').getByRole('button',{name:'Autorizar e publicar'}).click();
+  await page.getByText('Correção publicada.',{exact:true}).waitFor();
+  assert.equal(decisionAttempts,2);
   for(const name of ['Mídia de jogos','Mídia de consoles','Outras mídias']){
    await page.locator('#nr-nav').getByRole('button',{name,exact:true}).click();
    await page.locator('.nr-guide').waitFor();
