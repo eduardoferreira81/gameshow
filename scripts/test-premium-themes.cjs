@@ -85,8 +85,10 @@ const {chromium}=require('playwright-core');
   await page.locator('#nr-nav').getByRole('button',{name:'Aparência',exact:true}).click();
   await page.locator('.nr-theme').first().waitFor();
   assert.equal(await page.locator('.nr-theme').count(),6);
-  await page.locator('#nr-nav').getByRole('button',{name:'Mídia',exact:true}).click();
-  await page.locator('.nr-guide').waitFor();
+  for(const name of ['Mídia de jogos','Mídia de consoles','Outras mídias']){
+   await page.locator('#nr-nav').getByRole('button',{name,exact:true}).click();
+   await page.locator('.nr-guide').waitFor();
+  }
   await page.locator('#nr-nav').getByRole('button',{name:'Jogos',exact:true}).click();
   await page.getByText('Jogo de teste',{exact:true}).waitFor();
   assert.equal(await page.locator('.nr-badge').first().innerText(),'Publicado');
