@@ -1,27 +1,21 @@
-
-.ds-article-image [data-image-zoom] {display:block;cursor:zoom-in}
-.ds-article-image [data-image-zoom] img {display:block;width:100%;height:auto;border-radius:10px}
-.ds-gallery__controls[hidden],.ds-gallery [hidden] {display:none!important}
-.ds-gallery .ds-gallery__controls button {border:0;background:#b8f527;color:#13152d;font-size:1.25rem;cursor:pointer}
-.ds-gallery .ds-gallery__controls button:focus-visible,.ds-article-image a:focus-visible {outline:3px solid #7956e8;outline-offset:3px}
-.ds-gallery__dialog {width:min(94vw,1500px);max-height:94vh;border:0;border-radius:12px;background:#17182e;color:#fff;padding:1rem}
-.ds-gallery__dialog::backdrop {background:#08091bd9}
-.ds-gallery__dialog button {padding:.65rem 1rem;cursor:pointer}
-/* Gallery navigation sits beside the image. */
-.ds-gallery {display:grid;grid-template-columns:44px minmax(0,1fr) 44px;column-gap:12px;align-items:center;margin:1.5rem 0 2rem}
-.ds-gallery > .ds-gallery__slides {grid-column:2;grid-row:1;min-width:0}
-.ds-gallery .ds-article-image {margin:0}
-.ds-article-image [data-image-zoom] {display:block;cursor:zoom-in}
-.ds-article-image [data-image-zoom] img {display:block;width:100%;height:auto;border-radius:10px}
-.ds-gallery .ds-gallery__controls:not([hidden]) {display:contents;position:static;transform:none}
-.ds-gallery .ds-gallery__controls button {position:static;grid-row:1;align-self:center;min-width:0;width:44px;height:44px;border-radius:10px}
-.ds-gallery [data-gallery-prev] {grid-column:1}
-.ds-gallery [data-gallery-next] {grid-column:3}
-.ds-sr-only {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.ds-gallery__dialog {width:min(94vw,1500px)}
-.ds-gallery__dialog figure {margin:1rem 0 0}
-.ds-gallery__dialog img {display:block;width:100%;max-height:75vh;object-fit:contain}
-@media(max-width:600px) {
- .ds-gallery {grid-template-columns:32px minmax(0,1fr) 32px;column-gap:5px}
- .ds-gallery .ds-gallery__controls button {width:32px;height:36px}
-}
+.ds-article-image{margin:0;min-width:0}
+.ds-article-image [data-image-zoom]{display:block;cursor:zoom-in}
+.ds-article-image [data-image-zoom] img{display:block;width:100%;height:auto;border-radius:10px}
+.ds-article-image figcaption,.ds-gallery__dialog figcaption{margin:8px 0 0;color:var(--muted-text,#aeb8d1);font-size:.85rem;line-height:1.45;text-align:left}
+.ds-gallery{position:relative;display:block;width:100%;margin:1.5rem 0 2rem}
+.ds-gallery__slides{width:100%;min-width:0}
+.ds-gallery [hidden],.ds-gallery__controls[hidden]{display:none!important}
+.ds-gallery__controls:not([hidden]){position:absolute;top:0;left:0;right:0;height:auto;aspect-ratio:16/9;max-height:calc(100% - 26px);display:flex;justify-content:space-between;align-items:center;pointer-events:none;padding:0 10px;box-sizing:border-box}
+.ds-gallery__controls button{pointer-events:auto;border:1px solid #a5ba6b;background:#172139d9;color:#c3ff35;width:38px;height:38px;border-radius:9px;font-size:1.25rem;cursor:pointer}
+.ds-gallery__controls button:hover,.ds-gallery__controls button:focus-visible{background:#b8f527;color:#17210b}
+.ds-sr-only,.ds-gallery [data-gallery-status]{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}
+.ds-gallery__dialog{position:fixed;width:min(94vw,1500px);max-width:94vw;max-height:94vh;border:1px solid #526080;border-radius:16px;background:#171e34;color:#eef0ff;padding:48px 20px 18px;box-sizing:border-box;overflow:auto}
+.ds-gallery__dialog::backdrop{background:#08091bd9}
+.ds-gallery__close{position:absolute;right:12px;top:8px;width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:inherit;font-size:28px;cursor:pointer}
+.ds-gallery__frame,.ds-gallery__thumbs{max-width:1000px;margin:auto}
+.ds-gallery__frame figure{margin:0}
+.ds-gallery__frame img{display:block;max-width:100%;width:100%;max-height:68vh;object-fit:contain;border-radius:8px}
+.ds-gallery__thumbs{display:flex;gap:8px;overflow-x:auto;padding:10px 0 0}
+.ds-gallery__thumbs button{padding:2px;border:1px solid transparent;border-radius:6px;background:transparent;cursor:pointer;flex:none}
+.ds-gallery__thumbs button[aria-pressed=true]{border-color:#b8f527}
+.ds-gallery__thumbs img{display:block;width:72px;height:44px;object-fit:cover;border-radius:3px}

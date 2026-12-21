@@ -30,7 +30,7 @@ for (const file of files) {
     assets.set(name, new URL(name,assetRoot));
 }
 const search = await readFile(new URL('review-preview/search.json', root));
-const redirects = new Map([['/personagens/','/redacao/'],['/materias/lia-vetor/','/redacao/lia-vetor/'],['/materias/caio-bit/','/redacao/caio-bit/']]);
+const redirects = new Map([['/plataformas/','/consoles/'],['/personagens/','/redacao/'],['/materias/lia-vetor/','/redacao/lia-vetor/'],['/materias/caio-bit/','/redacao/caio-bit/']]);
 const headers = {'X-Robots-Tag':'noindex, nofollow, noarchive',
   'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin',
   'X-Gameshow-Renderer':'react-ssr',

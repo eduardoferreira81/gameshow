@@ -1,3 +1,4 @@
+import switchApi from '../wp-content/themes/gameshow/design-system/view-switch.js';
 import React from 'react';
 import {htmlToDOM} from 'html-react-parser';
 import {Breadcrumb} from '../design-system/navigation-tools.mjs';
@@ -7,7 +8,7 @@ import { gunzip } from 'node:zlib';
 import { promisify } from 'node:util';
 import { approvedHome, approvedDirectory, approvedCalendar, approvedConsoleDirectory } from './approved-home.mjs';
 import { calendarRecords, directoryArticles } from '../cms/newsroom-routes.mjs';
-import { newsroomSection } from './newsroom-public.mjs';
+import { newsroomSection, EditorialRail } from './newsroom-public.mjs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { isCatalogImage } from '../cms/console-seed.mjs';
 import { safeMediaPath } from '../design-system/article-media.mjs';
@@ -51,8 +52,18 @@ function upgradeBreadcrumbs(body) {
     return renderToStaticMarkup(React.createElement(Breadcrumb,{items}));
   });
 }
+function upgradeViewSwitches(body){
+ const icon=key=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+switchApi.paths[key]+'"/></svg>';
+ return body.replace(/<div class="directory-display"[^>]*>[\s\S]*?<\/div>/g,()=>'<div class="directory-display gs-view-switch" role="group" aria-label="Visualização">'+
+  [['list','Lista'],['grid','Grade']].map(([key,label])=>'<button type="button" data-display-choice="'+key+'" aria-label="'+label+'" title="'+label+'" aria-pressed="'+(key==='list')+'">'+icon(key)+'</button>').join('')+'</div>');
+}
+function withRail(body,related){
+ const rail=renderToStaticMarkup(React.createElement(EditorialRail,{related}));
+ return body.replace('<div class="home-shell">','<div class="home-shell"><div class="reading-layout gs-article-layout"><div class="gs-article-primary">')
+  .replace(/<\/div><\/main>/,'</div>'+rail+'</div></div></main>');
+}
 function normalize(body,route){
-  body=upgradeBreadcrumbs(body);
+  body=upgradeViewSwitches(upgradeBreadcrumbs(body));
   return body.replace(/(<a[^>]*class="ve-signature"[^>]*>)<svg[\s\S]*?<\/svg>/, '$1'+controllerMark).replace(/__GS_ASSET_(\d+)__/g,(_,i)=>'/assets/approved-media/'+i)
     .replace(/href="\/plataformas\//g,'href="/consoles/')
     .replace(/(<a\b[^>]*class="ds-nav-link"[^>]*?) aria-current="page"/g,'$1')
@@ -64,7 +75,8 @@ function documentFor(b,page,body,route){
   return '<!doctype html><html lang="pt-BR" data-direction="next-level" data-default-theme="dark"><head>'+
     '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
     '<title>Gameshow</title><script src="/assets/approved-script/'+theme+'.js"></script>'+
-    '<link rel="stylesheet" href="/assets/full-preview.css?route='+encodeURIComponent(route)+'"></head>'+
+    '<link rel="stylesheet" href="/assets/full-preview.css?route='+encodeURIComponent(route)+'">'+
+    '<link rel="stylesheet" href="/assets/next-level/view-switch.css"><link rel="stylesheet" href="/assets/next-level/portal-polish.css"></head>'+
     '<body class="'+page.bodyClass+'">'+normalize(body,route)+
     scripts.map(i=>'<script defer src="/assets/approved-script/'+i+'.js"></script>').join('')+'</body></html>';
 }
@@ -102,6 +114,10 @@ export async function approvedPublicPage(newsroom,route,locale='pt-BR') {
     const assets=new Map(media.filter(m=>m.payload.verified&&m.payload.proof&&m.payload.license).map(m=>[m.slug,m.payload]));
     body=approvedConsoleDirectory(page.body,records.map(r=>({...r,payload:{...r.payload,coverPath:safeMediaPath(assets.get(r.payload.imageMedia)?.assetPath)??(isCatalogImage(r.payload.image?.path)?r.payload.image.path:null)}})),navigation?.payload);
   }
+  if(body&&['/lancamentos/','/consoles/'].includes(route)){
+    const related=await directoryArticles(newsroom,(await localizedArticles(newsroom,await newsroom.publicList(),locale)).slice(0,4));
+    body=withRail(body,related);
+  }
   return body?documentFor(b,page,body,route):null;
 }
 // Keep the approved site chrome and styles on CMS-rendered public pages.
@@ -115,7 +131,7 @@ export async function previewPublicShell(html,route){
   if(main.includes('data-image-zoom')||main.includes('data-ds-gallery'))
     additions.push('<link rel="stylesheet" href="/assets/next-level/article-gallery.css">',
       '<script defer src="/assets/next-level/article-gallery.js"></script>');
-  if(main.includes('gs-directory-views'))additions.push('<link rel="stylesheet" href="/assets/next-level/portal-polish.css">');
+  if(main.includes('gs-directory-views'))additions.push('<link rel="stylesheet" href="/assets/next-level/view-switch.css">','<link rel="stylesheet" href="/assets/next-level/portal-polish.css">');
   result=result.replace('</head>',additions.join('')+'</head>');
   const title=html.match(/<title>([\s\S]*?)<\/title>/)?.[1];
   return title?result.replace('<title>Gameshow</title>','<title>'+title+'</title>'):result;

@@ -11,6 +11,7 @@ export function consoleIdentity(slug,payload={},media=null){
  if(!slug)return null;
  if(media?.verified&&media.proof&&media.license&&media.assetType==='console-logo')
   return {name:payload.title||slug,src:media.assetPath,credit:media.credit,source:media.sourceUrl};
+ if(Object.hasOwn(payload,'logoMedia'))return null;
  const name=previewMarks[slug];
  if(name&&platformLogos[name])return {name:payload.title||name,src:platformLogos[name],credit:'Marca do respectivo titular'};
  const key=payload.logoKey||slug,mark=Object.hasOwn(timeline.marks,key)?timeline.marks[key]:null;

@@ -40,8 +40,8 @@ window.GSArticleStudio=({body,title,summary,layout,rows,available,addImage,media
    const up=button('↑',()=>move(i,i-1)),down=button('↓',()=>move(i,i+1));
    up.setAttribute('aria-label','Mover parágrafo para cima');down.setAttribute('aria-label','Mover parágrafo para baixo');
    up.disabled=i===0;down.disabled=i===parts.length-1;
-   const remove=button('Excluir',()=>{
-    if(parts[i].trim()&&!confirm('Excluir este parágrafo?'))return;
+   const remove=button('Excluir',async()=>{
+    if(parts[i].trim()&&!await GSDialog.confirm('Excluir este parágrafo?'))return;
     parts.splice(i,1);if(!parts.length)parts=[''];
     for(const row of rows){const n=idx(row);if(n!==null)row.after.value=String(Math.max(1,n>=i?n:n+1));}
     sync();draw();

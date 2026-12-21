@@ -39,7 +39,7 @@
    const button=e.target.closest('[data-share]');if(!button)return;
    const n=button.dataset.share,link=url.href,title=document.querySelector('main h1')?.textContent?.trim()||document.title,enc=encodeURIComponent;
    if(n==='copy'){
-    try{await navigator.clipboard.writeText(link);const s=box.querySelector('[role="status"]');if(s)s.textContent=s.dataset.copied;record('share',{detail:n});}catch{prompt('URL',link);}
+    try{await navigator.clipboard.writeText(link);const s=box.querySelector('[role="status"]');if(s)s.textContent=s.dataset.copied;record('share',{detail:n});}catch{const s=box.querySelector('[role="status"]');if(s)s.textContent='Não foi possível copiar o link.';}
    }else if(n==='native'&&navigator.share){
     try{await navigator.share({title,url:link});record('share',{detail:n});}catch{}
    }else{

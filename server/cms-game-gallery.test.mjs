@@ -13,13 +13,14 @@ class Element {
 }
 const node=(tag,text,attrs)=>new Element(tag,text,attrs);
 const document={createElementNS:(namespaceURI,tag)=>Object.assign(new Element(tag),{namespaceURI})};
+const viewSwitch={create:()=>Object.assign(new Element('div'),{setValue(){}})};
 const all=e=>[e,...e.children.flatMap(all)];
 const words=e=>all(e).map(n=>n.textContent).join(' ');
 
 test('picker shows the library without a game and filters when a game is selected',async()=>{
  const source=await readFile(new URL('../wp-content/themes/gameshow/design-system/newsroom.js',import.meta.url),'utf8');
  const section=source.slice(source.indexOf(' const gameNames='),source.indexOf(' async function run('))+'\n'+source.slice(source.indexOf(' function picker('),source.indexOf(' function recordTranslations('));
- const ctx={document,node,button:(text)=>node('button',text),thumb:()=>{},empty:(p,text)=>p.append(node('p',text)),stateText:s=>s,recordInfo:()=>node('small'),Event};
+ const ctx={window:{GSViewSwitch:viewSwitch},document,node,button:(text)=>node('button',text),thumb:()=>{},empty:(p,text)=>p.append(node('p',text)),stateText:s=>s,recordInfo:()=>node('small'),Event};
  runInNewContext(section+'\nthis.api={picker,mediaLibrary,gameNames,gameCatalog,companyNames,platformNames};',ctx);
  ctx.api.gameNames.set('astro-bot','Astro Bot');ctx.api.gameNames.set('street-fighter-6','Street Fighter 6');
  const records=['astro-bot','street-fighter-6'].map(game=>({slug:game+'-cover',gameSlugs:[game],state:'published',revision:1,
@@ -38,7 +39,7 @@ test('picker shows the library without a game and filters when a game is selecte
 test('media filters include registered companies and use explicit image and game links',async()=>{
  const source=await readFile(new URL('../wp-content/themes/gameshow/design-system/newsroom.js',import.meta.url),'utf8');
  const section=source.slice(source.indexOf(' const gameNames='),source.indexOf(' async function run('));
- const ctx={document,node,button:(text)=>node('button',text),thumb:()=>{},empty:(p,text)=>p.append(node('p',text)),recordInfo:()=>node('small')};
+ const ctx={window:{GSViewSwitch:viewSwitch},document,node,button:(text)=>node('button',text),thumb:()=>{},empty:(p,text)=>p.append(node('p',text)),recordInfo:()=>node('small')};
  runInNewContext(section+'\nthis.api={mediaLibrary,gameCatalog,companyNames,platformNames};',ctx);
  ctx.api.companyNames.set('company-capcom','Capcom');ctx.api.companyNames.set('company-rockstar','Rockstar Games');
  ctx.api.platformNames.set('ps5','PlayStation 5');

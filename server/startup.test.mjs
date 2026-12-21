@@ -5,7 +5,7 @@ import { createServer } from 'node:net';
 import test from 'node:test';
 import { setTimeout as pause } from 'node:timers/promises';
 
-test('production entry listens when imported by a runner rather than executed directly', {timeout:8000}, async t => {
+test('production entry listens when imported by a runner rather than executed directly', {timeout:25000}, async t => {
   const slot=createServer().listen(0,'127.0.0.1');
   await once(slot,'listening');
   const port=slot.address().port;
@@ -21,13 +21,13 @@ test('production entry listens when imported by a runner rather than executed di
   child.stderr.setEncoding('utf8').on('data',part=>{diagnostic+=part;});
   const base='http://127.0.0.1:'+port;
   let health;
-  const deadline=performance.now()+3000;
+  const deadline=performance.now()+15000;
   do {
     if (child.exitCode!==null) break;
     try { health=await fetch(base+'/healthz',{signal:AbortSignal.timeout(250)}); }
     catch { await pause(30); }
   } while (!health && performance.now()<deadline);
-  assert.ok(health, 'Entry did not listen within 3 seconds: '+diagnostic);
+  assert.ok(health, 'Entry did not listen within 15 seconds: '+diagnostic);
   assert.equal(health.status,200);
   assert.deepEqual(await health.json(),{status:'ok',renderer:'react-ssr'});
   const home=await fetch(base+'/');

@@ -1,7 +1,7 @@
 /* Shared editorial image browser. All displayed assets must be verified CMS records. */
 (function(root){
  'use strict';
- const safe=p=>typeof p==='string'&&/^\/(?:cms-media\/[a-f0-9]{64}\.(?:png|jpg|webp)|assets\/next-level\/media\/[a-z0-9-]+\.webp)$/.test(p);
+ const safe=p=>typeof p==='string'&&(/^\/(?:cms-media\/[a-f0-9]{64}\.(?:png|jpg|webp)|assets\/next-level\/media\/[a-z0-9-]+\.webp)$/.test(p)||/^\/assets\/next-level\/media\/marks\/(nintendo-64\.svg|playstation\.svg|sega-saturn\.png)$/.test(p));
  const normalize=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
  const games=r=>[...new Set([r?.payload?.gameSlug,...(r?.payload?.gameSlugs??[]),...(r?.gameSlugs??[])].filter(Boolean))];
  const usable=r=>r?.state==='published'&&r.payload?.verified&&r.payload.proof&&r.payload.license&&safe(r.payload.assetPath);

@@ -1,3 +1,4 @@
+import {migrateConsoleMedia} from '../cms/console-media-migration.mjs';
 import {syncPreviewProfiles} from '../cms/preview-profiles.mjs';
 import {createPublicAnalytics} from '../cms/public-analytics.mjs';
 import {migrateEditorial} from '../cms/migrate.mjs';
@@ -70,6 +71,7 @@ if(process.env.GAMESHOW_CMS_ENABLED==='yes') {
       const csrfKey=Buffer.from(hex,'hex');
       const candidate=createNewsroom(pool,{siteId:'gameshow'});
       await candidate.publicList();
+      try {await migrateConsoleMedia(pool);} catch {console.error('Console media synchronization failed');}
       try {await syncPreviewProfiles(pool);} catch {console.error('Preview profile synchronization failed');}
       // Apply the additive analytics migration only after the existing schema is verified.
       try {

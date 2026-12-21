@@ -62,6 +62,14 @@ export function consoleSeed() {
     ...(timeline.knownVariants[entry.slug]?{variants:timeline.knownVariants[entry.slug]}:{}),
     ...(timeline.marks[entry.slug]?{logoKey:entry.slug}:{})}}));
 }
+let catalogImagePaths;
 export function isCatalogImage(path) {
-  return consoleSeed().some(c=>c.payload.image.path===path)||['console-preview-playstation-5','console-preview-atari-2600'].some(id=>path==='/assets/next-level/media/'+id+'.webp')||['playstation-4','xbox-one','xbox'].some(id=>path==='/assets/next-level/media/'+id+'.webp');
+  catalogImagePaths??=new Set([
+    ...consoleSeed().map(c=>c.payload.image.path),
+    ...Object.values(timeline.marks).map(m=>'/assets/next-level/media/marks/'+m.file),
+    ...['console-preview-playstation-5','console-preview-atari-2600','playstation-4-front','xbox-one-front','xbox-front',
+      'playstation-4','xbox-one','xbox',...['nintendo-switch-2','nintendo-switch','playstation-5','playstation-4','xbox-series-x','xbox-one'].map(id=>'logo-'+id)]
+      .map(id=>'/assets/next-level/media/'+id+'.webp')
+  ]);
+  return catalogImagePaths.has(path);
 }

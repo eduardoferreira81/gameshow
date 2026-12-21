@@ -202,8 +202,8 @@ export function mount({body,title,summary,layout,rows,available,mediaBox,initial
  format('I','italic',()=>editor.chain().focus().toggleItalic().run());
  format('S','underline',()=>editor.chain().focus().toggleUnderline().run());
  toolbar.children[0].setAttribute('aria-label','Negrito');toolbar.children[1].setAttribute('aria-label','Itálico');toolbar.children[2].setAttribute('aria-label','Sublinhado');
- format('Link','link',()=>{
-  const url=prompt('URL HTTPS ou caminho interno. Deixe vazio para remover.',editor.getAttributes('link').href||'');
+ format('Link','link',async()=>{
+  const url=await GSDialog.input('URL HTTPS ou caminho interno. Deixe vazio para remover.',editor.getAttributes('link').href||'');
   if(url===null)return;if(!url){editor.chain().focus().unsetLink().run();return;}
   const href=safeEditorLink(url);if(!href){count.textContent='Link inválido.';return;}
   editor.chain().focus().extendMarkRange('link').setLink({href}).run();

@@ -27,8 +27,8 @@ export function SharePanel({labels}) {
     h('strong',{className:'ds-share-heading'},labels[0]),
     h('div',{className:'ds-share-actions'},...names.map((name,i)=>h('button',{
       key:name,type:'button','data-share':name,'aria-label':labels[i+1],title:labels[i+1],hidden:name==='native'||undefined,
-      className:i===4?'ds-share-copy':'ds-share-icon'
+      className:'ds-share-icon'
     },h('svg',{viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.8,strokeLinecap:'round',strokeLinejoin:'round',
-      'aria-hidden':true,dangerouslySetInnerHTML:{__html:shareIcons[name]}}),i===4&&h('span',null,labels[i+1])))),
+      'aria-hidden':true,dangerouslySetInnerHTML:{__html:shareIcons[name]}})))),
     h('span',{className:'gs-share-status',role:'status','aria-live':'polite','data-copied':labels[7]}));
 }

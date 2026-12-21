@@ -469,7 +469,7 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
     async records(actor,kind,offset=0) {
       actorName(actor);check(kinds.includes(kind),'Tipo inválido.');
       check(Number.isSafeInteger(offset)&&offset>=0&&offset<=10000000,'Página inválida.');
-      const [rows]=await pool.execute('SELECT slug,payload,state,revision FROM gs_newsroom_record WHERE site_id=? AND kind=?'+recordScope(kind)+' ORDER BY slug LIMIT 500 OFFSET '+offset,[siteId,storedKind(kind)]);
+      const [rows]=await pool.execute("SELECT slug,payload,state,revision,(SELECT MAX(a.occurred_at) FROM gs_newsroom_audit a WHERE a.site_id=r.site_id AND a.target=CONCAT(r.kind,':',r.slug) AND a.action LIKE 'record:%') AS updated_at FROM gs_newsroom_record r WHERE site_id=? AND kind=?"+recordScope(kind)+' ORDER BY slug LIMIT 500 OFFSET '+offset,[siteId,storedKind(kind)]);
       return rows.map(r=>logicalRecord(kind,r)).map(r=>kind==='media'?{...r,gameSlugs:mediaGames(r)}:r);
     },
     async publicRecords(kind) {

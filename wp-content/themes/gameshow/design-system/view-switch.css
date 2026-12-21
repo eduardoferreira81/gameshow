@@ -1,0 +1,14 @@
+.gs-view-switch{display:inline-flex;align-items:center;gap:4px;padding:3px;border:1px solid var(--card-edge,#8490aa66);border-radius:12px;color:inherit}
+.gs-view-switch button,.gs-view-switch label{display:inline-flex;align-items:center;justify-content:center;width:36px;height:34px;padding:0;margin:0;border:0;border-radius:8px;background:transparent;color:inherit;cursor:pointer;box-sizing:border-box}
+.gs-view-switch svg{width:19px;height:19px;display:block}
+.gs-view-switch :is(button[aria-pressed=true],input:checked+label){background:#b8f527;color:#17210b}
+.gs-view-switch :is(button,label):hover{box-shadow:inset 0 0 0 1px #91a2c088}
+.gs-view-switch button:focus-visible,.gs-view-switch input:focus-visible+label{outline:2px solid #8969ec;outline-offset:2px}
+.gs-view-switch input{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.directory-display.gs-view-switch{display:inline-flex;gap:4px;align-items:center;padding:3px}
+.directory-display.gs-view-switch button{display:inline-flex;align-items:center;justify-content:center;width:36px;height:34px;padding:0;margin:0;border:0;border-radius:8px;background:transparent;color:inherit;transform:none}
+.directory-display.gs-view-switch button[aria-pressed=true]{background:#b8f527;color:#17210b}
+.directory-display.gs-view-switch button:hover{box-shadow:inset 0 0 0 1px #91a2c088}
+.gs-article-primary{min-width:0}
+.gs-profile-stories{display:grid;gap:12px}
+.gs-profile-bio{margin:24px 0}

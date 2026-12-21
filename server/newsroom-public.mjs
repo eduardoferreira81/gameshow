@@ -1,3 +1,4 @@
+import {ViewSwitch} from '../design-system/view-switch.mjs';
 import {Breadcrumb} from '../design-system/navigation-tools.mjs';
 import {consoleSeed,isCatalogImage} from '../cms/console-seed.mjs';
 import {renderEditorialDocument} from '../editor/render.mjs';
@@ -123,8 +124,7 @@ export function newsroomSection(path,articles) {
           h('header',{className:'gs-directory-head'},h('small',null,'Acervo editorial'),h('h1',null,title),
             h('p',null,articles.length+' matérias publicadas')),
           h('div',{className:'gs-directory-views'},
-            h('input',{type:'radio',name:'directory-view',id:'directory-list',defaultChecked:true}),h('label',{htmlFor:'directory-list',title:'Lista'},h(Icon,{name:'list'}),h('span',{className:'ds-sr-only'},'Lista')),
-            h('input',{type:'radio',name:'directory-view',id:'directory-grid'}),h('label',{htmlFor:'directory-grid',title:'Grade'},h(Icon,{name:'grid'}),h('span',{className:'ds-sr-only'},'Grade')),
+            h(ViewSwitch),
             articles.length?h('div',{className:'gs-directory-rows'},...articles.map(a=>h(DirectoryRow,{key:a.slug,article:a}))):h('p',null,'Nenhuma matéria publicada.'))),
         h('aside',{className:'gs-article-rail gs-directory-rail','aria-label':'Conteúdo complementar'},
           h('section',{className:'gs-rail-topics'},h('h2',null,'Explore por assunto'),
@@ -189,7 +189,13 @@ export function newsroomArticle(a,media=null,items=[],related=[]) {
       h('p',{key:'p'+i},s),...(inline.get(i)??[]).map((image,j)=>h(ArticleImage,{key:'i'+i+'-'+j,image}))
     ])),m.correction&&h('aside',null,h('h2',null,'Correção'),h('p',null,m.correction)),sources);
   const crumb=h('div',{className:'home-shell gs-crumb-shell'},h(Breadcrumb,{items:[{label:'Início',href:'/'},{label:labels[a.content_type]??'Matérias',href:section},{label:a.title}]}));
-  const rail=h('aside',{className:'gs-article-rail','aria-label':'Conteúdo complementar'},
+  const rail=h(EditorialRail,{related});
+  return h('main',{id:'conteudo',className:'editorial-home'},crumb,
+    h('div',{className:'home-shell'},h('div',{className:'reading-layout gs-article-layout'},
+      h(Panel,{className:'gs-article-surface'},article),rail)));
+}
+export function EditorialRail({related=[]}){
+  return h('aside',{className:'gs-article-rail','aria-label':'Conteúdo complementar'},
     h('section',{className:'gs-rail-ad','aria-label':'Espaço publicitário reservado'},
       h('span',null,'Publicidade'),h('strong',null,'Espaço publicitário'),h('small',null,'Anuncie no portal')),
     related.length>0&&h('section',{className:'gs-rail-stories'},h('h2',null,'Leia também'),
@@ -208,17 +214,21 @@ export function newsroomArticle(a,media=null,items=[],related=[]) {
       h('nav',{'aria-label':'Assuntos'},...[
         ['Notícias','/noticias/'],['Reviews','/reviews/'],['Guias','/guias/'],['Retro Lab','/retro-lab/'],['Plataformas','/consoles/']
       ].map(([name,href])=>h('a',{key:href,href},name)))));
-  return h('main',{id:'conteudo',className:'editorial-home'},crumb,
-    h('div',{className:'home-shell'},h('div',{className:'reading-layout gs-article-layout'},
-      h(Panel,{className:'gs-article-surface'},article),rail)));
 }
 export function newsroomRecord(kind,r) {
   const p=r.payload;
-  if(kind==='profile')return shell(h(Panel,null,
-    h('div',{className:'ds-profile-intro'},
-      validPortrait(p.portrait)&&h('img',{src:p.portrait,alt:''}),
-      h('div',null,h('p',null,p.specialty??'Equipe editorial'),h('h1',null,p.title),h('p',null,p.description))),
-    h('h2',null,'Matérias da equipe'),r.articles?.length?h('ul',null,...r.articles.map(a=>h('li',{key:a.slug},h('a',{href:'/materias/'+a.slug+'/'},a.title)))):h('p',null,'Nenhuma matéria vinculada.')));
+  if(kind==='profile')return shell(h(Breadcrumb,{items:[{label:'Início',href:'/'},{label:'Redação',href:'/redacao/'},{label:p.title}]}),
+    h('div',{className:'reading-layout gs-article-layout'},h(Panel,{className:'gs-article-surface'},
+      h('div',{className:'ds-profile-intro'},validPortrait(p.portrait)&&h('img',{src:p.portrait,alt:''}),
+        h('div',null,h('p',null,'Crítico editorial · '+(p.specialty??'Equipe editorial')),h('h1',null,p.title))),
+      h('section',{className:'gs-profile-bio'},h('h2',null,'Perfil editorial'),h('p',null,p.description)),
+      p.approach&&h('section',null,h('h2',null,'Como acompanha os jogos'),h('p',null,p.approach)),
+      h('h2',null,'Matérias assinadas'),r.articles?.length?h('div',{className:'gs-profile-stories'},...r.articles.map(a=>h('div',{key:a.slug},h(DirectoryRow,{article:a})))):h('p',null,'Nenhuma matéria vinculada.')),
+      h('aside',{className:'gs-article-rail','aria-label':'Conteúdo complementar'},
+       h('section',{className:'gs-rail-topics'},h('h2',null,'Especialidade'),h('p',null,p.specialty??'Equipe editorial')),
+       h('section',{className:'gs-rail-topics'},h('h2',null,'Explore o portal'),h('nav',null,
+        ...[['Notícias','/noticias/'],['Guias','/guias/'],['Plataformas','/consoles/'],['Retro Lab','/retro-lab/']].map(([label,href])=>h('a',{key:href,href},label)))),
+       h('section',{className:'gs-rail-ad'},h('strong',null,'Espaço publicitário'),h('small',null,'Reservado para anúncio')))));
   return shell(h(Panel,null,h('p',null,kind==='event'?'Evento':kind==='release'?'Lançamento':kind),
     h('h1',null,p.title),p.startsAt&&h('p',null,new Date(p.startsAt).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})),
     p.date&&h('p',null,p.date),p.description&&h('p',null,p.description),
@@ -227,14 +237,17 @@ export function newsroomRecord(kind,r) {
     Array.isArray(p.announcements)&&h('section',null,h('h2',null,'Anúncios'),h('ul',null,...p.announcements.filter(a=>typeof a==='string').map((a,i)=>h('li',{key:i},a)))),
     p.url&&/^https:\/\//.test(p.url)&&h('a',{href:p.url,rel:'noopener noreferrer'},'Link oficial')));
 }
-export function newsroomRecords(kind,records,heading=null) {
-  if(kind==='release')return shell(h(Panel,null,h('h1',null,'Lançamentos'),
+export function EditorialPage({children,related=[]}){
+ return shell(h('div',{className:'reading-layout gs-article-layout'},h(Panel,{className:'gs-article-surface'},children),h(EditorialRail,{related})));
+}
+export function newsroomRecords(kind,records,heading=null,related=[]) {
+  if(kind==='release')return h(EditorialPage,{related},h('h1',null,'Lançamentos'),
     h('ul',{className:'ds-calendar-list ds-release-directory'},...records.map(r=>
-      h('li',{key:r.slug},h(ReleaseRow,{record:r}))))));
-  if(kind==='profile')return shell(h(Panel,null,h('h1',null,heading??'Equipe editorial'),
-    h('p',null,'Conheça os críticos e suas especialidades.'),profileCards(records,{detailed:true})));
+      h('li',{key:r.slug},h(ReleaseRow,{record:r})))));
+  if(kind==='profile')return h(EditorialPage,{related},h('h1',null,heading??'Equipe editorial'),
+    h('p',null,'Conheça os críticos e suas especialidades.'),profileCards(records,{detailed:true}));
   const prefix=kind==='event'?'/eventos/':kind==='profile'?'/equipe/':'/consoles/';
-  return shell(h(Panel,null,h('h1',null,heading??(kind==='event'?'Eventos':kind==='release'?'Lançamentos':kind==='profile'?'Equipe editorial':'Consoles')),
+  return h(EditorialPage,{related},h('h1',null,heading??(kind==='event'?'Eventos':kind==='release'?'Lançamentos':kind==='profile'?'Equipe editorial':'Consoles')),
     h('ul',null,...records.map(r=>h('li',{key:r.slug},kind==='release'?(r.payload.articleSlug?h('a',{href:'/materias/'+r.payload.articleSlug+'/'},r.payload.date+' · '+r.payload.title):r.payload.date+' · '+r.payload.title):
-      h('a',{href:prefix+r.slug+'/'},r.payload.title))))));
+      h('a',{href:prefix+r.slug+'/'},r.payload.title)))));
 }

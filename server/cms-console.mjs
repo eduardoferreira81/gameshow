@@ -26,7 +26,7 @@ export async function cmsConsoleItems(newsroom,locale='pt-BR') {
     const variants=await Promise.all((Array.isArray(p.variants)?p.variants:[]).map(async v=>{
       const media=v.imageMedia?await newsroom.publicRecord('media',v.imageMedia):null;
       const m=media?.payload;
-      return {...v,assetPath:m?.verified&&m.proof&&m.license&&safeUpload(m.assetPath)?m.assetPath:null,
+      return {...v,assetPath:m?.verified&&m.proof&&m.license&&(safeUpload(m.assetPath)||isCatalogImage(m.assetPath))?m.assetPath:null,
         imageCredit:m?.credit,sourceUrl:m?.sourceUrl,license:m?.license};
     }));
     const gallery=await Promise.all((p.galleryMedia??[]).map(id=>newsroom.publicRecord('media',id)));
