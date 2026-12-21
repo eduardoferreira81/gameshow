@@ -13,7 +13,7 @@
    return words.every(w=>hay.includes(w));
   });
  }
- function open({records,game='',selected='',gameNames=new Map(),platformNames=new Map(),onSelect}){
+ function open({records,game='',selected='',gameNames=new Map(),platformNames=new Map(),canLink=false,onLink=null,onSelect}){
   const el=(tag,text,attrs={})=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;
    for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n;};
   const btn=(text,fn)=>{const b=el('button',text,{type:'button'});b.onclick=fn;return b;};
@@ -23,8 +23,8 @@
   const filters=el('div',null,{class:'gs-media-filters'}),search=el('input',null,{type:'search',placeholder:'Nome, jogo ou crédito','aria-label':'Buscar imagens'}),
    scope=el('select',null,{'aria-label':'Escopo das imagens'}),platform=el('select',null,{'aria-label':'Plataforma'});
   const opt=(label,value)=>el('option',label,{value});
-  scope.append(opt(game?'Jogo selecionado · '+(gameNames.get(game)||game):'Todos os jogos','game'));
-  if(game)scope.append(opt('Toda a biblioteca','all'));
+  scope.append(opt('Toda a biblioteca','all'));
+  if(game)scope.append(opt('Vinculadas ao jogo · '+(gameNames.get(game)||game),'game'));
   platform.append(opt('Todas as plataformas',''));
   const platforms=[...new Set(records.filter(usable).map(r=>r.payload.platformSlug).filter(Boolean))].sort();
   platforms.forEach(p=>platform.append(opt(platformNames.get(p)||p,p)));
@@ -43,9 +43,18 @@
     el('p','Jogo · '+(games(r).map(g=>gameNames.get(g)||g).join(', ')||'Sem vínculo')),
     el('p','Plataforma · '+(platformNames.get(p.platformSlug)||p.platformSlug||'Geral')),
     btn('Usar esta imagem',()=>{dialog.close();onSelect(r.slug);}));
+   if(game&&canLink&&onLink&&!games(r).includes(game)){
+    const message=el('p','',{role:'status'}),link=btn('Vincular ao jogo',async()=>{
+     link.disabled=true;
+     try{await onLink(r,game);preview();draw();}
+     catch(e){message.textContent=e.message||'Não foi possível vincular.';link.disabled=false;}
+    });
+    detail.append(link,message);
+   }
   }
   function draw(){
    const rows=filter(records,{game,scope:scope.value,platform:platform.value,query:search.value});
+   if(game&&scope.value==='all')rows.sort((a,b)=>Number(games(b).includes(game))-Number(games(a).includes(game)));
    const pages=Math.max(1,Math.ceil(rows.length/limit));page=Math.max(0,Math.min(page,pages-1));
    grid.replaceChildren();
    for(const r of rows.slice(page*limit,(page+1)*limit)){

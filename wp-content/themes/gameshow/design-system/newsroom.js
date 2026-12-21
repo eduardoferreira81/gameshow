@@ -765,7 +765,7 @@
   });};c.append(f,button('Voltar',()=>show('Traduções')));
  }
  async function mediaForm(record=null,seed={}) {
-  const p=record?.payload??seed,c=content('Imagem editorial'),f=node('form',null);
+  const p=record?.payload??seed,c=content('Imagem editorial'),f=node('form',null,{class:'nr-media-form'});
   const id=field(f,'Identificador','id',record?.slug??'');if(record)id.readOnly=true;
   const title=field(f,'Nome da imagem','title',p.title??p.alt??'');
   thumb(c,p.assetPath,p.alt??'Prévia da imagem');
@@ -796,8 +796,9 @@
   const proof=field(f,'Comprovante individual','proof',p.proof??'');
   const verified=field(f,'Conferi a autorização e as restrições desta imagem','verified','','checkbox');verified.checked=!!p.verified;
   const state=field(f,'Estado','state',record?.state??'draft','select',[['draft','Rascunho'],['published','Ativa'],['archived','Arquivada']]);
-  f.append(node('button','Salvar imagem',{type:'submit'}));
-  if(record&&['admin','publisher'].includes(role))f.append(button('Excluir definitivamente',async()=>{
+  const actions=node('div',null,{class:'nr-actions nr-media-actions'});f.append(actions);
+  actions.append(node('button','Salvar imagem',{type:'submit'}));
+  if(record&&['admin','publisher'].includes(role))actions.append(button('Excluir definitivamente',async()=>{
    if(prompt('A imagem será excluída se não estiver vinculada. Digite '+record.slug+' para confirmar.')!==record.slug)return;
    await request('delete-media',{slug:record.slug,revision:record.revision,confirm:record.slug});
    await show('Mídia');status('Imagem excluída definitivamente.');
@@ -808,7 +809,7 @@
    await request('record',{kind:'media',slug:identifier,payload:{...p,title:title.value.trim(),assetType:assetType.value,consoleSlug:consoleRecord.value,editionSlug:edition.value.trim(),gameSlug:game.value,gameSlugs:[...new Set([game.value,...(record?.gameSlugs??[]).filter(g=>g!==selectedGame)].filter(Boolean))],companySlug:company.value,platformSlug:platform.value,assetPath:path.value,sourceUrl:url.value,credit:credit.value,alt:alt.value,
      policyId:policy.value,license:license.value,proof:proof.value,verified:verified.checked},state:state.value,revision:record?.revision??0});
    await show('Mídia');status('Imagem salva.');
-  });};c.append(f,button('Voltar',()=>show('Mídia')));
+  });};actions.append(button('Voltar',()=>show('Mídia')));c.append(f);
  }
  function profileForm(record=null) {
   const c=content(record?'Editar integrante':'Novo integrante'),f=node('form',null),p=record?.payload??{};
@@ -944,7 +945,7 @@
    [['','Nenhum'],...consoleRecords.filter(r=>r.state==='published').map(r=>[r.slug,r.payload.title])]);
   const mediaBox=node('fieldset',null), mediaList=node('div',null);
   mediaBox.append(node('legend','Imagens da matéria'));
-  const layout=field(mediaBox,'Exibição','mediaLayout',a?.metadata?.mediaLayout??'auto','select',
+  const layout=field(mediaBox,'Exibição','mediaLayout',(a?.slug==='factorio-automacao'&&a?.metadata?.mediaLayout==='inline'&&(a?.metadata?.mediaItems??[]).map(v=>v.media).join(',')==='collection-factorio-14,collection-factorio-19,collection-factorio-21'?'gallery':a?.metadata?.mediaLayout??'auto'),'select',
    [['auto','Automática por tipo'],['cover','Somente capa'],['gallery','Carrossel'],['inline','Ao longo do texto']]);
   mediaBox.append(mediaList);form.append(mediaBox);
   if(a?.metadata?.mediaCandidates?.length){

@@ -21,10 +21,10 @@ export function mount({body,title,summary,layout,rows,available,mediaBox,initial
  const tiles=el('div',null,{class:'nr-rich-tiles'});
  side.append(el('h3','Biblioteca de imagens'),el('p','Selecione uma miniatura para inserir no cursor. Para mover uma imagem, use Arrastar, Subir ou Descer.'),search,tiles);
  const scope=el('select',null,{'aria-label':'Escopo da biblioteca'});
- scope.append(el('option','Vinculadas ao assunto',{value:'related'}),el('option','Toda a biblioteca',{value:'all'}));
+ scope.append(el('option','Toda a biblioteca',{value:'all'}),el('option','Vinculadas ao assunto',{value:'related'}));
  const libraryStatus=el('p','',{role:'status','aria-live':'polite'});
  side.insertBefore(scope,tiles);side.append(libraryStatus);
- const browse=button('Explorar biblioteca',()=>window.GSMediaBrowser?.open({records:available,game:selectedGame,onSelect:id=>insert(id)}));
+ const browse=button('Explorar biblioteca',()=>window.GSMediaBrowser?.open({records:available,game:selectedGame,canLink:canLink&&!!linkMedia,onLink:linkMedia,onSelect:id=>insert(id)}));
  side.insertBefore(browse,search);
 
  const preview=el('section',null,{class:'nr-rich-preview'}),previewBody=el('div',null,{class:'nr-rich-preview-body'});

@@ -1216,3 +1216,13 @@ a.ds-calendar-list__row:hover{background:#d8e4b3}
 .ds-profile-intro{display:flex;gap:20px;align-items:center}
 .ds-profile-intro img{width:min(180px,35%);aspect-ratio:1;object-fit:cover;border-radius:10px}
 @media(max-width:700px){.ds-team-directory{grid-template-columns:repeat(2,minmax(0,1fr))}.ds-team-directory .ds-team-card a div{padding:8px}}
+
+/* Article galleries show the image at the width of the article. */
+.ds-gallery {position:relative;margin:1.5rem 0 2rem}
+.ds-gallery .ds-article-image img {display:block;width:100%;height:auto;border-radius:10px}
+.ds-gallery .ds-article-image figcaption {margin-top:.65rem}
+.ds-gallery__controls:not([hidden]) {position:absolute;top:43%;left:0;right:0;transform:translateY(-50%);margin:0;justify-content:space-between;pointer-events:none}
+.ds-gallery__controls > * {pointer-events:auto}
+.ds-gallery__controls [data-gallery-status] {background:#161b32e8;color:#fff;padding:.35rem .75rem;border-radius:20px;font-weight:700}
+.ds-gallery__controls [data-gallery-zoom] {position:absolute;right:0;top:calc(50% + 30px);min-height:30px;font-size:.8rem;padding:.25rem .65rem}
+.ds-gallery__controls button {border-radius:8px}

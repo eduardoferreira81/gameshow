@@ -16,8 +16,9 @@ export async function cmsConsoleItems(newsroom,locale='pt-BR') {
   return Promise.all(rows.map(async r=>{
     const p=r.payload;
     const media=p.imageMedia?await newsroom.publicRecord('media',p.imageMedia):null;
-    const img=media?.payload?.verified&&media.payload.proof&&media.payload.license?
-      {path:media.payload.assetPath,credit:media.payload.credit,license:media.payload.license,source:media.payload.sourceUrl}:updatedConsolePhoto(r.slug,p.image);
+    const raw=media?.payload?.verified&&media.payload.proof&&media.payload.license?
+      {path:media.payload.assetPath,credit:media.payload.credit,license:media.payload.license,source:media.payload.sourceUrl}:p.image;
+    const img=updatedConsolePhoto(r.slug,raw);
     const path=img&&(isCatalogImage(img.path)||safeUpload(img.path))?img.path:null;
     const logo=p.logoMedia?await newsroom.publicRecord('media',p.logoMedia):null;
     const identity=consoleIdentity(r.slug,p,logo?.payload);
@@ -56,7 +57,7 @@ export function cmsConsoleDetail(item,path,articles=[],items=[],query=new URLSea
   const releases=Array.isArray(item.releaseDates)?item.releaseDates:[];
   const image=item.assetPath&&h('figure',{className:'gs-console-figure'},
     h('div',{className:'gs-console-photo'},h('img',{src:item.assetPath,alt:item.name,loading:'eager'})),
-    h('figcaption',{className:'gs-console-credit'},link(item.imageCredit?.source,item.imageCredit?.credit??'Crédito'), ' · '+(item.imageCredit?.license??''),item.imageCredit?.licenseUrl&&h('a',{href:item.imageCredit.licenseUrl},' · Licença'),item.imageCredit?.licenseUrl&&' · Recorte e conversão para WebP'));
+    h('figcaption',{className:'gs-console-credit'},link(item.imageCredit?.source,item.imageCredit?.credit??'Crédito'), ' · '+(item.imageCredit?.license??''),item.imageCredit?.licenseUrl&&h('a',{href:item.imageCredit.licenseUrl},' · Licença'),item.imageCredit?.licenseUrl&&' · Imagem adaptada para WebP'));
   return {title:full?item.name+' · Ficha técnica':item.name+' · Matérias',description:item.description,children:[
     navigation,
     item.translationPartial&&h('p',{role:'note'},query.get('lang')==='es'?'Algunos detalles sin traducción están disponibles en portugués. ':'Some details without translations are available in Portuguese. ',

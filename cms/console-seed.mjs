@@ -63,5 +63,5 @@ export function consoleSeed() {
     ...(timeline.marks[entry.slug]?{logoKey:entry.slug}:{})}}));
 }
 export function isCatalogImage(path) {
-  return consoleSeed().some(c=>c.payload.image.path===path)||['playstation-4','xbox-one','xbox'].some(id=>path==='/assets/next-level/media/'+id+'.webp');
+  return consoleSeed().some(c=>c.payload.image.path===path)||['console-preview-playstation-5','console-preview-atari-2600'].some(id=>path==='/assets/next-level/media/'+id+'.webp')||['playstation-4','xbox-one','xbox'].some(id=>path==='/assets/next-level/media/'+id+'.webp');
 }

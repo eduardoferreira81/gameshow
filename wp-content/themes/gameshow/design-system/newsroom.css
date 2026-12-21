@@ -595,3 +595,12 @@
 .gs-media-selected{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px;border:1px solid var(--nr-line);border-radius:9px}
 .gs-media-selected img{width:110px;height:72px}
 @media(max-width:650px){.gs-media-filters,.gs-media-body{grid-template-columns:1fr}.gs-media-grid{max-height:36vh}.gs-media-detail img{height:100px}.gs-media-dialog{padding:12px}}
+
+#nr-content .nr-media-form > .nr-media-actions {
+ display:flex; flex:1 1 100%; align-items:center; flex-wrap:wrap; gap:var(--nr-gap);
+ border-top:1px solid var(--nr-line, #cbd0df); padding-top:var(--sp-4);
+}
+#nr-content .nr-media-actions > button {margin:0}
+.gs-media-body {align-items:start}
+.gs-media-grid > p {grid-column:1/-1;max-width:none}
+.nr-rich-library .nr-rich-tiles {align-content:start}

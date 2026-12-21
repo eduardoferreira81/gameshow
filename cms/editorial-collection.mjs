@@ -99,7 +99,7 @@ export const collectionArticles=rows.map(([slug,title,type,game,byline,profile,c
  const [name,url]=refs[keys[i]];
  return {slug,title,type,factState:'confirmed',summary:paragraphs[0],body:paragraphs.join('\n'),
   metadata:{profile,game,console:consoleId,media:media?'collection-'+media:slug==='factorio-automacao'?'collection-factorio-14':null,
-   ...(slug==='factorio-automacao'?{mediaLayout:'inline',mediaItems:[{media:'collection-factorio-14',after:0},{media:'collection-factorio-19',after:1},{media:'collection-factorio-21',after:2}]}:{}),
+   ...(slug==='factorio-automacao'?{mediaLayout:'gallery',mediaItems:[{media:'collection-factorio-14',after:0},{media:'collection-factorio-19',after:1},{media:'collection-factorio-21',after:2}]}:{}),
    sources:[{name,url,kind:'primary',evidence:'Documentação pública do projeto ou fabricante consultada para a descrição editorial.'}],
    tags:[game],platforms:[]}};
 });

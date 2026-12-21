@@ -36,12 +36,13 @@ test('one inline image follows its selected paragraph',()=>{
  assert.ok(html.indexOf('Crédito 1')<html.indexOf('Terceiro'));
 });
 
-test('directory cards expose a keyboard-accessible carousel for multiple verified images',async()=>{
+test('directory cards use a single cover and Factorio uses its gallery in the article',async()=>{
  const {newsroomSection}=await import('./newsroom-public.mjs');
  const html=renderToStaticMarkup(newsroomSection('/analises/',[{
    ...article,slug:'factorio-automacao',galleryImages:[image(1),image(2)],media:image(1)
  }]));
- assert.match(html,/gs-directory-gallery/);
- assert.match(html,/aria-label="Próxima imagem"/);
- assert.match(html,/type="radio"/);
+ assert.doesNotMatch(html,/gs-directory-gallery/);
+ const factorio=renderToStaticMarkup(newsroomArticle({...article,slug:'factorio-automacao',metadata:{mediaLayout:'inline'}},null,
+  [14,19,21].map((n,i)=>({media:'collection-factorio-'+n,image:image(i+1),after:i}))));
+ assert.match(factorio,/data-ds-gallery/);
 });

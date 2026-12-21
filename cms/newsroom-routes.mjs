@@ -68,8 +68,8 @@ export async function renderNewsroomRoute(newsroom,path,{locale='pt-BR'}={}) {
     const resolved=await Promise.all(ids.map(async id=>[id,valid(await newsroom.publicRecord('media',id))]));
     const byId=new Map(resolved);
     const items=(a.metadata.mediaItems??[]).map(v=>({media:v.media,image:byId.has(v.media)?{...byId.get(v.media),caption:v.caption??'',alt:v.alt||byId.get(v.media).alt}:null,after:v.after})).filter(v=>v.image);
-    if(a.metadata.media&&!items.some(v=>v.image===byId.get(a.metadata.media))&&byId.get(a.metadata.media))
-      items.unshift({image:byId.get(a.metadata.media),after:0});
+    if(a.metadata.media&&!items.some(v=>v.media===a.metadata.media)&&byId.get(a.metadata.media))
+      items.unshift({media:a.metadata.media,image:byId.get(a.metadata.media),after:0});
     if(!a.metadata.game&&/^[a-z0-9-]+$/.test(a.metadata.console??'')){
       const console=await newsroom.publicRecord('console',a.metadata.console);
       if(console){
