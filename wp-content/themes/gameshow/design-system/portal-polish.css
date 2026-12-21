@@ -294,3 +294,18 @@
 
 .gs-directory-views > label {display:grid;place-items:center;width:42px;height:38px;padding:0}
 .gs-directory-views > label svg {width:20px;height:20px}
+:root[data-gs-theme="next-level"] .gs-profile-surface.ds-card-surface--panel{
+ padding:clamp(20px,2.5vw,38px);background:var(--card-fill,#202744);
+ border:1px solid var(--card-edge,#78839c55);border-radius:16px;box-shadow:var(--card-glow,0 6px 20px #11152b22)
+}
+.gs-profile-surface .ds-profile-intro{display:flex;align-items:center;gap:clamp(16px,2vw,30px)}
+.gs-profile-surface .ds-profile-intro img{width:clamp(90px,18vw,190px);height:auto;aspect-ratio:1;object-fit:cover;border-radius:12px}
+.gs-profile-surface .ds-profile-intro h1{margin:6px 0;font-size:clamp(32px,4vw,54px)}
+.gs-profile-surface .gs-profile-stories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.gs-profile-story{overflow:hidden;border:1px solid var(--card-edge,#78839c55);border-radius:12px;background:var(--card-fill,#78839c22)}
+.gs-profile-story .gs-directory-art{display:block;width:100%;aspect-ratio:16/9;border-radius:0}
+.gs-profile-story-copy{padding:14px}
+.gs-profile-story-copy h3{margin:6px 0;font-size:clamp(17px,1.5vw,23px)}
+.gs-profile-story-copy a{color:inherit}
+.gs-profile-story-copy p{margin:8px 0;line-height:1.5}
+@media(max-width:600px){.gs-profile-surface .gs-profile-stories{grid-template-columns:1fr}}

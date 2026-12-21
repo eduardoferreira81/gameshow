@@ -218,12 +218,15 @@ export function EditorialRail({related=[]}){
 export function newsroomRecord(kind,r) {
   const p=r.payload;
   if(kind==='profile')return shell(h(Breadcrumb,{items:[{label:'Início',href:'/'},{label:'Redação',href:'/redacao/'},{label:p.title}]}),
-    h('div',{className:'reading-layout gs-article-layout'},h(Panel,{className:'gs-article-surface'},
+    h('div',{className:'reading-layout gs-article-layout'},h(Panel,{className:'gs-article-surface gs-profile-surface'},
       h('div',{className:'ds-profile-intro'},validPortrait(p.portrait)&&h('img',{src:p.portrait,alt:''}),
         h('div',null,h('p',null,'Crítico editorial · '+(p.specialty??'Equipe editorial')),h('h1',null,p.title))),
       h('section',{className:'gs-profile-bio'},h('h2',null,'Perfil editorial'),h('p',null,p.description)),
       p.approach&&h('section',null,h('h2',null,'Como acompanha os jogos'),h('p',null,p.approach)),
-      h('h2',null,'Matérias assinadas'),r.articles?.length?h('div',{className:'gs-profile-stories'},...r.articles.map(a=>h('div',{key:a.slug},h(DirectoryRow,{article:a})))):h('p',null,'Nenhuma matéria vinculada.')),
+      h('h2',null,'Matérias assinadas'),r.articles?.length?h('div',{className:'gs-profile-stories'},...r.articles.map(a=>h('article',{key:a.slug,className:'gs-profile-story'},
+        h(DirectoryMedia,{article:a}),h('div',{className:'gs-profile-story-copy'},
+         h('small',null,labels[a.content_type]??'Matéria'),h('h3',null,h('a',{href:'/materias/'+a.slug+'/'},a.title)),
+         a.summary&&h('p',null,a.summary),h('a',{className:'gs-directory-read',href:'/materias/'+a.slug+'/'},'Leia mais ›'))))):h('p',null,'Nenhuma matéria vinculada.')),
       h('aside',{className:'gs-article-rail','aria-label':'Conteúdo complementar'},
        h('section',{className:'gs-rail-topics'},h('h2',null,'Especialidade'),h('p',null,p.specialty??'Equipe editorial')),
        h('section',{className:'gs-rail-topics'},h('h2',null,'Explore o portal'),h('nav',null,
