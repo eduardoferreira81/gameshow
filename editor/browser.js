@@ -149,7 +149,7 @@ export function mount({body,title,summary,layout,rows,available,mediaBox,initial
  }
  const legacy=()=>{
   const paragraphs=body.value.split('\n').filter(Boolean).map(text=>({type:'paragraph',content:[{type:'text',text}]}));
-  const inline=layout?.value==='inline'||layout?.value==='auto'&&rows.length>1&&['review','analysis','guide','retro'].includes(type?.value);
+  const inline=layout?.value==='inline';
   if(inline){
    const selected=rows.filter(r=>r.select.value);
    for(const [i,row] of selected.entries()){
@@ -265,7 +265,7 @@ export function mount({body,title,summary,layout,rows,available,mediaBox,initial
    imageNodes.unshift(figure);copy.prepend(figure);
   }
   const mode=layout?.value||'auto';
-  const gallery=mode==='gallery'||mode==='auto'&&imageNodes.length>1&&['news','release','hardware'].includes(type);
+  const gallery=mode==='gallery'||mode==='auto'&&imageNodes.length>1;
   const coverOnly=mode==='cover'||mode==='auto'&&imageNodes.length===1;
   if(gallery||coverOnly){
    const figures=imageNodes.map(n=>n.cloneNode(true));

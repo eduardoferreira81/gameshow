@@ -140,6 +140,7 @@
  ];
  const states={published:'Publicado',draft:'Rascunho',review:'Em revisão',approved:'Aprovado',archived:'Arquivado',
   pending:'Pendente',running:'Em execução',done:'Concluída',failed:'Falhou',new:'Nova',queued:'Na fila',ignored:'Ignorada',accepted:'Aceita',rejected:'Rejeitada'};
+ for(const name of ['Mídia de jogos','Mídia de consoles','Outras mídias'])entries[name]=entries['Mídia'];
  const translations=[...Object.values(entries).flat(),...labels];
  window.GSAdminGuide={entries,translations,states};
 })();

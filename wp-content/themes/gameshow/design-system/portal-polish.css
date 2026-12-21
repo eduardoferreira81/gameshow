@@ -316,3 +316,12 @@
  height:auto!important;aspect-ratio:16/9!important;flex:none
 }
 :root[data-gs-theme="next-level"] .gs-profile-story-copy{height:auto!important;flex:1}
+
+/* Shared page frame for all public directories and articles. */
+.gs-page-frame {padding-block-start:0!important}
+.gs-page-frame > .gs-page-crumb {padding-block:24px 16px}
+.gs-page-crumb .ds-breadcrumb {margin:0!important;padding:0!important}
+.gs-page-frame .gs-crumb-shell {display:none}
+@media(max-width:640px) {
+ .gs-page-frame > .gs-page-crumb {padding-block:16px 12px}
+}

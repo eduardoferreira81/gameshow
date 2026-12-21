@@ -15,7 +15,7 @@
  async function request(path,body) {
   const r=await fetch('/api/cms/workspace/'+path,{method:body?'POST':'GET',credentials:'same-origin',
    headers:body?{'Content-Type':'application/json','X-CSRF-Token':csrf}:{},body:body?JSON.stringify(body):undefined});
-  const data=await r.json();if(!r.ok){const e=Error(data.message||data.error||'Falha na operação');e.code=data.error;e.reason=data.reason;throw e;}return data;
+  let data;try{data=await r.json();}catch{throw Error('O servidor não retornou uma resposta válida. Verifique a sessão e tente novamente.');}if(!r.ok){const e=Error(data.message||data.error||'Falha na operação');e.code=data.error;e.reason=data.reason;throw e;}return data;
  }
  const errors={FORBIDDEN:'Acesso negado para esta ação. Confira seu papel com o administrador.',
   CONFLICT:'O registro mudou. Reabra a tela antes de salvar novamente.',INVALID:'Confira os campos obrigatórios e tente novamente.',
@@ -53,7 +53,8 @@
  const imageName=r=>r.payload?.title||r.payload?.alt||readable(r.slug);
  const imageGames=r=>[...new Set([...(r.gameSlugs??[]),r.payload?.gameSlug].filter(Boolean))];
  const imageCompany=r=>r.payload?.companySlug||gameCatalog.get(imageGames(r)[0])?.payload?.companySlug||'';
- function mediaLibrary(parent,records){
+ function mediaLibrary(parent,records,scope='all'){
+  records=records.filter(r=>{const type=r.payload?.assetType||'game-art';return scope==='games'?type==='game-art':scope==='consoles'?type.startsWith('console-'):scope==='other'?type!=='game-art'&&!type.startsWith('console-'):true;});
   const bar=node('div',null,{class:'nr-toolbar nr-media-filters'}),search=node('input',null,{type:'search',placeholder:'Buscar imagem, jogo ou crédito','aria-label':'Buscar imagens'});
   const company=node('select',null,{'aria-label':'Filtrar por empresa'}),platform=node('select',null,{'aria-label':'Filtrar por plataforma'}),
    game=node('select',null,{'aria-label':'Filtrar por jogo'}),
@@ -126,7 +127,7 @@
   platform.onchange=()=>{game.value='';filters();draw();};game.onchange=draw;consoleFilter.onchange=draw;typeFilter.onchange=draw;search.oninput=draw;
   filters();draw();
  }
- async function run(fn){try{status('');await fn();}catch(e){const msg=errors[e.code]??e.message;status((window.GSAdminI18n?.translate(msg)??msg)+(e.reason?' ('+e.reason+')':''));}}
+ async function run(fn){try{status('');await fn();}catch(e){const msg=e.message&&e.message!==e.code?e.message:(errors[e.code]??e.message);status((window.GSAdminI18n?.translate(msg)??msg)+(e.reason?' ('+e.reason+')':''));}}
  function field(form,label,name,value='',type='text',choices=[]) {
   const wide=type==='textarea'||type==='url'||['title','slug','body','summary','description','releasePlatforms','releaseGame'].includes(name);
   const wrap=node('label',label,{class:'nr-field'+(wide?' nr-field--wide':'')+(type==='checkbox'?' nr-field--check':''),'data-field':name}),
@@ -147,8 +148,8 @@
  }
  const types=[['news','Notícia'],['review','Review'],['analysis','Análise'],['guide','Guia'],['release','Lançamento'],['hardware','Hardware'],['retro','Retro Lab']];
  const facts=[['rumor','Rumor'],['confirmed','Confirmado'],['official','Anúncio oficial'],['leak','Vazamento'],['denied','Desmentido'],['updated','Atualizado'],['investigating','Em apuração']];
- const modules=['Painel','Estatísticas','Operação','Matérias','Correções','Radar','Tarefas','Fontes','Mídia','Autorizações de mídia','Assessorias','Eventos','Lançamentos','Consoles','Jogos','Equipe','Empresas','Curadoria','Traduções','Aparência','Configurações','Usuários','Auditoria'];
- const kinds={'Fontes':'source','Mídia':'media','Eventos':'event','Lançamentos':'release','Consoles':'console','Jogos':'game','Equipe':'profile','Empresas':'source','Curadoria':'curation','Traduções':'translation','Configurações':'settings'};
+ const modules=['Painel','Estatísticas','Operação','Matérias','Correções','Radar','Tarefas','Fontes','Mídia de jogos','Mídia de consoles','Outras mídias','Autorizações de mídia','Assessorias','Eventos','Lançamentos','Consoles','Jogos','Equipe','Empresas','Curadoria','Traduções','Aparência','Configurações','Usuários','Auditoria'];
+ const kinds={'Fontes':'source','Mídia de jogos':'media','Mídia de consoles':'media','Outras mídias':'media','Eventos':'event','Lançamentos':'release','Consoles':'console','Jogos':'game','Equipe':'profile','Empresas':'source','Curadoria':'curation','Traduções':'translation','Configurações':'settings'};
  const examples={
   source:{name:'',url:'https://',kind:'primary',feedUrl:'',enabled:false},
   media:{assetPath:'',sourceUrl:'',policyId:'',credit:'',license:'',proof:'',alt:'',verified:false},
@@ -389,7 +390,7 @@
   const contexts={'Nova matéria':'Matérias','Editar matéria':'Matérias','Novo console':'Consoles','Editar console':'Consoles',
    'Navegação dos consoles':'Consoles','Cadastrar assessoria':'Assessorias','Preparar solicitação':'Assessorias',
    'Alterar senha':'Conta','Autorização de mídia':'Autorizações de mídia','Editar fonte':'Fontes','Nova fonte':'Fontes',
-   'Editar tradução':'Traduções','Nova tradução':'Traduções','Imagem editorial':'Mídia',
+   'Editar tradução':'Traduções','Nova tradução':'Traduções','Imagem editorial':current.startsWith('Mídia')||current==='Outras mídias'?current:'Mídia de jogos',
    'Editar integrante':'Equipe','Novo integrante':'Equipe','Alterar acesso':'Usuários','Criar usuário':'Usuários'};
   guideBox(c,contexts[title]??current);return c;
  }
@@ -397,7 +398,7 @@
   const groups=[
    ['Visão geral',['Painel','Estatísticas','Operação']],
    ['Redação',['Matérias','Correções','Radar','Tarefas','Traduções']],
-   ['Biblioteca',['Mídia','Autorizações de mídia','Consoles','Jogos','Equipe','Empresas']],
+   ['Biblioteca',['Mídia de jogos','Mídia de consoles','Outras mídias','Autorizações de mídia','Consoles','Jogos','Equipe','Empresas']],
    ['Programação',['Fontes','Assessorias','Eventos','Lançamentos','Curadoria']],
    ['Administração',['Aparência','Configurações','Usuários','Auditoria']]
   ];
@@ -490,21 +491,32 @@
   }
   if(m==='Correções'){
    const proposals=await request('proposals');if(!proposals.length)empty(c);
-   for(const p of proposals){const box=node('section',null,{class:'nr-item'});
-    box.append(node('h2',p.slug??'Correção'),node('p','Justificativa da correção'),node('p',p.reason??''),node('h3','Conteúdo proposto'),
-     node('p',p.payload?.title??''),node('p',p.payload?.summary??''),node('p',p.payload?.body??''));technical(box,p);
-    for(const accept of [true,false])box.append(button(accept?'Aceitar e publicar':'Rejeitar',async()=>{
-      const notes=await GSDialog.input('Justificativa da decisão');if(!notes)return;
-      const payload={id:Number(p.id),accept,notes};
-      try{await request('decide',payload);}catch(e){
-       if(e.code!=='SEPARATION'||role!=='admin')throw e;
-       if(!await GSDialog.confirm('Autorizar exceção de responsável único?'))return;
-       const reason=await GSDialog.input('Justificativa da exceção (mínimo 12 caracteres)');
-       if(!reason||reason.trim().length<12)return;
-       await request('decide',{...payload,overrideReason:reason.trim()});
-      }
-      await show(m);
-    }));c.append(box);
+   for(const p of proposals){const box=node('section',null,{class:'nr-proposal'});
+    box.append(node('h2',p.slug??'Correção'),node('h3','Justificativa da correção'),node('p',p.reason??''),node('h3','Conteúdo proposto'),
+     node('strong',p.payload?.title??''),node('p',p.payload?.summary??''),node('div',p.payload?.body??'',{class:'nr-proposal-body'}));technical(box,p);
+    const actions=node('div',null,{class:'nr-actions'}),feedback=node('p','',{role:'status',class:'nr-proposal-status'});
+    for(const accept of [true,false]){const action=button(accept?'Aceitar e publicar':'Rejeitar',async()=>{
+      const result=await GSDialog.ask({title:accept?'Aceitar e publicar correção':'Rejeitar correção',
+       description:'A justificativa será registrada na auditoria.',fields:[{name:'notes',label:'Justificativa da decisão',type:'textarea',required:true}],
+       confirmLabel:accept?'Aceitar e publicar':'Rejeitar'});
+      if(!result?.notes.trim())return;
+      const payload={id:Number(p.id),accept,notes:result.notes.trim()};
+      for(const b of actions.querySelectorAll('button'))b.disabled=true;
+      feedback.textContent='Registrando decisão…';
+      try{
+       try{await request('decide',payload);}catch(e){
+        if(e.code!=='SEPARATION'||role!=='admin')throw e;
+        const override=await GSDialog.ask({title:'Exceção de responsável único',description:'A exceção será registrada na auditoria.',
+         fields:[{name:'reason',label:'Justificativa da exceção',type:'textarea',required:true,minLength:12}],confirmLabel:accept?'Autorizar e publicar':'Autorizar rejeição'});
+        if(!override){feedback.textContent='Decisão cancelada.';return;}
+        await request('decide',{...payload,overrideReason:override.reason.trim()});
+       }
+       box.remove();status(accept?'Correção publicada.':'Correção rejeitada.');
+       await show(m);
+      }catch(e){feedback.textContent=e.message||'Não foi possível registrar a decisão.';throw e;}
+      finally{for(const b of actions.querySelectorAll('button'))b.disabled=false;}
+    });actions.append(action);}
+    box.append(actions,feedback);c.append(box);
    }return;
   }
   if(m==='Radar'||m==='Tarefas'||m==='Auditoria'){
@@ -526,6 +538,8 @@
   if(m==='Assessorias')return pressPage(c);
   if(m==='Autorizações de mídia')return rightsPage(c);
   const kind=kinds[m];if(!kind)return;
+  const mediaScope=m==='Mídia de consoles'?'consoles':m==='Mídia de jogos'?'games':'other';
+  const mediaSeed=()=>({assetType:mediaScope==='consoles'?'console-photo':mediaScope==='games'?'game-art':'other'});
   if(m==='Empresas'){
    const directory=await request('company-directory'),existing=new Set((await request('records?kind=source')).map(r=>r.slug));
    const pending=directory.filter(r=>!existing.has(r.slug));
@@ -579,16 +593,16 @@
      const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result.split(',')[1]);r.onerror=reject;r.readAsDataURL(part);});
      await request('upload-part',{id,index,base64:data});
     }
-    const v=await request('upload-finish',{id,count});await recordForm(kind,null,{...v,title:f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ')});});
+    const v=await request('upload-finish',{id,count});await recordForm(kind,null,{...mediaSeed(),...v,title:f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ')});});
    sendImage.disabled=true;upload.onchange=()=>{filename.textContent=upload.files[0]?.name||'Nenhum arquivo selecionado';sendImage.disabled=!upload.files.length;};
    const uploadBox=node('div',null,{class:'nr-upload-box'}),fileRow=node('div',null,{class:'nr-file-row'}),actions=node('div',null,{class:'nr-actions'});
-   fileRow.append(upload,chooser,filename);actions.append(sendImage,button('Novo registro',()=>recordForm(kind)));
+   fileRow.append(upload,chooser,filename);actions.append(sendImage,button('Novo registro',()=>recordForm(kind,null,mediaSeed())));
    uploadBox.append(fileRow,actions);c.append(uploadBox);
   } else c.append(button('Novo registro',()=>recordForm(kind)));
 
   if(kind==='media'){
    const [records]=await Promise.all([fetchMedia(),fetchGames(),fetchOrganization()]);
-   mediaLibrary(c,records);return;
+   mediaLibrary(c,records,mediaScope);return;
   }
   const list=node('div',null,{class:kind==='media'?'nr-gallery nr-media-library':'nr-list'}),refreshList=listTools(c,list);
   const records=(await request('records?kind='+kind)).filter(r=>(kind!=='settings'||r.slug==='editorial')&&(kind!=='source'||(m==='Empresas'?r.payload.category==='company':r.payload.category!=='company')));
@@ -1109,7 +1123,7 @@
     if(action==='review'){const notes=await GSDialog.input('Parecer editorial');if(!notes)return;detail={passed:await GSDialog.confirm('O conteúdo passou na revisão?'),notes};}
     if(action==='return'||action==='archive'){const reason=await GSDialog.input('Motivo');if(!reason)return;detail={reason};}
     if(action==='schedule'){const at=await GSDialog.input('Data e hora ISO com fuso, ex. 2027-01-10T12:00:00-03:00');if(!at)return;detail={at};}
-    if((action==='approve'||action==='publish'||action==='restore')&&!confirm(label+'?'))return;
+    if((action==='approve'||action==='publish'||action==='restore')&&!await GSDialog.confirm(label+'?'))return;
     const payload={slug:a.slug,action,revision:a.revision,detail};
     try{await request('action',payload);}catch(e){
      if(e.code!=='SEPARATION'||role!=='admin')throw e;

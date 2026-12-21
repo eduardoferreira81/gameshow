@@ -62,8 +62,23 @@ function withRail(body,related){
  return body.replace('<div class="home-shell">','<div class="home-shell"><div class="reading-layout gs-article-layout"><div class="gs-article-primary">')
   .replace(/<\/div><\/main>/,'</div>'+rail+'</div></div></main>');
 }
+// Every public page uses the same breadcrumb position and page spacing.
+export function framePublicPage(body,route) {
+ if(route==='/'||!/<main\b/.test(body))return body;
+ const main=body.match(/<main\b[\s\S]*?<\/main>/)?.[0];if(!main)return body;
+ const crumb=main.match(/<nav\b[^>]*class="ds-breadcrumb[^"]*"[^>]*>[\s\S]*?<\/nav>/)?.[0];
+ let content=main;
+ if(crumb){
+  content=content.replace(crumb,'').replace(/<div class="home-shell gs-crumb-shell"[^>]*>\s*<\/div>/g,'');
+ }
+ const labels={'/consoles/':'Plataformas','/lancamentos/':'Lançamentos','/especiais/':'Especiais','/redacao/':'Redação','/guias/':'Guias','/noticias/':'Notícias','/reviews/':'Reviews','/analises/':'Análises','/hardware/':'Hardware','/retro-lab/':'Retro Lab'};
+ const label=labels[route]||((content.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1]||'Gameshow').replace(/<[^>]+>/g,'').trim());
+ const nav=crumb||renderToStaticMarkup(React.createElement(Breadcrumb,{items:[{label:'Início',href:'/'},{label}]}));
+ content=content.replace(/<main\b([^>]*)>/,(_,attrs)=>'<main'+(attrs.includes('class="')?attrs.replace('class="','class="gs-page-frame '):attrs+' class="gs-page-frame"')+'><div class="home-shell gs-page-crumb">'+nav+'</div>');
+ return body.replace(main,()=>content);
+}
 function normalize(body,route){
-  body=upgradeViewSwitches(upgradeBreadcrumbs(body));
+  body=framePublicPage(upgradeViewSwitches(upgradeBreadcrumbs(body)),route);
   return body.replace(/(<a[^>]*class="ve-signature"[^>]*>)<svg[\s\S]*?<\/svg>/, '$1'+controllerMark).replace(/__GS_ASSET_(\d+)__/g,(_,i)=>'/assets/approved-media/'+i)
     .replace(/href="\/plataformas\//g,'href="/consoles/')
     .replace(/(<a\b[^>]*class="ds-nav-link"[^>]*?) aria-current="page"/g,'$1')

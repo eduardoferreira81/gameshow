@@ -8,7 +8,7 @@ const image=n=>({assetPath:'/cms-media/'+String(n).repeat(64)+'.png',alt:'Cena '
 const article={title:'Teste',summary:'Resumo',content_type:'review',fact_state:'official',body:'Primeiro\nSegundo\nTerceiro',metadata:{sources:[]}};
 test('automatic layouts and explicit overrides',()=>{
  assert.equal(mediaLayoutFor('news','auto',3),'gallery');
- assert.equal(mediaLayoutFor('review','auto',3),'inline');
+ assert.equal(mediaLayoutFor('review','auto',3),'gallery');
  assert.equal(mediaLayoutFor('guide','gallery',2),'gallery');
  assert.equal(mediaLayoutFor('news','gallery',1),'cover');
  assert.equal(mediaLayoutFor('news','inline',1),'inline');
@@ -17,7 +17,7 @@ test('automatic layouts and explicit overrides',()=>{
 test('gallery exposes credits and progressive controls; inline follows paragraph placement',()=>{
  const gallery=renderToStaticMarkup(h(ArticleGallery,{images:[image(1),image(2)]}));
  assert.match(gallery,/data-ds-gallery/);assert.match(gallery,/Crédito 2/);assert.match(gallery,/aria-label="Imagem anterior"/);
- const html=renderToStaticMarkup(newsroomArticle(article,null,[{image:image(1),after:0},{image:image(2),after:1}]));
+ const html=renderToStaticMarkup(newsroomArticle({...article,metadata:{mediaLayout:'inline'}},null,[{image:image(1),after:0},{image:image(2),after:1}]));
  assert.ok(html.indexOf('Primeiro')<html.indexOf('Crédito 1'));
  assert.ok(html.indexOf('Crédito 1')<html.indexOf('Segundo'));
  assert.doesNotMatch(html,/data-ds-gallery/);

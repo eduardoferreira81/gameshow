@@ -19,3 +19,16 @@
 .ds-gallery__thumbs button{padding:2px;border:1px solid transparent;border-radius:6px;background:transparent;cursor:pointer;flex:none}
 .ds-gallery__thumbs button[aria-pressed=true]{border-color:#b8f527}
 .ds-gallery__thumbs img{display:block;width:72px;height:44px;object-fit:cover;border-radius:3px}
+
+/* The controls occupy their own columns beside the image. */
+.ds-gallery:has(> .ds-gallery__slides) {display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:8px;align-items:center}
+.ds-gallery > .ds-gallery__title {grid-column:1/-1;margin:0 0 4px;font-size:1rem;font-weight:700}
+.ds-gallery > .ds-gallery__slides {grid-column:2;grid-row:2;min-width:0}
+.ds-gallery > .ds-gallery__controls:not([hidden]) {display:contents;position:static;aspect-ratio:auto;padding:0}
+.ds-gallery > .ds-gallery__controls button {grid-row:2;align-self:center;pointer-events:auto;width:40px;height:40px;min-width:0;min-height:0}
+.ds-gallery > .ds-gallery__controls [data-gallery-prev] {grid-column:1}
+.ds-gallery > .ds-gallery__controls [data-gallery-next] {grid-column:3}
+@media(max-width:600px) {
+ .ds-gallery:has(> .ds-gallery__slides) {grid-template-columns:30px minmax(0,1fr) 30px;gap:4px}
+ .ds-gallery > .ds-gallery__controls button {width:30px;height:36px}
+}

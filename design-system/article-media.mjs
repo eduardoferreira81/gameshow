@@ -7,7 +7,7 @@ export function mediaLayoutFor(type,layout,count) {
   if(layout==='inline')return 'inline';
   if(count<2)return 'cover';
   if(['cover','gallery'].includes(layout))return layout;
-  return ['review','analysis','guide','retro'].includes(type)?'inline':'gallery';
+  return 'gallery';
 }
 export function ArticleImage({image,priority=false}) {
   if(!safeMediaPath(image?.assetPath))return null;
@@ -21,6 +21,7 @@ export function ArticleGallery({images}) {
   if(!valid.length)return null;
   if(valid.length===1)return h(ArticleImage,{image:valid[0],priority:true});
   return h('section',{className:'ds-gallery','data-ds-gallery':'', 'aria-label':'Galeria de imagens'},
+    h('h2',{className:'ds-gallery__title'},'Galeria de imagens'),
     h('div',{className:'ds-gallery__slides'},...valid.map((image,i)=>
       h('div',{key:i,'data-gallery-slide':''},h(ArticleImage,{image,priority:i===0})))),
     h('div',{className:'ds-gallery__controls',hidden:true},
