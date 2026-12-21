@@ -368,6 +368,13 @@
  }
  async function show(m) {
   current=m;nav();const c=content(m);
+  if(m==='Configurações'&&role==='admin'){
+   const diagnostics=node('details',null,{class:'nr-diagnostics'}),actions=node('div',null,{class:'nr-actions'});
+   diagnostics.append(node('summary','Diagnóstico técnico'));
+   actions.append(button('Testar armazenamento',async()=>{
+    const result=await request('media-storage-test',{});status('Armazenamento validado em '+(result.backend==='mysql'?'MySQL':'disco')+'. A imagem temporária foi removida.');
+   }));diagnostics.append(actions);c.append(diagnostics);
+  }
   if(m==='Aparência')return appearance(c);
   if(m==='Estatísticas')return analyticsPage(c);
 
@@ -486,12 +493,11 @@
     const result=await request('console-import',{});await show(m);status(result.created+' consoles publicados; '+(result.updated??0)+' fichas complementadas.');
    }));
   if(kind==='media') {
-   const diagnostics=node('div',null,{class:'nr-actions'});
-   diagnostics.append(button('Testar armazenamento',async()=>{
-    const result=await request('media-storage-test',{});status('Armazenamento validado em '+(result.backend==='mysql'?'MySQL':'disco')+'. A imagem temporária foi removida.');
-   }));c.append(diagnostics);
-   const upload=node('input',null,{type:'file',accept:'image/png,image/jpeg,image/webp'});
-   c.append(upload,button('Enviar imagem',async()=>{const f=upload.files[0];if(!f||f.size>3*1024*1024)throw Error('Selecione imagem até 3 MB.');
+   const upload=node('input',null,{type:'file',id:'nr-media-file',class:'nr-file-input',accept:'image/png,image/jpeg,image/webp'});
+   const chooser=node('label',null,{for:'nr-media-file',class:'nr-file-choice ds-action','data-variant':'neutral','data-size':'sm'});
+   chooser.append(node('span','Escolher imagem',{class:'ds-action__content'}));
+   const filename=node('span','Nenhum arquivo selecionado',{class:'nr-file-name','aria-live':'polite'});
+   const sendImage=button('Enviar imagem',async()=>{const f=upload.files[0];if(!f||f.size>3*1024*1024)throw Error('Selecione imagem até 3 MB.');
     const id=crypto.randomUUID(),size=128*1024,count=Math.ceil(f.size/size);
     if(!count)throw Error('Imagem vazia.');
     for(let index=0;index<count;index++){
@@ -499,9 +505,13 @@
      const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result.split(',')[1]);r.onerror=reject;r.readAsDataURL(part);});
      await request('upload-part',{id,index,base64:data});
     }
-    const v=await request('upload-finish',{id,count});await recordForm(kind,null,{...v,title:f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ')});}));
-  }
-  c.append(button('Novo registro',()=>recordForm(kind)));
+    const v=await request('upload-finish',{id,count});await recordForm(kind,null,{...v,title:f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ')});});
+   sendImage.disabled=true;upload.onchange=()=>{filename.textContent=upload.files[0]?.name||'Nenhum arquivo selecionado';sendImage.disabled=!upload.files.length;};
+   const uploadBox=node('div',null,{class:'nr-upload-box'}),fileRow=node('div',null,{class:'nr-file-row'}),actions=node('div',null,{class:'nr-actions'});
+   fileRow.append(upload,chooser,filename);actions.append(sendImage,button('Novo registro',()=>recordForm(kind)));
+   uploadBox.append(fileRow,actions);c.append(uploadBox);
+  } else c.append(button('Novo registro',()=>recordForm(kind)));
+
   if(kind==='media'){
    const [records]=await Promise.all([fetchMedia(),fetchGames(),fetchOrganization()]);
    mediaLibrary(c,records);return;
