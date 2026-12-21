@@ -44,6 +44,16 @@ export function presentSite(html,{path,query,theme='next-level'}){
  }
  const languages='<nav class="gs-language" aria-label="'+(lang==='en'?'Language':lang==='es'?'Idioma':'Idioma')+'">'+localeLinks+'</nav>';
  html=html.includes('<!--gs-language-->')?html.replace('<!--gs-language-->',languages):html.replace('</nav>','</nav>'+languages);
+ // Keep search available in the header, with a normal form as a no-script fallback.
+ const searchLabel=lang==='en'?'Search':lang==='es'?'Buscar':'Buscar';
+ const searchIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></svg>';
+ html=html.replace(/<a\b([^>]*class="[^"]*\b(?:nl-search-link|iv-search|gx-search|gc-search)\b[^"]*"[^>]*)>[\s\S]*?<\/a>/g,()=>
+   '<details class="gs-header-search"><summary aria-label="'+searchLabel+'">'+searchIcon+'</summary>'+
+   '<div class="gs-header-search__panel"><form action="/busca/" method="get" role="search">'+
+   '<label>'+searchLabel+'<input name="q" type="search" maxlength="120" autocomplete="off" placeholder="'+searchLabel+'"></label>'+
+   '<input type="hidden" name="lang" value="'+lang+'"><button type="submit">'+searchLabel+'</button></form>'+
+   '<div class="gs-header-search__results" aria-live="polite"></div></div></details>');
+ html=html.replace('</head>','<link rel="stylesheet" href="/assets/next-level/portal-polish.css"><script defer src="/assets/next-level/header-search.js"></script></head>');
  if(themeIds.includes(requested)){
    html=html.replace('</head>','<meta name="robots" content="noindex,nofollow"></head>');
    const name=themes.find(t=>t.id===requested)?.name??requested;

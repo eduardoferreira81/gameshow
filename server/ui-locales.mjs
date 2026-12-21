@@ -1,6 +1,7 @@
 import {decodeHTML} from 'entities';
 // Interface strings shared by every public edition. Editorial text is localized separately.
 const rows=[
+ ['Leia também','Read also','Lee también'],['Publicidade','Advertising','Publicidad'],['Espaço publicitário','Advertising space','Espacio publicitario'],['Conteúdo complementar','Supplementary content','Contenido complementario'],
  ['Localização','Location','Ubicación'],['Identificação da plataforma','Platform identification','Identificación de la plataforma'],
  ['Fonte da marca','Logo source','Fuente del logotipo'],['marca dos EUA','US logo','logotipo de EE. UU.'],
  ['ilustração geométrica Gameshow','Gameshow geometric illustration','ilustración geométrica de Gameshow'],

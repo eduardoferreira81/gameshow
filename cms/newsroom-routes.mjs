@@ -52,7 +52,16 @@ export async function renderNewsroomRoute(newsroom,path,{locale='pt-BR'}={}) {
     const items=(a.metadata.mediaItems??[]).map(v=>({media:v.media,image:byId.has(v.media)?{...byId.get(v.media),caption:v.caption??'',alt:v.alt||byId.get(v.media).alt}:null,after:v.after})).filter(v=>v.image);
     if(a.metadata.media&&!items.some(v=>v.image===byId.get(a.metadata.media))&&byId.get(a.metadata.media))
       items.unshift({image:byId.get(a.metadata.media),after:0});
-    return renderNewsroom(path,newsroomArticle(a,withIllustration(a,null),items),a.metadata.seoTitle||a.title,
+    const candidates=(await newsroom.publicList()).filter(r=>r.slug!==a.slug);
+    const preferred=a.metadata.related??[];
+    candidates.sort((x,y)=>{
+      const rank=r=>preferred.includes(r.slug)?preferred.indexOf(r.slug):100+(r.content_type===a.content_type?0:1);
+      return rank(x)-rank(y);
+    });
+    const translations=await localizedArticleMap(newsroom,locale);
+    const localized=candidates.map(r=>localizeArticle(r,locale,translations)).filter(Boolean).slice(0,4);
+    const related=await Promise.all(localized.map(async r=>({...r,media:(r.metadata?.media??r.metadata?.mediaItems?.[0]?.media)?valid(await newsroom.publicRecord('media',r.metadata?.media??r.metadata.mediaItems[0].media)):null})));
+    return renderNewsroom(path,newsroomArticle(a,withIllustration(a,null),items,related),a.metadata.seoTitle||a.title,
       {description:a.metadata.seoDescription||a.summary,structuredData:{'@context':'https://schema.org','@type':'Article',
         headline:a.title,description:a.summary,datePublished:a.published_at,dateModified:a.updated_at,
         publisher:{'@type':'Organization',name:'Gameshow'}}});

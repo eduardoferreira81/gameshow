@@ -1,5 +1,5 @@
 import {engagementMarkup} from './public-engagement.mjs';
-import {publicSearch} from './public-search.mjs';
+import {publicSearch,searchResults} from './public-search.mjs';
 import {localizeArticle,localizedArticleMap} from '../cms/localized-content.mjs';
 import { presentSite, themeIds, locales } from './site-presentation.mjs';
 import { fullPreviewHtml, fullPreviewCss, fullPreviewCsp, previewAsset, previewPublicShell, approvedPublicPage } from './full-preview.mjs';
@@ -119,6 +119,10 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
       }
       if(indexOrigin&&path==='/robots.txt')return send(200,'text/plain; charset=utf-8',
         'User-agent: *\nDisallow: /redacao/\nDisallow: /api/\nSitemap: '+indexOrigin+'/sitemap.xml\n',{'X-Robots-Tag':'index, follow'});
+      if(fullPreview&&newsroom&&path==='/api/public/search'){
+        const results=await searchResults(newsroom,url.searchParams,locale);
+        return send(200,'application/json; charset=utf-8',JSON.stringify(results));
+      }
       if(fullPreview&&newsroom&&path==='/busca/'){
         const html=await publicSearch(newsroom,url.searchParams,locale);
         return send(200,'text/html; charset=utf-8',await previewPublicShell(html,path),{'Content-Security-Policy':fullPreviewCsp});
