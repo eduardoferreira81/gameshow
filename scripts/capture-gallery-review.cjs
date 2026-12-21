@@ -18,11 +18,11 @@ const {chromium}=require('playwright-core');
   await page.locator('[data-ds-gallery]').scrollIntoViewIfNeeded();
   const emit=async name=>{const bytes=await page.screenshot({type:'jpeg',quality:45});const data=bytes.toString('base64');for(let i=0;i<data.length;i+=3000)console.log('GALLERY_CAPTURE_'+name+'_'+String(i/3000).padStart(4,'0')+' '+data.slice(i,i+3000));};
   const inspect=()=>page.evaluate(()=>({sheets:[...document.styleSheets].map(s=>s.href),elements:[...document.querySelectorAll('.ds-gallery,.ds-gallery__stage,.ds-gallery__slides,.ds-gallery img,.ds-gallery__controls,.ds-gallery__controls button,.ds-gallery__dialog,.ds-gallery__thumbs,.ds-gallery__thumbs img')].slice(0,25).map(e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return {tag:e.tagName,cls:e.className,x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height),position:c.position,width:c.width,maxWidth:c.maxWidth,display:c.display,left:c.left,right:c.right,margin:c.margin,padding:c.padding}})}));
-  console.log('GALLERY_GEOMETRY_ARTICLE '+JSON.stringify(await inspect()));
+  console.log('GALLERY_GEOMETRY_ARTICLE '+JSON.stringify(await inspect())); await emit('ARTICLE');
   await page.screenshot({path:'/tmp/gameshow-react-captures/gallery-article.png'});
   await page.locator('[data-ds-gallery] a[data-image-zoom]').first().click();
   await page.getByRole('dialog',{name:'Imagem ampliada'}).waitFor();
-  console.log('GALLERY_GEOMETRY_MODAL '+JSON.stringify(await inspect()));
+  console.log('GALLERY_GEOMETRY_MODAL '+JSON.stringify(await inspect())); await emit('MODAL');
   await page.screenshot({path:'/tmp/gameshow-react-captures/gallery-modal.png'});
  }finally{await browser?.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
