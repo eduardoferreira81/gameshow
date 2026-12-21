@@ -19,7 +19,7 @@ test('game cover picker and library show only linked images',async()=>{
  const source=await readFile(new URL('../wp-content/themes/gameshow/design-system/newsroom.js',import.meta.url),'utf8');
  const section=source.slice(source.indexOf(' const gameNames='),source.indexOf(' async function run('))+'\n'+source.slice(source.indexOf(' function picker('),source.indexOf(' function recordTranslations('));
  const ctx={node,button:(text)=>node('button',text),thumb:()=>{},empty:(p,text)=>p.append(node('p',text)),stateText:s=>s,recordInfo:()=>node('small'),Event};
- runInNewContext(section+'\nthis.api={picker,mediaLibrary,gameNames};',ctx);
+ runInNewContext(section+'\nthis.api={picker,mediaLibrary,gameNames,gameCatalog,companyNames,platformNames};',ctx);
  ctx.api.gameNames.set('astro-bot','Astro Bot');ctx.api.gameNames.set('street-fighter-6','Street Fighter 6');
  const records=['astro-bot','street-fighter-6'].map(game=>({slug:game+'-cover',gameSlugs:[game],state:'published',revision:1,
   payload:{alt:game+' capa',verified:true,proof:'fonte',license:'licença',credit:'crédito'}}));
@@ -31,4 +31,22 @@ test('game cover picker and library show only linked images',async()=>{
  const library=node('div');ctx.api.mediaLibrary(library,records);
  const filter=all(library).find(e=>e.attrs['aria-label']==='Filtrar por jogo');filter.value='street-fighter-6';filter.onchange();
  assert.match(words(library),/Street Fighter 6/);assert.doesNotMatch(words(library),/astro-bot capa/);
+});
+
+
+test('media filters include registered companies and use explicit image and game links',async()=>{
+ const source=await readFile(new URL('../wp-content/themes/gameshow/design-system/newsroom.js',import.meta.url),'utf8');
+ const section=source.slice(source.indexOf(' const gameNames='),source.indexOf(' async function run('));
+ const ctx={node,button:(text)=>node('button',text),thumb:()=>{},empty:(p,text)=>p.append(node('p',text)),recordInfo:()=>node('small')};
+ runInNewContext(section+'\nthis.api={mediaLibrary,gameCatalog,companyNames,platformNames};',ctx);
+ ctx.api.companyNames.set('company-capcom','Capcom');ctx.api.companyNames.set('company-rockstar','Rockstar Games');
+ ctx.api.platformNames.set('ps5','PlayStation 5');
+ ctx.api.gameCatalog.set('street-fighter-6',{payload:{companySlug:'company-capcom',title:'Street Fighter 6'}});
+ const records=[{slug:'street',gameSlugs:['street-fighter-6'],state:'published',payload:{title:'Street cover',platformSlug:'ps5'}},
+  {slug:'gta',state:'published',payload:{title:'GTA cover',companySlug:'company-rockstar'}}];
+ const root=node('div');ctx.api.mediaLibrary(root,records);
+ const filter=all(root).find(e=>e.attrs['aria-label']==='Filtrar por empresa');
+ assert.ok(filter.options.some(o=>o.attrs.value==='company-rockstar'));
+ filter.value='company-rockstar';filter.onchange();
+ assert.match(words(root),/GTA cover/);assert.doesNotMatch(words(root),/Street cover/);
 });

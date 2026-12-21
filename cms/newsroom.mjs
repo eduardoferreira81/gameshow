@@ -582,6 +582,7 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
         payload={...payload,license:policy.terms.slice(0,240),proof:policy.evidenceUrl};
       }
       if(kind==='media'&&payload.gameSlug)check(slug(payload.gameSlug),'Jogo da imagem inválido.');
+      if(kind==='media'&&payload.companySlug)check(slug(payload.companySlug),'Empresa da imagem inválida.');
       if(kind==='media'&&payload.platformSlug)check(slug(payload.platformSlug),'Plataforma da imagem inválida.');
       if(kind==='game'&&payload.companySlug)check(slug(payload.companySlug),'Empresa do jogo inválida.');
       if(kind==='media')check(text(payload.assetPath,200)&&(/^\/cms-media\/[a-f0-9]{64}\.(png|jpg|webp)$/.test(payload.assetPath)||isEditorialAsset(payload.assetPath))&&

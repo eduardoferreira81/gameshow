@@ -30,7 +30,8 @@ function adminPage(assets,version) {
   return '<!doctype html>'+renderToStaticMarkup(h('html',{lang:'pt-BR','data-direction':'next-level'},
     h('head',null,h('meta',{charSet:'utf-8'}),h('meta',{name:'viewport',content:'width=device-width, initial-scale=1'}),
       h('meta',{name:'robots',content:'noindex,nofollow'}),h('title',null,'Redação · Gameshow'),
-      h('link',{rel:'stylesheet',href:assets+'editorial-ui.css'}),h('link',{rel:'stylesheet',href:assets+'newsroom.css'}),
+      h('link',{rel:'stylesheet',href:assets+'tokens.css'}),h('link',{rel:'stylesheet',href:assets+'themes.css'}),h('link',{rel:'stylesheet',href:assets+'editorial-ui.css'}),
+      h('link',{rel:'stylesheet',href:assets+'actions.css'}),h('link',{rel:'stylesheet',href:assets+'select.css'}),h('link',{rel:'stylesheet',href:assets+'newsroom.css'}),
       h('script',{src:assets+'newsroom-guide.js',defer:true}),h('script',{src:assets+'newsroom-i18n.js',defer:true}),h('script',{src:assets+'rich-editor.js',defer:true}),h('script',{src:assets+'newsroom.js',defer:true})),
     h('body',{className:'newsroom'},h('header',{className:'nr-header'},h('strong',null,'Gameshow · Estúdio editorial'),
       h('details',{className:'nr-version-info'},h('summary',null,'CMS '+version.release+' · '+version.fingerprint.slice(0,12)),
@@ -42,7 +43,7 @@ function adminPage(assets,version) {
       h('main',{id:'nr-main'},h('section',{id:'nr-login'},h('h1',null,'Acessar redação'),
         h('form',{id:'nr-login-form'},h('label',null,'Usuário',h('input',{name:'username',autoComplete:'username',required:true})),
           h('label',null,'Senha',h('input',{name:'password',type:'password',autoComplete:'current-password',required:true})),
-          h('button',{type:'submit'},'Entrar'))),
+          h('button',{type:'submit',className:'ds-action','data-variant':'neutral'},h('span',{className:'ds-action__content'},'Entrar')))),
         h('div',{id:'nr-workspace',hidden:true},h('nav',{id:'nr-nav','aria-label':'Módulos da redação'}),
           h('section',{id:'nr-content'})),h('p',{id:'nr-status',role:'status','aria-live':'polite'})))));
 }
@@ -117,7 +118,7 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
           return send(res,200,analytics?{enabled:true,...await analytics.report(days)}:{enabled:false});
         }
         const data=op==='press'?await press.dashboard(who):op==='articles'?await newsroom.list(who):op==='article'?await newsroom.get(who,key):
-          op==='records'?await newsroom.records(who,kind,kind==='media'?Number(url.searchParams.get('offset')??0):0):op==='audit'?await newsroom.auditLog(who):
+          op==='records'?await newsroom.records(who,kind,Number(url.searchParams.get('offset')??0)):op==='audit'?await newsroom.auditLog(who):
           op==='discoveries'?await newsroom.discoveries(who):op==='tasks'?await newsroom.tasks(who):
           op==='proposals'?await newsroom.proposals(who):op==='accounts'?await newsroom.accounts(who):
           op==='history'?await newsroom.history(who,key):op==='operations'?await newsroom.operations(who):op==='company-directory'?companyDirectory:null;

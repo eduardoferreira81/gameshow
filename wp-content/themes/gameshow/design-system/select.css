@@ -106,3 +106,17 @@
 .gs-choice__option[aria-disabled="true"] { color:var(--muted);cursor:not-allowed; }
 @keyframes gs-choice-in { from { opacity:0; } }
 @media(prefers-reduced-motion:reduce) { .gs-choice__list { animation:none; } }
+
+/* Native form select using the same field tokens as the combobox. */
+select.gs-select-native{
+ box-sizing:border-box;appearance:none;min-block-size:var(--target-min);
+ padding:var(--sp-2) var(--sp-6) var(--sp-2) var(--sp-3);
+ border:var(--stroke) solid var(--nl-field-border);border-radius:var(--radius-s);
+ background-color:var(--bg);color:var(--ink);font:inherit;cursor:pointer;
+ background-image:linear-gradient(45deg,transparent 48%,currentColor 50%,currentColor 62%,transparent 64%),
+ linear-gradient(-45deg,transparent 48%,currentColor 50%,currentColor 62%,transparent 64%);
+ background-size:var(--sp-2) var(--sp-2);background-repeat:no-repeat;
+ background-position:calc(100% - var(--sp-3)) center,calc(100% - var(--sp-2)) center;
+}
+select.gs-select-native:focus-visible{outline:var(--stroke-focus) solid var(--focus);outline-offset:var(--outline-offset)}
+select.gs-select-native:disabled{cursor:not-allowed}
