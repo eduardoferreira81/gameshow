@@ -32,23 +32,3 @@ document.querySelectorAll('[data-ds-gallery]').forEach(gallery=>{
     if(Math.abs(delta)>50)show(index+(delta<0?1:-1));
   },{passive:true});
 });
-
-document.querySelectorAll('[data-card-gallery]').forEach(gallery=>{
-  const slides=[...gallery.querySelectorAll('[data-card-slide]')];
-  const controls=gallery.querySelector('[data-card-controls]');
-  if(slides.length<2||!controls)return;
-  let index=0;
-  const show=n=>{
-    index=(n+slides.length)%slides.length;
-    slides.forEach((slide,i)=>{slide.hidden=i!==index;});
-    gallery.querySelector('[data-card-status]').textContent=(index+1)+' / '+slides.length;
-  };
-  controls.hidden=false;show(0);
-  gallery.querySelector('[data-card-prev]').addEventListener('click',()=>show(index-1));
-  gallery.querySelector('[data-card-next]').addEventListener('click',()=>show(index+1));
-  gallery.addEventListener('keydown',e=>{
-    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
-      e.preventDefault();show(index+(e.key==='ArrowRight'?1:-1));
-    }
-  });
-});

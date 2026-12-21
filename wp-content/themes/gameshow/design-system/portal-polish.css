@@ -275,3 +275,49 @@
  :root[data-gs-theme="next-level"] .gs-directory-art,
  :root[data-gs-theme="next-level"] .gs-directory-gallery {width:100%;aspect-ratio:16/9;height:auto;min-height:0}
 }
+
+/* Native radio controls keep card galleries usable without JavaScript. */
+.gs-directory-gallery > input {
+ position:absolute;width:1px;height:1px;opacity:0;
+}
+.gs-directory-slides {width:100%;height:100%;position:relative}
+.gs-directory-slides > .gs-directory-art,
+.gs-directory-control-row {display:none!important}
+.gs-directory-control-row {align-items:center;gap:8px}
+.gs-directory-control-row label {
+ display:grid;place-items:center;width:32px;height:32px;border-radius:50%;
+ background:#b9f51c;color:#17210b;font-size:22px;cursor:pointer;
+}
+.gs-directory-gallery:focus-within {outline:2px solid #b9f51c;outline-offset:-2px}
+.gs-directory-gallery > input:nth-of-type(1):checked ~ .gs-directory-slides > a:nth-of-type(1) {display:block!important}
+.gs-directory-gallery > input:nth-of-type(1):checked ~ .gs-directory-gallery-controls > .gs-directory-control-row:nth-of-type(1) {display:flex!important}
+.gs-directory-gallery > input:nth-of-type(2):checked ~ .gs-directory-slides > a:nth-of-type(2) {display:block!important}
+.gs-directory-gallery > input:nth-of-type(2):checked ~ .gs-directory-gallery-controls > .gs-directory-control-row:nth-of-type(2) {display:flex!important}
+.gs-directory-gallery > input:nth-of-type(3):checked ~ .gs-directory-slides > a:nth-of-type(3) {display:block!important}
+.gs-directory-gallery > input:nth-of-type(3):checked ~ .gs-directory-gallery-controls > .gs-directory-control-row:nth-of-type(3) {display:flex!important}
+.gs-directory-gallery > input:nth-of-type(4):checked ~ .gs-directory-slides > a:nth-of-type(4) {display:block!important}
+.gs-directory-gallery > input:nth-of-type(4):checked ~ .gs-directory-gallery-controls > .gs-directory-control-row:nth-of-type(4) {display:flex!important}
+.gs-directory-gallery > input:nth-of-type(5):checked ~ .gs-directory-slides > a:nth-of-type(5) {display:block!important}
+.gs-directory-gallery > input:nth-of-type(5):checked ~ .gs-directory-gallery-controls > .gs-directory-control-row:nth-of-type(5) {display:flex!important}
+.gs-directory-gallery > input:nth-of-type(6):checked ~ .gs-directory-slides > a:nth-of-type(6) {display:block!important}
+.gs-directory-gallery > input:nth-of-type(6):checked ~ .gs-directory-gallery-controls > .gs-directory-control-row:nth-of-type(6) {display:flex!important}
+.gs-directory-gallery > input:nth-of-type(7):checked ~ .gs-directory-slides > a:nth-of-type(7) {display:block!important}
+.gs-directory-gallery > input:nth-of-type(7):checked ~ .gs-directory-gallery-controls > .gs-directory-control-row:nth-of-type(7) {display:flex!important}
+.gs-directory-gallery > input:nth-of-type(8):checked ~ .gs-directory-slides > a:nth-of-type(8) {display:block!important}
+.gs-directory-gallery > input:nth-of-type(8):checked ~ .gs-directory-gallery-controls > .gs-directory-control-row:nth-of-type(8) {display:flex!important}
+.gs-directory-gallery > input:nth-of-type(9):checked ~ .gs-directory-slides > a:nth-of-type(9) {display:block!important}
+.gs-directory-gallery > input:nth-of-type(9):checked ~ .gs-directory-gallery-controls > .gs-directory-control-row:nth-of-type(9) {display:flex!important}
+.gs-directory-gallery > input:nth-of-type(10):checked ~ .gs-directory-slides > a:nth-of-type(10) {display:block!important}
+.gs-directory-gallery > input:nth-of-type(10):checked ~ .gs-directory-gallery-controls > .gs-directory-control-row:nth-of-type(10) {display:flex!important}
+.gs-directory-gallery > input:nth-of-type(11):checked ~ .gs-directory-slides > a:nth-of-type(11) {display:block!important}
+.gs-directory-gallery > input:nth-of-type(11):checked ~ .gs-directory-gallery-controls > .gs-directory-control-row:nth-of-type(11) {display:flex!important}
+.gs-directory-gallery > input:nth-of-type(12):checked ~ .gs-directory-slides > a:nth-of-type(12) {display:block!important}
+.gs-directory-gallery > input:nth-of-type(12):checked ~ .gs-directory-gallery-controls > .gs-directory-control-row:nth-of-type(12) {display:flex!important}
+.gs-directory-gallery > input:nth-of-type(13):checked ~ .gs-directory-slides > a:nth-of-type(13) {display:block!important}
+.gs-directory-gallery > input:nth-of-type(13):checked ~ .gs-directory-gallery-controls > .gs-directory-control-row:nth-of-type(13) {display:flex!important}
+.gs-directory-gallery > input:nth-of-type(14):checked ~ .gs-directory-slides > a:nth-of-type(14) {display:block!important}
+.gs-directory-gallery > input:nth-of-type(14):checked ~ .gs-directory-gallery-controls > .gs-directory-control-row:nth-of-type(14) {display:flex!important}
+.gs-directory-gallery > input:nth-of-type(15):checked ~ .gs-directory-slides > a:nth-of-type(15) {display:block!important}
+.gs-directory-gallery > input:nth-of-type(15):checked ~ .gs-directory-gallery-controls > .gs-directory-control-row:nth-of-type(15) {display:flex!important}
+.gs-directory-gallery > input:nth-of-type(16):checked ~ .gs-directory-slides > a:nth-of-type(16) {display:block!important}
+.gs-directory-gallery > input:nth-of-type(16):checked ~ .gs-directory-gallery-controls > .gs-directory-control-row:nth-of-type(16) {display:flex!important}

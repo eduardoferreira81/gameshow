@@ -41,7 +41,7 @@ test('directory cards expose a keyboard-accessible carousel for multiple verifie
  const html=renderToStaticMarkup(newsroomSection('/analises/',[{
    ...article,slug:'factorio-automacao',galleryImages:[image(1),image(2)],media:image(1)
  }]));
- assert.match(html,/data-card-gallery/);
+ assert.match(html,/gs-directory-gallery/);
  assert.match(html,/aria-label="Próxima imagem"/);
- assert.match(html,/data-card-slide="" hidden=""/);
+ assert.match(html,/type="radio"/);
 });
