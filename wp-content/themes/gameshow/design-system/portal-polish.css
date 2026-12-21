@@ -309,3 +309,10 @@
 .gs-profile-story-copy a{color:inherit}
 .gs-profile-story-copy p{margin:8px 0;line-height:1.5}
 @media(max-width:600px){.gs-profile-surface .gs-profile-stories{grid-template-columns:1fr}}
+:root[data-gs-theme="next-level"] .gs-profile-story{
+ display:flex;flex-direction:column;height:auto!important;min-height:0;overflow:hidden
+}
+:root[data-gs-theme="next-level"] .gs-profile-story .gs-directory-art{
+ height:auto!important;aspect-ratio:16/9!important;flex:none
+}
+:root[data-gs-theme="next-level"] .gs-profile-story-copy{height:auto!important;flex:1}
