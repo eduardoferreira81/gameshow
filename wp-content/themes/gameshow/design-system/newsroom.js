@@ -546,6 +546,10 @@
     const result=await request('console-import',{});await show(m);status(result.created+' consoles publicados; '+(result.updated??0)+' fichas complementadas.');
    }));
   if(kind==='media'&&['admin','publisher'].includes(role))
+   c.append(button('Adicionar fotos de PS5 e Atari 2600',async()=>{
+    const r=await request('console-media-import',{only:true});await show(m);status(r.created+' fotos adicionadas; '+r.skipped+' registros preservados.');
+   }));
+  if(kind==='media'&&['admin','publisher'].includes(role))
    c.append(button('Importar fotos do catálogo de consoles',async()=>{
     if(!confirm('Adicionar à biblioteca as fotos existentes do catálogo com seus créditos? Registros existentes serão preservados.'))return;
     const r=await request('console-media-import',{});await show(m);status(r.created+' fotos adicionadas; '+r.skipped+' registros preservados.');

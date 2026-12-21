@@ -533,10 +533,11 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
         AND JSON_UNQUOTE(JSON_EXTRACT(m.metadata,'$.profile'))=? ORDER BY a.published_at DESC LIMIT 100`,[siteId,key]);
       return rows;
     },
-    async importConsoleMedia(actor) {
+    async importConsoleMedia(actor,selected=null) {
       human(actor);
       let created=0,skipped=0;
       for(const entry of consoleSeed()){
+        if(selected&&!selected.includes(entry.slug))continue;
         const image=entry.payload.image,key='console-'+entry.slug+'-photo';
         const [existing]=await pool.execute("SELECT slug FROM gs_newsroom_record WHERE site_id=? AND kind='media' AND slug=?",[siteId,key]);
         if(existing.length){skipped++;continue;}
