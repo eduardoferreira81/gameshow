@@ -221,3 +221,6 @@
 @media(max-width:540px) {
  :root[data-gs-theme="next-level"] .gs-directory-row {grid-template-columns:minmax(0,1fr)}
 }
+/* Catalog reference photographs must remain fully visible in editorial thumbnails. */
+:root[data-gs-theme="next-level"] .gs-reference-art {background:#78839c18}
+:root[data-gs-theme="next-level"] .gs-reference-art img {object-fit:contain}
