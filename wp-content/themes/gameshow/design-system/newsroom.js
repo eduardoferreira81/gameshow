@@ -364,7 +364,9 @@
     ['Imagens cadastradas',media.length,'Mídia'],['Fontes e empresas',sources.length,'Fontes']]){
     const card=node('article',null,{class:'nr-stat'});card.append(node('strong',String(count)),node('p',label),button('Abrir',()=>show(target)));grid.append(card);
    }
-   c.append(grid,node('h2','Ações rápidas'),button('Nova matéria',()=>articleForm()),button('Biblioteca de mídia',()=>show('Mídia')),button('Explorar propostas de layout',()=>show('Aparência')));
+   const quickActions=node('div',null,{class:'nr-actions'});
+   quickActions.append(button('Nova matéria',()=>articleForm()),button('Biblioteca de mídia',()=>show('Mídia')),button('Explorar propostas de layout',()=>show('Aparência')));
+   c.append(grid,node('h2','Ações rápidas'),quickActions);
    return;
   }
   if(m==='Matérias'){
