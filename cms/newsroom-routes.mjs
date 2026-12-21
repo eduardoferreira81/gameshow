@@ -19,6 +19,20 @@ export async function calendarRecords(newsroom,locale='pt-BR') {
     return {...localized,payload:{...localized.payload,gameSlug:game?r.payload.gameSlug:null,coverPath:image?.assetPath??null}};
   }).sort((a,b)=>a.payload.date.localeCompare(b.payload.date));
 }
+// Resolve only published, verified media and published editorial profiles.
+export async function directoryArticles(newsroom,articles) {
+  const [media,profiles,games,consoles]=await Promise.all(['media','profile','game','console'].map(k=>newsroom.publicRecords(k)));
+  const assets=new Map(media.filter(m=>m.payload.verified&&m.payload.proof&&m.payload.license).map(m=>[m.slug,m.payload]));
+  const people=new Map(profiles.map(r=>[r.slug,r.payload]));
+  const gameMap=new Map(games.map(r=>[r.slug,r.payload])),consoleMap=new Map(consoles.map(r=>[r.slug,r.payload]));
+  return articles.map(a=>{
+    const m=a.metadata??{},profile=people.get(m.profile);
+    const ids=[m.media,...(m.mediaItems??[]).map(v=>v.media),gameMap.get(m.game)?.imageMedia,consoleMap.get(m.console)?.imageMedia];
+    const image=ids.map(id=>assets.get(id)).find(Boolean)??null;
+    return {...a,media:image,profileTitle:profile?.title,profilePortrait:profile?.portrait,
+      thumbnail:image?null:platformRailThumbnail(a)};
+  });
+}
 export async function renderNewsroomRoute(newsroom,path,{locale='pt-BR'}={}) {
   if(!newsroom)return null;
   if(path==='/') {
@@ -27,10 +41,10 @@ export async function renderNewsroomRoute(newsroom,path,{locale='pt-BR'}={}) {
     return renderNewsroom(path,newsroomHome(articles.map(a=>({...a,media:withIllustration(a,assets.get(a.metadata.media))})),curation,events,{releases:releases.sort((a,b)=>a.payload.date.localeCompare(b.payload.date))}),'Gameshow');
   }
   if(sections[path]) {
-    const [articles,media]=await Promise.all([newsroom.publicList(sections[path]),newsroom.publicRecords('media')]);
+    const articles=await newsroom.publicList(sections[path]);
     const translations=await localizedArticleMap(newsroom,locale);
-    const assets=new Map(media.filter(m=>m.payload.verified&&m.payload.proof&&m.payload.license).map(m=>[m.slug,m.payload]));
-    return renderNewsroom(path,newsroomSection(path,articles.map(a=>localizeArticle(a,locale,translations)).filter(Boolean).map(a=>({...a,media:withIllustration(a,assets.get(a.metadata.media))}))),path.split('/')[1]);
+    const localized=articles.map(a=>localizeArticle(a,locale,translations)).filter(Boolean);
+    return renderNewsroom(path,newsroomSection(path,await directoryArticles(newsroom,localized)),path.split('/')[1]);
   }
   const article=/^\/materias\/([a-z0-9-]+)\/$/.exec(path);
   if(article) {

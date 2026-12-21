@@ -79,11 +79,45 @@ export function newsroomHome(articles,curation,events,{releases=[]}={}) {
       ].map(([icon,title,url])=>h(Surface,{as:'a',className:'ds-more-card',href:url,key:title},h(Icon,{name:icon}),h('span',null,title)))))),
     events.length>0&&panel('calendar','Eventos','/eventos/',h('ul',null,...events.map(e=>h('li',{key:e.slug},h('a',{href:'/eventos/'+e.slug+'/'},e.payload.title))))));
 }
+function DirectoryAuthor({article:a}) {
+  const profile=a.metadata?.profile;
+  if(!profile||!/^[a-z0-9-]+$/.test(profile))return null;
+  return h('a',{className:'gs-list-author',href:profilePath(profile)},
+    validPortrait(a.profilePortrait)?h('img',{src:a.profilePortrait,alt:'',loading:'lazy'}):
+      h('span',{className:'gs-list-initial','aria-hidden':true},(a.profileTitle??profile).slice(0,1).toUpperCase()),
+    h('span',null,a.profileTitle??profile));
+}
+function DirectoryRow({article:a}) {
+  const src=mediaPath(a.media?.assetPath),thumb=!src?a.thumbnail:null;
+  return h('article',{className:'gs-directory-row'},
+    h('a',{className:'gs-directory-art',href:'/materias/'+a.slug+'/','aria-label':'Ler '+a.title},
+      src?h('img',{src,alt:a.media.alt??'',loading:'lazy'}):
+      thumb?h('img',{src:thumb.path,alt:'',loading:'lazy',title:thumb.credit+' · '+thumb.license}):
+      h('span',{className:'gs-directory-no-art'},h(Icon,{name:'book'}),h('small',null,'Sem capa'))),
+    h('div',{className:'gs-directory-copy'},
+      h('h2',null,h('a',{href:'/materias/'+a.slug+'/'},a.title)),
+      h('div',{className:'gs-directory-meta'},h(DirectoryAuthor,{article:a}),
+        ...articleDates(a).slice(0,1).map(d=>h('time',{key:d.iso,dateTime:d.iso},d.labelDate))),
+      h('p',null,a.summary,' ',h('a',{className:'gs-directory-read',href:'/materias/'+a.slug+'/'},'Leia mais ›')),
+      thumb?.source?.startsWith('https://')&&h('small',{className:'gs-directory-credit'},'Imagem de referência · ',h('a',{href:thumb.source,rel:'noopener noreferrer'},thumb.credit),' · ',thumb.license)));
+}
 export function newsroomSection(path,articles) {
-  const type=sectionTypes[path],title=labels[type]??'Matérias';
-  return shell(h(Panel,null,h('h1',null,title),articles.length?
-    h('div',{className:'home-news-cards'},...articles.map(a=>h(Card,{key:a.slug,article:a}))):
-    h('p',null,'Nenhuma matéria publicada.')));
+  const title=labels[sectionTypes[path]]??'Matérias';
+  return h('main',{id:'conteudo',className:'editorial-home'},
+    h('div',{className:'home-shell'},
+      h('nav',{className:'gs-crumb','aria-label':'Trilha de navegação'},h('ol',null,h('li',null,h('a',{href:'/'},'Início')),h('li',{'aria-current':'page'},title))),
+      h('div',{className:'gs-directory-layout'},
+        h('section',{className:'gs-directory-surface'},
+          h('header',{className:'gs-directory-head'},h('small',null,'Acervo editorial'),h('h1',null,title),
+            h('p',null,articles.length+' matérias publicadas')),
+          h('div',{className:'gs-directory-views'},
+            h('input',{type:'radio',name:'directory-view',id:'directory-list',defaultChecked:true}),h('label',{htmlFor:'directory-list'},'Lista'),
+            h('input',{type:'radio',name:'directory-view',id:'directory-grid'}),h('label',{htmlFor:'directory-grid'},'Grade'),
+            articles.length?h('div',{className:'gs-directory-rows'},...articles.map(a=>h(DirectoryRow,{key:a.slug,article:a}))):h('p',null,'Nenhuma matéria publicada.'))),
+        h('aside',{className:'gs-article-rail gs-directory-rail','aria-label':'Conteúdo complementar'},
+          h('section',{className:'gs-rail-topics'},h('h2',null,'Explore por assunto'),
+            h('nav',{'aria-label':'Assuntos'},...Object.entries(sectionTypes).map(([href,type])=>h('a',{key:href,href},labels[type])))),
+          h('section',{className:'gs-rail-ad','aria-label':'Espaço publicitário reservado'},h('span',null,'Publicidade'),h('strong',null,'Espaço publicitário'),h('small',null,'Anuncie no portal'))))));
 }
 export function articleDates(a) {
   function date(value,label) {

@@ -63,7 +63,7 @@ test('production uses approved preview structures with live CMS data',async t=>{
  assert.ok(!home.includes('__GS_ASSET_'));
  assert.ok(home.includes(consoleSeed().find(r=>r.slug==='playstation-5').payload.image.path));
  const directory=await (await fetch(base+'/noticias/')).text();
- assert.ok(directory.includes('ds-directory-head'));assert.ok(plain(directory).includes('Notícia nova'));
+ assert.ok(directory.includes('gs-directory-head'));assert.ok(plain(directory).includes('Notícia nova'));
  const calendar=await (await fetch(base+'/lancamentos/')).text();
  assert.ok(calendar.includes('ds-calendar-release__platforms'));assert.ok(calendar.includes('ABR 2027'));
  const consoles=await (await fetch(base+'/consoles/')).text();

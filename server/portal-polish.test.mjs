@@ -33,3 +33,14 @@ test('article author displays the verified profile portrait',async()=>{
  const html=await renderNewsroomRoute(db,'/materias/autor/');
  assert.match(html,/gs-author-card/);assert.match(html,/critic-maya-apex.webp/);assert.match(html,/Maya Apex/);
 });
+
+test('directory uses verified article covers, author portraits and accessible view controls',async()=>{
+ const a={...article('noticia'),metadata:{media:'cover',profile:'lia-vetor'}};
+ const db={publicList:async()=>[a],publicRecords:async kind=>kind==='media'?
+   [{slug:'cover',payload:{verified:true,proof:'https://example.com/proof',license:'Editorial',assetPath:'/cms-media/'+'a'.repeat(64)+'.webp'}}]:
+   kind==='profile'?[{slug:'lia-vetor',payload:{title:'Lia Vetor',portrait:'/assets/next-level/media/critic-maya-apex.webp'}}]:[]};
+ const html=await renderNewsroomRoute(db,'/noticias/');
+ assert.match(html,/gs-directory-row/);assert.match(html,/gs-directory-art/);
+ assert.match(html,/critic-maya-apex.webp/);assert.match(html,/Lia Vetor/);
+ assert.match(html,/directory-list/);assert.match(html,/directory-grid/);
+});

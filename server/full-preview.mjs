@@ -3,7 +3,9 @@ import { readFile } from 'node:fs/promises';
 import { gunzip } from 'node:zlib';
 import { promisify } from 'node:util';
 import { approvedHome, approvedDirectory, approvedCalendar, approvedConsoleDirectory } from './approved-home.mjs';
-import { calendarRecords } from '../cms/newsroom-routes.mjs';
+import { calendarRecords, directoryArticles } from '../cms/newsroom-routes.mjs';
+import { newsroomSection } from './newsroom-public.mjs';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { isCatalogImage } from '../cms/console-seed.mjs';
 import { safeMediaPath } from '../design-system/article-media.mjs';
 
@@ -73,9 +75,10 @@ export async function approvedPublicPage(newsroom,route,locale='pt-BR') {
   if(!page)return null;
   let body;
   if(types[route]){
-    const [articles,media]=await Promise.all([newsroom.publicList(types[route]),newsroom.publicRecords('media')]);
-    const assets=new Map(media.filter(m=>m.payload.verified&&m.payload.proof&&m.payload.license).map(m=>[m.slug,m.payload]));
-    body=approvedDirectory(page.body,(await localizedArticles(newsroom,articles,locale)).map(a=>({...a,media:assets.get(a.metadata?.media)})));
+    const articles=await newsroom.publicList(types[route]);
+    const rows=await directoryArticles(newsroom,await localizedArticles(newsroom,articles,locale));
+    const main=renderToStaticMarkup(newsroomSection(route,rows));
+    body=page.body.replace(/<main\b[\s\S]*?<\/main>/,()=>main);
   } else if(route==='/lancamentos/')body=approvedCalendar(page.body,await calendarRecords(newsroom,locale),locale);
   else if(route==='/consoles/'){
     const [records,media,navigation]=await Promise.all([newsroom.publicRecords('console'),newsroom.publicRecords('media'),newsroom.publicRecord('settings','console-navigation')]);

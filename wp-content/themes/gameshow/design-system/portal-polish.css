@@ -157,3 +157,67 @@
 }
 .gs-rail-credit {font-size:11px;line-height:1.4;opacity:.8;margin:8px 0 0}
 .gs-rail-credit a {color:inherit;text-decoration:underline}
+
+/* Editorial surfaces share the same elevation and theme tokens as the article. */
+:root[data-gs-theme="next-level"] :is(.gs-rail-ad,.gs-rail-stories,.gs-rail-topics,.gs-directory-head,.gs-directory-row) {
+ background:var(--card-fill);border:1px solid var(--card-edge);
+ border-radius:var(--card-radius,16px);box-shadow:var(--card-glow);
+}
+:root[data-gs-theme="next-level"] .gs-article-rail {gap:var(--portal-space);align-content:start}
+@media(min-width:901px) {
+ :root[data-gs-theme="next-level"] .gs-article-rail {
+  position:sticky;top:16px;align-self:start;
+  max-height:calc(100dvh - 32px);overflow-y:auto;
+  padding:2px 3px 12px;margin:-2px -3px -12px;
+  scrollbar-width:thin;scrollbar-color:#78839c66 transparent;
+ }
+}
+:root[data-gs-theme="next-level"] .gs-rail-stories h2,
+:root[data-gs-theme="next-level"] .gs-rail-topics h2 {font-size:21px;font-weight:750}
+:root[data-gs-theme="next-level"] .gs-rail-story {padding:12px 0;gap:12px}
+:root[data-gs-theme="next-level"] .gs-rail-story:last-of-type {padding-bottom:2px}
+:root[data-gs-theme="next-level"] .gs-rail-copy b {font-size:15px;line-height:1.35}
+:root[data-gs-theme="next-level"] .gs-directory-layout {
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,26%);
+ gap:var(--portal-space);align-items:start;
+}
+.gs-directory-surface {min-width:0}
+:root[data-gs-theme="next-level"] .gs-directory-head {padding:clamp(20px,2.5vw,38px)}
+.gs-directory-head small {text-transform:uppercase;letter-spacing:.12em;font-weight:700}
+.gs-directory-head h1 {margin:6px 0;font-size:clamp(34px,4vw,56px);line-height:1.08}
+.gs-directory-head p {margin:8px 0 0;opacity:.8}
+.gs-directory-views {display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0}
+.gs-directory-views>input {position:absolute;width:1px;height:1px;opacity:0}
+.gs-directory-views>label {padding:8px 14px;border:1px solid var(--card-edge);border-radius:8px;background:var(--card-fill);cursor:pointer}
+.gs-directory-views>input:checked+label {background:#b9f51c;color:#17210b}
+.gs-directory-views>input:focus-visible+label {outline:2px solid currentColor;outline-offset:2px}
+.gs-directory-rows {display:grid;gap:14px;width:100%}
+:root[data-gs-theme="next-level"] .gs-directory-row {
+ display:grid;grid-template-columns:minmax(140px,29%) minmax(0,1fr);
+ gap:clamp(14px,1.5vw,24px);padding:14px;align-items:start;overflow:hidden;
+}
+.gs-directory-art {display:block;aspect-ratio:16/9;overflow:hidden;border-radius:10px;background:#78839c25}
+.gs-directory-art img {width:100%;height:100%;display:block;object-fit:cover}
+.gs-directory-no-art {height:100%;display:flex;align-items:center;justify-content:center;gap:6px;color:inherit;opacity:.65}
+.gs-directory-no-art svg {width:20px;height:20px}
+.gs-directory-copy {min-width:0}
+.gs-directory-copy h2 {font-size:clamp(19px,1.7vw,27px);line-height:1.2;margin:0 0 9px}
+.gs-directory-copy a {color:inherit;text-decoration:none}
+.gs-directory-copy a:hover {text-decoration:underline;text-underline-offset:3px}
+.gs-directory-meta,.gs-list-author {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gs-directory-meta {font-size:13px;opacity:.9}
+.gs-list-author {font-weight:700}
+.gs-list-author img,.gs-list-initial {width:26px;height:26px;border-radius:50%;object-fit:cover}
+.gs-list-initial {display:grid;place-items:center;background:#343c69;color:white}
+.gs-directory-copy p {margin:8px 0 0;line-height:1.55}
+.gs-directory-copy .gs-directory-read {font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.gs-directory-credit {display:block;margin-top:6px;opacity:.75;font-size:11px}
+.gs-directory-views:has(#directory-grid:checked) .gs-directory-rows {grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}
+.gs-directory-views:has(#directory-grid:checked) .gs-directory-row {display:flex;flex-direction:column}
+.gs-directory-views:has(#directory-grid:checked) .gs-directory-art {width:100%}
+@media(max-width:900px) {
+ :root[data-gs-theme="next-level"] .gs-directory-layout {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:540px) {
+ :root[data-gs-theme="next-level"] .gs-directory-row {grid-template-columns:minmax(0,1fr)}
+}
