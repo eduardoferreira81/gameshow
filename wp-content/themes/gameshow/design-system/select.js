@@ -9,7 +9,7 @@
     const label = native.labels?.[0];
     const nested = label?.contains(native);
     const labelText = native.getAttribute('aria-label') || (nested
-      ? [...label.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim()
+      ? ([...label.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim() || label.querySelector('span')?.textContent.trim())
       : label?.textContent.trim());
     if (!labelText) return;
 
