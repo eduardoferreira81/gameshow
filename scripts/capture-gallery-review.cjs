@@ -16,9 +16,12 @@ const {chromium}=require('playwright-core');
   await page.locator('[data-ds-gallery] img').first().evaluate(i=>i.decode());
   await fs.mkdir('/tmp/gameshow-react-captures',{recursive:true});
   await page.locator('[data-ds-gallery]').scrollIntoViewIfNeeded();
+  const emit=async name=>{const bytes=await page.screenshot({type:'jpeg',quality:45});const data=bytes.toString('base64');for(let i=0;i<data.length;i+=3000)console.log('GALLERY_CAPTURE_'+name+'_'+String(i/3000).padStart(4,'0')+' '+data.slice(i,i+3000));};
+  await emit('ARTICLE');
   await page.screenshot({path:'/tmp/gameshow-react-captures/gallery-article.png'});
   await page.locator('[data-ds-gallery] a[data-image-zoom]').first().click();
   await page.getByRole('dialog',{name:'Imagem ampliada'}).waitFor();
+  await emit('MODAL');
   await page.screenshot({path:'/tmp/gameshow-react-captures/gallery-modal.png'});
  }finally{await browser?.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
