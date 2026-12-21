@@ -106,3 +106,7 @@
  .gs-article-rail {grid-template-columns:1fr}
  .gs-header-search__panel {position:fixed;inset-inline:16px;top:64px;width:auto}
 }
+/* The article already has its own reading surface. Avoid a second frame. */
+:root[data-gs-theme="next-level"] .gs-article-surface.ds-card-surface--panel {
+ padding:0;background:transparent;border:0;box-shadow:none;backdrop-filter:none;
+}
