@@ -111,7 +111,10 @@ export function newsroomArticle(a,media=null,items=[],related=[]) {
     h('div',{className:'ds-article-kickers'},h(Tag,{'data-content-type':a.content_type},labels[a.content_type]),h(Tag,null,factLabels[a.fact_state])),
     h('h1',null,a.title),a.languageFallback&&h('p',{role:'note'},'Original em português · Translation unavailable / Traducción no disponible'),h('p',{className:'gs-lede'},a.summary),
     h('div',{className:'ds-article-dates'},...articleDates(a).map(d=>h('span',{key:d.label},d.label+' ',h('time',{dateTime:d.iso},d.labelDate)))),
-    profile&&h('a',{className:'ds-article-author',href:profilePath(profile)},'Equipe editorial · '+(a.profileTitle??profile)));
+    profile&&h('a',{className:'ds-article-author gs-author-card',href:profilePath(profile)},
+      validPortrait(a.profilePortrait)?h('img',{src:a.profilePortrait,alt:'',width:40,height:40,loading:'lazy'}):
+        h('span',{className:'gs-author-initial','aria-hidden':true},(a.profileTitle??profile).slice(0,1).toUpperCase()),
+      h('span',null,'Equipe editorial · '+(a.profileTitle??profile))));
   const sources=h('footer',null,h('h2',null,'Fontes e créditos'),h('ul',null,...(m.sources??[]).filter(s=>/^https:\/\//.test(s.url)).map(s=>
     h('li',{key:s.url},h('a',{href:s.url,rel:'noopener noreferrer'},s.name)))));
   const document=m.document?renderEditorialDocument(m.document,new Map(items.filter(v=>v.media).map(v=>[v.media,v.image]))):null;
@@ -129,8 +132,14 @@ export function newsroomArticle(a,media=null,items=[],related=[]) {
       h('span',null,'Publicidade'),h('strong',null,'Espaço publicitário'),h('small',null,'Anuncie no portal')),
     related.length>0&&h('section',{className:'gs-rail-stories'},h('h2',null,'Leia também'),
       ...related.map(r=>h('a',{key:r.slug,href:'/materias/'+r.slug+'/',className:'gs-rail-story'},
-        mediaPath(r.media?.assetPath)&&h('img',{src:r.media.assetPath,alt:'',loading:'lazy'}),
-        h('span',null,h('small',null,labels[r.content_type]??'Matéria'),h('b',null,r.title))))));
+        h('span',{className:'gs-rail-thumb','aria-hidden':true},
+          mediaPath(r.media?.assetPath)?h('img',{src:r.media.assetPath,alt:'',loading:'lazy'}):
+            h(Icon,{name:({news:'bolt',review:'star',analysis:'book',guide:'gamepad',hardware:'chip',retro:'lab',release:'calendar'})[r.content_type]??'book'})),
+        h('span',{className:'gs-rail-copy'},h('small',null,labels[r.content_type]??'Matéria'),h('b',null,r.title))))),
+    h('section',{className:'gs-rail-topics'},h('h2',null,'Explore por assunto'),
+      h('nav',{'aria-label':'Assuntos'},...[
+        ['Notícias','/noticias/'],['Reviews','/reviews/'],['Guias','/guias/'],['Retro Lab','/retro-lab/'],['Plataformas','/consoles/']
+      ].map(([name,href])=>h('a',{key:href,href},name)))));
   return h('main',{id:'conteudo',className:'editorial-home'},crumb,
     h('div',{className:'home-shell'},h('div',{className:'reading-layout gs-article-layout'},
       h(Panel,{className:'gs-article-surface'},article),rail)));

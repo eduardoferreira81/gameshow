@@ -43,7 +43,7 @@ export async function renderNewsroomRoute(newsroom,path,{locale='pt-BR'}={}) {
     }
 
     if(a.metadata.profile&&/^[a-z0-9-]+$/.test(a.metadata.profile)){
-      const profile=await newsroom.publicRecord('profile',a.metadata.profile);if(profile)a.profileTitle=profile.payload.title;
+      const profile=await newsroom.publicRecord('profile',a.metadata.profile);if(profile){a.profileTitle=profile.payload.title;a.profilePortrait=profile.payload.portrait;}
     }
     const valid=r=>r?.payload?.verified===true&&r.payload.proof&&r.payload.license?r.payload:null;
     const ids=[...new Set([...(a.metadata.mediaItems??[]).map(v=>v.media),a.metadata.media].filter(Boolean))];
@@ -59,8 +59,17 @@ export async function renderNewsroomRoute(newsroom,path,{locale='pt-BR'}={}) {
       return rank(x)-rank(y);
     });
     const translations=await localizedArticleMap(newsroom,locale);
-    const localized=candidates.map(r=>localizeArticle(r,locale,translations)).filter(Boolean).slice(0,4);
-    const related=await Promise.all(localized.map(async r=>({...r,media:(r.metadata?.media??r.metadata?.mediaItems?.[0]?.media)?valid(await newsroom.publicRecord('media',r.metadata?.media??r.metadata.mediaItems[0].media)):null})));
+    const localized=candidates.map(r=>localizeArticle(r,locale,translations)).filter(Boolean).slice(0,6);
+    const related=await Promise.all(localized.map(async r=>{
+      let id=r.metadata?.media??r.metadata?.mediaItems?.[0]?.media;
+      if(!id&&/^[a-z0-9-]+$/.test(r.metadata?.game??'')){
+        const game=await newsroom.publicRecord('game',r.metadata.game);id=game?.payload?.imageMedia;
+      }
+      if(!id&&/^[a-z0-9-]+$/.test(r.metadata?.console??'')){
+        const console=await newsroom.publicRecord('console',r.metadata.console);id=console?.payload?.imageMedia;
+      }
+      return {...r,media:id?valid(await newsroom.publicRecord('media',id)):null};
+    }));
     return renderNewsroom(path,newsroomArticle(a,withIllustration(a,null),items,related),a.metadata.seoTitle||a.title,
       {description:a.metadata.seoDescription||a.summary,structuredData:{'@context':'https://schema.org','@type':'Article',
         headline:a.title,description:a.summary,datePublished:a.published_at,dateModified:a.updated_at,

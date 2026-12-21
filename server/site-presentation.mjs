@@ -10,6 +10,13 @@ const legacyThemes=['arcade-ink','signal','museum','prism','broadcast'];
 export const themeIds=['next-level',...conceptIds,...previousConceptIds,...legacyThemes];
 export const locales=['pt-BR','en','es'];
 const controllerMark='<svg class="gs-controller-mark" width="32" height="27" viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 7c-5 0-8 4-10 11L3 29c-.8 4 2.5 6.6 5.7 4.1l8-6.5h15l8 6.5c3.2 2.5 6.5-.1 5.7-4.1L43 18c-2-7-5-11-10-11l-5 2h-8z"/><path d="M12 13v9m-4.5-4.5h9M20 20h2m4 0h2"/><circle cx="34" cy="14" r="1.5"/><circle cx="39" cy="18.5" r="1.5"/></svg>';
+const flagArt={
+ 'pt-BR':'<path fill="#229e45" d="M0 0h30v20H0z"/><path fill="#ffdf00" d="m15 2 13 8-13 8L2 10z"/><circle fill="#25468c" cx="15" cy="10" r="4.5"/><path stroke="#fff" stroke-width="1" fill="none" d="M11 9c3-1 6 0 8 2"/>',
+ en:'<path fill="#fff" d="M0 0h30v20H0z"/><path stroke="#b22234" stroke-width="1.55" d="M0 1h30M0 4h30M0 7h30M0 10h30M0 13h30M0 16h30M0 19h30"/><path fill="#3c3b6e" d="M0 0h13v11H0z"/><path stroke="#fff" stroke-width="1" stroke-dasharray="1 2" d="M1 2h11M1 5h11M1 8h11"/>',
+ es:'<path fill="#aa151b" d="M0 0h30v20H0z"/><path fill="#f1bf00" d="M0 5h30v10H0z"/><path fill="#aa151b" d="M9 8h3v5H9z"/><path fill="#eee" d="M9 8h3v2H9z"/>'
+};
+const flagNames={'pt-BR':'Português (Brasil)',en:'English',es:'Español'};
+function flag(l){return '<svg class="gs-language-flag" viewBox="0 0 30 20" aria-hidden="true" focusable="false">'+flagArt[l]+'</svg><span class="gs-language-code">'+({'pt-BR':'PT',en:'EN',es:'ES'}[l])+'</span>';}
 export function presentSite(html,{path,query,theme='next-level'}){
  if(path==='/'&&query.get('comparar-layouts')==='1')return gameConceptGallery();
  if(!html.includes('</head>')||/^\/(?:redacao\/admin|api|homologacao)(\/|$)/.test(path))return html;
@@ -30,7 +37,7 @@ export function presentSite(html,{path,query,theme='next-level'}){
  html=localizeInterface(html,lang);
  const localeLinks=locales.map(l=>{
    const q=new URLSearchParams(query);q.set('lang',l);
-   return '<a hreflang="'+l+'" lang="'+l+'" href="'+path+'?'+q.toString().replaceAll('&','&amp;')+'"'+(l===lang?' aria-current="true"':'')+'>'+({'pt-BR':'PT',en:'EN',es:'ES'}[l])+'</a>';
+   return '<a hreflang="'+l+'" lang="'+l+'" aria-label="'+flagNames[l]+'" title="'+flagNames[l]+'" href="'+path+'?'+q.toString().replaceAll('&','&amp;')+'"'+(l===lang?' aria-current="true"':'')+'>'+flag(l)+'</a>';
  }).join('');
 
  if(lang!=='pt-BR'||themeIds.includes(requested)){
