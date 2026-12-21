@@ -19,18 +19,6 @@
 .gs-language-code {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 :root[data-gs-theme="next-level"] .gs-language a[aria-current] {outline:2px solid var(--ed-accent,#b9f51c);outline-offset:1px}
 :root[data-gs-theme="next-level"] .gs-language a:is(:hover,:focus-visible) {background:#78839c33}
-:root[data-gs-theme="next-level"] .nl-nav .ds-nav-link[aria-current="page"]:not(:hover):not(:focus-visible) {
- color:#d3ff55!important;background:transparent!important;box-shadow:none!important;text-decoration:none;
-}
-:root[data-gs-theme="next-level"] .nl-nav .ds-nav-link[aria-current="page"]:not(:hover):not(:focus-visible)::before {
- content:""!important;background:#332967;box-shadow:0 3px 0 #19103b;
-}
-:root[data-gs-theme="next-level"][data-theme="light"] .nl-nav .ds-nav-link[aria-current="page"]:not(:hover):not(:focus-visible) {color:#263b69!important}
-:root[data-gs-theme="next-level"][data-theme="light"] .nl-nav .ds-nav-link[aria-current="page"]:not(:hover):not(:focus-visible)::before {background:#e2e8f7;box-shadow:none}
-@media(prefers-color-scheme:light) {
- :root[data-gs-theme="next-level"]:not([data-theme]) .nl-nav .ds-nav-link[aria-current="page"]:not(:hover):not(:focus-visible) {color:#263b69!important}
- :root[data-gs-theme="next-level"]:not([data-theme]) .nl-nav .ds-nav-link[aria-current="page"]:not(:hover):not(:focus-visible)::before {background:#e2e8f7;box-shadow:none}
-}
 .gs-header-search {position:relative;flex:none}
 .gs-header-search>summary {
  display:grid;place-items:center;width:36px;height:36px;border-radius:8px;
@@ -118,18 +106,6 @@
 /* The article already has its own reading surface. Avoid a second frame. */
 :root[data-gs-theme="next-level"] .gs-article-surface.ds-card-surface--panel {
  padding:0;background:transparent;border:0;box-shadow:none;backdrop-filter:none;
-}
-:root[data-gs-theme="next-level"] .nl-nav .ds-nav-link[aria-current="page"]:is(:hover,:focus-visible) {
- background:transparent!important;color:#d3ff55!important;box-shadow:none!important;
-}
-:root[data-gs-theme="next-level"] .nl-nav .ds-nav-link[aria-current="page"]:is(:hover,:focus-visible)::before {
- content:""!important;background:#332967;box-shadow:0 3px 0 #19103b;
-}
-:root[data-gs-theme="next-level"][data-theme="light"] .nl-nav .ds-nav-link[aria-current="page"]:is(:hover,:focus-visible) {color:#263b69!important}
-:root[data-gs-theme="next-level"][data-theme="light"] .nl-nav .ds-nav-link[aria-current="page"]:is(:hover,:focus-visible)::before {background:#e2e8f7;box-shadow:none}
-@media(prefers-color-scheme:light) {
- :root[data-gs-theme="next-level"]:not([data-theme]) .nl-nav .ds-nav-link[aria-current="page"]:is(:hover,:focus-visible) {color:#263b69!important}
- :root[data-gs-theme="next-level"]:not([data-theme]) .nl-nav .ds-nav-link[aria-current="page"]:is(:hover,:focus-visible)::before {background:#e2e8f7;box-shadow:none}
 }
 /* Keep navigation and flags in distinct flex items without clipping the last link. */
 @media(min-width:1280px) {
@@ -235,4 +211,26 @@
 @media(max-width:600px) {
  .ds-breadcrumb li:last-child {flex:0 1 100%}
  .ds-breadcrumb-current {font-size:12px}
+}
+
+/* One inclined navigation treatment for hover, keyboard focus and the current page. */
+:root[data-gs-theme="next-level"][data-direction="next-level"] .nl-nav .ds-nav-link {
+ position:relative;isolation:isolate;background:transparent!important;box-shadow:none!important;
+ border-radius:0;transform:none!important;text-decoration:none!important;
+}
+:root[data-gs-theme="next-level"][data-direction="next-level"] .nl-nav .ds-nav-link::before {
+ content:""!important;position:absolute;inset:0;z-index:-1;border-radius:8px;
+ transform:skewX(-9deg);background:transparent!important;box-shadow:none!important;
+}
+:root[data-gs-theme="next-level"][data-direction="next-level"] .nl-nav .ds-nav-link:is(:hover,:focus-visible,[aria-current="page"]) {
+ color:#17210b!important;
+}
+:root[data-gs-theme="next-level"][data-direction="next-level"] .nl-nav .ds-nav-link:is(:hover,:focus-visible,[aria-current="page"])::before {
+ background:#b9f51c!important;box-shadow:0 3px 0 #719914!important;
+}
+:root[data-gs-theme="next-level"][data-direction="next-level"] .nl-nav .ds-nav-link:focus-visible {
+ outline:2px solid currentColor;outline-offset:3px;
+}
+:root[data-gs-theme="next-level"][data-direction="next-level"] .nl-nav .ds-nav-link:active::before {
+ box-shadow:0 1px 0 #719914!important;transform:translateY(2px) skewX(-9deg);
 }

@@ -5,7 +5,7 @@ const home=h('svg',{viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',stroke
 const chevron=h('svg',{viewBox:'0 0 16 16',fill:'none',stroke:'currentColor',strokeWidth:1.8,strokeLinecap:'round','aria-hidden':true},
   h('path',{d:'m6 4 4 4-4 4'}));
 
-export function Breadcrumb({items, className='', label='Trilha de navegação'}) {
+export function Breadcrumb({items, className='', label='Localização'}) {
   return h('nav',{className:['ds-breadcrumb',className].filter(Boolean).join(' '),'aria-label':label},
     h('ol',null,...items.map((item,index)=>h('li',{key:index,'aria-current':index===items.length-1?'page':undefined},
       index>0&&h('span',{className:'ds-breadcrumb-separator'},chevron),
