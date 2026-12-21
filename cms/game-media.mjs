@@ -7,7 +7,7 @@ const collectionGames={
 };
 export function mediaGames(record){
  const p=record?.payload??{};
- return [...new Set([p.gameSlug,...(Array.isArray(p.gameSlugs)?p.gameSlugs:[]),collectionGames[record?.slug]].filter(Boolean))];
+ return [...new Set([p.gameSlug,...(Array.isArray(p.gameSlugs)?p.gameSlugs:[]),...(Array.isArray(record?.gameSlugs)?record.gameSlugs:[]),collectionGames[record?.slug]].filter(Boolean))];
 }
 export function gameMediaRecords(records,game){
  return records.filter(r=>r.state==='published'&&r.payload?.verified&&r.payload.proof&&r.payload.license&&mediaMatchesGame(r,game));
@@ -22,5 +22,5 @@ export function mediaMatchesPlatform(record,platform){
 }
 export function mediaOrganization(record,games){
  const game=games.get(mediaGames(record)[0]);
- return {company:game?.payload?.companySlug||'',platform:mediaPlatform(record),game:mediaGames(record)[0]||''};
+ return {company:record?.payload?.companySlug||game?.payload?.companySlug||'',platform:mediaPlatform(record),game:mediaGames(record)[0]||''};
 }
