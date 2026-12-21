@@ -13,7 +13,74 @@
  const errors={FORBIDDEN:'Acesso negado para esta ação. Confira seu papel com o administrador.',
   CONFLICT:'O registro mudou. Reabra a tela antes de salvar novamente.',INVALID:'Confira os campos obrigatórios e tente novamente.',
   SEPARATION:'A ação exige outro responsável ou uma exceção justificada do administrador.',
-  UNAUTHENTICATED:'Entre novamente para continuar.',MEDIA_DISABLED:'Uploads estão desativados. Verifique a configuração de armazenamento.'};
+  UNAUTHENTICATED:'Entre novamente para continuar.',MEDIA_DISABLED:'Uploads estão desativados ou seu papel não permite enviar imagens.',
+  MEDIA_STORAGE_UNAVAILABLE:'Não foi possível gravar a imagem no armazenamento. Verifique o diretório e os logs do servidor.',
+  UNAVAILABLE:'Serviço indisponível. Verifique a operação e os logs do servidor.'};
+ async function fetchMedia(){
+  const rows=[];
+  for(let offset=0;;offset+=500){const page=await request('records?kind=media&offset='+offset);rows.push(...page);if(page.length<500)return rows;}
+ }
+ const gameNames=new Map(),gameCatalog=new Map(),companyNames=new Map(),platformNames=new Map();
+ async function fetchOrganization(){
+  const [companies,platforms]=await Promise.all([request('records?kind=source'),request('records?kind=console')]);
+  for(const r of companies.filter(r=>r.payload.category==='company'&&r.state==='published'))companyNames.set(r.slug,r.payload.name||r.slug);
+  for(const r of platforms.filter(r=>r.state==='published'))platformNames.set(r.slug,r.payload.title||r.slug);
+  return {companies,platforms};
+ }
+ async function fetchGames(){const rows=await request('records?kind=game');for(const r of rows){gameNames.set(r.slug,r.payload.title||r.slug);gameCatalog.set(r.slug,r);}return rows;}
+ const readable=s=>String(s||'').replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+ const gameName=s=>gameNames.get(s)||readable(s);
+ const imageName=r=>r.payload?.title||r.payload?.alt||readable(r.slug);
+ const imageGames=r=>[...new Set([...(r.gameSlugs??[]),r.payload?.gameSlug].filter(Boolean))];
+ function mediaLibrary(parent,records){
+  const bar=node('div',null,{class:'nr-toolbar'}),search=node('input',null,{type:'search',placeholder:'Buscar imagem, jogo ou crédito','aria-label':'Buscar imagens'});
+  const company=node('select',null,{'aria-label':'Filtrar por empresa'}),platform=node('select',null,{'aria-label':'Filtrar por plataforma'}),
+   game=node('select',null,{'aria-label':'Filtrar por jogo'}),groups=node('div',null,{class:'nr-media-groups'});
+  const name=(map,id,fallback)=>map.get(id)||fallback;
+  const companyName=id=>name(companyNames,id,id?readable(id):'Empresa não informada');
+  const platformName=id=>name(platformNames,id,id?readable(id):'Plataforma não informada');
+  const gameCompany=id=>gameCatalog.get(id)?.payload?.companySlug||'';
+  const rows=records.map(r=>({r,game:imageGames(r)[0]||'',platform:r.payload?.platformSlug||''}));
+  rows.forEach(v=>v.company=gameCompany(v.game));
+  const options=(select,values,label,display)=>{
+   select.replaceChildren(node('option',label,{value:''}));
+   for(const id of [...new Set(values)].sort((a,b)=>display(a).localeCompare(display(b),'pt-BR')))
+    select.append(node('option',display(id),{value:id||'__none'}));
+  };
+  const val=s=>s.value==='__none'?'':s.value;
+  const matches=(v,s,k)=>!s.value||v[k]===val(s);
+  function filters(){
+   const oldPlatform=platform.value,oldGame=game.value;
+   options(company,rows.map(v=>v.company),'Todas as empresas',companyName);
+   if(!company.value&&filters.company)company.value=filters.company;
+   options(platform,rows.filter(v=>matches(v,company,'company')).map(v=>v.platform),'Todas as plataformas',platformName);
+   if([...platform.options].some(o=>o.value===oldPlatform))platform.value=oldPlatform;
+   options(game,rows.filter(v=>matches(v,company,'company')&&matches(v,platform,'platform')).map(v=>v.game),'Todos os jogos',id=>id?gameName(id):'Sem jogo associado');
+   if([...game.options].some(o=>o.value===oldGame))game.value=oldGame;
+  }
+  bar.append(search,company,platform,game);parent.append(bar,groups);
+  function draw(){
+   groups.replaceChildren();const q=search.value.trim().toLocaleLowerCase('pt-BR');
+   const visible=rows.filter(v=>matches(v,company,'company')&&matches(v,platform,'platform')&&matches(v,game,'game')&&
+    [imageName(v.r),v.r.slug,v.r.payload?.credit,companyName(v.company),platformName(v.platform),gameName(v.game)].join(' ').toLocaleLowerCase('pt-BR').includes(q));
+   if(!visible.length){empty(groups,'Nenhuma imagem corresponde aos filtros.');return;}
+   function branch(parent,items,level){
+    const keys=['company','platform','game'],key=keys[level],display=[companyName,platformName,id=>id?gameName(id):'Sem jogo associado'][level];
+    for(const id of [...new Set(items.map(v=>v[key]))].sort((a,b)=>display(a).localeCompare(display(b),'pt-BR'))){
+     const subset=items.filter(v=>v[key]===id),section=node('details',null,{class:'nr-media-group'});
+     section.open=!!q||!![company,platform,game][level].value;
+     section.append(node('summary',display(id)+' · '+subset.length+' imagens'));parent.append(section);
+     if(level<2){branch(section,subset,level+1);continue;}
+     const grid=node('div',null,{class:'nr-gallery nr-media-library'});section.append(grid);
+     for(const {r} of subset){const card=node('div',null,{class:'nr-item'});thumb(card,r.payload.assetPath,r.payload.alt);
+      card.append(node('strong',imageName(r)),node('small',r.payload.credit??''),recordInfo(r.state,r.revision),button('Editar',()=>mediaForm(r)));grid.append(card);}
+    }
+   }
+   branch(groups,visible,0);
+  }
+  company.onchange=()=>{platform.value='';game.value='';filters.company=company.value;filters();draw();};
+  platform.onchange=()=>{game.value='';filters();draw();};game.onchange=draw;search.oninput=draw;filters();draw();
+ }
  async function run(fn){try{status('');await fn();}catch(e){const msg=errors[e.code]??e.message;status(window.GSAdminI18n?.translate(msg)??msg);}}
  function field(form,label,name,value='',type='text',choices=[]) {
   const wrap=node('label',label),input=node(type==='textarea'?'textarea':type==='select'?'select':'input',null,{name});
@@ -100,24 +167,30 @@
  function picker(parent,records,initial=''){
   const wrap=node('div',null),gallery=node('div',null,{class:'nr-gallery'}),search=node('input',null,{type:'search',placeholder:'Buscar imagem por nome ou crédito','aria-label':'Buscar imagens'});
   const input=node('input',null,{type:'hidden'});input.value=initial;
-  let game='',allImages=false;
-  const scope=node('p',''),toggle=button('Ver toda a biblioteca',async()=>{allImages=!allImages;draw();});
-  const chosen=node('p','');wrap.append(scope,toggle,search,chosen,gallery,input);parent.append(wrap);
+  let game='';
+  const scope=node('p','');
+  const chosen=node('p','');wrap.append(scope,search,chosen,gallery,input);parent.append(wrap);
   const usable=records.filter(r=>r.state==='published'&&r.payload?.verified&&r.payload.proof&&r.payload.license);
   function draw(){
    gallery.replaceChildren();
-   scope.textContent=game?'Imagens vinculadas ao jogo · '+game:'Selecione o jogo da matéria para filtrar as imagens.';
-   toggle.hidden=!game;toggle.textContent=allImages?'Ver imagens do jogo':'Ver toda a biblioteca';
-   const scoped=game&&!allImages?usable.filter(r=>(r.gameSlugs??[]).includes(game)||r.payload.gameSlug===game||r.slug===input.gameCover):usable;
-   if(game&&!allImages&&!scoped.length)gallery.append(node('p','Nenhuma imagem autorizada vinculada a este jogo. Vincule uma imagem na seção Mídia ou consulte a biblioteca.'));
-   chosen.textContent=input.value?'Selecionada · '+input.value:'Nenhuma imagem selecionada';
+   scope.textContent=game?'Imagens vinculadas ao jogo · '+gameName(game):'Selecione ou identifique o jogo para ver suas imagens.';
+   const scoped=game?usable.filter(r=>imageGames(r).includes(game)):[];
+   if(game&&!scoped.length)gallery.append(node('p','Nenhuma imagem autorizada vinculada a este jogo. Cadastre ou vincule uma imagem na seção Mídia.'));
+   const selected=usable.find(r=>r.slug===input.value);
+   chosen.textContent=input.value?'Selecionada · '+(selected?imageName(selected):input.value):'Nenhuma imagem selecionada';
    const none=button('Sem imagem',async()=>{input.value='';draw();input.dispatchEvent(new Event('change',{bubbles:true}));});none.setAttribute('aria-pressed',String(!input.value));gallery.append(none);
-   for(const r of scoped.filter(r=>(r.slug+' '+r.payload.credit+' '+r.payload.alt).toLowerCase().includes(search.value.toLowerCase()))){
-    const b=button('',async()=>{input.value=r.slug;draw();input.dispatchEvent(new Event('change',{bubbles:true}));});b.setAttribute('aria-pressed',String(input.value===r.slug));
-    thumb(b,r.payload.assetPath,r.payload.alt??r.slug);b.append(node('span',r.payload.alt||r.slug));gallery.append(b);
+   const matching=scoped.filter(r=>[r.slug,r.payload.title,r.payload.credit,r.payload.alt].join(' ').toLowerCase().includes(search.value.toLowerCase()));
+   for(const platform of [...new Set(matching.map(r=>r.payload.platformSlug||''))].sort()){
+    const group=node('details',null,{class:'nr-media-group'}),tiles=node('div',null,{class:'nr-gallery'});
+    group.open=true;group.append(node('summary',platformNames.get(platform)||(platform?readable(platform):'Plataforma não informada')),tiles);
+    for(const r of matching.filter(r=>(r.payload.platformSlug||'')===platform)){
+     const b=button('',async()=>{input.value=r.slug;draw();input.dispatchEvent(new Event('change',{bubbles:true}));});b.setAttribute('aria-pressed',String(input.value===r.slug));
+     thumb(b,r.payload.assetPath,r.payload.alt??r.slug);b.append(node('span',imageName(r)));tiles.append(b);
+    }
+    gallery.append(group);
    }
   }
-  search.oninput=draw;input.setGame=(value,cover='')=>{game=value||'';input.gameCover=cover;allImages=false;draw();};draw();return input;
+  search.oninput=draw;input.setGame=value=>{game=value||'';draw();};draw();return input;
  }
  function recordTranslations(parent,initial={},keys=['title','description']){
   const box=node('fieldset',null),groups={};box.append(node('legend','Versões em inglês e espanhol'),
@@ -285,7 +358,7 @@
   if(m==='Estatísticas')return analyticsPage(c);
 
   if(m==='Painel'){
-   const [articles,media,sources]=await Promise.all([request('articles'),request('records?kind=media'),request('records?kind=source')]);
+   const [articles,media,sources]=await Promise.all([request('articles'),fetchMedia(),request('records?kind=source')]);
    const grid=node('div',null,{class:'nr-grid'});
    for(const [label,count,target] of [['Matérias',articles.length,'Matérias'],['Rascunhos',articles.filter(a=>a.state==='draft').length,'Matérias'],
     ['Imagens cadastradas',media.length,'Mídia'],['Fontes e empresas',sources.length,'Fontes']]){
@@ -399,10 +472,20 @@
   if(kind==='media') {
    const upload=node('input',null,{type:'file',accept:'image/png,image/jpeg,image/webp'});
    c.append(upload,button('Enviar imagem',async()=>{const f=upload.files[0];if(!f||f.size>3*1024*1024)throw Error('Selecione imagem até 3 MB.');
-    const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result.split(',')[1]);r.onerror=reject;r.readAsDataURL(f);});
-    const v=await request('upload',{base64:data});await recordForm(kind,null,v);}));
+    const id=crypto.randomUUID(),size=128*1024,count=Math.ceil(f.size/size);
+    if(!count)throw Error('Imagem vazia.');
+    for(let index=0;index<count;index++){
+     const part=f.slice(index*size,(index+1)*size);
+     const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result.split(',')[1]);r.onerror=reject;r.readAsDataURL(part);});
+     await request('upload-part',{id,index,base64:data});
+    }
+    const v=await request('upload-finish',{id,count});await recordForm(kind,null,{...v,title:f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ')});}));
   }
   c.append(button('Novo registro',()=>recordForm(kind)));
+  if(kind==='media'){
+   const [records]=await Promise.all([fetchMedia(),fetchGames(),fetchOrganization()]);
+   mediaLibrary(c,records);return;
+  }
   const list=node('div',null,{class:kind==='media'?'nr-gallery nr-media-library':'nr-list'});listTools(c,list);
   const records=(await request('records?kind='+kind)).filter(r=>(kind!=='settings'||r.slug==='editorial')&&(kind!=='source'||(m==='Empresas'?r.payload.category==='company':r.payload.category!=='company')));
   if(!records.length)empty(list);
@@ -447,7 +530,7 @@
   const revisions=repeatFields(form,'Modelos anteriores',(p.revisions??[]).map(([name,value])=>({name,value})),[['name','Modelo'],['value','Descrição']]);
   const variants=repeatFields(form,'Variações',p.variants??[],[['name','Modelo / cor'],['description','Descrição','textarea'],['imageMedia','Identificador de imagem autorizada'],['sourceUrl','Fonte HTTPS','url']]);
   const sources=repeatFields(form,'Fontes da ficha',(p.sources??[]).map(([name,url])=>({name,url})),[['name','Título'],['url','URL HTTPS','url']]);
-  const media=await request('records?kind=media');
+  const media=await fetchMedia();
   const image=picker(form,media,p.imageMedia??'');
   const localeDetails=node('details',null);localeDetails.append(node('summary','Traduções da ficha'));
   form.append(localeDetails);
@@ -593,11 +676,14 @@
  async function mediaForm(record=null,seed={}) {
   const p=record?.payload??seed,c=content('Imagem editorial'),f=node('form',null);
   const id=field(f,'Identificador','id',record?.slug??'');if(record)id.readOnly=true;
+  const title=field(f,'Nome da imagem','title',p.title??p.alt??'');
   thumb(c,p.assetPath,p.alt??'Prévia da imagem');
-  const gameRecords=await request('records?kind=game');
+  const [gameRecords,org]=await Promise.all([fetchGames(),fetchOrganization()]);
   const game=field(f,'Jogo da imagem','gameSlug',p.gameSlug??(record?.gameSlugs??[])[0]??'','select',
     [['','Sem jogo associado'],...gameRecords.filter(r=>r.state==='published').map(r=>[r.slug,r.payload.title])]);
-  f.append(node('p','O vínculo disponibiliza esta imagem no seletor das matérias desse jogo.'));
+  const platform=field(f,'Plataforma da imagem','platformSlug',p.platformSlug??'','select',
+   [['','Plataforma não informada'],...org.platforms.filter(r=>r.state==='published').map(r=>[r.slug,r.payload.title])]);
+  f.append(node('p','A empresa vem do cadastro do jogo. Use uma imagem por plataforma quando as versões forem diferentes.'));
   const path=field(f,'Arquivo no CMS','path',p.assetPath??'');path.readOnly=true;
   const url=field(f,'URL original da imagem','url',p.sourceUrl??'','url');
   const credit=field(f,'Crédito','credit',p.credit??'');
@@ -611,7 +697,9 @@
   const state=field(f,'Estado','state',record?.state??'draft','select',[['draft','Rascunho'],['published','Ativa'],['archived','Arquivada']]);
   f.append(node('button','Salvar imagem',{type:'submit'}));
   f.onsubmit=e=>{e.preventDefault();run(async()=>{
-   await request('record',{kind:'media',slug:id.value,payload:{...p,gameSlug:game.value,assetPath:path.value,sourceUrl:url.value,credit:credit.value,alt:alt.value,
+   const slugify=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,90).replace(/-$/,'');
+   const identifier=id.value.trim()||[game.value,slugify(title.value)||'imagem',crypto.randomUUID().slice(0,8)].filter(Boolean).join('-').slice(0,120).replace(/-$/,'');
+   await request('record',{kind:'media',slug:identifier,payload:{...p,title:title.value.trim(),gameSlug:game.value,platformSlug:platform.value,assetPath:path.value,sourceUrl:url.value,credit:credit.value,alt:alt.value,
      policyId:policy.value,license:license.value,proof:proof.value,verified:verified.checked},state:state.value,revision:record?.revision??0});
    await show('Mídia');status('Imagem salva.');
   });};c.append(f,button('Voltar',()=>show('Mídia')));
@@ -649,11 +737,16 @@
    fields[k]=field(f,label+(arrays.has(k)?' (separados por vírgula)':''),k,value,type,options);
    if(type==='checkbox')fields[k].checked=!!p[k];
   }
-  let cover=null;
+  let cover=null,company=null;
   if(kind==='game'){
-   const media=await request('records?kind=media');
+   const org=await fetchOrganization();
+   company=field(f,'Empresa responsável pelo jogo','companySlug',p.companySlug??'','select',
+    [['','Empresa não informada'],...org.companies.filter(r=>r.state==='published'&&r.payload.category==='company').map(r=>[r.slug,r.payload.name])]);
+   const [media]=await Promise.all([fetchMedia(),fetchGames(),fetchOrganization()]);
    f.append(node('p','Escolha uma capa já autorizada na biblioteca de mídia.'),node('p','Capa do jogo · disponível também nas matérias vinculadas a este jogo.'));
    cover=picker(f,media,p.imageMedia??'');
+   const syncGame=()=>cover.setGame(key.value.trim());
+   syncGame();if(!record)key.addEventListener('input',syncGame);
   }
   const platforms=kind==='game'||kind==='release'?field(f,'Plataformas (separadas por vírgula)','platforms',(p.platforms??[]).join(', ')):null;
   const readLocales=['event','release','game'].includes(kind)?recordTranslations(f,p.localizations??{},kind==='release'?['title']:['title','description']):null;
@@ -663,6 +756,7 @@
    for(const [k,v] of Object.entries(fields))payload[k]=arrays.has(k)?v.value.split(',').map(x=>x.trim()).filter(Boolean):v.type==='checkbox'?v.checked:v.type==='number'?Number(v.value):v.value;
    if(platforms)payload.platforms=platforms.value.split(',').map(x=>x.trim()).filter(Boolean);
    if(cover)payload.imageMedia=cover.value;
+   if(company)payload.companySlug=company.value;
    if(readLocales)payload.localizations=readLocales();
    await request('record',{kind,slug:key.value,payload,state:state.value,revision:record?.revision??0});await show(current);status('Registro salvo.');
   });};c.append(f,button('Voltar',()=>show(current)));
@@ -722,8 +816,7 @@
    mediaBox.append(candidates);
   }
   const rows=[];let studio=null;
-  const available=await request('records?kind=media');
-  const games=await request('records?kind=game');
+  const [available,games]=await Promise.all([fetchMedia(),fetchGames(),fetchOrganization()]);
   let selectedGame=games.find(r=>r.slug===a?.metadata?.game||r.payload.title===a?.metadata?.game)?.slug??'';
 
   function addImage(item={}) {
@@ -744,7 +837,7 @@
   if(initial.length)initial.forEach(addImage);
   if(a?.metadata?.media&&!initial.some(v=>v.media===a.metadata.media))addImage({media:a.metadata.media});
   mediaBox.append(button('Adicionar imagem',async()=>addImage()));
-  if(window.GSRichEditor)studio=window.GSRichEditor.mount({body,title,summary,layout,rows,available,mediaBox,
+  if(window.GSRichEditor)studio=window.GSRichEditor.mount({body,title,summary,layout,rows,available,mediaBox,game:selectedGame,
    initial:a?.metadata?.document??null,type});
   else body.parentElement.hidden=false;
   const calendarBox=node('fieldset',null),calendarList=node('div',null),releaseRows=[];
@@ -773,7 +866,7 @@
    [['','Sem integrante'],...profiles.filter(r=>r.state==='published').map(r=>[r.slug,r.payload.title])]);
   const gameLink=field(form,'Jogo relacionado','gameLink',selectedGame,'select',
    [['','Sem jogo'],...games.filter(r=>r.state==='published').map(r=>[r.slug,r.payload.title])]);
-  gameLink.onchange=()=>{selectedGame=gameLink.value;rows.forEach(r=>r.select.setGame(selectedGame,games.find(g=>g.slug===selectedGame)?.payload.imageMedia));};
+  gameLink.onchange=()=>{selectedGame=gameLink.value;rows.forEach(r=>r.select.setGame(selectedGame));studio?.setGame(selectedGame);};
   const previous=a?.metadata??{};
   const metaBox=node('fieldset',null);metaBox.append(node('legend','Fontes e publicação'),
     node('p','Informe a origem e a evidência de cada afirmação. Fontes primárias ajudam a validar a publicação.'));

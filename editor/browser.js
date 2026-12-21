@@ -1,6 +1,7 @@
 import {Editor,Node} from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import {validateDocument,documentText,safeEditorLink} from './document.mjs';
+import {mediaMatchesGame} from '../cms/game-media.mjs';
 
 const el=(tag,text,attrs={})=>{
  const n=document.createElement(tag);if(text!=null)n.textContent=text;
@@ -10,8 +11,9 @@ const safeAsset=p=>typeof p==='string'&&/^\/(?:cms-media\/[a-f0-9]{64}\.(?:png|j
 const button=(label,fn)=>{const b=el('button',label,{type:'button'});b.onclick=fn;return b;};
 const usable=r=>r.state==='published'&&r.payload?.verified&&r.payload.proof&&r.payload.license&&safeAsset(r.payload.assetPath);
 
-export function mount({body,title,summary,layout,rows,available,mediaBox,initial,type}){
+export function mount({body,title,summary,layout,rows,available,mediaBox,initial,type,game=''}){
  const library=available.filter(usable),byId=new Map(library.map(r=>[r.slug,r.payload]));
+ let selectedGame=game;
  const root=el('section',null,{class:'nr-rich'}),toolbar=el('div',null,{class:'nr-rich-toolbar',role:'toolbar','aria-label':'Formatação do texto'});
  const canvas=el('div',null,{class:'nr-rich-canvas'}),workspace=el('div',null,{class:'nr-rich-workspace'});
  const side=el('aside',null,{class:'nr-rich-library','aria-label':'Biblioteca de imagens'});
@@ -209,7 +211,8 @@ export function mount({body,title,summary,layout,rows,available,mediaBox,initial
  function drawTiles(){
   tiles.replaceChildren();
   const query=search.value.toLocaleLowerCase();
-  for(const r of library.filter(r=>(r.slug+' '+r.payload.alt+' '+r.payload.credit).toLocaleLowerCase().includes(query))){
+  for(const r of library.filter(r=>mediaMatchesGame(r,selectedGame)&&
+   [r.slug,r.payload.title,r.payload.alt,r.payload.credit].join(' ').toLocaleLowerCase().includes(query))){
    const b=button('',()=>insert(r.slug));b.draggable=true;
    b.append(el('img',null,{src:r.payload.assetPath,alt:r.payload.alt||''}),el('span',r.payload.alt||r.slug));
    b.ondragstart=e=>{e.dataTransfer.setData('application/x-gameshow-media',r.slug);e.dataTransfer.effectAllowed='copy';};
@@ -240,6 +243,7 @@ export function mount({body,title,summary,layout,rows,available,mediaBox,initial
  title.addEventListener('input',renderPreview);summary.addEventListener('input',renderPreview);
  drawTiles();changeView();update();
  return {
+  setGame(value){selectedGame=value||'';drawTiles();},
   refresh(){}, // legacy panel remains independently editable for covers and galleries
   validate(){
    const doc=validateDocument(editor.getJSON()).document;

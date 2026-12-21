@@ -427,9 +427,10 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
         WHERE a.site_id=? AND a.slug=? AND a.state='published'`,[siteId,key]);
       return rows[0]?{...rows[0],metadata:parse(rows[0].metadata)}:null;
     },
-    async records(actor,kind) {
+    async records(actor,kind,offset=0) {
       actorName(actor);check(kinds.includes(kind),'Tipo inválido.');
-      const [rows]=await pool.execute('SELECT slug,payload,state,revision FROM gs_newsroom_record WHERE site_id=? AND kind=?'+recordScope(kind)+' ORDER BY slug LIMIT 500',[siteId,storedKind(kind)]);
+      check(Number.isSafeInteger(offset)&&offset>=0&&offset<=10000000,'Página inválida.');
+      const [rows]=await pool.execute('SELECT slug,payload,state,revision FROM gs_newsroom_record WHERE site_id=? AND kind=?'+recordScope(kind)+' ORDER BY slug LIMIT 500 OFFSET '+offset,[siteId,storedKind(kind)]);
       return rows.map(r=>logicalRecord(kind,r)).map(r=>kind==='media'?{...r,gameSlugs:mediaGames(r)}:r);
     },
     async publicRecords(kind) {
@@ -581,6 +582,8 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
         payload={...payload,license:policy.terms.slice(0,240),proof:policy.evidenceUrl};
       }
       if(kind==='media'&&payload.gameSlug)check(slug(payload.gameSlug),'Jogo da imagem inválido.');
+      if(kind==='media'&&payload.platformSlug)check(slug(payload.platformSlug),'Plataforma da imagem inválida.');
+      if(kind==='game'&&payload.companySlug)check(slug(payload.companySlug),'Empresa do jogo inválida.');
       if(kind==='media')check(text(payload.assetPath,200)&&(/^\/cms-media\/[a-f0-9]{64}\.(png|jpg|webp)$/.test(payload.assetPath)||isEditorialAsset(payload.assetPath))&&
         text(payload.credit,240)&&text(payload.license,240)&&text(payload.proof,1000)&&text(payload.alt,220)&&typeof payload.verified==='boolean','Mídia inválida.');
       if(kind==='event')check(text(payload.title,200)&&Number.isFinite(Date.parse(payload.startsAt))&&

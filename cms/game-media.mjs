@@ -10,5 +10,17 @@ export function mediaGames(record){
  return [...new Set([p.gameSlug,...(Array.isArray(p.gameSlugs)?p.gameSlugs:[]),collectionGames[record?.slug]].filter(Boolean))];
 }
 export function gameMediaRecords(records,game){
- return records.filter(r=>r.state==='published'&&r.payload?.verified&&r.payload.proof&&r.payload.license&&mediaGames(r).includes(game));
+ return records.filter(r=>r.state==='published'&&r.payload?.verified&&r.payload.proof&&r.payload.license&&mediaMatchesGame(r,game));
+}
+export function mediaMatchesGame(record,game){
+ return Boolean(game)&&[...mediaGames(record),...(record?.gameSlugs??[])].includes(game);
+}
+
+export function mediaPlatform(record){return record?.payload?.platformSlug||'';}
+export function mediaMatchesPlatform(record,platform){
+ return !platform||mediaPlatform(record)===platform;
+}
+export function mediaOrganization(record,games){
+ const game=games.get(mediaGames(record)[0]);
+ return {company:game?.payload?.companySlug||'',platform:mediaPlatform(record),game:mediaGames(record)[0]||''};
 }

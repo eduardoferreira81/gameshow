@@ -1,13 +1,14 @@
 import {buildInfo} from '../server/build-info.mjs';
 import {localizeArticle,localizedArticleMap,articleTranslationHash} from './localized-content.mjs';
 import { companyDirectory } from './company-directory.mjs';
-import { createHmac, timingSafeEqual, createHash } from 'node:crypto';
-import { mkdir, writeFile, readFile } from 'node:fs/promises';
+import { createHmac, timingSafeEqual } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import React from 'react';
 import { NewsroomError } from './newsroom.mjs';
 import { createPressDesk } from './press-desk.mjs';
+import { storeEditorialMedia,storeMediaPart,finishMediaParts,MEDIA_PART_BYTES } from './media-storage.mjs';
 
 const h=React.createElement;
 const cookie='__Host-gs-admin';
@@ -113,7 +114,7 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
           return send(res,200,analytics?{enabled:true,...await analytics.report(days)}:{enabled:false});
         }
         const data=op==='press'?await press.dashboard(who):op==='articles'?await newsroom.list(who):op==='article'?await newsroom.get(who,key):
-          op==='records'?await newsroom.records(who,kind):op==='audit'?await newsroom.auditLog(who):
+          op==='records'?await newsroom.records(who,kind,kind==='media'?Number(url.searchParams.get('offset')??0):0):op==='audit'?await newsroom.auditLog(who):
           op==='discoveries'?await newsroom.discoveries(who):op==='tasks'?await newsroom.tasks(who):
           op==='proposals'?await newsroom.proposals(who):op==='accounts'?await newsroom.accounts(who):
           op==='history'?await newsroom.history(who,key):op==='operations'?await newsroom.operations(who):op==='company-directory'?companyDirectory:null;
@@ -142,6 +143,28 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
       else if(op==='console-import')result=await newsroom.importConsoleCatalog(who);
       else if(op==='record')result=await newsroom.saveRecord(who,b.kind,b.slug,b.payload,b.revision??0,b.state??'draft');
       else if(op==='enqueue')result=await newsroom.enqueue(who,b.kind,b.key,b.payload);
+      else if(op==='upload-part'||op==='upload-finish') {
+        if(!['admin','publisher'].includes(who.role)||!mediaDir)return send(res,403,{error:'MEDIA_DISABLED'});
+        let cleanup;
+        try {
+          if(op==='upload-part'){
+            if(typeof b.base64!=='string'||b.base64.length>Math.ceil(MEDIA_PART_BYTES/3)*4||!/^[A-Za-z0-9+/]+={0,2}$/.test(b.base64))throw new NewsroomError('INVALID');
+            await storeMediaPart(mediaDir,who.id,b.id,b.index,Buffer.from(b.base64,'base64'));result={stored:true};
+          } else {
+            const upload=await finishMediaParts(mediaDir,who.id,b.id,b.count);cleanup=upload.cleanup;
+            const bytes=upload.bytes;
+            const ext=bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))?'png':
+              bytes[0]===255&&bytes[1]===216&&bytes[2]===255?'jpg':
+              bytes.toString('ascii',0,4)==='RIFF'&&bytes.toString('ascii',8,12)==='WEBP'?'webp':null;
+            if(!ext)throw new NewsroomError('INVALID');
+            result={assetPath:await storeEditorialMedia(mediaDir,bytes,ext)};
+          }
+        } catch(error) {
+          if(error instanceof NewsroomError||error.code==='INVALID_UPLOAD')throw new NewsroomError('INVALID');
+          console.error('CMS media storage failed:',error.code??'UNKNOWN');
+          return send(res,503,{error:'MEDIA_STORAGE_UNAVAILABLE'});
+        } finally {if(cleanup)await cleanup().catch(()=>{});}
+      }
       else if(op==='upload') {
         if(!['admin','publisher'].includes(who.role)||!mediaDir)return send(res,403,{error:'MEDIA_DISABLED'});
         if(typeof b.base64!=='string'||b.base64.length>4200000||!/^[A-Za-z0-9+/]+={0,2}$/.test(b.base64))throw new NewsroomError('INVALID');
@@ -150,10 +173,12 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
           bytes[0]===255&&bytes[1]===216&&bytes[2]===255?'jpg':
           bytes.toString('ascii',0,4)==='RIFF'&&bytes.toString('ascii',8,12)==='WEBP'?'webp':null;
         if(!ext||bytes.length>3*1024*1024)throw new NewsroomError('INVALID');
-        const name=createHash('sha256').update(bytes).digest('hex')+'.'+ext;
-        await mkdir(resolve(mediaDir),{recursive:true,mode:0o700});
-        await writeFile(join(resolve(mediaDir),name),bytes,{flag:'wx',mode:0o600}).catch(e=>{if(e.code!=='EEXIST')throw e;});
-        result={assetPath:'/cms-media/'+name};
+        try {result={assetPath:await storeEditorialMedia(mediaDir,bytes,ext)};}
+        catch(error) {
+          // Log only the filesystem error code, without paths or request data.
+          console.error('CMS media storage failed:',error.code??'UNKNOWN');
+          return send(res,503,{error:'MEDIA_STORAGE_UNAVAILABLE'});
+        }
       } else return send(res,404,{error:'NOT_FOUND'});
       return send(res,200,result);
     } catch(e) {
