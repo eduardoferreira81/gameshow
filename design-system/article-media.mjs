@@ -1,6 +1,7 @@
 import React from 'react';
+import {isCatalogImage} from '../cms/console-seed.mjs';
 const h=React.createElement;
-export const safeMediaPath=value=>typeof value==='string'&&(/^\/cms-media\/[a-f0-9]{64}\.(png|jpg|webp)$/.test(value)||/^\/assets\/next-level\/media\/[a-z0-9-]+\.webp$/.test(value))?value:null;
+export const safeMediaPath=value=>typeof value==='string'&&(/^\/cms-media\/[a-f0-9]{64}\.(png|jpg|webp)$/.test(value)||(/^\/assets\/next-level\/media\/[a-z0-9-]+\.webp$/.test(value)&&(/^\/assets\/next-level\/media\/game-(stk|stk2|0ad|supertux|freeciv|openttd|factorio-(14|19|21))\.webp$/.test(value)||isCatalogImage(value))))?value:null;
 export function mediaLayoutFor(type,layout,count) {
   if(count<1)return 'cover';
   if(layout==='inline')return 'inline';
