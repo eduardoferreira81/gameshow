@@ -8,7 +8,7 @@
  async function request(path,body) {
   const r=await fetch('/api/cms/workspace/'+path,{method:body?'POST':'GET',credentials:'same-origin',
    headers:body?{'Content-Type':'application/json','X-CSRF-Token':csrf}:{},body:body?JSON.stringify(body):undefined});
-  const data=await r.json();if(!r.ok){const e=Error(data.message||data.error||'Falha na operação');e.code=data.error;throw e;}return data;
+  const data=await r.json();if(!r.ok){const e=Error(data.message||data.error||'Falha na operação');e.code=data.error;e.reason=data.reason;throw e;}return data;
  }
  const errors={FORBIDDEN:'Acesso negado para esta ação. Confira seu papel com o administrador.',
   CONFLICT:'O registro mudou. Reabra a tela antes de salvar novamente.',INVALID:'Confira os campos obrigatórios e tente novamente.',
@@ -81,7 +81,7 @@
   company.onchange=()=>{platform.value='';game.value='';filters.company=company.value;filters();draw();};
   platform.onchange=()=>{game.value='';filters();draw();};game.onchange=draw;search.oninput=draw;filters();draw();
  }
- async function run(fn){try{status('');await fn();}catch(e){const msg=errors[e.code]??e.message;status(window.GSAdminI18n?.translate(msg)??msg);}}
+ async function run(fn){try{status('');await fn();}catch(e){const msg=errors[e.code]??e.message;status((window.GSAdminI18n?.translate(msg)??msg)+(e.reason?' ('+e.reason+')':''));}}
  function field(form,label,name,value='',type='text',choices=[]) {
   const wrap=node('label',label),input=node(type==='textarea'?'textarea':type==='select'?'select':'input',null,{name});
   if(type==='select')for(const [v,t] of choices)input.append(node('option',t,{value:v}));
@@ -472,6 +472,10 @@
     const result=await request('console-import',{});await show(m);status(result.created+' consoles publicados; '+(result.updated??0)+' fichas complementadas.');
    }));
   if(kind==='media') {
+   const diagnostics=node('div',null,{class:'nr-actions'});
+   diagnostics.append(button('Testar armazenamento',async()=>{
+    await request('media-storage-test',{});status('Armazenamento validado. A imagem temporária foi removida.');
+   }));c.append(diagnostics);
    const upload=node('input',null,{type:'file',accept:'image/png,image/jpeg,image/webp'});
    c.append(upload,button('Enviar imagem',async()=>{const f=upload.files[0];if(!f||f.size>3*1024*1024)throw Error('Selecione imagem até 3 MB.');
     const id=crypto.randomUUID(),size=128*1024,count=Math.ceil(f.size/size);

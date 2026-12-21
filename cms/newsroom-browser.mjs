@@ -8,7 +8,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import React from 'react';
 import { NewsroomError } from './newsroom.mjs';
 import { createPressDesk } from './press-desk.mjs';
-import { storeEditorialMedia,storeMediaPart,finishMediaParts,MEDIA_PART_BYTES } from './media-storage.mjs';
+import { storeEditorialMedia,storeMediaPart,finishMediaParts,probeMediaStorage,MEDIA_PART_BYTES } from './media-storage.mjs';
 
 const h=React.createElement;
 const cookie='__Host-gs-admin';
@@ -143,6 +143,12 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
       else if(op==='console-import')result=await newsroom.importConsoleCatalog(who);
       else if(op==='record')result=await newsroom.saveRecord(who,b.kind,b.slug,b.payload,b.revision??0,b.state??'draft');
       else if(op==='enqueue')result=await newsroom.enqueue(who,b.kind,b.key,b.payload);
+      else if(op==='media-storage-test') {
+        if(!['admin','publisher'].includes(who.role)||!mediaDir)return send(res,403,{error:'MEDIA_DISABLED'});
+        try {result=await probeMediaStorage(mediaDir);}
+        catch(error){console.error('CMS media storage probe failed:',error.code??'UNKNOWN');
+          return send(res,503,{error:'MEDIA_STORAGE_UNAVAILABLE',reason:error.code??'UNKNOWN'});}
+      }
       else if(op==='upload-part'||op==='upload-finish') {
         if(!['admin','publisher'].includes(who.role)||!mediaDir)return send(res,403,{error:'MEDIA_DISABLED'});
         let cleanup;

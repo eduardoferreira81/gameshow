@@ -37,3 +37,17 @@ export async function finishMediaParts(directory,owner,id,count){
   if(bytes.length>3*1024*1024)throw Object.assign(Error('Imagem grande demais.'),{code:'INVALID_UPLOAD'});
   return {bytes,cleanup:()=>rm(dir,{recursive:true,force:true})};
 }
+
+export async function probeMediaStorage(directory){
+  if(!directory||!isAbsolute(directory))throw Object.assign(Error('Diretório inválido.'),{code:'INVALID_MEDIA_DIRECTORY'});
+  const {mkdtemp}=await import('node:fs/promises');
+  await mkdir(directory,{recursive:true,mode:0o700});
+  const dir=await mkdtemp(join(directory,'.probe-'));
+  try {
+    const file=join(dir,'test.png');
+    const bytes=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/aX8AAAAASUVORK5CYII=','base64');
+    await writeFile(file,bytes,{flag:'wx',mode:0o600});
+    if(!(await readFile(file)).equals(bytes))throw Object.assign(Error('Leitura divergente.'),{code:'READ_MISMATCH'});
+    return {ok:true};
+  } finally {await rm(dir,{recursive:true,force:true});}
+}

@@ -34,3 +34,11 @@ test('assembles bounded private uploads for the same owner',async()=>{
   await assert.rejects(finishMediaParts(root,'owner',id,2));
  }finally{await rm(root,{recursive:true,force:true});}
 });
+
+test('storage probe writes, reads and removes its temporary image',async()=>{
+ const {probeMediaStorage}=await import('./media-storage.mjs');
+ const {readdir}=await import('node:fs/promises');
+ const root=await mkdtemp(join(tmpdir(),'gs-probe-'));
+ try{assert.deepEqual(await probeMediaStorage(root),{ok:true});assert.deepEqual(await readdir(root),[]);}
+ finally{await rm(root,{recursive:true,force:true});}
+});
