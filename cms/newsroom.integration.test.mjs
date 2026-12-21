@@ -38,9 +38,23 @@ test('isolated MySQL newsroom: human approval, corrections, scheduling, roles an
     r=await n.action(admin,a.slug,'approve',r.revision);
     r=await n.action(admin,a.slug,'publish',r.revision);
     assert.equal((await n.publicGet(a.slug)).title,a.title);
+    await assert.rejects(n.deleteArticle(admin,a.slug,r.revision,a.slug),{code:'CONFLICT'});
+    let disposable=await n.create(admin,{...a,slug:'disposable'});
+    await assert.rejects(n.deleteArticle(writer,disposable.slug,disposable.revision,disposable.slug),{code:'FORBIDDEN'});
+    await n.deleteArticle(admin,disposable.slug,disposable.revision,disposable.slug);
+    await assert.rejects(n.get(admin,disposable.slug),{code:'NOT_FOUND'});
     const published=await n.publicGet(a.slug);
     assert.equal(localizeArticle(published,'en').title,'GTA announcement');
     assert.equal(localizeArticle(published,'es'),null);
+    let archived=await n.action(admin,a.slug,'archive',r.revision,{reason:'Revisão editorial.'});
+    assert.equal(await n.publicGet(a.slug),null);
+    archived=await n.action(admin,a.slug,'restore',archived.revision);
+    assert.equal(archived.state,'draft');
+    // Use a separate published article below for the remaining workflow.
+    archived=await n.action(admin,a.slug,'submit',archived.revision);
+    archived=await n.action(reviewer,a.slug,'review',archived.revision,{passed:true,notes:'Conferido.'});
+    archived=await n.action(admin,a.slug,'approve',archived.revision);
+    r=await n.action(admin,a.slug,'publish',archived.revision);
     const analytics=createPublicAnalytics(pool,{key:Buffer.alloc(32,2),origin:'https://gameshow.test'});
     const visit={type:'view',path:'/materias/gta-news/',locale:'en',session:'a'.repeat(32)};
     assert.ok(await analytics.collect(visit,'Mozilla Windows Chrome/123'));

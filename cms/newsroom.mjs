@@ -289,6 +289,9 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
         } else if(action==='archive') {
           human(actor);if(state!=='published')fail('CONFLICT');
           check(text(detail.reason,1000),'Informe o motivo.');state='archived';
+        } else if(action==='restore') {
+          human(actor);if(state!=='archived')fail('CONFLICT');
+          state='draft';review=null;approved=null;
         } else fail('INVALID','Ação inválida.');
         await c.execute("UPDATE gs_article SET state=?,revision=revision+1,published_at=IF(?='published' AND published_at IS NULL,UTC_TIMESTAMP(6),published_at) WHERE site_id=? AND slug=?",
           [state,state,siteId,key]);
@@ -296,6 +299,41 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
           [review?json(review):null,approved,scheduled,siteId,key]);
         await snapshot(c,key,n+1,{...r,state,review,approved,scheduled,action,detail,actor:actorName(actor)});
         await audit(c,actor,action,key,{revision:n+1,...detail});return {slug:key,state,revision:n+1};
+      });
+    },
+    async deleteArticle(actor,key,n,confirmation) {
+      human(actor);check(slug(key)&&confirmation===key,'Confirmação inválida.');
+      return transaction(async c=>{
+        const r=await load(c,key,true);sameRevision(r,n);
+        if(!['draft','archived'].includes(r.state))fail('CONFLICT','Despublique ou devolva a matéria ao rascunho antes de excluir.');
+        for(const table of ['gs_newsroom_proposal','gs_newsroom_revision','gs_newsroom_article'])
+          await c.execute('DELETE FROM '+table+' WHERE site_id=? AND slug=?',[siteId,key]);
+        await c.execute("DELETE FROM gs_newsroom_record WHERE site_id=? AND kind='settings' AND slug LIKE 'translation-v1-%' AND JSON_UNQUOTE(JSON_EXTRACT(payload,'$.articleSlug'))=?",[siteId,key]);
+        await c.execute('DELETE FROM gs_article WHERE site_id=? AND slug=?',[siteId,key]);
+        await audit(c,actor,'delete-article',key,{revision:n,previousState:r.state});
+        return {deleted:true};
+      });
+    },
+    async deleteMedia(actor,key,n,confirmation) {
+      human(actor);check(slug(key)&&confirmation===key,'Confirmação inválida.');revision(n);
+      return transaction(async c=>{
+        const [rows]=await c.execute("SELECT payload,revision FROM gs_newsroom_record WHERE site_id=? AND kind='media' AND slug=? FOR UPDATE",[siteId,key]);
+        if(!rows[0])fail('NOT_FOUND');if(Number(rows[0].revision)!==n)fail('CONFLICT','A imagem mudou. Recarregue.');
+        const media=parse(rows[0].payload);
+        const [articles]=await c.execute('SELECT slug,metadata FROM gs_newsroom_article WHERE site_id=?',[siteId]);
+        const [records]=await c.execute("SELECT kind,slug,payload FROM gs_newsroom_record WHERE site_id=? AND kind IN ('game','console','release')",[siteId]);
+        const [proposals]=await c.execute("SELECT slug,payload FROM gs_newsroom_proposal WHERE site_id=? AND state='pending'",[siteId]);
+        const usesArticle=m=>m&&(m.media===key||(m.mediaItems??[]).some(v=>v.media===key));
+        const linked=articles.some(r=>usesArticle(parse(r.metadata)))||proposals.some(r=>usesArticle(parse(r.payload)?.metadata))||
+          records.some(r=>{const p=parse(r.payload);return p.imageMedia===key||(p.variants??[]).some(v=>v.imageMedia===key);});
+        if(linked)fail('BLOCKED','Imagem vinculada a matérias, propostas, jogos, consoles ou lançamentos. Remova os vínculos primeiro.');
+        const [shared]=await c.execute("SELECT slug FROM gs_newsroom_record WHERE site_id=? AND kind='media' AND slug<>? AND JSON_UNQUOTE(JSON_EXTRACT(payload,'$.assetPath'))=?",[siteId,key,media.assetPath]);
+        await c.execute("DELETE FROM gs_newsroom_record WHERE site_id=? AND kind='media' AND slug=?",[siteId,key]);
+        if(!shared.length&&/^\/cms-media\/[a-f0-9]{64}\.(png|jpg|webp)$/.test(media.assetPath)){
+          await c.execute('DELETE FROM gs_media_storage WHERE site_id=? AND object_key=?',[siteId,'file:'+media.assetPath.split('/').pop()]);
+        }
+        await audit(c,actor,'delete-media',key,{revision:n,shared:!!shared.length});
+        return {deleted:true,legacyFile:!shared.length&&/^\/cms-media\/[a-f0-9]{64}\.(png|jpg|webp)$/.test(media.assetPath)?media.assetPath:null};
       });
     },
     // Only a previously approved, unchanged revision may be released by the scheduler.

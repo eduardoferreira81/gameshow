@@ -15,7 +15,7 @@ const node=(tag,text,attrs)=>new Element(tag,text,attrs);
 const all=e=>[e,...e.children.flatMap(all)];
 const words=e=>all(e).map(n=>n.textContent).join(' ');
 
-test('game cover picker and library show only linked images',async()=>{
+test('picker shows the library without a game and filters when a game is selected',async()=>{
  const source=await readFile(new URL('../wp-content/themes/gameshow/design-system/newsroom.js',import.meta.url),'utf8');
  const section=source.slice(source.indexOf(' const gameNames='),source.indexOf(' async function run('))+'\n'+source.slice(source.indexOf(' function picker('),source.indexOf(' function recordTranslations('));
  const ctx={node,button:(text)=>node('button',text),thumb:()=>{},empty:(p,text)=>p.append(node('p',text)),stateText:s=>s,recordInfo:()=>node('small'),Event};
@@ -24,7 +24,7 @@ test('game cover picker and library show only linked images',async()=>{
  const records=['astro-bot','street-fighter-6'].map(game=>({slug:game+'-cover',gameSlugs:[game],state:'published',revision:1,
   payload:{alt:game+' capa',verified:true,proof:'fonte',license:'licença',credit:'crédito'}}));
  const parent=node('div'),picker=ctx.api.picker(parent,records);
- assert.doesNotMatch(words(parent),/astro-bot capa|street-fighter-6 capa/);
+ assert.match(words(parent),/astro-bot capa/);assert.match(words(parent),/street-fighter-6 capa/);
  picker.setGame('street-fighter-6');assert.match(words(parent),/street-fighter-6 capa/);assert.doesNotMatch(words(parent),/astro-bot capa/);
  picker.setGame('astro-bot');assert.match(words(parent),/astro-bot capa/);assert.doesNotMatch(words(parent),/street-fighter-6 capa/);
  picker.setGame('missing');assert.match(words(parent),/Nenhuma imagem autorizada/);

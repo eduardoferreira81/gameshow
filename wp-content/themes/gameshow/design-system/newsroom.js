@@ -208,8 +208,8 @@
   const usable=records.filter(r=>r.state==='published'&&r.payload?.verified&&r.payload.proof&&r.payload.license);
   function draw(){
    gallery.replaceChildren();
-   scope.textContent=game?'Imagens vinculadas ao jogo · '+gameName(game):'Selecione ou identifique o jogo para ver suas imagens.';
-   const scoped=game?usable.filter(r=>imageGames(r).includes(game)):[];
+   scope.textContent=game?'Imagens vinculadas ao jogo · '+gameName(game):'Biblioteca de imagens autorizadas · sem filtro de jogo.';
+   const scoped=game?usable.filter(r=>imageGames(r).includes(game)):usable;
    if(game&&!scoped.length)gallery.append(node('p','Nenhuma imagem autorizada vinculada a este jogo. Cadastre ou vincule uma imagem na seção Mídia.'));
    const selected=usable.find(r=>r.slug===input.value);
    chosen.textContent=input.value?'Selecionada · '+(selected?imageName(selected):input.value):'Nenhuma imagem selecionada';
@@ -750,6 +750,11 @@
   const verified=field(f,'Conferi a autorização e as restrições desta imagem','verified','','checkbox');verified.checked=!!p.verified;
   const state=field(f,'Estado','state',record?.state??'draft','select',[['draft','Rascunho'],['published','Ativa'],['archived','Arquivada']]);
   f.append(node('button','Salvar imagem',{type:'submit'}));
+  if(record&&['admin','publisher'].includes(role))f.append(button('Excluir definitivamente',async()=>{
+   if(prompt('A imagem será excluída se não estiver vinculada. Digite '+record.slug+' para confirmar.')!==record.slug)return;
+   await request('delete-media',{slug:record.slug,revision:record.revision,confirm:record.slug});
+   await show('Mídia');status('Imagem excluída definitivamente.');
+  }));
   f.onsubmit=e=>{e.preventDefault();run(async()=>{
    const slugify=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,90).replace(/-$/,'');
    const identifier=id.value.trim()||[game.value,slugify(title.value)||'imagem',crypto.randomUUID().slice(0,8)].filter(Boolean).join('-').slice(0,120).replace(/-$/,'');
@@ -941,7 +946,7 @@
   const profileLink=field(form,'Integrante da equipe','profileLink',a?.metadata?.profile??'','select',
    [['','Sem integrante'],...profiles.filter(r=>r.state==='published').map(r=>[r.slug,r.payload.title])]);
   const gameLink=field(form,'Jogo relacionado','gameLink',selectedGame,'select',
-   [['','Sem jogo'],...games.filter(r=>r.state==='published').map(r=>[r.slug,r.payload.title])]);
+   [['','Sem jogo'],...games.filter(r=>r.state!=='archived').map(r=>[r.slug,r.payload.title+(r.state==='draft'?' · rascunho':'')])]);
   gameLink.onchange=()=>{selectedGame=gameLink.value;rows.forEach(r=>r.select.setGame(selectedGame));studio?.setGame(selectedGame);};
   const previous=a?.metadata??{};
   const metaBox=node('fieldset',null);metaBox.append(node('legend','Fontes e publicação'),
@@ -997,13 +1002,13 @@
    footer.append(recordInfo(a.state,a.revision));
    buttons.append(button('Histórico',async()=>{const hist=await request('history?key='+encodeURIComponent(a.slug));for(const v of hist){const row=node('div',null,{class:'nr-item'});row.append(recordInfo(v.snapshot?.state,v.revision));technical(row,v);c.append(row);}}));
    const actions=node('div',null,{class:'nr-actions'});
-   const available={draft:[['submit','Enviar à revisão']],review:[['review','Registrar parecer'],['return','Devolver'],['approve','Aprovar']],approved:[['publish','Publicar'],['schedule','Agendar'],['return','Devolver']],published:[['archive','Arquivar']]}[a.state]??[];
+   const available={draft:[['submit','Enviar à revisão']],review:[['review','Registrar parecer'],['return','Devolver'],['approve','Aprovar']],approved:[['publish','Publicar'],['schedule','Agendar'],['return','Devolver']],published:[['archive','Despublicar']],archived:[['restore','Restaurar como rascunho']]}[a.state]??[];
    for(const [action,label] of available)actions.append(button(label,async()=>{
     let detail={};
     if(action==='review'){const notes=prompt('Parecer editorial');if(!notes)return;detail={passed:confirm('O conteúdo passou na revisão?'),notes};}
     if(action==='return'||action==='archive'){const reason=prompt('Motivo');if(!reason)return;detail={reason};}
     if(action==='schedule'){const at=prompt('Data e hora ISO com fuso, ex. 2027-01-10T12:00:00-03:00');if(!at)return;detail={at};}
-    if((action==='approve'||action==='publish')&&!confirm(label+' esta revisão?'))return;
+    if((action==='approve'||action==='publish'||action==='restore')&&!confirm(label+'?'))return;
     const payload={slug:a.slug,action,revision:a.revision,detail};
     try{await request('action',payload);}catch(e){
      if(e.code!=='SEPARATION'||role!=='admin')throw e;
@@ -1015,6 +1020,10 @@
     await articleForm(a.slug);status('Ação registrada.');
    }));buttons.append(...actions.children);
   }
+  if(a&&['admin','publisher'].includes(role)&&['draft','archived'].includes(a.state))buttons.append(button('Excluir definitivamente',async()=>{
+   if(prompt('Exclusão permanente da matéria e do histórico. Digite o identificador '+a.slug+' para confirmar.')!==a.slug)return;
+   await request('delete-article',{slug:a.slug,revision:a.revision,confirm:a.slug});await show('Matérias');status('Matéria excluída definitivamente.');
+  }));
   buttons.prepend(save);buttons.append(button('Voltar',()=>show('Matérias')));footer.append(buttons);c.append(footer);
  }
  async function session(){const r=await fetch('/api/cms/auth/session');if(!r.ok)return;const data=await r.json();csrf=data.csrf;role=data.role;

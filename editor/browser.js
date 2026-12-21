@@ -211,7 +211,7 @@ export function mount({body,title,summary,layout,rows,available,mediaBox,initial
  function drawTiles(){
   tiles.replaceChildren();
   const query=search.value.toLocaleLowerCase();
-  for(const r of library.filter(r=>mediaMatchesGame(r,selectedGame)&&
+  for(const r of library.filter(r=>(!selectedGame||mediaMatchesGame(r,selectedGame))&&
    [r.slug,r.payload.title,r.payload.alt,r.payload.credit].join(' ').toLocaleLowerCase().includes(query))){
    const b=button('',()=>insert(r.slug));b.draggable=true;
    b.append(el('img',null,{src:r.payload.assetPath,alt:r.payload.alt||''}),el('span',r.payload.alt||r.slug));

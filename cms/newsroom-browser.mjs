@@ -135,6 +135,16 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
       else if(op==='press-disable')result=await press.disable(who,b.key);
       else if(op==='create')result=await newsroom.create(who,b.article);
       else if(op==='edit')result=await newsroom.edit(who,b.slug,b.article,b.revision);
+      else if(op==='delete-article')result=await newsroom.deleteArticle(who,b.slug,b.revision,b.confirm);
+      else if(op==='delete-media'){
+        result=await newsroom.deleteMedia(who,b.slug,b.revision,b.confirm);
+        if(result.legacyFile&&mediaDir){
+          const {unlink}=await import('node:fs/promises');
+          try{await unlink(join(mediaDir,result.legacyFile.split('/').pop()));}
+          catch(e){if(e.code!=='ENOENT')console.error('Legacy media cleanup failed:',e.code??'UNKNOWN');}
+        }
+        delete result.legacyFile;
+      }
       else if(op==='action')result=await newsroom.action(who,b.slug,b.action,b.revision,b.detail??{});
       else if(op==='propose')result=await newsroom.propose(who,b.slug,b.article,b.revision,b.reason);
       else if(op==='decide')result=await newsroom.decideProposal(who,b.id,b.accept,b.notes,b.overrideReason);
