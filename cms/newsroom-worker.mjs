@@ -1,3 +1,4 @@
+import { editorialRank } from './editorial-priority.mjs';
 import { htmlToDOM } from 'html-react-parser';
 import https from 'node:https';
 import { lookup } from 'node:dns/promises';
@@ -162,11 +163,12 @@ export function createNewsroomWorker(pool,newsroom,{siteId='gameshow',fetchSourc
     if(settings.autoDraft===true&&provider) {
       const limit=Math.max(0,Math.min(100,Number(settings.maxDailyTopics)||0));
       const [items]=await pool.execute("SELECT fingerprint,payload FROM gs_newsroom_discovery WHERE site_id=? AND state='new' ORDER BY discovered_at DESC LIMIT 500",[siteId]);
-      for(const row of items) {
-        const item=parse(row.payload);
+      const rankingTime=Date.now();
+      const ranked=items.map(row=>({row,item:parse(row.payload)}))
+        .sort((a,b)=>editorialRank(b.item,{now:rankingTime,priorities:settings.priorities})-
+          editorialRank(a.item,{now:rankingTime,priorities:settings.priorities}));
+      for(const {row,item} of ranked) {
         if(item.kind!=='primary'||(settings.blockedSources??[]).includes(item.sourceSlug)||((settings.allowedSources??[]).length&&!(settings.allowedSources??[]).includes(item.sourceSlug)))continue;
-        const terms=Array.isArray(settings.priorities)?settings.priorities.filter(v=>typeof v==='string'&&v.length>1):[];
-        if(terms.length&&!terms.some(t=>(item.title+' '+item.summary).toLowerCase().includes(t.toLowerCase())))continue;
         await tx(async c=>{
           const day='q'+new Date().toISOString().slice(0,10).replaceAll('-','');
           await c.execute('INSERT IGNORE INTO gs_newsroom_budget(site_id,period_key,reserved_microusd) VALUES(?,?,0)',[siteId,day]);
@@ -223,6 +225,7 @@ export function createNewsroomWorker(pool,newsroom,{siteId='gameshow',fetchSourc
     } catch(e) {if(e.code!=='NOT_FOUND')throw e;}
     if(!current) {
       const output=await call('Write a substantive original Brazilian Portuguese news article using the supplied primary documents and feed evidence. '+
+        'Prioritize relevance to Brazilian gamers, recent developments and recognizable franchises when evidence supports them. Independent and community games can merit coverage. '+
         'Identify the news, explain the relevant details and context, and cover confirmed dates, platforms, editions, characters and features when supported. '+
         'Use short paragraphs separated by newlines. Do not translate, reproduce or closely paraphrase source wording. '+
         'Avoid padding, invented facts and firsthand reviews. When evidence is limited, write a short brief and flag missing context. '+

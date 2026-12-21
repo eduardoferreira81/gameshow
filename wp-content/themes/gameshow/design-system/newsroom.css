@@ -373,3 +373,9 @@
  .nr-media-list .nr-media-card{grid-template-columns:72px minmax(0,1fr)}
  .nr-media-list .nr-media-card-footer{grid-column:1/-1}
 }
+
+.nr-platform-links { margin-block:var(--sp-3); padding:var(--sp-3); border:var(--stroke) solid var(--nl-field-border); border-radius:var(--radius-m); }
+.nr-platform-links summary { cursor:pointer; font-weight:var(--weight-bold); }
+.nr-platform-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(155px,100%),1fr)); gap:var(--sp-2); max-block-size:18rem; overflow:auto; padding:var(--sp-2); }
+.newsroom .nr-platform-grid label { display:flex; align-items:center; gap:var(--sp-2); margin:0; padding:var(--sp-2); border:var(--stroke) solid var(--nl-field-border); border-radius:var(--radius-s); }
+.nr-platform-grid label:has(input:checked) { background:var(--nl-violet-200); }

@@ -29,11 +29,13 @@
  }
  const fetchMedia=()=>fetchRecords('media');
  const gameNames=new Map(),gameCatalog=new Map(),companyNames=new Map(),platformNames=new Map();
+ const extraPlatforms=[['pc','PC'],['macos','macOS'],['linux','Linux'],['android','Android'],['ios','iOS'],['xbox-series-s','Xbox Series S']];
  async function fetchOrganization(){
   const [companies,platforms]=await Promise.all([fetchRecords('source'),fetchRecords('console')]);
   companyNames.clear();platformNames.clear();
   for(const r of companies.filter(r=>r.payload.category==='company'&&r.state!=='archived'))companyNames.set(r.slug,r.payload.name||r.slug);
-  for(const r of platforms.filter(r=>r.state!=='archived'))platformNames.set(r.slug,r.payload.title||r.slug);
+  for(const [id,name] of extraPlatforms)platformNames.set(id,name);
+  for(const r of platforms.filter(r=>r.state==='published'))platformNames.set(r.slug,r.payload.title||r.slug);
   return {companies,platforms};
  }
  async function fetchGames(){
@@ -791,13 +793,32 @@
    const syncGame=()=>cover.setGame(key.value.trim());
    syncGame();if(!record)key.addEventListener('input',syncGame);
   }
-  const platforms=kind==='game'||kind==='release'?field(f,'Plataformas (separadas por vírgula)','platforms',(p.platforms??[]).join(', ')):null;
+  const platforms=kind==='release'?field(f,'Plataformas (separadas por vírgula)','platforms',(p.platforms??[]).join(', ')):null;
+  let readPlatforms=null;
+  if(kind==='game'){
+   const group=node('details',null,{class:'nr-platform-links'}),grid=node('div',null,{class:'nr-platform-grid'}),summary=node('summary','Plataformas do jogo');
+   group.append(summary,node('p','Selecione as plataformas confirmadas para este jogo.'),grid);
+   const choices=[];
+   const names=new Set((p.platforms??[]).map(v=>String(v).toLowerCase()));
+   for(const [id,name] of [...platformNames].sort((a,b)=>a[1].localeCompare(b[1],'pt-BR'))){
+    const label=node('label',null),input=node('input',null,{type:'checkbox'});
+    input.checked=(p.platformSlugs??[]).includes(id)||names.has(name.toLowerCase())||names.has(id.toLowerCase());
+    label.append(input,node('span',name));grid.append(label);choices.push({id,name,input});
+   }
+   const legacy=(p.platforms??[]).filter(v=>!choices.some(c=>c.name.toLowerCase()===String(v).toLowerCase()||c.id.toLowerCase()===String(v).toLowerCase()));
+   if(legacy.length)group.append(node('p','Nomes anteriores preservados: '+legacy.join(', ')));
+   const update=()=>{summary.textContent='Plataformas do jogo · '+choices.filter(v=>v.input.checked).length+' selecionadas';};
+   grid.addEventListener('change',update);update();f.append(group);
+   readPlatforms=()=>({platformSlugs:choices.filter(v=>v.input.checked).map(v=>v.id),
+    platforms:[...choices.filter(v=>v.input.checked).map(v=>v.name),...legacy]});
+  }
   const readLocales=['event','release','game'].includes(kind)?recordTranslations(f,p.localizations??{},kind==='release'?['title']:['title','description']):null;
   const state=field(f,'Estado do cadastro','state',record?.state??'draft','select',[['draft','Rascunho'],['published','Ativo / publicado'],['archived','Arquivado']]);
   f.append(node('button','Salvar registro',{type:'submit'}));f.onsubmit=e=>{e.preventDefault();run(async()=>{
    const payload={...p};
    for(const [k,v] of Object.entries(fields))payload[k]=arrays.has(k)?v.value.split(',').map(x=>x.trim()).filter(Boolean):v.type==='checkbox'?v.checked:v.type==='number'?Number(v.value):v.value;
    if(platforms)payload.platforms=platforms.value.split(',').map(x=>x.trim()).filter(Boolean);
+   if(readPlatforms)Object.assign(payload,readPlatforms());
    if(cover)payload.imageMedia=cover.value;
    if(company)payload.companySlug=company.value;
    if(readLocales)payload.localizations=readLocales();
