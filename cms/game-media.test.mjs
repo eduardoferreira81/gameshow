@@ -25,3 +25,11 @@ test('organization separates platform versions without duplicating games',async(
  assert.deepEqual(mediaOrganization(ps4,new Map([[game.slug,game]])),{company:'company-rockstar',platform:'playstation-4',game:'gta-v'});
  assert.equal(mediaMatchesPlatform(ps5,'playstation-4'),false);
 });
+
+test('explicit company and multiple game associations remain discoverable',async()=>{
+ const {mediaOrganization}=await import('./game-media.mjs');
+ const row=image('custom',{companySlug:'company-studio',gameSlug:'first',gameSlugs:['second']});
+ assert.deepEqual(mediaGames(row),['first','second']);
+ assert.equal(mediaOrganization(row,new Map()).company,'company-studio');
+ assert.equal(mediaMatchesGame(row,'second'),true);
+});
