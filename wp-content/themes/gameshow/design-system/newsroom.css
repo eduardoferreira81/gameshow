@@ -521,3 +521,46 @@
  .nr-header a { margin-inline-start:auto; }
  .nr-release-card,.nr-form-footer,.newsroom fieldset { padding:var(--sp-3); }
 }
+
+
+/* Header language choices and version details stay within the header's layout. */
+.newsroom .nr-language-control {
+ display:inline-flex; align-items:center; gap:var(--sp-1); flex:0 0 auto;
+ padding:var(--sp-1); border:var(--stroke) solid #ffffff40; border-radius:var(--radius-s);
+}
+.newsroom .nr-language-button {
+ display:inline-flex; align-items:center; justify-content:center; gap:var(--sp-1);
+ min-block-size:36px; min-inline-size:44px; padding:var(--sp-1) var(--sp-2);
+ border:var(--stroke) solid transparent; border-radius:var(--radius-s);
+ background:transparent; color:#e5e9fa; font:650 var(--text-xs)/1 var(--font-sans);
+}
+.newsroom .nr-language-button svg {
+ display:block; inline-size:24px; block-size:16px; flex:none;
+ border-radius:2px; box-shadow:0 0 0 1px #0003;
+}
+.newsroom .nr-language-button:hover,
+.newsroom .nr-language-button[aria-pressed=true] {
+ background:#ffffff20; color:#fff; border-color:#ffffff65;
+}
+.newsroom .nr-language-button[aria-pressed=true] { border-color:var(--nr-accent); }
+.nr-version-info { position:relative; }
+.nr-version-info[open] { z-index:20; }
+.nr-version-popover {
+ position:absolute; inset-block-start:calc(100% + var(--sp-2)); inset-inline-start:0;
+ inline-size:min(26rem,calc(100vw - 2rem)); padding:var(--sp-4);
+ background:var(--nr-dark); border:var(--stroke) solid #ffffff40;
+ border-radius:var(--radius-m); box-shadow:0 var(--sp-2) var(--sp-5) #0004;
+ overflow-wrap:anywhere;
+}
+.nr-version-info .nr-version-popover :is(p,code) {
+ display:block; max-inline-size:100%; margin:0; padding:var(--sp-1) 0; background:transparent;
+}
+.nr-version-popover code { color:#d6f783; font-size:var(--text-xs); }
+@media(max-width:850px) {
+ .nr-version-popover { position:fixed; inset-inline:var(--sp-4); inset-block-start:var(--sp-8); inline-size:auto; }
+ .newsroom .nr-language-control { margin-inline-start:auto; }
+}
+@media(max-width:480px) {
+ .newsroom .nr-language-control { margin-inline-start:0; }
+ .nr-header a { margin-inline-start:auto; }
+}
