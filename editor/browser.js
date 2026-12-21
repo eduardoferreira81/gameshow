@@ -1,7 +1,7 @@
 import {Editor,Node} from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import {validateDocument,documentText,safeEditorLink} from './document.mjs';
-import {mediaMatchesGame} from '../cms/game-media.mjs';
+import {mediaMatchesGame,mediaGames} from '../cms/game-media.mjs';
 
 const el=(tag,text,attrs={})=>{
  const n=document.createElement(tag);if(text!=null)n.textContent=text;
@@ -11,17 +11,22 @@ const safeAsset=p=>typeof p==='string'&&/^\/(?:cms-media\/[a-f0-9]{64}\.(?:png|j
 const button=(label,fn)=>{const b=el('button',label,{type:'button'});b.onclick=fn;return b;};
 const usable=r=>r.state==='published'&&r.payload?.verified&&r.payload.proof&&r.payload.license&&safeAsset(r.payload.assetPath);
 
-export function mount({body,title,summary,layout,rows,available,mediaBox,initial,type,game=''}){
+export function mount({body,title,summary,layout,rows,available,mediaBox,initial,type,game='',consoleId='',canLink=false,linkMedia=null}){
  const library=available.filter(usable),byId=new Map(library.map(r=>[r.slug,r.payload]));
- let selectedGame=game;
+ let selectedGame=game,selectedConsole=consoleId;
  const root=el('section',null,{class:'nr-rich'}),toolbar=el('div',null,{class:'nr-rich-toolbar',role:'toolbar','aria-label':'Formatação do texto'});
  const canvas=el('div',null,{class:'nr-rich-canvas'}),workspace=el('div',null,{class:'nr-rich-workspace'});
  const side=el('aside',null,{class:'nr-rich-library','aria-label':'Biblioteca de imagens'});
  const search=el('input',null,{type:'search',placeholder:'Buscar imagens','aria-label':'Buscar imagens'});
  const tiles=el('div',null,{class:'nr-rich-tiles'});
- side.append(el('h3','Biblioteca de imagens'),el('p','Escolha uma imagem para inserir no cursor. Use Arrastar, Subir ou Descer para movê-la.'));
- const browse=button('Explorar biblioteca',()=>window.GSMediaBrowser.open({records:available,game:selectedGame,onSelect:id=>insert(id)}));
- side.append(browse,search,tiles);
+ side.append(el('h3','Biblioteca de imagens'),el('p','Selecione uma miniatura para inserir no cursor. Para mover uma imagem, use Arrastar, Subir ou Descer.'),search,tiles);
+ const scope=el('select',null,{'aria-label':'Escopo da biblioteca'});
+ scope.append(el('option','Vinculadas ao assunto',{value:'related'}),el('option','Toda a biblioteca',{value:'all'}));
+ const libraryStatus=el('p','',{role:'status','aria-live':'polite'});
+ side.insertBefore(scope,tiles);side.append(libraryStatus);
+ const browse=button('Explorar biblioteca',()=>window.GSMediaBrowser?.open({records:available,game:selectedGame,onSelect:id=>insert(id)}));
+ side.insertBefore(browse,search);
+
  const preview=el('section',null,{class:'nr-rich-preview'}),previewBody=el('div',null,{class:'nr-rich-preview-body'});
  const size=el('select',null,{'aria-label':'Dispositivo da prévia'});
  size.append(el('option','Desktop',{value:'desktop'}),el('option','Celular',{value:'mobile'}));
@@ -212,16 +217,32 @@ export function mount({body,title,summary,layout,rows,available,mediaBox,initial
  format('Refazer',null,()=>editor.chain().focus().redo().run());
  function drawTiles(){
   tiles.replaceChildren();
-  const query=search.value.toLocaleLowerCase();
-  for(const r of library.filter(r=>(!selectedGame||mediaMatchesGame(r,selectedGame))&&
-   [r.slug,r.payload.title,r.payload.alt,r.payload.credit].join(' ').toLocaleLowerCase().includes(query)).slice(0,8)){
+  const query=search.value.trim().toLocaleLowerCase();
+  const related=r=>selectedGame?mediaMatchesGame(r,selectedGame):
+    selectedConsole?r.payload.consoleSlug===selectedConsole:true;
+  const scoped=scope.value==='all'||(!selectedGame&&!selectedConsole)?library:library.filter(related);
+  const matches=scoped.filter(r=>[r.slug,r.payload.title,r.payload.alt,r.payload.credit].join(' ').toLocaleLowerCase().includes(query));
+  for(const r of matches){
+   const card=el('div',null,{class:'nr-rich-tile'});
    const b=button('',()=>insert(r.slug));b.draggable=true;
-   b.append(el('img',null,{src:r.payload.assetPath,alt:r.payload.alt||''}),el('span',r.payload.alt||r.slug));
+   b.append(el('img',null,{src:r.payload.assetPath,alt:r.payload.alt||''}),el('span',r.payload.title||r.payload.alt||r.slug));
    b.ondragstart=e=>{e.dataTransfer.setData('application/x-gameshow-media',r.slug);e.dataTransfer.effectAllowed='copy';};
-   tiles.append(b);
+   card.append(b);
+   if(canLink&&linkMedia&&selectedGame&&!related(r)){
+    const link=button('Vincular ao jogo',async()=>{
+     link.disabled=true;
+     try{await linkMedia(r,selectedGame);libraryStatus.textContent='Imagem vinculada ao jogo.';drawTiles();}
+     catch(e){libraryStatus.textContent=e.message||'Não foi possível vincular.';link.disabled=false;}
+    });card.append(link);
+   }
+   tiles.append(card);
   }
-  if(!tiles.children.length)tiles.append(el('p','Nenhuma imagem autorizada encontrada.'));
+  if(!matches.length){
+   tiles.append(el('p',query?'Nenhuma imagem corresponde à busca.':
+    'Nenhuma imagem autorizada vinculada ao assunto. Selecione Toda a biblioteca ou cadastre a mídia em Mídia.'));
+  }
  }
+
  function renderPreview(){
   if(view.value==='edit')return;
   previewBody.dataset.width=size.value;
@@ -234,6 +255,22 @@ export function mount({body,title,summary,layout,rows,available,mediaBox,initial
    const credit=figure.querySelector('small')?.textContent;
    if(caption||credit)figure.append(el('figcaption',[caption,credit].filter(Boolean).join(' · ')));
   });
+  const imageNodes=[...copy.querySelectorAll('.nr-rich-image')];
+  const mode=layout?.value||'auto';
+  const gallery=mode==='gallery'||mode==='auto'&&imageNodes.length>1&&['news','release','hardware'].includes(type);
+  const cover=mode==='cover'||mode==='auto'&&imageNodes.length===1;
+  if(gallery||cover){
+   const figures=imageNodes.map(n=>n.cloneNode(true));
+   imageNodes.forEach(n=>n.remove());
+   const frame=el('div',null,{class:'nr-preview-gallery'});
+   figures.slice(0,cover?1:12).forEach((n,i)=>{n.hidden=i!==0;frame.append(n);});
+   if(gallery&&figures.length>1){
+    let current=0;const controls=el('div',null,{class:'nr-preview-gallery-controls'}),counter=el('span','1 / '+figures.length);
+    const show=i=>{current=(i+figures.length)%figures.length;figures.forEach((n,j)=>n.hidden=j!==current);counter.textContent=(current+1)+' / '+figures.length;};
+    controls.append(button('Anterior',()=>show(current-1)),counter,button('Próxima',()=>show(current+1)));frame.append(controls);
+   }
+   copy.prepend(frame);
+  }
   copy.querySelectorAll('button,input,small').forEach(n=>n.remove());
   copy.querySelectorAll('[contenteditable],[draggable]').forEach(n=>{n.removeAttribute('contenteditable');n.removeAttribute('draggable');});
   previewBody.append(copy);
@@ -241,11 +278,12 @@ export function mount({body,title,summary,layout,rows,available,mediaBox,initial
  function changeView(){
   root.dataset.view=view.value;renderPreview();
  }
- view.onchange=changeView;size.onchange=renderPreview;search.oninput=drawTiles;
+ view.onchange=changeView;size.onchange=renderPreview;search.oninput=drawTiles;scope.onchange=drawTiles;layout?.addEventListener('change',renderPreview);
  title.addEventListener('input',renderPreview);summary.addEventListener('input',renderPreview);
  drawTiles();changeView();update();
  return {
   setGame(value){selectedGame=value||'';drawTiles();},
+  setConsole(value){selectedConsole=value||'';drawTiles();},
   refresh(){}, // legacy panel remains independently editable for covers and galleries
   validate(){
    const doc=validateDocument(editor.getJSON()).document;

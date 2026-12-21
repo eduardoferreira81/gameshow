@@ -56,9 +56,10 @@
  function mediaLibrary(parent,records){
   const bar=node('div',null,{class:'nr-toolbar nr-media-filters'}),search=node('input',null,{type:'search',placeholder:'Buscar imagem, jogo ou crédito','aria-label':'Buscar imagens'});
   const company=node('select',null,{'aria-label':'Filtrar por empresa'}),platform=node('select',null,{'aria-label':'Filtrar por plataforma'}),
-   game=node('select',null,{'aria-label':'Filtrar por jogo'}),gallery=node('div',null,{class:'nr-media-results'}),
+   game=node('select',null,{'aria-label':'Filtrar por jogo'}),
+   consoleFilter=node('select',null,{'aria-label':'Filtrar por console'}),typeFilter=node('select',null,{'aria-label':'Filtrar por tipo de mídia'}),gallery=node('div',null,{class:'nr-media-results'}),
    controls=node('div',null,{class:'nr-actions'}),count=node('p','',{role:'status'});
-  const rows=records.map(r=>({r,game:imageGames(r)[0]||'',platform:r.payload?.platformSlug||'',company:imageCompany(r)}));
+  const rows=records.map(r=>({r,game:imageGames(r)[0]||'',platform:r.payload?.platformSlug||'',company:imageCompany(r),console:r.payload?.consoleSlug||'',type:r.payload?.assetType||'game-art'}));
   const companyName=id=>companyNames.get(id)||(id?readable(id):'Sem empresa vinculada');
   const platformName=id=>platformNames.get(id)||(id?readable(id):'Sem plataforma vinculada');
   function platformDisplay(id,game){
@@ -69,6 +70,9 @@
    return 'Geral · '+names.slice(0,3).join(', ')+(names.length>3?' +'+(names.length-3):'');
   }
   const title=id=>id?gameName(id):'Sem jogo vinculado';
+  const consoleName=id=>id?(platformNames.get(id)||readable(id)):'Sem console';
+  const typeNames={'game-art':'Arte de jogo','console-photo':'Foto de console','console-logo':'Logo de console','console-edition':'Edição de console',other:'Outra mídia'};
+  const typeName=id=>typeNames[id]||id;
   const normalize=id=>id==='__none'?'':id;
   const matches=(r,field,select)=>!select.value||r[field]===normalize(select.value);
   function options(select,ids,label,display){
@@ -79,6 +83,8 @@
    if([...select.options].some(o=>o.value===previous))select.value=previous;
   }
   function filters(){
+   options(consoleFilter,rows.map(r=>r.console).filter(Boolean),'Todos os consoles',consoleName);
+   options(typeFilter,rows.map(r=>r.type),'Todos os tipos',typeName);
    options(company,[...companyNames.keys(),...rows.map(r=>r.company)],'Todas as empresas',companyName);
    const subset=rows.filter(r=>matches(r,'company',company));
    options(platform,[...platformNames.keys(),...subset.map(r=>r.platform)],'Todas as plataformas',platformName);
@@ -89,12 +95,12 @@
   const gridButton=button('Grade',async()=>{view='grid';draw();}),listButton=button('Lista',async()=>{view='list';draw();});
   controls.append(gridButton,listButton);
   const labeled=(label,control)=>{const l=node('label',label);l.append(control);return l;};
-  bar.append(labeled('Buscar',search),labeled('Empresa',company),labeled('Plataforma',platform),labeled('Jogo',game));
+  bar.append(labeled('Buscar',search),labeled('Empresa',company),labeled('Plataforma',platform),labeled('Jogo',game),labeled('Console',consoleFilter),labeled('Tipo',typeFilter));
   parent.append(bar,node('p','Imagens gerais do jogo aparecem sem versão específica. O filtro de plataforma mostra apenas imagens vinculadas àquela versão.',{class:'nr-media-filter-note'}),controls,count,gallery);
   function draw(){
    const q=search.value.trim().toLocaleLowerCase('pt-BR');
-   const visible=rows.filter(v=>matches(v,'company',company)&&matches(v,'platform',platform)&&matches(v,'game',game)&&
-    [imageName(v.r),v.r.slug,v.r.payload?.credit,companyName(v.company),platformName(v.platform),title(v.game)].join(' ').toLocaleLowerCase('pt-BR').includes(q));
+   const visible=rows.filter(v=>matches(v,'company',company)&&matches(v,'platform',platform)&&matches(v,'game',game)&&matches(v,'console',consoleFilter)&&matches(v,'type',typeFilter)&&
+    [consoleName(v.console),typeName(v.type),imageName(v.r),v.r.slug,v.r.payload?.credit,companyName(v.company),platformName(v.platform),title(v.game)].join(' ').toLocaleLowerCase('pt-BR').includes(q));
    gridButton.setAttribute('aria-pressed',String(view==='grid'));listButton.setAttribute('aria-pressed',String(view==='list'));
    count.textContent=visible.length+' imagens encontradas';gallery.className='nr-media-results nr-media-'+view;gallery.replaceChildren();
    if(!visible.length){empty(gallery,'Nenhuma imagem vinculada aos filtros selecionados.');return;}
@@ -103,7 +109,7 @@
      info=node('div',null,{class:'nr-media-card-info'}),links=node('dl',null,{class:'nr-media-links'}),
      footer=node('div',null,{class:'nr-media-card-footer'});
     thumb(visual,r.payload.assetPath,r.payload.alt);
-    for(const [label,value] of [['Empresa',companyName(c)],['Plataforma',platformDisplay(p,g)],['Jogo',title(g)]]){
+    for(const [label,value] of [['Empresa',companyName(c)],['Plataforma',platformDisplay(p,g)],['Jogo',title(g)],['Console',consoleName(r.payload.consoleSlug)],['Tipo',typeName(r.payload.assetType||'game-art')]]){
      links.append(node('dt',label),node('dd',value));
     }
     info.append(node('strong',imageName(r),{class:'nr-media-card-title',title:imageName(r)}),links,
@@ -117,7 +123,7 @@
    }
   }
   company.onchange=()=>{platform.value='';game.value='';filters();draw();};
-  platform.onchange=()=>{game.value='';filters();draw();};game.onchange=draw;search.oninput=draw;
+  platform.onchange=()=>{game.value='';filters();draw();};game.onchange=draw;consoleFilter.onchange=draw;typeFilter.onchange=draw;search.oninput=draw;
   filters();draw();
  }
  async function run(fn){try{status('');await fn();}catch(e){const msg=errors[e.code]??e.message;status((window.GSAdminI18n?.translate(msg)??msg)+(e.reason?' ('+e.reason+')':''));}}
@@ -539,6 +545,11 @@
     if(!confirm('Importar consoles ausentes e complementar datas e logos ainda não cadastrados? Os demais dados serão preservados.'))return;
     const result=await request('console-import',{});await show(m);status(result.created+' consoles publicados; '+(result.updated??0)+' fichas complementadas.');
    }));
+  if(kind==='media'&&['admin','publisher'].includes(role))
+   c.append(button('Importar fotos do catálogo de consoles',async()=>{
+    if(!confirm('Adicionar à biblioteca as fotos existentes do catálogo com seus créditos? Registros existentes serão preservados.'))return;
+    const r=await request('console-media-import',{});await show(m);status(r.created+' fotos adicionadas; '+r.skipped+' registros preservados.');
+   }));
   if(kind==='media') {
    const upload=node('input',null,{type:'file',id:'nr-media-file',class:'nr-file-input',accept:'image/png,image/jpeg,image/webp'});
    const chooser=node('label',null,{for:'nr-media-file',class:'nr-file-choice ds-action','data-variant':'neutral','data-size':'sm'});
@@ -605,10 +616,13 @@
   const games=repeatFields(form,'Jogos marcantes',p.games??[],[['name','Jogo'],['reason','Importância','textarea']]);
   const accessories=repeatFields(form,'Acessórios',(p.accessories??[]).map(([name,value])=>({name,value})),[['name','Acessório'],['value','Descrição']]);
   const revisions=repeatFields(form,'Modelos anteriores',(p.revisions??[]).map(([name,value])=>({name,value})),[['name','Modelo'],['value','Descrição']]);
-  const variants=repeatFields(form,'Variações',p.variants??[],[['name','Modelo / cor'],['description','Descrição','textarea'],['imageMedia','Identificador de imagem autorizada'],['sourceUrl','Fonte HTTPS','url']]);
-  const sources=repeatFields(form,'Fontes da ficha',(p.sources??[]).map(([name,url])=>({name,url})),[['name','Título'],['url','URL HTTPS','url']]);
   const media=await fetchMedia();
+  const variants=repeatFields(form,'Variações',p.variants??[],[['name','Modelo / cor'],['description','Descrição','textarea'],
+   ['imageMedia','Imagem da edição','select',[['','Sem imagem'],...media.filter(r=>r.state==='published'&&r.payload.verified&&(!r.payload.consoleSlug||r.payload.consoleSlug===record?.slug)).map(r=>[r.slug,imageName(r)])]],['sourceUrl','Fonte HTTPS','url']]);
+  const sources=repeatFields(form,'Fontes da ficha',(p.sources??[]).map(([name,url])=>({name,url})),[['name','Título'],['url','URL HTTPS','url']]);
   const image=picker(form,media,p.imageMedia??'');
+  const logo=field(form,'Logo autorizado do console','logoMedia',p.logoMedia??'','select',
+   [['','Usar logo do catálogo, se disponível'],...media.filter(r=>r.state==='published'&&r.payload.verified&&r.payload.proof&&r.payload.license&&r.payload.assetType==='console-logo'&&(!r.payload.consoleSlug||r.payload.consoleSlug===record?.slug)).map(r=>[r.slug,imageName(r)])]);
   const localeDetails=node('details',null);localeDetails.append(node('summary','Traduções da ficha'));
   form.append(localeDetails);
   const localeFields={};
@@ -637,7 +651,7 @@
    payload.games=games().filter(r=>r.name);payload.variants=variants().filter(r=>r.name);
    payload.sources=sources().filter(r=>r.name||r.url).map(r=>[r.name,r.url]);
    payload.releaseDates=dateRows.map(r=>({region:r.region.value.trim(),date:r.date.value.trim(),sourceUrl:r.source.value.trim(),launchPrice:r.price.value.trim()}));
-   payload.logoKey=mark.value||null;
+   payload.logoKey=mark.value||null;payload.logoMedia=logo.value||null;
    payload.imageMedia=image.value||null;
    await request('record',{kind:'console',slug:key.value,payload,state:state.value,revision:record?.revision??0});
    await show('Consoles');status('Console salvo.');
@@ -757,6 +771,11 @@
   thumb(c,p.assetPath,p.alt??'Prévia da imagem');
   const [gameRecords,org]=await Promise.all([fetchGames(),fetchOrganization()]);
   const selectedGame=p.gameSlug??(record?.gameSlugs??[])[0]??'';
+  const assetType=field(f,'Tipo de mídia','assetType',p.assetType??'game-art','select',
+   [['game-art','Arte ou captura de jogo'],['console-photo','Foto de console'],['console-logo','Logo de console'],['console-edition','Edição de console'],['other','Outra mídia']]);
+  const consoleRecord=field(f,'Console da imagem','consoleSlug',p.consoleSlug??'','select',
+   [['','Sem console'],...org.platforms.filter(r=>r.state!=='archived').map(r=>[r.slug,r.payload.title])]);
+  const edition=field(f,'Identificador da edição (opcional)','editionSlug',p.editionSlug??'');
   const game=field(f,'Jogo da imagem','gameSlug',selectedGame,'select',
     [['','Sem jogo associado'],...imageGameOptions(gameRecords,selectedGame)]);
   f.append(node('p','Jogos em rascunho podem receber imagens sem serem publicados no portal.',{class:'nr-field-help'}));
@@ -786,7 +805,7 @@
   f.onsubmit=e=>{e.preventDefault();run(async()=>{
    const slugify=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,90).replace(/-$/,'');
    const identifier=id.value.trim()||[game.value,slugify(title.value)||'imagem',crypto.randomUUID().slice(0,8)].filter(Boolean).join('-').slice(0,120).replace(/-$/,'');
-   await request('record',{kind:'media',slug:identifier,payload:{...p,title:title.value.trim(),gameSlug:game.value,companySlug:company.value,platformSlug:platform.value,assetPath:path.value,sourceUrl:url.value,credit:credit.value,alt:alt.value,
+   await request('record',{kind:'media',slug:identifier,payload:{...p,title:title.value.trim(),assetType:assetType.value,consoleSlug:consoleRecord.value,editionSlug:edition.value.trim(),gameSlug:game.value,gameSlugs:[...new Set([game.value,...(record?.gameSlugs??[]).filter(g=>g!==selectedGame)].filter(Boolean))],companySlug:company.value,platformSlug:platform.value,assetPath:path.value,sourceUrl:url.value,credit:credit.value,alt:alt.value,
      policyId:policy.value,license:license.value,proof:proof.value,verified:verified.checked},state:state.value,revision:record?.revision??0});
    await show('Mídia');status('Imagem salva.');
   });};c.append(f,button('Voltar',()=>show('Mídia')));
@@ -834,6 +853,12 @@
    cover=picker(f,media,p.imageMedia??'');
    const syncGame=()=>cover.setGame(key.value.trim());
    syncGame();if(!record)key.addEventListener('input',syncGame);
+  }
+  let logo=null;
+  if(kind==='console'){
+   const media=await fetchMedia();
+   logo=field(f,'Logo do console','logoMedia',p.logoMedia??'','select',
+    [['','Logo do catálogo, quando disponível'],...media.filter(r=>r.state==='published'&&r.payload.verified&&r.payload.proof&&r.payload.license&&r.payload.assetType==='console-logo'&&(!r.payload.consoleSlug||r.payload.consoleSlug===record?.slug)).map(r=>[r.slug,imageName(r)])]);
   }
   const platforms=kind==='release'?field(f,'Plataformas (separadas por vírgula)','platforms',(p.platforms??[]).join(', ')):null;
   let readPlatforms=null;
@@ -911,6 +936,12 @@
   }
   const type=field(form,'Tipo','type',a?.type??'news','select',types);
   const fact=field(form,'Estado da informação','fact',a?.factState??'investigating','select',facts);
+  const [games,consoleRecords]=await Promise.all([fetchGames(),fetchRecords('console')]);
+  let selectedGame=games.find(r=>r.slug===a?.metadata?.game||r.payload.title===a?.metadata?.game)?.slug??'';
+  const gameLink=field(form,'Jogo relacionado','gameLink',selectedGame,'select',
+   [['','Sem jogo'],...games.filter(r=>r.state!=='archived').map(r=>[r.slug,r.payload.title+(r.state==='draft'?' · rascunho':'')])]);
+  const consoleLink=field(form,'Console relacionado','consoleLink',a?.metadata?.console??'','select',
+   [['','Nenhum'],...consoleRecords.filter(r=>r.state==='published').map(r=>[r.slug,r.payload.title])]);
   const mediaBox=node('fieldset',null), mediaList=node('div',null);
   mediaBox.append(node('legend','Imagens da matéria'));
   const layout=field(mediaBox,'Exibição','mediaLayout',a?.metadata?.mediaLayout??'auto','select',
@@ -922,8 +953,7 @@
    mediaBox.append(candidates);
   }
   const rows=[];let studio=null;
-  const [available,games]=await Promise.all([fetchMedia(),fetchGames(),fetchOrganization()]);
-  let selectedGame=games.find(r=>r.slug===a?.metadata?.game||r.payload.title===a?.metadata?.game)?.slug??'';
+  const [available]=await Promise.all([fetchMedia(),fetchOrganization()]);
 
   function addImage(item={}) {
    if(rows.length>=12)return;
@@ -942,10 +972,21 @@
   const initial=a?.metadata?.mediaItems??[];
   if(initial.length)initial.forEach(addImage);
   if(a?.metadata?.media&&!initial.some(v=>v.media===a.metadata.media))addImage({media:a.metadata.media});
-  mediaBox.append(button('Adicionar imagem',async()=>addImage()));
+  const addMedia=button('Adicionar imagem',async()=>addImage());mediaBox.append(addMedia);
   if(window.GSRichEditor)studio=window.GSRichEditor.mount({body,title,summary,layout,rows,available,mediaBox,game:selectedGame,
-   initial:a?.metadata?.document??null,type});
+   initial:a?.metadata?.document??null,type,consoleId:consoleLink.value,canLink:['admin','publisher'].includes(role),
+   linkMedia:async(record,game)=>{
+    const p=record.payload,links=[...new Set([...imageGames(record),game])];
+    await request('record',{kind:'media',slug:record.slug,payload:{...p,gameSlugs:links},revision:record.revision,state:record.state});
+    record.payload={...p,gameSlugs:links};record.gameSlugs=links;record.revision++;
+   }});
   else body.parentElement.hidden=false;
+  if(studio){
+   mediaList.hidden=true;addMedia.hidden=true;
+   const settings=node('details',null,{class:'nr-editor-section'});
+   settings.append(node('summary','Exibição das imagens'));mediaBox.replaceWith(settings);settings.append(mediaBox);
+  }
+
   const calendarBox=node('fieldset',null),calendarList=node('div',null,{class:'nr-repeat-list'}),releaseRows=[];
   calendarBox.append(node('legend','Calendário de lançamentos'),node('p','Os lançamentos aparecem no calendário após a publicação da matéria.'),calendarList);
   form.append(calendarBox);
@@ -967,15 +1008,11 @@
   }
   for(const item of a?.metadata?.releaseEvents??[])addRelease(item);
   calendarBox.append(button('Vincular lançamento',async()=>addRelease()));
-  const consoleRecords=await request('records?kind=console');
-  const consoleLink=field(form,'Console relacionado','consoleLink',a?.metadata?.console??'','select',
-    [['','Nenhum'],...consoleRecords.filter(r=>r.state==='published').map(r=>[r.slug,r.payload.title])]);
   const profiles=await request('records?kind=profile');
   const profileLink=field(form,'Integrante da equipe','profileLink',a?.metadata?.profile??'','select',
    [['','Sem integrante'],...profiles.filter(r=>r.state==='published').map(r=>[r.slug,r.payload.title])]);
-  const gameLink=field(form,'Jogo relacionado','gameLink',selectedGame,'select',
-   [['','Sem jogo'],...games.filter(r=>r.state!=='archived').map(r=>[r.slug,r.payload.title+(r.state==='draft'?' · rascunho':'')])]);
   gameLink.onchange=()=>{selectedGame=gameLink.value;rows.forEach(r=>r.select.setGame(selectedGame));studio?.setGame(selectedGame);};
+  consoleLink.onchange=()=>studio?.setConsole(consoleLink.value);
   const previous=a?.metadata??{};
   const metaBox=node('fieldset',null);metaBox.append(node('legend','Fontes e publicação'),
     node('p','Informe a origem e a evidência de cada afirmação. Fontes primárias ajudam a validar a publicação.'));
@@ -1005,7 +1042,7 @@
     score:score.value===''?null:Number(score.value),evaluation:evaluation.value,seoTitle:seoTitle.value,seoDescription:seoDescription.value,
     correction:correction.value,releaseEvents:releaseRows.map(r=>({key:r.key.value.trim(),title:r.title.value.trim(),date:r.date.value,status:r.state.value,
      platforms:r.platforms.value.split(',').map(v=>v.trim()).filter(Boolean),sourceUrl:r.source.value.trim(),gameSlug:r.gameSlug.value.trim()})),
-    console:consoleLink.value,profile:profileLink.value,game:gameLink.value,media:null,mediaLayout:studio?.read().images.length?'inline':layout.value,
+    console:consoleLink.value,profile:profileLink.value,game:gameLink.value,media:null,mediaLayout:layout.value,
     ...(studio?{document:studio.read().document}:{}),
     mediaItems:studio?.read().images.length?studio.read().items:rows.filter(r=>r.select.value).map(r=>({media:r.select.value,after:r.after.value===''?null:Number(r.after.value)-1,caption:r.caption.value,alt:r.alt.value}))};
   }

@@ -234,3 +234,6 @@
 :root[data-gs-theme="next-level"][data-direction="next-level"] .nl-nav .ds-nav-link:active::before {
  box-shadow:0 1px 0 #719914!important;transform:translateY(2px) skewX(-9deg);
 }
+
+.gs-console-identity{display:flex;align-items:center;justify-content:center;min-height:110px;padding:18px;border-radius:12px;background:var(--ds-surface,#202b49)}
+.gs-console-identity img{display:block;max-width:100%;width:180px;height:80px;object-fit:contain}

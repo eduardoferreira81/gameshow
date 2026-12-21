@@ -1,3 +1,4 @@
+import {consoleIdentity} from '../cms/console-media.mjs';
 import {localizeConsole} from '../cms/console-technical-locales.mjs';
 import consoleNavigation from '../catalog/console-navigation.cjs';
 import React from 'react';
@@ -17,13 +18,15 @@ export async function cmsConsoleItems(newsroom,locale='pt-BR') {
     const img=media?.payload?.verified&&media.payload.proof&&media.payload.license?
       {path:media.payload.assetPath,credit:media.payload.credit,license:media.payload.license,source:media.payload.sourceUrl}:p.image;
     const path=img&&(isCatalogImage(img.path)||safeUpload(img.path))?img.path:null;
+    const logo=p.logoMedia?await newsroom.publicRecord('media',p.logoMedia):null;
+    const identity=consoleIdentity(r.slug,p,logo?.payload);
     const variants=await Promise.all((Array.isArray(p.variants)?p.variants:[]).map(async v=>{
       const media=v.imageMedia?await newsroom.publicRecord('media',v.imageMedia):null;
       const m=media?.payload;
       return {...v,assetPath:m?.verified&&m.proof&&m.license&&safeUpload(m.assetPath)?m.assetPath:null,
         imageCredit:m?.credit,sourceUrl:m?.sourceUrl,license:m?.license};
     }));
-    return localizeConsole({...p,variants,id:r.slug,name:p.title,image:undefined,assetPath:path,imageCredit:img,profile:true,photoHeight:img?.height??500},locale);
+    return localizeConsole({...p,identity,variants,id:r.slug,name:p.title,image:undefined,assetPath:path,imageCredit:img,profile:true,photoHeight:img?.height??500},locale);
   }));
 }
 export function cmsConsoleCatalog(items,filters) {
@@ -59,8 +62,9 @@ export function cmsConsoleDetail(item,path,articles=[],items=[],query=new URLSea
       h('a',{href:base+'ficha/?lang=pt-BR'},query.get('lang')==='es'?'Leer el original':'Read the original')),
     h('div',{className:'console-profile-layout'},h('div',{className:'console-profile-main'},
       h('a',{href:'/consoles/'},'Todos os consoles'),
-      mark&&h('div',{className:'console-timeline-mark'},h('img',{src:'/assets/next-level/media/marks/'+mark.file,alt:mark.label}),
-        link(mark.source,'Fonte da marca')),
+      (item.identity?.src||mark)&&h('div',{className:'console-timeline-mark'},
+        h('img',{src:item.identity?.src||'/assets/next-level/media/marks/'+mark.file,alt:item.identity?.name||mark.label}),
+        item.identity?.source||mark?.source?link(item.identity?.source||mark.source,'Fonte da marca'):null),
       h('h1',{className:'nl-heading'},item.name),
       h('ul',{className:'gs-tags console-generation-tag','aria-label':'Identificação da plataforma'},
         item.generation&&h('li',null,item.generation+'ª geração'),

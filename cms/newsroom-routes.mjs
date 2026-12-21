@@ -1,3 +1,4 @@
+import {consoleIdentity} from './console-media.mjs';
 import {profileId,sortProfiles} from './preview-profiles.mjs';
 import {localizeRecord} from './record-locales.mjs';
 import {localizeArticle,localizedArticleMap} from './localized-content.mjs';
@@ -27,10 +28,12 @@ export async function directoryArticles(newsroom,articles) {
   const gameMap=new Map(games.map(r=>[r.slug,r.payload])),consoleMap=new Map(consoles.map(r=>[r.slug,r.payload]));
   return articles.map(a=>{
     const m=a.metadata??{},profile=people.get(m.profile);
-    const ids=[m.media,...(m.mediaItems??[]).map(v=>v.media),gameMap.get(m.game)?.imageMedia,consoleMap.get(m.console)?.imageMedia];
+    const ids=[m.media,...(m.mediaItems??[]).map(v=>v.media),gameMap.get(m.game)?.imageMedia];
     const image=ids.map(id=>assets.get(id)).find(Boolean)??null;
-    return {...a,media:image,profileTitle:profile?.title,profilePortrait:profile?.portrait,
-      thumbnail:image?null:platformRailThumbnail(a)};
+    const console=consoleMap.get(m.console);
+    const identity=!m.game&&console?consoleIdentity(m.console,console,assets.get(console.logoMedia)):null;
+    return {...a,media:image,consoleIdentity:identity,profileTitle:profile?.title,profilePortrait:profile?.portrait,
+      thumbnail:image||identity?null:platformRailThumbnail(a)};
   });
 }
 export async function renderNewsroomRoute(newsroom,path,{locale='pt-BR'}={}) {
@@ -66,6 +69,13 @@ export async function renderNewsroomRoute(newsroom,path,{locale='pt-BR'}={}) {
     const items=(a.metadata.mediaItems??[]).map(v=>({media:v.media,image:byId.has(v.media)?{...byId.get(v.media),caption:v.caption??'',alt:v.alt||byId.get(v.media).alt}:null,after:v.after})).filter(v=>v.image);
     if(a.metadata.media&&!items.some(v=>v.image===byId.get(a.metadata.media))&&byId.get(a.metadata.media))
       items.unshift({image:byId.get(a.metadata.media),after:0});
+    if(!a.metadata.game&&/^[a-z0-9-]+$/.test(a.metadata.console??'')){
+      const console=await newsroom.publicRecord('console',a.metadata.console);
+      if(console){
+        const logo=console.payload.logoMedia?await newsroom.publicRecord('media',console.payload.logoMedia):null;
+        a.consoleIdentity=consoleIdentity(console.slug,console.payload,valid(logo));
+      }
+    }
     const candidates=(await newsroom.publicList()).filter(r=>r.slug!==a.slug);
     const preferred=a.metadata.related??[];
     candidates.sort((x,y)=>{
@@ -79,11 +89,14 @@ export async function renderNewsroomRoute(newsroom,path,{locale='pt-BR'}={}) {
       if(!id&&/^[a-z0-9-]+$/.test(r.metadata?.game??'')){
         const game=await newsroom.publicRecord('game',r.metadata.game);id=game?.payload?.imageMedia;
       }
-      if(!id&&/^[a-z0-9-]+$/.test(r.metadata?.console??'')){
-        const console=await newsroom.publicRecord('console',r.metadata.console);id=console?.payload?.imageMedia;
-      }
       const media=id?valid(await newsroom.publicRecord('media',id)):null;
-      return {...r,media,thumbnail:media?null:platformRailThumbnail(r)};
+      let identity=null;
+      if(!r.metadata?.game&&/^[a-z0-9-]+$/.test(r.metadata?.console??'')){
+        const c=await newsroom.publicRecord('console',r.metadata.console);
+        const logo=c?.payload.logoMedia?await newsroom.publicRecord('media',c.payload.logoMedia):null;
+        if(c)identity=consoleIdentity(c.slug,c.payload,valid(logo));
+      }
+      return {...r,media,consoleIdentity:identity,thumbnail:media||identity?null:platformRailThumbnail(r)};
     }));
     return renderNewsroom(path,newsroomArticle(a,withIllustration(a,null),items,related),a.metadata.seoTitle||a.title,
       {description:a.metadata.seoDescription||a.summary,structuredData:{'@context':'https://schema.org','@type':'Article',

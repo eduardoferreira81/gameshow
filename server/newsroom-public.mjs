@@ -80,6 +80,11 @@ export function newsroomHome(articles,curation,events,{releases=[]}={}) {
       ].map(([icon,title,url])=>h(Surface,{as:'a',className:'ds-more-card',href:url,key:title},h(Icon,{name:icon}),h('span',null,title)))))),
     events.length>0&&panel('calendar','Eventos','/eventos/',h('ul',null,...events.map(e=>h('li',{key:e.slug},h('a',{href:'/eventos/'+e.slug+'/'},e.payload.title))))));
 }
+export function ConsoleBadge({identity}) {
+  if(!identity?.src)return null;
+  return h('span',{className:'gs-console-identity',title:identity.credit||identity.name},
+    h('img',{src:identity.src,alt:identity.name+' · logo',loading:'lazy'}));
+}
 function DirectoryAuthor({article:a}) {
   const profile=a.metadata?.profile;
   if(!profile||!/^[a-z0-9-]+$/.test(profile))return null;
@@ -93,7 +98,7 @@ function DirectoryRow({article:a}) {
   return h('article',{className:'gs-directory-row'},
     h('a',{className:'gs-directory-art'+(thumb?' gs-reference-art':''),href:'/materias/'+a.slug+'/','aria-label':'Ler '+a.title},
       src?h('img',{src,alt:a.media.alt??'',loading:'lazy'}):
-      thumb?h('img',{src:thumb.path,alt:'',loading:'lazy',title:thumb.credit+' · '+thumb.license}):
+      a.consoleIdentity?h(ConsoleBadge,{identity:a.consoleIdentity}):thumb?h('img',{src:thumb.path,alt:'',loading:'lazy',title:thumb.credit+' · '+thumb.license}):
       h('span',{className:'gs-directory-no-art'},h(Icon,{name:'book'}),h('small',null,'Sem capa'))),
     h('div',{className:'gs-directory-copy'},
       h('h2',null,h('a',{href:'/materias/'+a.slug+'/'},a.title)),
@@ -166,10 +171,10 @@ export function newsroomArticle(a,media=null,items=[],related=[]) {
       h('span',null,'Equipe editorial · '+(a.profileTitle??profile))));
   const sources=h('footer',null,h('h2',null,'Fontes e créditos'),h('ul',null,...(m.sources??[]).filter(s=>/^https:\/\//.test(s.url)).map(s=>
     h('li',{key:s.url},h('a',{href:s.url,rel:'noopener noreferrer'},s.name)))));
-  const document=m.document?renderEditorialDocument(m.document,new Map(items.filter(v=>v.media).map(v=>[v.media,v.image]))):null;
+  const document=m.document?renderEditorialDocument(m.document,new Map(items.filter(v=>v.media).map(v=>[v.media,v.image])),{omitImages:layout!=='inline'}):null;
   const article=h('article',{className:'ve-article'},header,
     m.score!==null&&m.score!==undefined&&h(Score,{value:m.score}),
-    layout==='gallery'?h(ArticleGallery,{images}):layout==='cover'&&images[0]?h(ArticleImage,{image:images[0],priority:true}):null,
+    a.consoleIdentity?h(ConsoleBadge,{identity:a.consoleIdentity}):layout==='gallery'?h(ArticleGallery,{images}):layout==='cover'&&images[0]?h(ArticleImage,{image:images[0],priority:true}):null,
     document?h('div',{className:'entry-content'},document):h('div',{className:'entry-content'},...paragraphs.flatMap((s,i)=>[
       h('p',{key:'p'+i},s),...(inline.get(i)??[]).map((image,j)=>h(ArticleImage,{key:'i'+i+'-'+j,image}))
     ])),m.correction&&h('aside',null,h('h2',null,'Correção'),h('p',null,m.correction)),sources);
@@ -181,6 +186,7 @@ export function newsroomArticle(a,media=null,items=[],related=[]) {
       ...related.map(r=>h('a',{key:r.slug,href:'/materias/'+r.slug+'/',className:'gs-rail-story'},
         h('span',{className:'gs-rail-thumb'+(r.thumbnail?' gs-reference-art':''),'aria-hidden':true},
           mediaPath(r.media?.assetPath)?h('img',{src:r.media.assetPath,alt:'',loading:'lazy'}):
+            r.consoleIdentity?h(ConsoleBadge,{identity:r.consoleIdentity}):
             r.thumbnail?h('img',{src:r.thumbnail.path,alt:'',loading:'lazy',title:r.thumbnail.title+' · '+r.thumbnail.credit+' · '+r.thumbnail.license}):
             h(Icon,{name:({news:'bolt',review:'star',analysis:'book',guide:'gamepad',hardware:'chip',retro:'lab',release:'calendar'})[r.content_type]??'book'})),
         h('span',{className:'gs-rail-copy'},h('small',null,labels[r.content_type]??'Matéria'),h('b',null,r.title)))),
