@@ -1,14 +1,17 @@
 (() => {
   let serial = 0;
   let dismissOpen;
-  for (const native of document.querySelectorAll('select[data-gs-select]')) {
+  const syncControls = new WeakMap();
+  function enhance(native) {
+    if (native.dataset.gsEnhanced) return;
     // Deliberately leave advanced or validated inputs with their native UI.
-    if (native.multiple || native.size > 1 || native.required || native.querySelector('optgroup') || !native.options.length) continue;
+    if (native.multiple || native.size > 1 || native.required || native.querySelector('optgroup') || !native.options.length) return;
     const label = native.labels?.[0];
     const nested = label?.contains(native);
-    const labelText = native.getAttribute('aria-label') || label?.querySelector('span')?.textContent.trim() ||
-      (!nested ? label?.textContent.trim() : null);
-    if (!labelText) continue;
+    const labelText = native.getAttribute('aria-label') || (nested
+      ? [...label.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim()
+      : label?.textContent.trim());
+    if (!labelText) return;
 
     const id = `gs-select-list-${++serial}`;
     const wrapper = document.createElement('span');
@@ -29,8 +32,11 @@
     list.setAttribute('aria-label', labelText);
     list.hidden = true;
 
-    const options = Array.from(native.options);
-    const entries = options.map((option, index) => {
+    let options = [], entries = [], available = [];
+    function rebuild() {
+    options = Array.from(native.options);
+    list.replaceChildren();
+    entries = options.map((option, index) => {
       const entry = document.createElement('span');
       entry.className = 'gs-choice__option';
       entry.id = `${id}-${index}`;
@@ -40,7 +46,9 @@
       list.append(entry);
       return entry;
     });
-    const available = options.flatMap((option,index) => option.disabled ? [] : [index]);
+    available = options.flatMap((option,index) => option.disabled ? [] : [index]);
+    }
+    rebuild();
     let active = -1;
     let prefix = '';
     let lastTyped = 0;
@@ -156,7 +164,26 @@
     // only after the replacement and all its interaction handlers are ready.
     wrapper.append(trigger,list);
     native.after(wrapper);
+    native.dataset.gsEnhanced = 'true';
+    syncControls.set(native, sync);
     native.hidden = true;
     sync();
+    new MutationObserver(() => { close(); rebuild(); sync(); }).observe(native,
+      {childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:['disabled','label','selected']});
+  }
+  document.querySelectorAll('select[data-gs-select]').forEach(enhance);
+  if (document.body.classList.contains('newsroom')) {
+    const scan = root => {
+      if (root.nodeType !== 1) return;
+      if (root.matches('select')) enhance(root);
+      root.querySelectorAll('select').forEach(enhance);
+    };
+    scan(document.body);
+    document.addEventListener('change', () => queueMicrotask(() => {
+      document.querySelectorAll('select[data-gs-enhanced]').forEach(select => syncControls.get(select)?.());
+    }), true);
+    new MutationObserver(records => {
+      for (const record of records) for (const added of record.addedNodes) scan(added);
+    }).observe(document.body, {childList:true, subtree:true});
   }
 })();

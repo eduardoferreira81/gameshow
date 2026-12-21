@@ -120,3 +120,11 @@ select.gs-select-native{
 }
 select.gs-select-native:focus-visible{outline:var(--stroke-focus) solid var(--focus);outline-offset:var(--outline-offset)}
 select.gs-select-native:disabled{cursor:not-allowed}
+
+/* The newsroom uses the same keyboard-accessible choices in filters and forms. */
+.newsroom .gs-choice { inline-size:100%; }
+.newsroom .gs-choice__trigger { inline-size:100%; background:var(--bg); font-family:var(--font-sans); }
+.newsroom .gs-choice__list { min-inline-size:100%; max-block-size:min(18rem, 45vh); }
+.newsroom .gs-choice__option { text-align:start; line-height:1.35; }
+.newsroom .gs-choice:focus-within { z-index:var(--overlay-skip); }
+.newsroom select[data-gs-enhanced][hidden] { display:none; }
