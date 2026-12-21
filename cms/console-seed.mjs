@@ -1,3 +1,4 @@
+import {updatedConsolePhoto} from './console-photo-updates.mjs';
 import { consoles } from '../catalog/consoles.mjs';
 import timeline from '../catalog/console-timeline.cjs';
 import { expandedConsoles } from './console-expansion.mjs';
@@ -56,10 +57,11 @@ export function consoleSeed() {
       width:900,height:c.photoHeight,source:c.source,credit:'Evan-Amos / Vanamo Online Game Museum',
       license:c.license}
   }})).concat(expandedConsoles(),approvedAdditions,previewAdditions).map(entry=>({...entry,payload:{...entry.payload,
+    image:updatedConsolePhoto(entry.slug,entry.payload.image),
     ...(timeline.knownReleases[entry.slug]?{releaseDates:timeline.knownReleases[entry.slug]}:{}),
     ...(timeline.knownVariants[entry.slug]?{variants:timeline.knownVariants[entry.slug]}:{}),
     ...(timeline.marks[entry.slug]?{logoKey:entry.slug}:{})}}));
 }
 export function isCatalogImage(path) {
-  return consoleSeed().some(c=>c.payload.image.path===path);
+  return consoleSeed().some(c=>c.payload.image.path===path)||['playstation-4','xbox-one','xbox'].some(id=>path==='/assets/next-level/media/'+id+'.webp');
 }
