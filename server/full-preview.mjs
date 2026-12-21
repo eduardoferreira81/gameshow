@@ -1,3 +1,6 @@
+import React from 'react';
+import {htmlToDOM} from 'html-react-parser';
+import {Breadcrumb} from '../design-system/navigation-tools.mjs';
 import {localizeArticle,localizedArticleMap} from '../cms/localized-content.mjs';
 import { readFile } from 'node:fs/promises';
 import { gunzip } from 'node:zlib';
@@ -35,7 +38,21 @@ export async function previewAsset(kind,index) {
   return key?{type:'text/javascript; charset=utf-8',body:b.scripts[key]}:null;
 }
 const controllerMark='<svg class="gs-controller-mark" viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 7c-5 0-8 4-10 11L2.8 29c-.8 4 2.5 6.6 5.7 4.1l8-6.5h15l8 6.5c3.2 2.5 6.5-.1 5.7-4.1L43 18c-2-7-5-11-10-11l-5 2h-8z"/><path d="M12 13v9m-4.5-4.5h9M20 20h2m4 0h2"/><circle cx="34" cy="14" r="1.5"/><circle cx="39" cy="18.5" r="1.5"/><path d="m18 11 3 2h6l3-2"/></svg>';
+function upgradeBreadcrumbs(body) {
+  const text=n=>n.type==='text'?n.data:(n.children??[]).map(text).join('');
+  const find=(n,name)=>n.name===name?n:(n.children??[]).map(c=>find(c,name)).find(Boolean);
+  return body.replace(/<nav\b[^>]*class="(?:gs-crumb|nl-wrap ve-breadcrumb|ve-breadcrumb)"[^>]*>[\s\S]*?<\/nav>/g,markup=>{
+    const nav=htmlToDOM(markup)[0],list=find(nav,'ol');
+    const items=(list?.children??[]).filter(n=>n.name==='li').map(n=>{
+      const a=find(n,'a'),href=a?.attribs?.href;
+      return {label:text(n).trim(),href:typeof href==='string'&&/^\/(?!\/)[a-z0-9/?=&-]*$/.test(href)?href:'/'};
+    });
+    if(!items.length)return markup;
+    return renderToStaticMarkup(React.createElement(Breadcrumb,{items}));
+  });
+}
 function normalize(body,route){
+  body=upgradeBreadcrumbs(body);
   return body.replace(/(<a[^>]*class="ve-signature"[^>]*>)<svg[\s\S]*?<\/svg>/, '$1'+controllerMark).replace(/__GS_ASSET_(\d+)__/g,(_,i)=>'/assets/approved-media/'+i)
     .replace(/href="\/plataformas\//g,'href="/consoles/')
     .replace(/(<a\b[^>]*class="ds-nav-link"[^>]*?) aria-current="page"/g,'$1')

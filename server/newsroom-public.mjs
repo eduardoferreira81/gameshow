@@ -1,3 +1,4 @@
+import {Breadcrumb} from '../design-system/navigation-tools.mjs';
 import {consoleSeed,isCatalogImage} from '../cms/console-seed.mjs';
 import {renderEditorialDocument} from '../editor/render.mjs';
 import {profilePath,profilePortraits,sortProfiles} from '../cms/preview-profiles.mjs';
@@ -105,7 +106,7 @@ export function newsroomSection(path,articles) {
   const title=labels[sectionTypes[path]]??'Matérias';
   return h('main',{id:'conteudo',className:'editorial-home'},
     h('div',{className:'home-shell'},
-      h('nav',{className:'gs-crumb','aria-label':'Trilha de navegação'},h('ol',null,h('li',null,h('a',{href:'/'},'Início')),h('li',{'aria-current':'page'},title))),
+      h(Breadcrumb,{items:[{label:'Início',href:'/'},{label:title}]}),
       h('div',{className:'gs-directory-layout'},
         h('section',{className:'gs-directory-surface'},
           h('header',{className:'gs-directory-head'},h('small',null,'Acervo editorial'),h('h1',null,title),
@@ -172,9 +173,7 @@ export function newsroomArticle(a,media=null,items=[],related=[]) {
     document?h('div',{className:'entry-content'},document):h('div',{className:'entry-content'},...paragraphs.flatMap((s,i)=>[
       h('p',{key:'p'+i},s),...(inline.get(i)??[]).map((image,j)=>h(ArticleImage,{key:'i'+i+'-'+j,image}))
     ])),m.correction&&h('aside',null,h('h2',null,'Correção'),h('p',null,m.correction)),sources);
-  const crumb=h('div',{className:'home-shell gs-crumb-shell'},h('nav',{className:'gs-crumb','aria-label':'Trilha de navegação'},
-    h('ol',null,h('li',null,h('a',{href:'/'},'Início')),h('li',null,h('a',{href:section},labels[a.content_type]??'Matérias')),
-      h('li',{'aria-current':'page'},a.title))));
+  const crumb=h('div',{className:'home-shell gs-crumb-shell'},h(Breadcrumb,{items:[{label:'Início',href:'/'},{label:labels[a.content_type]??'Matérias',href:section},{label:a.title}]}));
   const rail=h('aside',{className:'gs-article-rail','aria-label':'Conteúdo complementar'},
     h('section',{className:'gs-rail-ad','aria-label':'Espaço publicitário reservado'},
       h('span',null,'Publicidade'),h('strong',null,'Espaço publicitário'),h('small',null,'Anuncie no portal')),

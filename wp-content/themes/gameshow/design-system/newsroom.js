@@ -28,6 +28,12 @@
   for(let offset=0;;offset+=500){const page=await request('records?kind='+kind+'&offset='+offset);rows.push(...page);if(page.length<500)return rows;}
  }
  const fetchMedia=()=>fetchRecords('media');
+ function imageGameOptions(records,selected=''){
+  return records.filter(r=>r.state==='published'||r.state==='draft'||r.slug===selected)
+   .sort((a,b)=>(a.payload.title||a.slug).localeCompare(b.payload.title||b.slug,'pt-BR'))
+   .map(r=>[r.slug,(r.payload.title||r.slug)+(r.state==='draft'?' · Rascunho':r.state==='archived'?' · Arquivado':'')]);
+ }
+
  const gameNames=new Map(),gameCatalog=new Map(),companyNames=new Map(),platformNames=new Map();
  const extraPlatforms=[['pc','PC'],['macos','macOS'],['linux','Linux'],['android','Android'],['ios','iOS'],['xbox-series-s','Xbox Series S']];
  async function fetchOrganization(){
@@ -730,8 +736,10 @@
   const title=field(f,'Nome da imagem','title',p.title??p.alt??'');
   thumb(c,p.assetPath,p.alt??'Prévia da imagem');
   const [gameRecords,org]=await Promise.all([fetchGames(),fetchOrganization()]);
-  const game=field(f,'Jogo da imagem','gameSlug',p.gameSlug??(record?.gameSlugs??[])[0]??'','select',
-    [['','Sem jogo associado'],...gameRecords.filter(r=>r.state==='published').map(r=>[r.slug,r.payload.title])]);
+  const selectedGame=p.gameSlug??(record?.gameSlugs??[])[0]??'';
+  const game=field(f,'Jogo da imagem','gameSlug',selectedGame,'select',
+    [['','Sem jogo associado'],...imageGameOptions(gameRecords,selectedGame)]);
+  f.append(node('p','Jogos em rascunho podem receber imagens sem serem publicados no portal.',{class:'nr-field-help'}));
   const company=field(f,'Empresa da imagem','companySlug',p.companySlug||gameCatalog.get(game.value)?.payload?.companySlug||'','select',
     [['','Sem empresa vinculada'],...[...companyNames].map(([id,name])=>[id,name])]);
   game.onchange=()=>{const linked=gameCatalog.get(game.value)?.payload?.companySlug;company.value=linked||'';};

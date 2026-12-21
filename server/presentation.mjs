@@ -1,3 +1,4 @@
+import {Breadcrumb} from '../design-system/navigation-tools.mjs';
 // React migration bridge. Only tracked, locally generated preview templates
 // enter this parser; CMS fields always enter as normal React text children.
 import React from 'react';
@@ -42,10 +43,8 @@ function Breadcrumbs({path,title,kind}) {
   const key=sectionOf(path,kind);
   if(!key) return null;
   const top='/'+key+'/';
-  return h('nav',{className:'nl-wrap ve-breadcrumb','aria-label':'Localização'},
-    h('ol',null,h('li',null,h('a',{href:'/'},'Início')),
-      path===top ? h('li',{'aria-current':'page'},sections.get(key)) :
-        h(React.Fragment,null,h('li',null,h('a',{href:top},sections.get(key))),h('li',{'aria-current':'page'},title))));
+  const items=[{label:'Início',href:'/'},...(path===top?[]:[{label:sections.get(key),href:top}]),{label:path===top?sections.get(key):title}];
+  return h('div',{className:'nl-wrap'},h(Breadcrumb,{items}));
 }
 function Layout({ main, top, bottom, lang, direction, className }) {
   return h('html', {lang, 'data-direction': direction, 'data-default-theme':'dark'},

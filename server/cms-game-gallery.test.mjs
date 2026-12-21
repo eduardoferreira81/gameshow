@@ -50,3 +50,14 @@ test('media filters include registered companies and use explicit image and game
  filter.value='company-rockstar';filter.onchange();
  assert.match(words(root),/GTA cover/);assert.doesNotMatch(words(root),/Street cover/);
 });
+
+test('image association includes draft games and preserves an existing archived association',async()=>{
+ const source=await readFile(new URL('../wp-content/themes/gameshow/design-system/newsroom.js',import.meta.url),'utf8');
+ const section=source.slice(source.indexOf(' function imageGameOptions('),source.indexOf(' const gameNames='));
+ const ctx={};runInNewContext(section+'\nthis.options=imageGameOptions;',ctx);
+ const records=[{slug:'ff',state:'draft',payload:{title:'Final Fantasy'}},
+  {slug:'astro',state:'published',payload:{title:'Astro Bot'}},{slug:'old',state:'archived',payload:{title:'Antigo'}}];
+ const options=JSON.stringify(ctx.options(records,'old'));
+ assert.match(options,/Final Fantasy · Rascunho/);assert.match(options,/Astro Bot/);assert.match(options,/Antigo · Arquivado/);
+ assert.doesNotMatch(JSON.stringify(ctx.options(records)),/Antigo/);
+});

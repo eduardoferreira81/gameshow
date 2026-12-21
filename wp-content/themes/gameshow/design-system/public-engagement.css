@@ -1,7 +1,30 @@
-
-.gs-share{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:14px 0;margin:12px 0;border-block:1px solid currentColor;font:600 14px/1.4 system-ui,sans-serif}
-.gs-share>div{display:flex;flex-wrap:wrap;gap:7px}
-.gs-share button{border:1px solid currentColor;border-radius:20px;padding:7px 12px;background:transparent;color:inherit;cursor:pointer;font:inherit}
-.gs-share button:hover,.gs-share button:focus-visible{background:#263c60;color:white}
-.gs-share button[hidden]{display:none!important}
-.gs-share-status{font-size:12px}
+/* Shared editorial sharing panel. */
+.ds-share-panel {
+ display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;
+ padding:12px 14px;margin:20px 0 24px;border:1px solid var(--card-edge,#78839c55);
+ border-radius:var(--card-radius,16px);background:var(--card-light,#78839c14);
+ font:600 14px/1.4 system-ui,sans-serif;
+}
+.ds-share-heading {font-size:13px;letter-spacing:.015em}
+.ds-share-actions {display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.ds-share-panel button {
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;
+ min-height:38px;min-width:38px;padding:8px;border:1px solid var(--card-edge,#78839c55);
+ border-radius:50%;background:var(--card-fill,transparent);color:inherit;cursor:pointer;font:inherit;
+ transition:background .15s ease,transform .15s ease;
+}
+.ds-share-panel button svg {width:18px;height:18px;flex:none}
+.ds-share-panel button.ds-share-copy {
+ border-radius:20px;padding-inline:14px;background:#b9f51c;color:#17210b;border-color:transparent;font-weight:700;
+}
+.ds-share-panel button:is(:hover,:focus-visible) {background:#b9f51c;color:#17210b}
+.ds-share-panel button:focus-visible {outline:2px solid currentColor;outline-offset:3px}
+.ds-share-panel button[hidden] {display:none!important}
+.ds-share-panel button[data-share="native"] {border-radius:50%}
+.gs-share-status {font-size:12px}
+.gs-share-status:empty {display:none}
+@media(max-width:480px) {
+ .ds-share-panel {gap:9px;padding:10px}
+ .ds-share-heading {width:100%}
+}
+@media(prefers-reduced-motion:reduce) {.ds-share-panel button {transition:none}}
