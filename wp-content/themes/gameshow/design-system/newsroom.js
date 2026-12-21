@@ -93,6 +93,13 @@
   }
   let view='grid';
   const gridButton=button('Grade',async()=>{view='grid';draw();}),listButton=button('Lista',async()=>{view='list';draw();});
+  function viewIcon(button,label,path){
+   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),shape=document.createElementNS(svg.namespaceURI,'path');
+   for(const [k,v] of Object.entries({viewBox:'0 0 24 24',width:'20',height:'20',fill:'none',stroke:'currentColor','stroke-width':'2','aria-hidden':'true'}))svg.setAttribute(k,v);
+   shape.setAttribute('d',path);svg.append(shape);button.replaceChildren(svg);button.setAttribute('aria-label',label);button.title=label;
+  }
+  viewIcon(gridButton,'Grade','M3 3h8v8H3zM14 3h7v8h-7zM3 14h8v7H3zM14 14h7v7h-7z');
+  viewIcon(listButton,'Lista','M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1');
   controls.append(gridButton,listButton);
   const labeled=(label,control)=>{const l=node('label',label);l.append(control);return l;};
   bar.append(labeled('Buscar',search),labeled('Empresa',company),labeled('Plataforma',platform),labeled('Jogo',game),labeled('Console',consoleFilter),labeled('Tipo',typeFilter));
@@ -230,7 +237,7 @@
     }));
     if(input.value)selected.append(button('Remover vínculo',async()=>{input.value='';drawSelected();input.dispatchEvent(new Event('change',{bubbles:true}));}));
    }
-   const scope=node('p','');wrap.replaceChildren(scope,selected,input);
+   const scope=node('p','');wrap.replaceChildren(scope,selected,input);parent.append(wrap);
    input.setGame=value=>{game=value||'';scope.textContent=game?'Jogo · '+gameName(game):'Sem jogo selecionado';};
    input.setGame('');drawSelected();return input;
   }
@@ -546,10 +553,6 @@
     const result=await request('console-import',{});await show(m);status(result.created+' consoles publicados; '+(result.updated??0)+' fichas complementadas.');
    }));
   if(kind==='media'&&['admin','publisher'].includes(role))
-   c.append(button('Adicionar fotos de PS5 e Atari 2600',async()=>{
-    const r=await request('console-media-import',{only:true});await show(m);status(r.created+' fotos adicionadas; '+r.skipped+' registros preservados.');
-   }));
-  if(kind==='media'&&['admin','publisher'].includes(role))
    c.append(button('Importar fotos do catálogo de consoles',async()=>{
     if(!confirm('Adicionar à biblioteca as fotos existentes do catálogo com seus créditos? Registros existentes serão preservados.'))return;
     const r=await request('console-media-import',{});await show(m);status(r.created+' fotos adicionadas; '+r.skipped+' registros preservados.');
@@ -625,6 +628,22 @@
    ['imageMedia','Imagem da edição','select',[['','Sem imagem'],...media.filter(r=>r.state==='published'&&r.payload.verified&&(!r.payload.consoleSlug||r.payload.consoleSlug===record?.slug)).map(r=>[r.slug,imageName(r)])]],['sourceUrl','Fonte HTTPS','url']]);
   const sources=repeatFields(form,'Fontes da ficha',(p.sources??[]).map(([name,url])=>({name,url})),[['name','Título'],['url','URL HTTPS','url']]);
   const image=picker(form,media,p.imageMedia??'');
+  const galleryBox=node('fieldset',null),galleryList=node('div',null,{class:'nr-console-gallery'});
+  galleryBox.append(node('legend','Galeria do console'),node('p','Cadastre quantas fotos precisar em Mídia, vinculando cada uma a este console. Marque as imagens adicionais para a galeria.'),galleryList);form.append(galleryBox);
+  const gallerySelected=new Set(p.galleryMedia??[]);
+  function drawConsoleGallery(){
+   galleryList.replaceChildren();
+   const choices=media.filter(r=>r.state==='published'&&r.payload.verified&&r.payload.proof&&r.payload.license&&
+    ['console-photo','console-edition'].includes(r.payload.assetType)&&
+    (r.payload.consoleSlug===key.value||gallerySelected.has(r.slug)));
+   if(!choices.length)galleryList.append(node('p','Nenhuma foto vinculada. Em Mídia, escolha Foto de console ou Edição de console e informe este console.'));
+   for(const r of choices){
+    const label=node('label',null,{class:'nr-console-gallery-item'}),check=node('input',null,{type:'checkbox'});
+    check.checked=gallerySelected.has(r.slug);check.onchange=()=>check.checked?gallerySelected.add(r.slug):gallerySelected.delete(r.slug);
+    label.append(check);thumb(label,r.payload.assetPath,r.payload.alt||'');label.append(node('span',imageName(r)));galleryList.append(label);
+   }
+  }
+  key.addEventListener('input',drawConsoleGallery);drawConsoleGallery();
   const logo=field(form,'Logo autorizado do console','logoMedia',p.logoMedia??'','select',
    [['','Usar logo do catálogo, se disponível'],...media.filter(r=>r.state==='published'&&r.payload.verified&&r.payload.proof&&r.payload.license&&r.payload.assetType==='console-logo'&&(!r.payload.consoleSlug||r.payload.consoleSlug===record?.slug)).map(r=>[r.slug,imageName(r)])]);
   const localeDetails=node('details',null);localeDetails.append(node('summary','Traduções da ficha'));
@@ -656,7 +675,7 @@
    payload.sources=sources().filter(r=>r.name||r.url).map(r=>[r.name,r.url]);
    payload.releaseDates=dateRows.map(r=>({region:r.region.value.trim(),date:r.date.value.trim(),sourceUrl:r.source.value.trim(),launchPrice:r.price.value.trim()}));
    payload.logoKey=mark.value||null;payload.logoMedia=logo.value||null;
-   payload.imageMedia=image.value||null;
+   payload.imageMedia=image.value||null;payload.galleryMedia=[...gallerySelected].filter(id=>id!==image.value);
    await request('record',{kind:'console',slug:key.value,payload,state:state.value,revision:record?.revision??0});
    await show('Consoles');status('Console salvo.');
   });};
@@ -947,6 +966,8 @@
    [['','Sem jogo'],...games.filter(r=>r.state!=='archived').map(r=>[r.slug,r.payload.title+(r.state==='draft'?' · rascunho':'')])]);
   const consoleLink=field(form,'Console relacionado','consoleLink',a?.metadata?.console??'','select',
    [['','Nenhum'],...consoleRecords.filter(r=>r.state==='published').map(r=>[r.slug,r.payload.title])]);
+  const coverBox=node('fieldset',null,{class:'nr-article-cover'});coverBox.append(node('legend','Capa da matéria'),
+   node('p','Usada nos cards e como imagem de abertura. Sem capa definida, a primeira imagem vinculada será usada nos cards.'));form.append(coverBox);
   const mediaBox=node('fieldset',null), mediaList=node('div',null);
   mediaBox.append(node('legend','Imagens da matéria'));
   const layout=field(mediaBox,'Exibição','mediaLayout',(a?.slug==='factorio-automacao'&&a?.metadata?.mediaLayout==='inline'&&(a?.metadata?.mediaItems??[]).map(v=>v.media).join(',')==='collection-factorio-14,collection-factorio-19,collection-factorio-21'?'gallery':a?.metadata?.mediaLayout??'auto'),'select',
@@ -959,6 +980,7 @@
   }
   const rows=[];let studio=null;
   const [available]=await Promise.all([fetchMedia(),fetchOrganization()]);
+  const cover=picker(coverBox,available,a?.metadata?.media??'');cover.setGame(selectedGame);
 
   function addImage(item={}) {
    if(rows.length>=12)return;
@@ -979,7 +1001,7 @@
   if(a?.metadata?.media&&!initial.some(v=>v.media===a.metadata.media))addImage({media:a.metadata.media});
   const addMedia=button('Adicionar imagem',async()=>addImage());mediaBox.append(addMedia);
   if(window.GSRichEditor)studio=window.GSRichEditor.mount({body,title,summary,layout,rows,available,mediaBox,game:selectedGame,
-   initial:a?.metadata?.document??null,type,consoleId:consoleLink.value,canLink:['admin','publisher'].includes(role),
+   initial:a?.metadata?.document??null,type,cover,consoleId:consoleLink.value,canLink:['admin','publisher'].includes(role),
    linkMedia:async(record,game)=>{
     const p=record.payload,links=[...new Set([...imageGames(record),game])];
     await request('record',{kind:'media',slug:record.slug,payload:{...p,gameSlugs:links},revision:record.revision,state:record.state});
@@ -1016,7 +1038,7 @@
   const profiles=await request('records?kind=profile');
   const profileLink=field(form,'Integrante da equipe','profileLink',a?.metadata?.profile??'','select',
    [['','Sem integrante'],...profiles.filter(r=>r.state==='published').map(r=>[r.slug,r.payload.title])]);
-  gameLink.onchange=()=>{selectedGame=gameLink.value;rows.forEach(r=>r.select.setGame(selectedGame));studio?.setGame(selectedGame);};
+  gameLink.onchange=()=>{selectedGame=gameLink.value;cover.setGame(selectedGame);rows.forEach(r=>r.select.setGame(selectedGame));studio?.setGame(selectedGame);};
   consoleLink.onchange=()=>studio?.setConsole(consoleLink.value);
   const previous=a?.metadata??{};
   const metaBox=node('fieldset',null);metaBox.append(node('legend','Fontes e publicação'),
@@ -1047,7 +1069,7 @@
     score:score.value===''?null:Number(score.value),evaluation:evaluation.value,seoTitle:seoTitle.value,seoDescription:seoDescription.value,
     correction:correction.value,releaseEvents:releaseRows.map(r=>({key:r.key.value.trim(),title:r.title.value.trim(),date:r.date.value,status:r.state.value,
      platforms:r.platforms.value.split(',').map(v=>v.trim()).filter(Boolean),sourceUrl:r.source.value.trim(),gameSlug:r.gameSlug.value.trim()})),
-    console:consoleLink.value,profile:profileLink.value,game:gameLink.value,media:null,mediaLayout:layout.value,
+    console:consoleLink.value,profile:profileLink.value,game:gameLink.value,media:cover.value||null,mediaLayout:layout.value,
     ...(studio?{document:studio.read().document}:{}),
     mediaItems:studio?.read().images.length?studio.read().items:rows.filter(r=>r.select.value).map(r=>({media:r.select.value,after:r.after.value===''?null:Number(r.after.value)-1,caption:r.caption.value,alt:r.alt.value}))};
   }

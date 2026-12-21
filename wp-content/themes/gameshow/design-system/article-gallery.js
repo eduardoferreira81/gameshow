@@ -10,16 +10,6 @@ document.querySelectorAll('[data-ds-gallery]').forEach(gallery=>{
     gallery.querySelector('[data-gallery-status]').textContent=(index+1)+' / '+slides.length;
   };
   controls.hidden=false;show(0);
-  const dialog=gallery.querySelector('dialog');
-  const zoom=gallery.querySelector('[data-gallery-zoom]');
-  if(dialog?.showModal&&zoom){
-    zoom.addEventListener('click',()=>{
-      const content=dialog.querySelector('[data-gallery-zoom-content]');
-      content.replaceChildren(slides[index].querySelector('figure').cloneNode(true));
-      dialog.showModal();
-    });
-    dialog.querySelector('[data-gallery-close]').addEventListener('click',()=>dialog.close());
-  } else if(zoom)zoom.hidden=true;
   gallery.querySelector('[data-gallery-prev]').addEventListener('click',()=>show(index-1));
   gallery.querySelector('[data-gallery-next]').addEventListener('click',()=>show(index+1));
   gallery.addEventListener('keydown',e=>{
@@ -31,4 +21,22 @@ document.querySelectorAll('[data-ds-gallery]').forEach(gallery=>{
     const delta=e.changedTouches[0].clientX-start;start=null;
     if(Math.abs(delta)>50)show(index+(delta<0?1:-1));
   },{passive:true});
+});
+
+let imageDialog;
+document.addEventListener('click',event=>{
+  const link=event.target.closest('a[data-image-zoom]');
+  if(!link||!HTMLDialogElement.prototype.showModal||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  if(!imageDialog){
+    imageDialog=document.createElement('dialog');imageDialog.className='ds-gallery__dialog';
+    imageDialog.setAttribute('aria-label','Imagem ampliada');
+    const close=document.createElement('button');close.type='button';close.textContent='Fechar';
+    close.addEventListener('click',()=>imageDialog.close());
+    imageDialog.append(close,document.createElement('div'));document.body.append(imageDialog);
+    imageDialog.addEventListener('click',e=>{if(e.target===imageDialog)imageDialog.close();});
+  }
+  const figure=link.closest('figure').cloneNode(true),anchor=figure.querySelector('[data-image-zoom]');
+  anchor.replaceWith(...anchor.childNodes);
+  imageDialog.lastElementChild.replaceChildren(figure);imageDialog.showModal();
 });

@@ -46,3 +46,11 @@ test('directory cards use a single cover and Factorio uses its gallery in the ar
   [14,19,21].map((n,i)=>({media:'collection-factorio-'+n,image:image(i+1),after:i}))));
  assert.match(factorio,/data-ds-gallery/);
 });
+
+test('selected cover precedes inline text and is not duplicated',()=>{
+ const html=renderToStaticMarkup(newsroomArticle({...article,metadata:{media:'cover',mediaLayout:'inline'}},null,
+  [{media:'cover',image:image(1),after:0},{media:'detail',image:image(2),after:1}]));
+ assert.ok(html.indexOf('Crédito 1')<html.indexOf('Primeiro'));
+ assert.equal(html.split('Crédito 1').length-1,1);
+ assert.ok(html.indexOf('Segundo')<html.indexOf('Crédito 2'));
+});

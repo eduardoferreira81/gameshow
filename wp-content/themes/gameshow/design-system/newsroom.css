@@ -604,3 +604,7 @@
 .gs-media-body {align-items:start}
 .gs-media-grid > p {grid-column:1/-1;max-width:none}
 .nr-rich-library .nr-rich-tiles {align-content:start}
+
+.nr-console-gallery {display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px}
+.nr-console-gallery-item {display:flex;align-items:center;gap:8px;border:1px solid var(--nr-line,#cbd0df);border-radius:8px;padding:8px;cursor:pointer}
+.nr-console-gallery-item .nr-thumb {width:52px;height:42px;object-fit:contain}

@@ -123,8 +123,8 @@ export function newsroomSection(path,articles) {
           h('header',{className:'gs-directory-head'},h('small',null,'Acervo editorial'),h('h1',null,title),
             h('p',null,articles.length+' matérias publicadas')),
           h('div',{className:'gs-directory-views'},
-            h('input',{type:'radio',name:'directory-view',id:'directory-list',defaultChecked:true}),h('label',{htmlFor:'directory-list'},'Lista'),
-            h('input',{type:'radio',name:'directory-view',id:'directory-grid'}),h('label',{htmlFor:'directory-grid'},'Grade'),
+            h('input',{type:'radio',name:'directory-view',id:'directory-list',defaultChecked:true}),h('label',{htmlFor:'directory-list',title:'Lista'},h(Icon,{name:'list'}),h('span',{className:'ds-sr-only'},'Lista')),
+            h('input',{type:'radio',name:'directory-view',id:'directory-grid'}),h('label',{htmlFor:'directory-grid',title:'Grade'},h(Icon,{name:'grid'}),h('span',{className:'ds-sr-only'},'Grade')),
             articles.length?h('div',{className:'gs-directory-rows'},...articles.map(a=>h(DirectoryRow,{key:a.slug,article:a}))):h('p',null,'Nenhuma matéria publicada.'))),
         h('aside',{className:'gs-article-rail gs-directory-rail','aria-label':'Conteúdo complementar'},
           h('section',{className:'gs-rail-topics'},h('h2',null,'Explore por assunto'),
@@ -157,12 +157,13 @@ export function platformRailThumbnail(article) {
 }
 export function newsroomArticle(a,media=null,items=[],related=[]) {
   const m=a.metadata??{};
-  const images=[...new Map((items.length?items.map(v=>v.image):media?[media]:[]).filter(Boolean).map(i=>[i.assetPath,i])).values()];
+  const cover=(m.media?items.find(v=>v.media===m.media)?.image:null)??media??null;
+  const images=[...new Map([...(cover?[cover]:[]),...(items.map(v=>v.image))].filter(Boolean).map(i=>[i.assetPath,i])).values()];
   const legacyFactorio=a.slug==='factorio-automacao'&&m.mediaLayout==='inline'&&items.map(v=>v.media).join(',')==='collection-factorio-14,collection-factorio-19,collection-factorio-21';
   const layout=mediaLayoutFor(a.content_type,legacyFactorio?'gallery':m.mediaLayout,images.length);
   const paragraphs=a.body.split('\n').filter(Boolean);
   const inline=new Map();
-  if(layout==='inline'&&!m.document)items.forEach((item,i)=>{
+  if(layout==='inline'&&!m.document)items.filter(item=>!cover||item.image.assetPath!==cover.assetPath).forEach((item,i)=>{
     const after=Math.min(Math.max(0,item.after??Math.floor((i+1)*paragraphs.length/(items.length+1))-1),Math.max(0,paragraphs.length-1));
     inline.set(after,[...(inline.get(after)??[]),item.image]);
   });
@@ -178,10 +179,12 @@ export function newsroomArticle(a,media=null,items=[],related=[]) {
       h('span',null,'Equipe editorial · '+(a.profileTitle??profile))));
   const sources=h('footer',null,h('h2',null,'Fontes e créditos'),h('ul',null,...(m.sources??[]).filter(s=>/^https:\/\//.test(s.url)).map(s=>
     h('li',{key:s.url},h('a',{href:s.url,rel:'noopener noreferrer'},s.name)))));
-  const document=m.document?renderEditorialDocument(m.document,new Map(items.filter(v=>v.media).map(v=>[v.media,v.image])),{omitImages:layout!=='inline'}):null;
+  const document=m.document?renderEditorialDocument(m.document,new Map(items.filter(v=>v.media&&(!cover||v.image.assetPath!==cover.assetPath)).map(v=>[v.media,v.image])),{omitImages:layout!=='inline'}):null;
   const article=h('article',{className:'ve-article'},header,
     m.score!==null&&m.score!==undefined&&h(Score,{value:m.score}),
-    a.consoleIdentity?h(ConsoleBadge,{identity:a.consoleIdentity}):layout==='gallery'?h(ArticleGallery,{images}):layout==='cover'&&images[0]?h(ArticleImage,{image:images[0],priority:true}):null,
+    a.consoleIdentity&&!images.length?h(ConsoleBadge,{identity:a.consoleIdentity}):
+      layout==='gallery'?h(ArticleGallery,{images}):layout==='cover'&&images[0]?h(ArticleImage,{image:images[0],priority:true}):
+      layout==='inline'&&cover?h(ArticleImage,{image:cover,priority:true}):null,
     document?h('div',{className:'entry-content'},document):h('div',{className:'entry-content'},...paragraphs.flatMap((s,i)=>[
       h('p',{key:'p'+i},s),...(inline.get(i)??[]).map((image,j)=>h(ArticleImage,{key:'i'+i+'-'+j,image}))
     ])),m.correction&&h('aside',null,h('h2',null,'Correção'),h('p',null,m.correction)),sources);

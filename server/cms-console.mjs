@@ -1,3 +1,4 @@
+import {ArticleGallery} from '../design-system/article-media.mjs';
 import {updatedConsolePhoto} from '../cms/console-photo-updates.mjs';
 import {consoleIdentity} from '../cms/console-media.mjs';
 import {localizeConsole} from '../cms/console-technical-locales.mjs';
@@ -28,7 +29,10 @@ export async function cmsConsoleItems(newsroom,locale='pt-BR') {
       return {...v,assetPath:m?.verified&&m.proof&&m.license&&safeUpload(m.assetPath)?m.assetPath:null,
         imageCredit:m?.credit,sourceUrl:m?.sourceUrl,license:m?.license};
     }));
-    return localizeConsole({...p,identity,variants,id:r.slug,name:p.title,image:undefined,assetPath:path,imageCredit:img,profile:true,photoHeight:img?.height??500},locale);
+    const gallery=await Promise.all((p.galleryMedia??[]).map(id=>newsroom.publicRecord('media',id)));
+    const galleryImages=gallery.map(r=>r?.payload).filter(m=>m?.verified&&m.proof&&m.license&&
+      ['console-photo','console-edition'].includes(m.assetType)&&m.consoleSlug===r.slug);
+    return localizeConsole({...p,identity,variants,galleryImages,id:r.slug,name:p.title,image:undefined,assetPath:path,imageCredit:img,profile:true,photoHeight:img?.height??500},locale);
   }));
 }
 export function cmsConsoleCatalog(items,filters) {
@@ -72,7 +76,9 @@ export function cmsConsoleDetail(item,path,articles=[],items=[],query=new URLSea
         item.generation&&h('li',null,item.generation+'ª geração'),
         h('li',null,item.kind==='hybrid'?'Híbrido':config.families[nav.type])),
       item.description&&h('p',{className:'gs-lede'},item.description),
-      image),consoleFacts(item)),
+      item.galleryImages?.length?h(ArticleGallery,{images:[
+        ...(item.assetPath?[{assetPath:item.assetPath,alt:item.name,credit:item.imageCredit?.credit,sourceUrl:item.imageCredit?.source,licenseUrl:item.imageCredit?.licenseUrl}]:[]),
+        ...item.galleryImages.filter(m=>m.assetPath!==item.assetPath)]}):image),consoleFacts(item)),
     consoleVariants(item),
     ...(full?[
       section('console-story','História',...(item.history??[]).map((p,i)=>h('p',{key:i},p))),

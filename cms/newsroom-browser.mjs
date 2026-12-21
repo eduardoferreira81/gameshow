@@ -155,7 +155,7 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
       else if(op==='collection-import')result=await newsroom.importEditorialCollection(who);
       else if(op==='localization-import')result=await newsroom.importEditorialLocalizations(who);
       else if(op==='console-enrich')result=await newsroom.enrichConsoleCatalog(who);
-      else if(op==='console-media-import')result=await newsroom.importConsoleMedia(who,b.only?['playstation-5','atari-2600']:null);
+      else if(op==='console-media-import')result=await newsroom.importConsoleMedia(who);
       else if(op==='console-import')result=await newsroom.importConsoleCatalog(who);
       else if(op==='record')result=await newsroom.saveRecord(who,b.kind,b.slug,b.payload,b.revision??0,b.state??'draft');
       else if(op==='enqueue')result=await newsroom.enqueue(who,b.kind,b.key,b.payload);

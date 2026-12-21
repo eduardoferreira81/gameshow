@@ -291,3 +291,6 @@
  :root[data-gs-theme="next-level"] .gs-directory-row {min-height:0}
  .gs-directory-meta {flex-wrap:wrap}
 }
+
+.gs-directory-views > label {display:grid;place-items:center;width:42px;height:38px;padding:0}
+.gs-directory-views > label svg {width:20px;height:20px}

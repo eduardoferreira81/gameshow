@@ -326,7 +326,7 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
         const [proposals]=await c.execute("SELECT slug,payload FROM gs_newsroom_proposal WHERE site_id=? AND state='pending'",[siteId]);
         const usesArticle=m=>m&&(m.media===key||(m.mediaItems??[]).some(v=>v.media===key));
         const linked=articles.some(r=>usesArticle(parse(r.metadata)))||proposals.some(r=>usesArticle(parse(r.payload)?.metadata))||
-          records.some(r=>{const p=parse(r.payload);return p.imageMedia===key||p.logoMedia===key||(p.variants??[]).some(v=>v.imageMedia===key);});
+          records.some(r=>{const p=parse(r.payload);return p.imageMedia===key||p.logoMedia===key||(p.galleryMedia??[]).includes(key)||(p.variants??[]).some(v=>v.imageMedia===key);});
         if(linked)fail('BLOCKED','Imagem vinculada a matérias, propostas, jogos, consoles ou lançamentos. Remova os vínculos primeiro.');
         const [shared]=await c.execute("SELECT slug FROM gs_newsroom_record WHERE site_id=? AND kind='media' AND slug<>? AND JSON_UNQUOTE(JSON_EXTRACT(payload,'$.assetPath'))=?",[siteId,key,media.assetPath]);
         await c.execute("DELETE FROM gs_newsroom_record WHERE site_id=? AND kind='media' AND slug=?",[siteId,key]);
@@ -533,11 +533,10 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
         AND JSON_UNQUOTE(JSON_EXTRACT(m.metadata,'$.profile'))=? ORDER BY a.published_at DESC LIMIT 100`,[siteId,key]);
       return rows;
     },
-    async importConsoleMedia(actor,selected=null) {
+    async importConsoleMedia(actor) {
       human(actor);
       let created=0,skipped=0;
       for(const entry of consoleSeed()){
-        if(selected&&!selected.includes(entry.slug))continue;
         const image=entry.payload.image,key='console-'+entry.slug+'-photo';
         const [existing]=await pool.execute("SELECT slug FROM gs_newsroom_record WHERE site_id=? AND kind='media' AND slug=?",[siteId,key]);
         if(existing.length){skipped++;continue;}
@@ -683,6 +682,8 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
           payload.variants.every(v=>v&&text(v.name,200)&&text(v.description,2000)&&
             (v.imageMedia===undefined||v.imageMedia===''||slug(v.imageMedia))&&
             (v.sourceUrl===undefined||v.sourceUrl===''||publicUrl(v.sourceUrl))),'Variações inválidas.');
+        if(payload.galleryMedia!==undefined)check(Array.isArray(payload.galleryMedia)&&payload.galleryMedia.length<=50&&
+          payload.galleryMedia.every(slug)&&new Set(payload.galleryMedia).size===payload.galleryMedia.length,'Galeria do console inválida.');
         if(payload.logoKey)check(Object.hasOwn(timeline.marks,payload.logoKey)&&payload.logoKey===key,'Marca inválida.');
         if(payload.releaseDates?.length)payload={...payload,year:Number(timeline.firstRelease(payload).slice(0,4))};
       }
@@ -698,6 +699,11 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       check(Number.isSafeInteger(n)&&n>=0,'Revisão inválida.');
       return transaction(async c=>{
         if(kind==='console'&&state==='published'){
+          for(const id of payload.galleryMedia??[]){
+            const [rows]=await c.execute("SELECT payload FROM gs_newsroom_record WHERE site_id=? AND kind='media' AND slug=? AND state='published'",[siteId,id]);
+            const image=rows[0]&&parse(rows[0].payload);
+            check(await activeMedia(c,siteId,image)&&['console-photo','console-edition'].includes(image?.assetType)&&image.consoleSlug===key,'Imagem da galeria sem vínculo ou autorização.');
+          }
           for(const variant of payload.variants??[]){
             if(!variant.imageMedia)continue;
             const [media]=await c.execute("SELECT payload FROM gs_newsroom_record WHERE site_id=? AND kind='media' AND slug=? AND state='published'",[siteId,variant.imageMedia]);

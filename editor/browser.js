@@ -11,7 +11,7 @@ const safeAsset=p=>typeof p==='string'&&/^\/(?:cms-media\/[a-f0-9]{64}\.(?:png|j
 const button=(label,fn)=>{const b=el('button',label,{type:'button'});b.onclick=fn;return b;};
 const usable=r=>r.state==='published'&&r.payload?.verified&&r.payload.proof&&r.payload.license&&safeAsset(r.payload.assetPath);
 
-export function mount({body,title,summary,layout,rows,available,mediaBox,initial,type,game='',consoleId='',canLink=false,linkMedia=null}){
+export function mount({body,title,summary,layout,rows,available,mediaBox,initial,type,cover=null,game='',consoleId='',canLink=false,linkMedia=null}){
  const library=available.filter(usable),byId=new Map(library.map(r=>[r.slug,r.payload]));
  let selectedGame=game,selectedConsole=consoleId;
  const root=el('section',null,{class:'nr-rich'}),toolbar=el('div',null,{class:'nr-rich-toolbar',role:'toolbar','aria-label':'Formatação do texto'});
@@ -46,7 +46,7 @@ export function mount({body,title,summary,layout,rows,available,mediaBox,initial
   parseHTML(){return [{tag:'figure[data-editorial-media]',getAttrs:e=>({media:e.dataset.editorialMedia})}];},
   renderHTML({node}){return ['figure',{'data-editorial-media':node.attrs.media}];},
   addNodeView(){return ({node,updateAttributes,getPos})=>{
-   const dom=el('figure',null,{class:'nr-rich-image',contenteditable:'false'});
+   const dom=el('figure',null,{class:'nr-rich-image',contenteditable:'false','data-media':node.attrs.media});
    const controls=el('div',null,{class:'nr-rich-image-controls'});
    const handle=button('⠿ Arrastar',()=>{});
    handle.className='nr-rich-drag-handle';
@@ -255,7 +255,15 @@ export function mount({body,title,summary,layout,rows,available,mediaBox,initial
    const credit=figure.querySelector('small')?.textContent;
    if(caption||credit)figure.append(el('figcaption',[caption,credit].filter(Boolean).join(' · ')));
   });
+  const coverId=cover?.value||'',coverImage=byId.get(coverId);
+  if(coverId)copy.querySelectorAll('.nr-rich-image').forEach(n=>{if(n.dataset.media===coverId)n.remove();});
   const imageNodes=[...copy.querySelectorAll('.nr-rich-image')];
+  if(coverImage){
+   const figure=el('figure',null,{class:'nr-rich-image'});
+   figure.append(el('img',null,{src:coverImage.assetPath,alt:coverImage.alt||''}));
+   if(coverImage.credit)figure.append(el('figcaption',coverImage.credit));
+   imageNodes.unshift(figure);copy.prepend(figure);
+  }
   const mode=layout?.value||'auto';
   const gallery=mode==='gallery'||mode==='auto'&&imageNodes.length>1&&['news','release','hardware'].includes(type);
   const cover=mode==='cover'||mode==='auto'&&imageNodes.length===1;
@@ -265,9 +273,9 @@ export function mount({body,title,summary,layout,rows,available,mediaBox,initial
    const frame=el('div',null,{class:'nr-preview-gallery'});
    figures.slice(0,cover?1:12).forEach((n,i)=>{n.hidden=i!==0;frame.append(n);});
    if(gallery&&figures.length>1){
-    let current=0;const controls=el('div',null,{class:'nr-preview-gallery-controls'}),counter=el('span','1 / '+figures.length);
-    const show=i=>{current=(i+figures.length)%figures.length;figures.forEach((n,j)=>n.hidden=j!==current);counter.textContent=(current+1)+' / '+figures.length;};
-    controls.append(button('Anterior',()=>show(current-1)),counter,button('Próxima',()=>show(current+1)));frame.append(controls);
+    let current=0;const controls=el('div',null,{class:'nr-preview-gallery-controls'});
+    const show=i=>{current=(i+figures.length)%figures.length;figures.forEach((n,j)=>n.hidden=j!==current);};
+    controls.append(button('←',()=>show(current-1)),button('→',()=>show(current+1)));frame.append(controls);
    }
    copy.prepend(frame);
   }
@@ -279,7 +287,7 @@ export function mount({body,title,summary,layout,rows,available,mediaBox,initial
   root.dataset.view=view.value;renderPreview();
  }
  view.onchange=changeView;size.onchange=renderPreview;search.oninput=drawTiles;scope.onchange=drawTiles;layout?.addEventListener('change',renderPreview);
- title.addEventListener('input',renderPreview);summary.addEventListener('input',renderPreview);
+ title.addEventListener('input',renderPreview);summary.addEventListener('input',renderPreview);cover?.addEventListener('change',renderPreview);
  drawTiles();changeView();update();
  return {
   setGame(value){selectedGame=value||'';drawTiles();},

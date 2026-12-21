@@ -15,6 +15,7 @@ const paths={
  team:'M15 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM2 21c0-5 3-8 9-8s9 3 9 8m-2-17c4 0 5 6 1 8',
  layers:'m12 3 10 6-10 6L2 9l10-6Zm-10 11 10 6 10-6',
  book:'M3 4h7c2 0 2 2 2 2v15s-1-2-4-2H3zM21 4h-7c-2 0-2 2-2 2v15s1-2 4-2h5z',
+ list:'M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1',
  grid:'M3 3h8v8H3zM14 3h7v8h-7zM3 14h8v7H3zM14 14h7v7h-7z',
  arrow:'M3 12h17m-6-6 6 6-6 6',
  menu:'M3 6h18M3 12h18M3 18h18'
