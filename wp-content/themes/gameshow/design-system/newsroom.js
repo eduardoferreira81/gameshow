@@ -208,6 +208,26 @@
  function picker(parent,records,initial=''){
   const wrap=node('div',null),gallery=node('div',null,{class:'nr-gallery'}),search=node('input',null,{type:'search',placeholder:'Buscar imagem por nome ou crédito','aria-label':'Buscar imagens'});
   const input=node('input',null,{type:'hidden'});input.value=initial;
+  if(globalThis.GSMediaBrowser){
+   let game='';
+   const selected=node('div',null,{class:'gs-media-selected'}),input=node('input',null,{type:'hidden'});
+   input.value=initial;
+   function drawSelected(){
+    selected.replaceChildren();
+    const r=records.find(r=>r.slug===input.value);
+    if(r){thumb(selected,r.payload.assetPath,r.payload.alt);selected.append(node('strong',imageName(r)),node('small',r.payload.credit||''));}
+    else selected.append(node('p',input.value?'Imagem indisponível · '+input.value:'Nenhuma imagem selecionada'));
+    selected.append(button(input.value?'Alterar imagem':'Escolher imagem',async()=>{
+     globalThis.GSMediaBrowser.open({records,game,selected:input.value,gameNames,platformNames,onSelect:id=>{
+      input.value=id;drawSelected();input.dispatchEvent(new Event('change',{bubbles:true}));
+     }});
+    }));
+    if(input.value)selected.append(button('Remover vínculo',async()=>{input.value='';drawSelected();input.dispatchEvent(new Event('change',{bubbles:true}));}));
+   }
+   const scope=node('p','');wrap.replaceChildren(scope,selected,input);
+   input.setGame=value=>{game=value||'';scope.textContent=game?'Jogo · '+gameName(game):'Sem jogo selecionado';};
+   input.setGame('');drawSelected();return input;
+  }
   let game='';
   const scope=node('p','');
   const chosen=node('p','');wrap.append(scope,search,chosen,gallery,input);parent.append(wrap);

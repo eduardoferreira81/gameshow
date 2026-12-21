@@ -19,7 +19,9 @@ export function mount({body,title,summary,layout,rows,available,mediaBox,initial
  const side=el('aside',null,{class:'nr-rich-library','aria-label':'Biblioteca de imagens'});
  const search=el('input',null,{type:'search',placeholder:'Buscar imagens','aria-label':'Buscar imagens'});
  const tiles=el('div',null,{class:'nr-rich-tiles'});
- side.append(el('h3','Biblioteca de imagens'),el('p','Selecione uma miniatura para inserir no cursor. Para mover uma imagem, use Arrastar, Subir ou Descer.'),search,tiles);
+ side.append(el('h3','Biblioteca de imagens'),el('p','Escolha uma imagem para inserir no cursor. Use Arrastar, Subir ou Descer para movê-la.'));
+ const browse=button('Explorar biblioteca',()=>window.GSMediaBrowser.open({records:available,game:selectedGame,onSelect:id=>insert(id)}));
+ side.append(browse,search,tiles);
  const preview=el('section',null,{class:'nr-rich-preview'}),previewBody=el('div',null,{class:'nr-rich-preview-body'});
  const size=el('select',null,{'aria-label':'Dispositivo da prévia'});
  size.append(el('option','Desktop',{value:'desktop'}),el('option','Celular',{value:'mobile'}));
@@ -212,7 +214,7 @@ export function mount({body,title,summary,layout,rows,available,mediaBox,initial
   tiles.replaceChildren();
   const query=search.value.toLocaleLowerCase();
   for(const r of library.filter(r=>(!selectedGame||mediaMatchesGame(r,selectedGame))&&
-   [r.slug,r.payload.title,r.payload.alt,r.payload.credit].join(' ').toLocaleLowerCase().includes(query))){
+   [r.slug,r.payload.title,r.payload.alt,r.payload.credit].join(' ').toLocaleLowerCase().includes(query)).slice(0,8)){
    const b=button('',()=>insert(r.slug));b.draggable=true;
    b.append(el('img',null,{src:r.payload.assetPath,alt:r.payload.alt||''}),el('span',r.payload.alt||r.slug));
    b.ondragstart=e=>{e.dataTransfer.setData('application/x-gameshow-media',r.slug);e.dataTransfer.effectAllowed='copy';};

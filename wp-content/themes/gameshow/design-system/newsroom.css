@@ -564,3 +564,24 @@
  .newsroom .nr-language-control { margin-inline-start:0; }
  .nr-header a { margin-inline-start:auto; }
 }
+
+/* Shared image chooser */
+.gs-media-dialog{width:min(1100px,94vw);max-width:94vw;max-height:92vh;overflow:auto;border:1px solid var(--nr-line);border-radius:16px;padding:20px;background:var(--nr-bg,#fff);color:var(--nr-ink,#20283a)}
+.gs-media-dialog::backdrop{background:#101629a6}
+.gs-media-dialog header,.gs-media-dialog footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.gs-media-dialog h2{margin:0}
+.gs-media-filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin:16px 0}
+.gs-media-filters :is(input,select){min-width:0;width:100%}
+.gs-media-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,27%);gap:16px}
+.gs-media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:10px;align-content:start;max-height:55vh;overflow:auto;padding:3px}
+.gs-media-tile{display:grid;gap:5px;align-content:start;text-align:left;padding:7px;min-width:0;overflow-wrap:anywhere;border:1px solid var(--nr-line);border-radius:9px;background:#f5f7fb;color:#20283a}
+.gs-media-tile img,.gs-media-detail img,.gs-media-selected img{width:100%;object-fit:contain;background:#e6eaf2;border-radius:6px}
+.gs-media-tile img{height:100px}
+.gs-media-tile[aria-pressed=true]{outline:3px solid #6756d6;outline-offset:-3px}
+.gs-media-detail{border:1px solid var(--nr-line);border-radius:10px;padding:12px;overflow-wrap:anywhere}
+.gs-media-detail img{height:160px}
+.gs-media-detail p,.gs-media-tile small{font-size:12px}
+.gs-media-dialog footer{justify-content:center;margin-top:14px}
+.gs-media-selected{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px;border:1px solid var(--nr-line);border-radius:9px}
+.gs-media-selected img{width:110px;height:72px}
+@media(max-width:650px){.gs-media-filters,.gs-media-body{grid-template-columns:1fr}.gs-media-grid{max-height:36vh}.gs-media-detail img{height:100px}.gs-media-dialog{padding:12px}}
