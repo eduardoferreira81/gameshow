@@ -66,7 +66,7 @@ const {chromium}=require('playwright-core');
    const game={slug:'teste',state:'published',revision:1,payload:{title:'Jogo de teste',description:'Descrição',platforms:['PC']}};
    await route.fulfill({json:path.endsWith('/session')?{role:'admin',csrf:'test'}:
     path.endsWith('/records')&&url.searchParams.get('kind')==='game'?[game]:
-    path.endsWith('/records')&&url.searchParams.get('kind')==='media'?[{slug:'cena',state:'published',payload:{verified:true,proof:'fonte',license:'licença',alt:'Cena teste',credit:'Crédito teste',assetPath:'/assets/next-level/media/game-factorio-14.webp'}}]:[]});
+    path.endsWith('/records')&&url.searchParams.get('kind')==='media'?[{slug:'cena',gameSlugs:['teste'],state:'published',payload:{verified:true,proof:'fonte',license:'licença',alt:'Cena teste',credit:'Crédito teste',assetPath:'/assets/next-level/media/game-factorio-14.webp'}}]:[]});
   });
   await page.goto(base+'/redacao/admin/');
   await page.locator('#nr-nav').getByRole('button',{name:'Aparência',exact:true}).click();
@@ -84,6 +84,7 @@ const {chromium}=require('playwright-core');
   assert.match(await page.locator('.nr-guide').innerText(),/capa/);
   await page.locator('#nr-nav').getByRole('button',{name:'Matérias',exact:true}).click();
   await page.getByRole('button',{name:'Nova matéria',exact:true}).click();
+  await page.getByLabel('Jogo relacionado').selectOption('teste');
   const editor=page.locator('.nr-rich-content');
   await editor.fill('Primeiro parágrafo');
   await editor.press('End');await editor.press('Enter');await editor.pressSequentially('Segundo parágrafo');
