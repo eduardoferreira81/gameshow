@@ -43,19 +43,19 @@
  const readable=s=>String(s||'').replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
  const gameName=s=>gameNames.get(s)||readable(s);
  const imageName=r=>r.payload?.title||r.payload?.alt||readable(r.slug);
- const imageGames=r=>[...new Set([...(r.gameSlugs??[]),r.payload?.gameSlug].filter(Boolean))];
- const imageCompany=r=>r.payload?.companySlug||gameCatalog.get(imageGames(r)[0])?.payload?.companySlug||'';
+ const imageGames=r=>[...new Set([...(r.gameSlugs??[]),r.payload?.gameSlug,...(r.payload?.gameSlugs??[])].filter(Boolean))];
+ const imageCompanies=r=>[...new Set([r.payload?.companySlug,...imageGames(r).map(id=>gameCatalog.get(id)?.payload?.companySlug)].filter(Boolean))];
  function mediaLibrary(parent,records){
   const bar=node('div',null,{class:'nr-toolbar nr-media-filters'}),search=node('input',null,{type:'search',placeholder:'Buscar imagem, jogo ou crédito','aria-label':'Buscar imagens'});
   const company=node('select',null,{'aria-label':'Filtrar por empresa'}),platform=node('select',null,{'aria-label':'Filtrar por plataforma'}),
    game=node('select',null,{'aria-label':'Filtrar por jogo'}),gallery=node('div',null,{class:'nr-media-results'}),
    controls=node('div',null,{class:'nr-actions'}),count=node('p','',{role:'status'});
-  const rows=records.map(r=>({r,game:imageGames(r)[0]||'',platform:r.payload?.platformSlug||'',company:imageCompany(r)}));
+  const rows=records.map(r=>({r,games:imageGames(r),platform:r.payload?.platformSlug||'',companies:imageCompanies(r),game:imageGames(r)[0]||'',company:imageCompanies(r)[0]||''}));
   const companyName=id=>companyNames.get(id)||(id?readable(id):'Sem empresa vinculada');
   const platformName=id=>platformNames.get(id)||(id?readable(id):'Sem plataforma vinculada');
   const title=id=>id?gameName(id):'Sem jogo vinculado';
   const normalize=id=>id==='__none'?'':id;
-  const matches=(r,field,select)=>!select.value||r[field]===normalize(select.value);
+  const matches=(r,field,select)=>!select.value||(field==='company'&&select.value!=='__none'?r.companies.includes(select.value):field==='game'&&select.value!=='__none'?r.games.includes(select.value):r[field]===normalize(select.value));
   function options(select,ids,label,display){
    const previous=select.value;
    select.replaceChildren(node('option',label,{value:''}));
@@ -64,7 +64,7 @@
    if([...select.options].some(o=>o.value===previous))select.value=previous;
   }
   function filters(){
-   options(company,[...companyNames.keys(),...rows.map(r=>r.company)],'Todas as empresas',companyName);
+   options(company,[...companyNames.keys(),...rows.flatMap(r=>r.companies.length?r.companies:[''])],'Todas as empresas',companyName);
    const subset=rows.filter(r=>matches(r,'company',company));
    options(platform,[...platformNames.keys(),...subset.map(r=>r.platform)],'Todas as plataformas',platformName);
    options(game,[...gameCatalog.keys()].filter(id=>!company.value||((gameCatalog.get(id)?.payload?.companySlug||'')===normalize(company.value)))
@@ -83,12 +83,22 @@
    gridButton.setAttribute('aria-pressed',String(view==='grid'));listButton.setAttribute('aria-pressed',String(view==='list'));
    count.textContent=visible.length+' imagens encontradas';gallery.className='nr-media-results nr-media-'+view;gallery.replaceChildren();
    if(!visible.length){empty(gallery,'Nenhuma imagem vinculada aos filtros selecionados.');return;}
-   for(const {r,company:c,platform:p,game:g} of visible){
-    const card=node('article',null,{class:'nr-media-card'}),info=node('div',null,{class:'nr-media-card-info'});
-    thumb(card,r.payload.assetPath,r.payload.alt);
-    info.append(node('strong',imageName(r)),node('small',[companyName(c),platformName(p),title(g)].join(' · ')),
-      node('small',r.payload.credit??''),recordInfo(r.state,r.revision));
-    card.append(info,button('Editar',()=>mediaForm(r)));gallery.append(card);
+   for(const {r,company:c,platform:p,game:g,companies,games} of visible){
+    const card=node('article',null,{class:'nr-media-card'}),visual=node('div',null,{class:'nr-media-visual'}),
+     info=node('div',null,{class:'nr-media-card-info'}),links=node('dl',null,{class:'nr-media-links'}),
+     footer=node('div',null,{class:'nr-media-card-footer'});
+    thumb(visual,r.payload.assetPath,r.payload.alt);
+    for(const [label,value] of [['Empresa',companies.length?companies.map(companyName).join(', '):companyName('')],['Plataforma',platformName(p)],['Jogo',games.length?games.map(title).join(', '):title('')]]){
+     links.append(node('dt',label),node('dd',value));
+    }
+    info.append(node('strong',imageName(r),{class:'nr-media-card-title',title:imageName(r)}),links,
+      node('small',r.payload.credit||'Crédito não informado',{class:'nr-media-credit'}));
+    footer.append(recordInfo(r.state,r.revision),button('Editar',()=>mediaForm(r)));
+    if(!c)footer.append(button(gameCatalog.has(g)?'Vincular empresa ao jogo':'Vincular empresa',async()=>{
+     if(gameCatalog.has(g))await structuredForm('game',gameCatalog.get(g));else await mediaForm(r);
+     document.querySelector('#nr-content select[name="companySlug"]')?.focus();
+    }));
+    card.append(visual,info,footer);gallery.append(card);
    }
   }
   company.onchange=()=>{platform.value='';game.value='';filters();draw();};
@@ -194,14 +204,10 @@
    chosen.textContent=input.value?'Selecionada · '+(selected?imageName(selected):input.value):'Nenhuma imagem selecionada';
    const none=button('Sem imagem',async()=>{input.value='';draw();input.dispatchEvent(new Event('change',{bubbles:true}));});none.setAttribute('aria-pressed',String(!input.value));gallery.append(none);
    const matching=scoped.filter(r=>[r.slug,r.payload.title,r.payload.credit,r.payload.alt].join(' ').toLowerCase().includes(search.value.toLowerCase()));
-   for(const platform of [...new Set(matching.map(r=>r.payload.platformSlug||''))].sort()){
-    const group=node('details',null,{class:'nr-media-group'}),tiles=node('div',null,{class:'nr-gallery'});
-    group.open=true;group.append(node('summary',platformNames.get(platform)||(platform?readable(platform):'Plataforma não informada')),tiles);
-    for(const r of matching.filter(r=>(r.payload.platformSlug||'')===platform)){
-     const b=button('',async()=>{input.value=r.slug;draw();input.dispatchEvent(new Event('change',{bubbles:true}));});b.setAttribute('aria-pressed',String(input.value===r.slug));
-     thumb(b,r.payload.assetPath,r.payload.alt??r.slug);b.append(node('span',imageName(r)));tiles.append(b);
-    }
-    gallery.append(group);
+   for(const r of matching){
+    const b=button('',async()=>{input.value=r.slug;draw();input.dispatchEvent(new Event('change',{bubbles:true}));});b.setAttribute('aria-pressed',String(input.value===r.slug));
+    thumb(b,r.payload.assetPath,r.payload.alt??r.slug);
+    b.append(node('span',imageName(r)),node('small',platformNames.get(r.payload.platformSlug)||readable(r.payload.platformSlug)||'Plataforma não informada'));gallery.append(b);
    }
   }
   search.oninput=draw;input.setGame=value=>{game=value||'';draw();};draw();return input;
