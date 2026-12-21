@@ -44,6 +44,7 @@ jobs:
           GS_TEST_SQL_PASSWORD: ci-disposable-root
       - run: npx playwright-core install chromium --with-deps
       - run: node scripts/test-premium-themes.cjs
+      - run: node scripts/test-article-gallery.cjs
       - run: node scripts/test-mobile-width.cjs
       - name: Verify routes and Next Level in React SSR
         run: |

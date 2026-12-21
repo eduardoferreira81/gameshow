@@ -20,13 +20,12 @@ export function ArticleGallery({images}) {
   const valid=images.filter(i=>safeMediaPath(i?.assetPath));
   if(!valid.length)return null;
   if(valid.length===1)return h(ArticleImage,{image:valid[0],priority:true});
-  return h('section',{className:'ds-gallery','data-ds-gallery':'', 'aria-label':'Galeria de imagens'},
-    h('h2',{className:'ds-gallery__title'},'Galeria de imagens'),
-    h('div',{className:'ds-gallery__slides'},...valid.map((image,i)=>
-      h('div',{key:i,'data-gallery-slide':''},h(ArticleImage,{image,priority:i===0})))),
-    h('div',{className:'ds-gallery__controls',hidden:true},
-      h('button',{type:'button','data-gallery-prev':'','aria-label':'Imagem anterior'},'←'),
-      h('span',{className:'ds-sr-only','data-gallery-status':'','aria-live':'polite','aria-atomic':'true'}),
-      h('button',{type:'button','data-gallery-next':'','aria-label':'Próxima imagem'},'→')),
-    );
+  return h('section',{className:'ds-gallery','data-ds-gallery':'','aria-label':'Galeria de imagens'},
+    h('div',{className:'ds-gallery__stage'},
+      h('div',{className:'ds-gallery__slides'},...valid.map((image,i)=>
+        h('div',{key:i,'data-gallery-slide':''},h(ArticleImage,{image,priority:i===0})))),
+      h('div',{className:'ds-gallery__controls',hidden:true},
+        h('button',{type:'button','data-gallery-prev':'','aria-label':'Imagem anterior'},'←'),
+        h('span',{className:'ds-sr-only','data-gallery-status':'','aria-live':'polite','aria-atomic':'true'}),
+        h('button',{type:'button','data-gallery-next':'','aria-label':'Próxima imagem'},'→'))));
 }
