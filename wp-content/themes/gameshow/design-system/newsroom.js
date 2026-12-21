@@ -474,7 +474,7 @@
   if(kind==='media') {
    const diagnostics=node('div',null,{class:'nr-actions'});
    diagnostics.append(button('Testar armazenamento',async()=>{
-    await request('media-storage-test',{});status('Armazenamento validado. A imagem temporária foi removida.');
+    const result=await request('media-storage-test',{});status('Armazenamento validado em '+(result.backend==='mysql'?'MySQL':'disco')+'. A imagem temporária foi removida.');
    }));c.append(diagnostics);
    const upload=node('input',null,{type:'file',accept:'image/png,image/jpeg,image/webp'});
    c.append(upload,button('Enviar imagem',async()=>{const f=upload.files[0];if(!f||f.size>3*1024*1024)throw Error('Selecione imagem até 3 MB.');

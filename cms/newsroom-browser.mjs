@@ -8,7 +8,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import React from 'react';
 import { NewsroomError } from './newsroom.mjs';
 import { createPressDesk } from './press-desk.mjs';
-import { storeEditorialMedia,storeMediaPart,finishMediaParts,probeMediaStorage,MEDIA_PART_BYTES } from './media-storage.mjs';
+import { storeEditorialMedia,storeDatabasePart,readDatabaseParts,storeDatabaseMedia,readDatabaseMedia,probeDatabaseMedia,MEDIA_PART_BYTES } from './media-storage.mjs';
 
 const h=React.createElement;
 const cookie='__Host-gs-admin';
@@ -84,7 +84,10 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
       if(!match)return send(res,404,{error:'NOT_FOUND'});
       try {
         const ext=media[1].split('.').pop(),mime={png:'image/png',jpg:'image/jpeg',webp:'image/webp'}[ext];
-        return send(res,200,await readFile(join(resolve(mediaDir),media[1])),mime);
+        let bytes;
+        try {bytes=await readDatabaseMedia(pool,media[1]);}catch{}
+        if(!bytes)bytes=await readFile(join(resolve(mediaDir),media[1]));
+        return send(res,200,bytes,mime);
       } catch{return send(res,404,{error:'NOT_FOUND'});}
     }
     if(!path.startsWith('/api/cms/workspace/'))return false;
@@ -145,7 +148,7 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
       else if(op==='enqueue')result=await newsroom.enqueue(who,b.kind,b.key,b.payload);
       else if(op==='media-storage-test') {
         if(!['admin','publisher'].includes(who.role)||!mediaDir)return send(res,403,{error:'MEDIA_DISABLED'});
-        try {result=await probeMediaStorage(mediaDir);}
+        try {result=await probeDatabaseMedia(pool);}
         catch(error){console.error('CMS media storage probe failed:',error.code??'UNKNOWN');
           return send(res,503,{error:'MEDIA_STORAGE_UNAVAILABLE',reason:error.code??'UNKNOWN'});}
       }
@@ -155,15 +158,15 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
         try {
           if(op==='upload-part'){
             if(typeof b.base64!=='string'||b.base64.length>Math.ceil(MEDIA_PART_BYTES/3)*4||!/^[A-Za-z0-9+/]+={0,2}$/.test(b.base64))throw new NewsroomError('INVALID');
-            await storeMediaPart(mediaDir,who.id,b.id,b.index,Buffer.from(b.base64,'base64'));result={stored:true};
+            await storeDatabasePart(pool,who.id,b.id,b.index,Buffer.from(b.base64,'base64'));result={stored:true};
           } else {
-            const upload=await finishMediaParts(mediaDir,who.id,b.id,b.count);cleanup=upload.cleanup;
+            const upload=await readDatabaseParts(pool,who.id,b.id,b.count);cleanup=upload.cleanup;
             const bytes=upload.bytes;
             const ext=bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))?'png':
               bytes[0]===255&&bytes[1]===216&&bytes[2]===255?'jpg':
               bytes.toString('ascii',0,4)==='RIFF'&&bytes.toString('ascii',8,12)==='WEBP'?'webp':null;
             if(!ext)throw new NewsroomError('INVALID');
-            result={assetPath:await storeEditorialMedia(mediaDir,bytes,ext)};
+            result={assetPath:await storeDatabaseMedia(pool,bytes,ext)};
           }
         } catch(error) {
           if(error instanceof NewsroomError||error.code==='INVALID_UPLOAD')throw new NewsroomError('INVALID');
@@ -179,7 +182,12 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
           bytes[0]===255&&bytes[1]===216&&bytes[2]===255?'jpg':
           bytes.toString('ascii',0,4)==='RIFF'&&bytes.toString('ascii',8,12)==='WEBP'?'webp':null;
         if(!ext||bytes.length>3*1024*1024)throw new NewsroomError('INVALID');
-        try {result={assetPath:await storeEditorialMedia(mediaDir,bytes,ext)};}
+        try {
+          let assetPath;
+          try {assetPath=await storeEditorialMedia(mediaDir,bytes,ext);}
+          catch(e){if(!['EACCES','EPERM','EROFS'].includes(e.code))throw e;assetPath=await storeDatabaseMedia(pool,bytes,ext);}
+          result={assetPath};
+        }
         catch(error) {
           // Log only the filesystem error code, without paths or request data.
           console.error('CMS media storage failed:',error.code??'UNKNOWN');

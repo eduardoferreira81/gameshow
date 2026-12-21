@@ -76,7 +76,7 @@ if(process.env.GAMESHOW_CMS_ENABLED==='yes') {
         const connection=await pool.getConnection();
         try {
           const plan=await migrateEditorial(connection);
-          if(plan.pending.length===1&&plan.pending[0]==='007-public-analytics.sql')await migrateEditorial(connection,{apply:true});
+          if(plan.pending.length&&plan.pending.every(name=>['007-public-analytics.sql','008-media-storage.sql'].includes(name)))await migrateEditorial(connection,{apply:true});
           else if(plan.pending.length)throw Error('schema_pending');
           analytics=createPublicAnalytics(pool,{key:csrfKey,origin});
         } finally {connection.release();}
