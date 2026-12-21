@@ -31,23 +31,23 @@
 @media(max-width:800px){[data-direction="next-level"] .console-product-gallery .ds-gallery__controls:not([hidden]){position:static}}
 
 /* Keep gallery sizing independent of the article and theme button styles. */
-:root[data-direction] .ds-gallery {
+html body .ds-gallery {
   display:block!important;
   width:100%!important;
   max-width:none!important;
   padding:0!important;
   min-width:0!important;
 }
-:root[data-direction] .ds-gallery__stage,
-:root[data-direction] .ds-gallery__slides {
+html body .ds-gallery__stage,
+html body .ds-gallery__slides {
   width:100%!important;
   max-width:none!important;
   padding:0!important;
   min-width:0!important;
 }
-:root[data-direction] .ds-gallery__stage {position:relative!important}
-:root[data-direction] .ds-gallery [data-gallery-slide][hidden] {display:none!important}
-:root[data-direction] .ds-gallery__controls:not([hidden]) {
+html body .ds-gallery__stage {position:relative!important}
+html body .ds-gallery [data-gallery-slide][hidden] {display:none!important}
+html body .ds-gallery__controls:not([hidden]) {
   display:flex!important;
   position:absolute!important;
   top:0!important;
@@ -64,8 +64,8 @@
   padding:0!important;
   pointer-events:none;
 }
-:root[data-direction] .ds-gallery__controls button,
-:root[data-direction] .ds-gallery__dialog .ds-gallery__controls button {
+html body .ds-gallery__controls button,
+html body .ds-gallery__dialog .ds-gallery__controls button {
   box-sizing:border-box!important;
   flex:0 0 34px!important;
   width:34px!important;
@@ -75,12 +75,12 @@
   padding:0!important;
   pointer-events:auto;
 }
-:root[data-direction] .ds-gallery__dialog {
+html body .ds-gallery__dialog {
   box-sizing:border-box!important;
   padding:48px 52px 18px!important;
   overflow:auto!important;
 }
-:root[data-direction] .ds-gallery__dialog .ds-gallery__close {
+html body .ds-gallery__dialog .ds-gallery__close {
   position:absolute!important;
   top:8px!important;
   right:12px!important;
@@ -92,11 +92,11 @@
   display:grid!important;
   place-items:center!important;
 }
-:root[data-direction] .ds-gallery__frame {
+html body .ds-gallery__frame {
   width:100%!important;
   position:relative!important;
 }
-:root[data-direction] .ds-gallery__frame figure img {
+html body .ds-gallery__frame figure img {
   display:block!important;
   width:100%!important;
   height:auto!important;
@@ -104,14 +104,14 @@
   max-height:65vh!important;
   object-fit:contain!important;
 }
-:root[data-direction] .ds-gallery__dialog .ds-gallery__thumbs {
+html body .ds-gallery__dialog .ds-gallery__thumbs {
   display:flex!important;
   justify-content:safe center!important;
   gap:8px!important;
   overflow-x:auto!important;
   padding:14px 0 0!important;
 }
-:root[data-direction] .ds-gallery__dialog .ds-gallery__thumbs button {
+html body .ds-gallery__dialog .ds-gallery__thumbs button {
   flex:0 0 auto!important;
   width:78px!important;
   height:50px!important;
@@ -120,7 +120,7 @@
   padding:2px!important;
   box-sizing:border-box!important;
 }
-:root[data-direction] .ds-gallery__dialog .ds-gallery__thumbs img {
+html body .ds-gallery__dialog .ds-gallery__thumbs img {
   display:block!important;
   width:72px!important;
   height:44px!important;
@@ -129,7 +129,7 @@
   object-fit:cover!important;
 }
 @media(max-width:800px) {
-  :root[data-direction] .ds-gallery__controls:not([hidden]) {
+  html body .ds-gallery__controls:not([hidden]) {
     position:static!important;
     width:100%!important;
     height:auto!important;
@@ -138,5 +138,5 @@
     margin:8px 0 0!important;
     pointer-events:auto;
   }
-  :root[data-direction] .ds-gallery__dialog {padding:48px 16px 16px!important}
+  html body .ds-gallery__dialog {padding:48px 16px 16px!important}
 }
