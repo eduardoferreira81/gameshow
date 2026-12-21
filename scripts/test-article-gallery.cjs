@@ -28,6 +28,7 @@ const {chromium}=require('playwright-core');
   const page=await browser.newPage({viewport:{width:1440,height:900}});
   await page.goto('http://127.0.0.1:'+server.address().port);
   await page.locator('.ds-gallery img').first().evaluate(img=>img.decode());
+  await page.waitForFunction(()=>{const s=document.querySelector('.ds-gallery__stage'),img=s.querySelector('img'),b=s.querySelector('[data-gallery-prev]');return s.style.getPropertyValue('--gallery-image-height')&&Math.abs(b.getBoundingClientRect().top+b.getBoundingClientRect().height/2-img.getBoundingClientRect().top-img.getBoundingClientRect().height/2)<3;});
   const bounds=await page.evaluate(()=>{
    const box=s=>{const r=document.querySelector(s).getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,height:r.height};};
    return {text:box('#reading'),image:box('.ds-gallery img'),prev:box('[data-gallery-prev]'),next:box('[data-gallery-next]')};
