@@ -8,7 +8,7 @@ const el=(tag,text,attrs={})=>{
  for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n;
 };
 const safeAsset=p=>typeof p==='string'&&/^\/(?:cms-media\/[a-f0-9]{64}\.(?:png|jpg|webp)|assets\/next-level\/media\/[a-z0-9-]+\.webp)$/.test(p);
-const button=(label,fn)=>{const b=el('button',label,{type:'button'});b.onclick=fn;return b;};
+const button=(label,fn)=>{const b=el('button',null,{type:'button',class:'ds-action','data-variant':'outline','data-size':'sm'});b.append(el('span',label,{class:'ds-action__content'}));b.onclick=fn;return b;};
 const usable=r=>r.state==='published'&&r.payload?.verified&&r.payload.proof&&r.payload.license&&safeAsset(r.payload.assetPath);
 
 export function mount({body,title,summary,layout,rows,available,mediaBox,initial,type,game=''}){
