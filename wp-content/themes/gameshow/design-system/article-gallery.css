@@ -1,0 +1,27 @@
+
+.ds-article-image [data-image-zoom] {display:block;cursor:zoom-in}
+.ds-article-image [data-image-zoom] img {display:block;width:100%;height:auto;border-radius:10px}
+.ds-gallery__controls[hidden],.ds-gallery [hidden] {display:none!important}
+.ds-gallery .ds-gallery__controls button {border:0;background:#b8f527;color:#13152d;font-size:1.25rem;cursor:pointer}
+.ds-gallery .ds-gallery__controls button:focus-visible,.ds-article-image a:focus-visible {outline:3px solid #7956e8;outline-offset:3px}
+.ds-gallery__dialog {width:min(94vw,1500px);max-height:94vh;border:0;border-radius:12px;background:#17182e;color:#fff;padding:1rem}
+.ds-gallery__dialog::backdrop {background:#08091bd9}
+.ds-gallery__dialog button {padding:.65rem 1rem;cursor:pointer}
+/* Gallery navigation sits beside the image. */
+.ds-gallery {display:grid;grid-template-columns:44px minmax(0,1fr) 44px;column-gap:12px;align-items:center;margin:1.5rem 0 2rem}
+.ds-gallery > .ds-gallery__slides {grid-column:2;grid-row:1;min-width:0}
+.ds-gallery .ds-article-image {margin:0}
+.ds-article-image [data-image-zoom] {display:block;cursor:zoom-in}
+.ds-article-image [data-image-zoom] img {display:block;width:100%;height:auto;border-radius:10px}
+.ds-gallery .ds-gallery__controls:not([hidden]) {display:contents;position:static;transform:none}
+.ds-gallery .ds-gallery__controls button {position:static;grid-row:1;align-self:center;min-width:0;width:44px;height:44px;border-radius:10px}
+.ds-gallery [data-gallery-prev] {grid-column:1}
+.ds-gallery [data-gallery-next] {grid-column:3}
+.ds-sr-only {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.ds-gallery__dialog {width:min(94vw,1500px)}
+.ds-gallery__dialog figure {margin:1rem 0 0}
+.ds-gallery__dialog img {display:block;width:100%;max-height:75vh;object-fit:contain}
+@media(max-width:600px) {
+ .ds-gallery {grid-template-columns:32px minmax(0,1fr) 32px;column-gap:5px}
+ .ds-gallery .ds-gallery__controls button {width:32px;height:36px}
+}

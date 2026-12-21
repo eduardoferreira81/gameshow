@@ -110,7 +110,13 @@ export async function previewPublicShell(html,route){
   const main=html.match(/<main\b[\s\S]*?<\/main>/)?.[0];
   if(!main)return html;
   const body=b.pages['/'].body.replace(/<main\b[\s\S]*?<\/main>/,()=>main);
-  const result=documentFor(b,page,body,route);
+  let result=documentFor(b,page,body,route);
+  const additions=[];
+  if(main.includes('data-image-zoom')||main.includes('data-ds-gallery'))
+    additions.push('<link rel="stylesheet" href="/assets/next-level/article-gallery.css">',
+      '<script defer src="/assets/next-level/article-gallery.js"></script>');
+  if(main.includes('gs-directory-views'))additions.push('<link rel="stylesheet" href="/assets/next-level/portal-polish.css">');
+  result=result.replace('</head>',additions.join('')+'</head>');
   const title=html.match(/<title>([\s\S]*?)<\/title>/)?.[1];
   return title?result.replace('<title>Gameshow</title>','<title>'+title+'</title>'):result;
 }
