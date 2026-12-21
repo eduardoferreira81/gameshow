@@ -203,7 +203,7 @@
 .ds-breadcrumb a:focus-visible {outline:2px solid currentColor;outline-offset:2px}
 .ds-breadcrumb a svg {width:16px;height:16px;flex:none}
 .ds-breadcrumb-separator {display:flex;opacity:.55}
-.ds-breadcrumb-separator svg {width:14px;height:14px;transform:rotate(-90deg)}
+.ds-breadcrumb-separator svg {width:14px;height:14px}
 .ds-breadcrumb-current {
  background:var(--card-light,#78839c22);border:1px solid var(--card-edge,#78839c33);
  color:inherit;overflow-wrap:anywhere;
