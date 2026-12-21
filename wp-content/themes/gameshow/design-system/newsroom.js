@@ -84,11 +84,21 @@
    count.textContent=visible.length+' imagens encontradas';gallery.className='nr-media-results nr-media-'+view;gallery.replaceChildren();
    if(!visible.length){empty(gallery,'Nenhuma imagem vinculada aos filtros selecionados.');return;}
    for(const {r,company:c,platform:p,game:g} of visible){
-    const card=node('article',null,{class:'nr-media-card'}),info=node('div',null,{class:'nr-media-card-info'});
-    thumb(card,r.payload.assetPath,r.payload.alt);
-    info.append(node('strong',imageName(r)),node('small',[companyName(c),platformName(p),title(g)].join(' · ')),
-      node('small',r.payload.credit??''),recordInfo(r.state,r.revision));
-    card.append(info,button('Editar',()=>mediaForm(r)));gallery.append(card);
+    const card=node('article',null,{class:'nr-media-card'}),visual=node('div',null,{class:'nr-media-visual'}),
+     info=node('div',null,{class:'nr-media-card-info'}),links=node('dl',null,{class:'nr-media-links'}),
+     footer=node('div',null,{class:'nr-media-card-footer'});
+    thumb(visual,r.payload.assetPath,r.payload.alt);
+    for(const [label,value] of [['Empresa',companyName(c)],['Plataforma',platformName(p)],['Jogo',title(g)]]){
+     links.append(node('dt',label),node('dd',value));
+    }
+    info.append(node('strong',imageName(r),{class:'nr-media-card-title',title:imageName(r)}),links,
+      node('small',r.payload.credit||'Crédito não informado',{class:'nr-media-credit'}));
+    footer.append(recordInfo(r.state,r.revision),button('Editar',()=>mediaForm(r)));
+    if(!c)footer.append(button(gameCatalog.has(g)?'Vincular empresa ao jogo':'Vincular empresa',async()=>{
+     if(gameCatalog.has(g))await structuredForm('game',gameCatalog.get(g));else await mediaForm(r);
+     document.querySelector('#nr-content select[name="companySlug"]')?.focus();
+    }));
+    card.append(visual,info,footer);gallery.append(card);
    }
   }
   company.onchange=()=>{platform.value='';game.value='';filters();draw();};
