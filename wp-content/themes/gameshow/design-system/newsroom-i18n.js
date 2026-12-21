@@ -1,6 +1,7 @@
 'use strict';
 (() => {
  const entries=[
+ ['Idioma','Language','Idioma'],['Idioma da interface','Interface language','Idioma de la interfaz'],
  ['Estatísticas','Analytics','Estadísticas'],['Período','Period','Período'],['Versões em inglês e espanhol','English and Spanish versions','Versiones en inglés y español'],
  ['Pronta para revisão e publicação','Ready for review and publication','Lista para revisión y publicación'],['Conferi a tradução com o original atual','Checked against the current original','Verifiqué la traducción con el original actual'],
  ['Painel','Dashboard','Panel'],['Operação','Operations','Operación'],['Matérias','Articles','Artículos'],['Correções','Corrections','Correcciones'],
@@ -56,7 +57,9 @@
   for(const [value,label] of [['pt-BR','Português'],['en','English'],['es','Español']]){
    const option=document.createElement('option');option.value=value;option.textContent=label;option.dataset.valueOriginal=value;select.append(option);
   }
-  select.value=lang;header.append(select);
+  const control=document.createElement('div');control.className='nr-language-control';
+  const label=document.createElement('span');label.className='nr-language-label';label.append(make('Idioma'));
+  control.append(label,select);select.value=lang;header.append(control);
   select.onchange=()=>{lang=select.value;try{localStorage.setItem('gs-admin-language',lang)}catch{}refresh();};
   refresh();
  });

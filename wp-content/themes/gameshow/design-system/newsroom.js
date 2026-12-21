@@ -4,7 +4,7 @@
  const node=(tag,txt,attrs={})=>{
   const n=document.createElement(tag),text=()=>window.GSAdminI18n?window.GSAdminI18n.make(String(txt)):document.createTextNode(String(txt));
   if(tag==='button'){
-   n.className='ds-action';n.dataset.variant='neutral';n.dataset.size='sm';
+   n.className='ds-action';n.dataset.variant='outline';n.dataset.size='sm';
    const label=document.createElement('span');label.className='ds-action__content';if(txt!==null)label.append(text());n.append(label);
   }else{if(txt!==null)n.append(text());if(tag==='select')n.classList.add('gs-select-native');}
   for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n;
@@ -116,7 +116,9 @@
  }
  async function run(fn){try{status('');await fn();}catch(e){const msg=errors[e.code]??e.message;status((window.GSAdminI18n?.translate(msg)??msg)+(e.reason?' ('+e.reason+')':''));}}
  function field(form,label,name,value='',type='text',choices=[]) {
-  const wrap=node('label',label),input=node(type==='textarea'?'textarea':type==='select'?'select':'input',null,{name});
+  const wide=type==='textarea'||type==='url'||['title','slug','body','summary','description','releasePlatforms','releaseGame'].includes(name);
+  const wrap=node('label',label,{class:'nr-field'+(wide?' nr-field--wide':'')+(type==='checkbox'?' nr-field--check':''),'data-field':name}),
+   input=node(type==='textarea'?'textarea':type==='select'?'select':'input',null,{name});
   if(type==='select')for(const [v,t] of choices)input.append(node('option',t,{value:v}));
   else if(type!=='textarea')input.type=type;
   if(type==='select'&&(value==null||value==='')&&choices.length)input.selectedIndex=0;else input.value=value??'';
@@ -911,21 +913,24 @@
   if(window.GSRichEditor)studio=window.GSRichEditor.mount({body,title,summary,layout,rows,available,mediaBox,game:selectedGame,
    initial:a?.metadata?.document??null,type});
   else body.parentElement.hidden=false;
-  const calendarBox=node('fieldset',null),calendarList=node('div',null),releaseRows=[];
+  const calendarBox=node('fieldset',null),calendarList=node('div',null,{class:'nr-repeat-list'}),releaseRows=[];
   calendarBox.append(node('legend','Calendário de lançamentos'),node('p','Os lançamentos aparecem no calendário após a publicação da matéria.'),calendarList);
   form.append(calendarBox);
   function addRelease(item={}){
    if(releaseRows.length>=20)return;
-   const box=node('div',null,{class:'nr-item'});calendarList.append(box);
-   const key=field(box,'Identificador do jogo / edição','releaseKey',item.key??'');
-   const title=field(box,'Nome do lançamento','releaseTitle',item.title??'');
-   const date=field(box,'Data de lançamento','releaseDate',item.date??'','date');
-   const state=field(box,'Estado','releaseStatus',item.status??'confirmed','select',[['confirmed','Confirmado'],['rumor','Rumor']]);
-   const platforms=field(box,'Plataformas (separadas por vírgula)','releasePlatforms',(item.platforms??[]).join(', '));
-   const source=field(box,'Fonte oficial ou evidência (HTTPS)','releaseSource',item.sourceUrl??'','url');
-   const gameSlug=field(box,'Identificador do jogo no catálogo (opcional)','releaseGame',item.gameSlug??'');
+   const box=node('section',null,{class:'nr-release-card'}),head=node('div',null,{class:'nr-repeat-heading'}),
+    grid=node('div',null,{class:'nr-field-grid'});
+   head.append(node('h3',item.title||'Novo lançamento'));box.append(head,grid);calendarList.append(box);
+   const key=field(grid,'Identificador do jogo / edição','releaseKey',item.key??'');
+   const title=field(grid,'Nome do lançamento','releaseTitle',item.title??'');
+   const date=field(grid,'Data de lançamento','releaseDate',item.date??'','date');
+   const state=field(grid,'Estado','releaseStatus',item.status??'confirmed','select',[['confirmed','Confirmado'],['rumor','Rumor']]);
+   const platforms=field(grid,'Plataformas (separadas por vírgula)','releasePlatforms',(item.platforms??[]).join(', '));
+   const source=field(grid,'Fonte oficial ou evidência (HTTPS)','releaseSource',item.sourceUrl??'','url');
+   const gameSlug=field(grid,'Identificador do jogo no catálogo (opcional)','releaseGame',item.gameSlug??'');
    const row={key,title,date,state,platforms,source,gameSlug};releaseRows.push(row);
-   box.append(button('Remover lançamento',async()=>{releaseRows.splice(releaseRows.indexOf(row),1);box.remove();}));
+   title.addEventListener('input',()=>{head.querySelector('h3').textContent=title.value||'Novo lançamento';});
+   head.append(button('Remover lançamento',async()=>{releaseRows.splice(releaseRows.indexOf(row),1);box.remove();}));
   }
   for(const item of a?.metadata?.releaseEvents??[])addRelease(item);
   calendarBox.append(button('Vincular lançamento',async()=>addRelease()));
@@ -978,8 +983,8 @@
   collapse(translationBox,'Traduções em inglês e espanhol');
   collapse(calendarBox,'Vincular lançamentos ao calendário');
   collapse(metaBox,'Fontes, SEO e informações editoriais');
-  const save=node('button','Salvar rascunho',{type:'submit'});form.append(save);if(a&&a.state!=='draft'&&a.state!=='published')save.disabled=true;
-  if(a?.state==='published')save.replaceChildren(node('span','Propor correção'));
+  const save=node('button','Salvar rascunho',{type:'submit',form:'nr-article-form'});form.id='nr-article-form';save.dataset.variant='accent';if(a&&a.state!=='draft'&&a.state!=='published')save.disabled=true;
+  if(a?.state==='published')save.querySelector('.ds-action__content').textContent='Propor correção';
   form.onsubmit=e=>{e.preventDefault();run(async()=>{studio?.validate();const article={slug:slug.value,title:title.value,summary:summary.value,body:body.value,type:type.value,factState:fact.value,metadata:readMetadata()};
    if(a?.state==='published'){
     const reason=prompt('Motivo da correção');if(!reason)return;
@@ -987,9 +992,10 @@
    }
    const result=await request(a?'edit':'create',{article,slug:slug.value,revision:a?.revision});await articleForm(result.slug);status('Rascunho salvo.');});};
   c.append(form);
+  const footer=node('section',null,{class:'nr-form-footer'}),buttons=node('div',null,{class:'nr-actions'});
   if(a){
-   c.append(recordInfo(a.state,a.revision));
-   c.append(button('Histórico',async()=>{const hist=await request('history?key='+encodeURIComponent(a.slug));for(const v of hist){const row=node('div',null,{class:'nr-item'});row.append(recordInfo(v.snapshot?.state,v.revision));technical(row,v);c.append(row);}}));
+   footer.append(recordInfo(a.state,a.revision));
+   buttons.append(button('Histórico',async()=>{const hist=await request('history?key='+encodeURIComponent(a.slug));for(const v of hist){const row=node('div',null,{class:'nr-item'});row.append(recordInfo(v.snapshot?.state,v.revision));technical(row,v);c.append(row);}}));
    const actions=node('div',null,{class:'nr-actions'});
    const available={draft:[['submit','Enviar à revisão']],review:[['review','Registrar parecer'],['return','Devolver'],['approve','Aprovar']],approved:[['publish','Publicar'],['schedule','Agendar'],['return','Devolver']],published:[['archive','Arquivar']]}[a.state]??[];
    for(const [action,label] of available)actions.append(button(label,async()=>{
@@ -1007,9 +1013,9 @@
      await request('action',{...payload,detail:{...detail,overrideReason:reason.trim()}});
     }
     await articleForm(a.slug);status('Ação registrada.');
-   }));c.append(actions);
+   }));buttons.append(...actions.children);
   }
-  c.append(button('Voltar',()=>show('Matérias')));
+  buttons.prepend(save);buttons.append(button('Voltar',()=>show('Matérias')));footer.append(buttons);c.append(footer);
  }
  async function session(){const r=await fetch('/api/cms/auth/session');if(!r.ok)return;const data=await r.json();csrf=data.csrf;role=data.role;
   el('nr-login').hidden=true;el('nr-workspace').hidden=false;await show('Painel');}
