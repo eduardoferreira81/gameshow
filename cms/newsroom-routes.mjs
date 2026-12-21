@@ -32,7 +32,8 @@ export async function directoryArticles(newsroom,articles) {
     const image=ids.map(id=>assets.get(id)).find(Boolean)??null;
     const console=consoleMap.get(m.console);
     const identity=!m.game&&console?consoleIdentity(m.console,console,assets.get(console.logoMedia)):null;
-    return {...a,media:image,consoleIdentity:identity,profileTitle:profile?.title,profilePortrait:profile?.portrait,
+    const gallery=[...new Set(ids)].map(id=>assets.get(id)).filter(Boolean);
+    return {...a,media:image,galleryImages:gallery,consoleIdentity:identity,profileTitle:profile?.title,profilePortrait:profile?.portrait,
       thumbnail:image||identity?null:platformRailThumbnail(a)};
   });
 }

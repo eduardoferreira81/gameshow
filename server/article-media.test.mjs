@@ -35,3 +35,13 @@ test('one inline image follows its selected paragraph',()=>{
  assert.ok(html.indexOf('Segundo')<html.indexOf('Crédito 1'));
  assert.ok(html.indexOf('Crédito 1')<html.indexOf('Terceiro'));
 });
+
+test('directory cards expose a keyboard-accessible carousel for multiple verified images',async()=>{
+ const {newsroomSection}=await import('./newsroom-public.mjs');
+ const html=renderToStaticMarkup(newsroomSection('/analises/',[{
+   ...article,slug:'factorio-automacao',galleryImages:[image(1),image(2)],media:image(1)
+ }]));
+ assert.match(html,/data-card-gallery/);
+ assert.match(html,/aria-label="Próxima imagem"/);
+ assert.match(html,/data-card-slide="" hidden=""/);
+});

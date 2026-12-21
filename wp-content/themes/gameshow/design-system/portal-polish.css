@@ -237,3 +237,41 @@
 
 .gs-console-identity{display:flex;align-items:center;justify-content:center;min-height:110px;padding:18px;border-radius:12px;background:var(--ds-surface,#202b49)}
 .gs-console-identity img{display:block;max-width:100%;width:180px;height:80px;object-fit:contain}
+
+/* Editorial thumbnails reach the card edges in list and grid views. */
+:root[data-gs-theme="next-level"] .gs-directory-row {
+ padding:0;gap:0;align-items:stretch;overflow:hidden;
+}
+:root[data-gs-theme="next-level"] .gs-directory-copy {
+ padding:clamp(14px,1.5vw,24px);
+}
+:root[data-gs-theme="next-level"] .gs-directory-art {
+ width:100%;height:100%;min-height:0;aspect-ratio:auto;border-radius:0;
+ overflow:hidden;position:relative;
+}
+:root[data-gs-theme="next-level"] .gs-directory-art > img {
+ display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+ object-position:var(--image-focus,center);
+}
+:root[data-gs-theme="next-level"] .gs-reference-art > img {object-fit:contain}
+.gs-directory-gallery {position:relative;min-width:0;min-height:150px;overflow:hidden}
+.gs-directory-gallery > .gs-directory-art {display:block}
+.gs-directory-gallery [hidden] {display:none!important}
+.gs-directory-gallery-controls {
+ position:absolute;bottom:8px;left:50%;transform:translateX(-50%);
+ display:flex;align-items:center;gap:8px;padding:3px 7px;border-radius:20px;
+ background:#14172ddd;color:#fff;font:600 12px/1 system-ui,sans-serif;
+}
+.gs-directory-gallery-controls button {
+ border:0;border-radius:50%;width:32px;height:32px;background:#b9f51c;color:#17210b;
+ font-size:22px;cursor:pointer;line-height:1;
+}
+.gs-directory-gallery-controls button:focus-visible {outline:2px solid white;outline-offset:2px}
+.gs-directory-views:has(#directory-grid:checked) .gs-directory-gallery,
+.gs-directory-views:has(#directory-grid:checked) .gs-directory-art {
+ width:100%;aspect-ratio:16/9;height:auto;
+}
+@media(max-width:540px) {
+ :root[data-gs-theme="next-level"] .gs-directory-art,
+ :root[data-gs-theme="next-level"] .gs-directory-gallery {width:100%;aspect-ratio:16/9;height:auto;min-height:0}
+}

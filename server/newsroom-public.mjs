@@ -93,19 +93,37 @@ function DirectoryAuthor({article:a}) {
       h('span',{className:'gs-list-initial','aria-hidden':true},(a.profileTitle??profile).slice(0,1).toUpperCase()),
     h('span',null,a.profileTitle??profile));
 }
-function DirectoryRow({article:a}) {
+function DirectoryMedia({article:a}) {
+  const images=(a.galleryImages??[a.media]).filter(i=>mediaPath(i?.assetPath));
+  const href='/materias/'+a.slug+'/';
+  if(images.length>1&&!a.consoleIdentity){
+    return h('div',{className:'gs-directory-gallery','data-card-gallery':'','aria-label':'Imagens de '+a.title},
+      ...images.map((i,n)=>h('a',{key:i.assetPath,href,className:'gs-directory-art','data-card-slide':'',hidden:n!==0,'aria-label':'Ler '+a.title},
+        h('img',{src:i.assetPath,alt:i.alt??'',loading:'lazy',title:[i.credit,i.license].filter(Boolean).join(' · ')}))),
+      h('div',{className:'gs-directory-gallery-controls','data-card-controls':'',hidden:true},
+        h('button',{type:'button','data-card-prev':'','aria-label':'Imagem anterior'},'‹'),
+        h('span',{'data-card-status':'','aria-live':'polite'},'1 / '+images.length),
+        h('button',{type:'button','data-card-next':'','aria-label':'Próxima imagem'},'›')));
+  }
   const src=mediaPath(a.media?.assetPath),thumb=!src?a.thumbnail:null;
+  return h('a',{className:'gs-directory-art'+(thumb?' gs-reference-art':''),href,'aria-label':'Ler '+a.title},
+    a.consoleIdentity?h(ConsoleBadge,{identity:a.consoleIdentity}):
+    src?h('img',{src,alt:a.media.alt??'',loading:'lazy'}):
+    thumb?h('img',{src:thumb.path,alt:'',loading:'lazy',title:thumb.credit+' · '+thumb.license}):
+    h('span',{className:'gs-directory-no-art'},h(Icon,{name:'book'}),h('small',null,'Sem capa')));
+}
+function DirectoryRow({article:a}) {
+  const thumb=!a.media?a.thumbnail:null;
   return h('article',{className:'gs-directory-row'},
-    h('a',{className:'gs-directory-art'+(thumb?' gs-reference-art':''),href:'/materias/'+a.slug+'/','aria-label':'Ler '+a.title},
-      src?h('img',{src,alt:a.media.alt??'',loading:'lazy'}):
-      a.consoleIdentity?h(ConsoleBadge,{identity:a.consoleIdentity}):thumb?h('img',{src:thumb.path,alt:'',loading:'lazy',title:thumb.credit+' · '+thumb.license}):
-      h('span',{className:'gs-directory-no-art'},h(Icon,{name:'book'}),h('small',null,'Sem capa'))),
+    h(DirectoryMedia,{article:a}),
     h('div',{className:'gs-directory-copy'},
       h('h2',null,h('a',{href:'/materias/'+a.slug+'/'},a.title)),
       h('div',{className:'gs-directory-meta'},h(DirectoryAuthor,{article:a}),
         ...articleDates(a).slice(0,1).map(d=>h('time',{key:d.iso,dateTime:d.iso},d.labelDate))),
       h('p',null,a.summary,' ',h('a',{className:'gs-directory-read',href:'/materias/'+a.slug+'/'},'Leia mais ›')),
-      thumb?.source?.startsWith('https://')&&h('small',{className:'gs-directory-credit'},'Imagem de referência · ',h('a',{href:thumb.source,rel:'noopener noreferrer'},thumb.credit),' · ',thumb.license)));
+      thumb?.source?.startsWith('https://')&&h('small',{className:'gs-directory-credit'},'Imagem de referência · ',h('a',{href:thumb.source,rel:'noopener noreferrer'},thumb.credit),' · ',thumb.license),
+      (a.galleryImages??[]).length>1&&h('small',{className:'gs-directory-credit'},...a.galleryImages.map((i,n)=>
+        h('span',{key:n},n?' · ':'Créditos das imagens · ',i.sourceUrl?.startsWith('https://')?h('a',{href:i.sourceUrl,rel:'noopener noreferrer'},i.credit||'Fonte'):i.credit||'Fonte')))));
 }
 export function newsroomSection(path,articles) {
   const title=labels[sectionTypes[path]]??'Matérias';
