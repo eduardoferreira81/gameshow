@@ -1,6 +1,7 @@
 /* Shared navigation, reading rail and spacing for the approved Next Level edition. */
 :root[data-gs-theme="next-level"] {
  --portal-space:clamp(16px,1.4vw,24px);
+ --portal-rail-width:max(220px,26%);
 }
 :root[data-gs-theme="next-level"] .nl-head-row {
  gap:clamp(8px,.8vw,14px);
@@ -52,7 +53,7 @@
 .gs-search-page form {max-width:560px;margin-block:16px}
 .gs-search-page li {margin-block:8px}
 :root[data-gs-theme="next-level"] .gs-article-layout {
- display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,26%);
+ display:grid;grid-template-columns:minmax(0,1fr) var(--portal-rail-width);
  gap:var(--portal-space);align-items:start;
 }
 :root[data-gs-theme="next-level"] .gs-article-surface {min-width:0}
@@ -142,7 +143,7 @@
 :root[data-gs-theme="next-level"] .gs-rail-story:last-of-type {padding-bottom:2px}
 :root[data-gs-theme="next-level"] .gs-rail-copy b {font-size:15px;line-height:1.35}
 :root[data-gs-theme="next-level"] .gs-directory-layout {
- display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,26%);
+ display:grid;grid-template-columns:minmax(0,1fr) var(--portal-rail-width);
  gap:var(--portal-space);align-items:start;
 }
 .gs-directory-surface {min-width:0}

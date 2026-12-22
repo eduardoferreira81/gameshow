@@ -55,6 +55,7 @@ const {chromium}=require('playwright-core');
     assert.equal(metrics.style,'italic',path);
     assert.equal(metrics.uppercase,'uppercase',path);
     assert.match(metrics.art,/linear-gradient/,path);
+    assert.equal((metrics.art.match(/linear-gradient/g)||[]).length,1,path+' no filled field behind the title');
     assert.equal(await page.locator('main .ds-breadcrumb:visible').count(),0,path);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),path+' overflow');
     if(path!=='/busca/'){
@@ -66,6 +67,10 @@ const {chromium}=require('playwright-core');
       const first=await columns.locator(':scope > :first-child').boundingBox();
       const side=await columns.locator('.gs-article-rail > :first-child').boundingBox();
       assert.ok(Math.abs(first.y-side.y)<=3,JSON.stringify({path,first,side}));
+      assert.ok(Math.abs(head.x-first.x)<=1&&Math.abs(head.x+head.width-first.x-first.width)<=1,JSON.stringify({path,head,first,side}));
+      assert.ok(head.x+head.width<side.x,path+' header must end before sidebar');
+     }else{
+      assert.ok(Math.abs(head.x-box.x)<=1&&Math.abs(head.width-box.width)<=1,JSON.stringify({path,head,box}));
      }
     }
     if(['/noticias/','/reviews/','/analises/','/guias/','/hardware/','/retro-lab/','/consoles/','/lancamentos/'].includes(path)){
