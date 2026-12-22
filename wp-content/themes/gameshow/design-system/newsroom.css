@@ -631,3 +631,21 @@
  #nr-content .nr-proposal {padding:12px}
  #nr-content form > .nr-form-footer {align-items:stretch}
 }
+.nr-theme-sample[data-theme="mosaic"]{background:#1c3037;border-color:#8ff2b8}
+.nr-theme-sample[data-theme="mosaic"] .nr-theme-mini{grid-template-columns:2fr 1fr 1fr}
+.nr-theme-sample[data-theme="mosaic"] i:first-child{grid-row:span 3;background:#8ff2b8}
+.nr-theme-sample[data-theme="chronicle"]{background:#24283b;border-color:#ffd15d}
+.nr-theme-sample[data-theme="chronicle"] .nr-theme-mini{grid-template-columns:2fr 1fr}
+.nr-theme-sample[data-theme="chronicle"] i:nth-child(odd){background:#ffd15d}
+.nr-theme-sample[data-theme="studio"]{background:#322737;border-color:#ffb9a4}
+.nr-theme-sample[data-theme="studio"] i:first-child{grid-column:span 2;background:#ffb9a4}
+.nr-theme-sample[data-theme="command"]{background:#1b2c40;border-color:#85bcff}
+.nr-theme-sample[data-theme="command"] i{background:#85bcff}
+.nr-theme-sample[data-theme="versus"]{background:#2f233c;border-color:#ff7fae}
+.nr-theme-sample[data-theme="versus"] .nr-theme-mini{grid-template-columns:1fr 1fr}
+.nr-theme-sample[data-theme="versus"] i:nth-child(-n+2){grid-row:span 2;background:#ff7fae}
+.nr-theme-sample[data-theme="aaa"]{background:#14121f;border-color:#c4ff39}
+.nr-theme-sample[data-theme="network"]{background:#f4f2ed;border-color:#a72819}
+.nr-theme-sample[data-theme="interactive"]{background:#102630;border-color:#4fe3e0}
+.nr-theme-sample[data-theme="arena"]{background:#231c18;border-color:#ff672e}
+.nr-theme-sample[data-theme="universe"]{background:#211738;border-color:#d794ff}

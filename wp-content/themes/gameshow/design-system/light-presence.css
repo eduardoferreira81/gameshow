@@ -1,0 +1,68 @@
+/* Light-only visual identity; the approved dark theme is unchanged. */
+:root[data-gs-theme="next-level"][data-theme="light"] {
+ --ed-bg:#e8edf7;--ed-surface:#fff;--ed-raised:#e1e7f5;--ed-line:#aab7d2;
+ --ed-ink:#17213d;--ed-muted:#485775;--ed-accent:#b8f51c;--ed-edge:#557909;
+ --card-fill:linear-gradient(140deg,#fff 0%,#f6f8ff 100%);
+ --card-edge:#c4cee2;--card-glow:0 5px 16px #243c6920;
+ --premium-fill:var(--card-fill);--premium-line:var(--card-edge);
+ --premium-card:#fff;--premium-shadow:var(--card-glow);
+}
+:root[data-gs-theme="next-level"][data-theme="light"] body {background:#e8edf7!important}
+:root[data-gs-theme="next-level"][data-theme="light"] .gs-viewport-art {opacity:.48!important}
+:root[data-gs-theme="next-level"][data-theme="light"] :is(.nl-brand-zone,.gs-mast) {
+ background:linear-gradient(105deg,#111a3b,#25224d 75%,#1c2445)!important;
+ border-color:#6b7595!important;color:#f7f8ff!important;
+ box-shadow:0 4px 12px #141b4030;
+}
+:root[data-gs-theme="next-level"][data-theme="light"] :is(.ve-signature,.nl-head-row .nl-desktop-nav .ds-nav-link,.nl-head-row .gs-mobile-menu>summary,.nl-head-row .gs-theme-menu>summary,.nl-head-row .gs-header-search>summary,.nl-head-row .gs-theme-desk button) {color:#f7f8ff!important}
+:root[data-gs-theme="next-level"][data-theme="light"] :is(.ve-signature-word em,.ve-signature svg) {color:#b8f51c!important}
+:root[data-gs-theme="next-level"][data-theme="light"] .nl-head-row .gs-theme-desk {border-color:#7681a8!important;background:#1b2347!important}
+:root[data-gs-theme="next-level"][data-theme="light"] .nl-head-row .gs-theme-desk [aria-pressed="true"] {color:#17210b!important;background:#b8f51c!important}
+:root[data-gs-theme="next-level"][data-theme="light"] .nl-head-row .gs-language a[aria-current]::after {background:#b8f51c}
+:root[data-gs-theme="next-level"][data-theme="light"] .nl-head-row .nl-desktop-nav .ds-nav-link[aria-current="page"] {color:#17210b!important}
+:root[data-gs-theme="next-level"][data-theme="light"] .ds-page-header {--ds-heading-art:#6d990b!important}
+:root[data-gs-theme="next-level"][data-theme="light"] .ds-page-header > h1::before {background:#6d990b}
+:root[data-gs-theme="next-level"][data-theme="light"] :is(.gs-directory-row,.gs-rail-topics,.gs-rail-ad,.gs-rail-stories,.gs-profile-story) {
+ background:var(--card-fill)!important;border-color:var(--card-edge)!important;box-shadow:var(--card-glow)!important;
+}
+:root[data-gs-theme="next-level"][data-theme="light"] .gs-directory-copy h2 {color:#343374!important}
+:root[data-gs-theme="next-level"][data-theme="light"] .gs-directory-art {background:linear-gradient(145deg,#e4e9f4,#f5f7fc)}
+:root[data-gs-theme="next-level"][data-theme="light"] .gs-rail-topics h2 {color:#182751}
+:root[data-gs-theme="next-level"][data-theme="light"] .gs-rail-topics a {background:#e5ebfa;color:#3c386d}
+:root[data-gs-theme="next-level"][data-theme="light"] .ds-publication-day {color:#486709}
+:root[data-gs-theme="next-level"][data-theme="light"] :is(.gs-site-footer,.nl-footer) {background:#dfe6f4!important;border-color:#a9b9d4!important}
+
+@media(prefers-color-scheme:light){
+:root[data-gs-theme="next-level"]:not([data-theme]) {
+ --ed-bg:#e8edf7;--ed-surface:#fff;--ed-raised:#e1e7f5;--ed-line:#aab7d2;
+ --ed-ink:#17213d;--ed-muted:#485775;--ed-accent:#b8f51c;--ed-edge:#557909;
+ --card-fill:linear-gradient(140deg,#fff 0%,#f6f8ff 100%);
+ --card-edge:#c4cee2;--card-glow:0 5px 16px #243c6920;
+ --premium-fill:var(--card-fill);--premium-line:var(--card-edge);
+ --premium-card:#fff;--premium-shadow:var(--card-glow);
+}
+:root[data-gs-theme="next-level"]:not([data-theme]) body {background:#e8edf7!important}
+:root[data-gs-theme="next-level"]:not([data-theme]) .gs-viewport-art {opacity:.48!important}
+:root[data-gs-theme="next-level"]:not([data-theme]) :is(.nl-brand-zone,.gs-mast) {
+ background:linear-gradient(105deg,#111a3b,#25224d 75%,#1c2445)!important;
+ border-color:#6b7595!important;color:#f7f8ff!important;
+ box-shadow:0 4px 12px #141b4030;
+}
+:root[data-gs-theme="next-level"]:not([data-theme]) :is(.ve-signature,.nl-head-row .nl-desktop-nav .ds-nav-link,.nl-head-row .gs-mobile-menu>summary,.nl-head-row .gs-theme-menu>summary,.nl-head-row .gs-header-search>summary,.nl-head-row .gs-theme-desk button) {color:#f7f8ff!important}
+:root[data-gs-theme="next-level"]:not([data-theme]) :is(.ve-signature-word em,.ve-signature svg) {color:#b8f51c!important}
+:root[data-gs-theme="next-level"]:not([data-theme]) .nl-head-row .gs-theme-desk {border-color:#7681a8!important;background:#1b2347!important}
+:root[data-gs-theme="next-level"]:not([data-theme]) .nl-head-row .gs-theme-desk [aria-pressed="true"] {color:#17210b!important;background:#b8f51c!important}
+:root[data-gs-theme="next-level"]:not([data-theme]) .nl-head-row .gs-language a[aria-current]::after {background:#b8f51c}
+:root[data-gs-theme="next-level"]:not([data-theme]) .nl-head-row .nl-desktop-nav .ds-nav-link[aria-current="page"] {color:#17210b!important}
+:root[data-gs-theme="next-level"]:not([data-theme]) .ds-page-header {--ds-heading-art:#6d990b!important}
+:root[data-gs-theme="next-level"]:not([data-theme]) .ds-page-header > h1::before {background:#6d990b}
+:root[data-gs-theme="next-level"]:not([data-theme]) :is(.gs-directory-row,.gs-rail-topics,.gs-rail-ad,.gs-rail-stories,.gs-profile-story) {
+ background:var(--card-fill)!important;border-color:var(--card-edge)!important;box-shadow:var(--card-glow)!important;
+}
+:root[data-gs-theme="next-level"]:not([data-theme]) .gs-directory-copy h2 {color:#343374!important}
+:root[data-gs-theme="next-level"]:not([data-theme]) .gs-directory-art {background:linear-gradient(145deg,#e4e9f4,#f5f7fc)}
+:root[data-gs-theme="next-level"]:not([data-theme]) .gs-rail-topics h2 {color:#182751}
+:root[data-gs-theme="next-level"]:not([data-theme]) .gs-rail-topics a {background:#e5ebfa;color:#3c386d}
+:root[data-gs-theme="next-level"]:not([data-theme]) .ds-publication-day {color:#486709}
+:root[data-gs-theme="next-level"]:not([data-theme]) :is(.gs-site-footer,.nl-footer) {background:#dfe6f4!important;border-color:#a9b9d4!important}
+}

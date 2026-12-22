@@ -4,8 +4,8 @@ import { presentSite, themes, themeIds, locales } from './site-presentation.mjs'
 import { localizedArticles } from './full-preview.mjs';
 import { companyDirectory } from '../cms/company-directory.mjs';
 
-test('five site themes are previewable without changing the active theme',()=>{
- assert.equal(themes.length,5);
+test('ten site themes are previewable without changing the active theme',()=>{
+ assert.equal(themes.length,10);
  const html='<html lang="pt-BR"><head></head><body><nav><a href="/noticias/">Notícias</a></nav></body></html>';
  for(const theme of themeIds){
    const out=presentSite(html,{path:'/',query:new URLSearchParams({ 'tema-preview':theme,lang:'en' }),theme:'next-level'});

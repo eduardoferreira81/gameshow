@@ -131,6 +131,8 @@ const {chromium}=require('playwright-core');
    assert.match(light.art,/linear-gradient/);
    assert.notEqual(light.art,dark.art);
    assert.notEqual(light.color,dark.color);
+   const mast=await page.locator('header#topo').evaluate(e=>getComputedStyle(e).backgroundImage);
+   assert.match(mast,/linear-gradient/, 'strong light-theme masthead');
    assert.equal(await page.locator('.ds-publication-day').first().evaluate(e=>getComputedStyle(e).color),'rgb(72, 103, 9)');
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'light theme overflow');
    await page.evaluate(()=>localStorage.setItem('gs-theme','dark'));

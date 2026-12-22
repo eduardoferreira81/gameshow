@@ -4,7 +4,7 @@ const {chromium}=require('playwright-core');
 (async()=>{
  const {createGameshow}=await import('../server/app.mjs');
  const {createNewsroomBrowser}=await import('../cms/newsroom-browser.mjs');
- const article={slug:'teste',title:'Matéria de teste',summary:'Resumo editorial',body:'Texto.',content_type:'news',fact_state:'confirmed',metadata:{media:'cover',platforms:[],sources:[]}};
+ const article={slug:'teste',published_at:'2026-12-20T12:00:00Z',title:'Matéria de teste',summary:'Resumo editorial',body:'Texto.',content_type:'news',fact_state:'confirmed',metadata:{media:'cover',platforms:[],sources:[]}};
  const media={slug:'cover',payload:{assetPath:'/assets/next-level/media/game-factorio-14.webp',alt:'Captura de jogo',verified:true,proof:'fonte',license:'licença'}};
  const newsroom={publicList:async type=>!type||type==='news'?[article]:[],publicGet:async()=>article,
   publicRecords:async kind=>kind==='media'?[media]:[],publicRecord:async()=>null,publicCalendar:async()=>[]};
@@ -41,8 +41,8 @@ const {chromium}=require('playwright-core');
   }
   assert.equal(layouts.size,5);assert.equal(accents.size,5);
   await page.goto(base+'/?comparar-layouts=1');
-  assert.equal(await page.locator('.gx-gallery-card').count(),5);
-  const concepts=['aaa','network','interactive','arena','universe'];
+  assert.equal(await page.locator('.gx-gallery-card').count(),10);
+  const concepts=['aaa','network','interactive','arena','universe','mosaic','chronicle','studio','command','versus'];
   for(const theme of concepts){
    await page.goto(base+'/?tema-preview='+theme);
    assert.equal(await page.locator('html').getAttribute('data-gs-theme'),theme);
@@ -56,9 +56,20 @@ const {chromium}=require('playwright-core');
    }
    await page.goto(base+'/materias/teste/?tema-preview='+theme);
    assert.equal(await page.locator('.gx-inner').count(),1);
+   await page.goto(base+'/noticias/?tema-preview='+theme);
+   assert.ok(await page.locator('.ds-page-header').isVisible());
+   assert.equal(await page.locator('.ds-publication-day').count(),1);
+   assert.equal(await page.locator('main .gs-view-switch').count(),0);
+   await page.locator('.gx-header .gx-modes [data-theme-choice="light"]').first().click();
+   assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
+   await page.locator('.gx-header .gx-modes [data-theme-choice="dark"]').first().click();
    await page.setViewportSize({width:390,height:844});
    await page.goto(base+'/?tema-preview='+theme);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),theme+' mobile overflow');
+   await page.locator('.gx-menu summary').click();
+   assert.ok(await page.locator('.gx-menu-panel .gs-language').isVisible(),theme+' mobile languages');
+   assert.ok(await page.locator('.gx-menu-panel .gx-modes').isVisible(),theme+' mobile modes');
+   await page.locator('.gx-menu summary').click();
    await page.setViewportSize({width:1440,height:900});
   }
   let proposalPending=true,decisionAttempts=0;
@@ -91,7 +102,7 @@ const {chromium}=require('playwright-core');
   assert.equal(await page.locator('html').getAttribute('lang'),'pt-BR');
   await page.locator('#nr-nav').getByRole('button',{name:'Aparência',exact:true}).click();
   await page.locator('.nr-theme').first().waitFor();
-  assert.equal(await page.locator('.nr-theme').count(),6);
+  assert.equal(await page.locator('.nr-theme').count(),11);
   await page.locator('#nr-nav').getByRole('button',{name:'Correções',exact:true}).click();
   await page.getByRole('button',{name:'Aceitar e publicar',exact:true}).click();
   await page.locator('dialog[open] textarea').fill('Informações conferidas.');
