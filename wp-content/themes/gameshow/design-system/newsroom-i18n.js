@@ -1,6 +1,7 @@
 'use strict';
 (() => {
  const entries=[
+ ['Menus e Navegação','Menus & Navigation','Menús y navegación'],['Cabeçalho','Header','Encabezado'],['Rodapé','Footer','Pie de página'],['Visível','Visible','Visible'],['Editar opção','Edit item','Editar opción'],['Prévia das alterações','Preview changes','Vista previa de cambios'],['Idioma da prévia','Preview language','Idioma de vista previa'],['Publicar menus','Publish menus','Publicar menús'],['Restaurar padrão','Restore defaults','Restaurar valores predeterminados'],['Nome em português','Portuguese label','Nombre en portugués'],['Nome em inglês','English label','Nombre en inglés'],['Nome em espanhol','Spanish label','Nombre en español'],['Destino (URL HTTPS ou caminho /...)','Destination (HTTPS URL or /path)','Destino (URL HTTPS o ruta /...)'],['Submenu de','Submenu of','Submenú de'],['Menu principal','Main menu','Menú principal'],['Grupo do rodapé','Footer group','Grupo del pie de página'],['Nenhuma opção visível.','No visible items.','Ninguna opción visible.'],['Nenhuma opção cadastrada.','No menu items.','Ninguna opción registrada.'],['Edite o cabeçalho e o rodapé separadamente. Ocultar um link não exclui a página.','Edit the header and footer separately. Hiding a link does not delete the page.','Edita el encabezado y el pie de página por separado. Ocultar un enlace no elimina la página.'],
  ['Idioma','Language','Idioma'],['Idioma da interface','Interface language','Idioma de la interfaz'],
  ['Estatísticas','Analytics','Estadísticas'],['Período','Period','Período'],['Versões em inglês e espanhol','English and Spanish versions','Versiones en inglés y español'],
  ['Pronta para revisão e publicação','Ready for review and publication','Lista para revisión y publicación'],['Conferi a tradução com o original atual','Checked against the current original','Verifiqué la traducción con el original actual'],
@@ -44,7 +45,7 @@
  function refresh(){
   const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
   while(n=walker.nextNode()){
-   if(n.parentElement?.closest('script,style,textarea,option[data-value-original]'))continue;
+   if(n.parentElement?.closest('script,style,textarea,option[data-value-original],[data-menu-copy]'))continue;
    const original=originals.get(n)??n.nodeValue;
    originals.set(n,original);n.nodeValue=translate(original);
   }

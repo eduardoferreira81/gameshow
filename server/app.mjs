@@ -50,9 +50,9 @@ export function indexableHtml(page,origin,path) {
 export function createGameshow({fullPreview=false,publicSiteOrigin=null,editorial=null,qaWrites=false,revision=null,admin=null,analytics=null,consoleArticles=null,consoleLibrary=null,newsroom=null}={}) {
   if (revision !== null && !/^[a-f0-9]{40}$/.test(revision)) throw Error('Revisão inválida');
   return createServer(async (req,res)=>{
-    let siteTheme='next-level',url,locale='pt-BR',reviewing=false,publicPath;
+    let siteTheme='next-level',siteMenu=null,url,locale='pt-BR',reviewing=false,publicPath;
     const send = (status,type,body,more={}) => {
-      if(fullPreview&&typeof body==='string'&&type.startsWith('text/html')&&url)body=presentSite(body,{path:publicPath??url.pathname,query:url.searchParams,theme:siteTheme});
+      if(fullPreview&&typeof body==='string'&&type.startsWith('text/html')&&url)body=presentSite(body,{path:publicPath??url.pathname,query:url.searchParams,theme:siteTheme,siteMenu});
       if(status===200&&fullPreview&&typeof body==='string'&&type.startsWith('text/html')&&url)
         body=engagementMarkup(body,publicPath??url.pathname,locale,{reviewing,tracking:Boolean(analytics)});
       if(reviewing&&typeof body==='string'&&type.startsWith('text/html')){
@@ -89,9 +89,10 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
       if (!reviewing && await handleEditorialRequest(req,res,{pathname:path,editorial,enabled:qaWrites})) return;
       if (req.method!=='GET' && req.method!=='HEAD')
         return send(405,'text/plain; charset=utf-8','Método não permitido.',{Allow:'GET, HEAD'});
-      if(newsroom&&!/^\/(redacao|api|assets|cms-media|wp-content|healthz|sitemap|robots|homologacao)(\/|\.|$)/.test(path)){
+      if(newsroom&&!/^\/(redacao\/admin|api|assets|cms-media|wp-content|healthz|sitemap|robots|homologacao)(\/|\.|$)/.test(path)){
         const design=await newsroom.publicRecord('settings','site-design');
         if(themeIds.includes(design?.payload?.theme))siteTheme=design.payload.theme;
+        siteMenu=(await newsroom.publicRecord('settings','site-menu'))?.payload??null;
       }
       // The review branch serves the complete trusted visual bundle.
       if (fullPreview && (newsroom || !editorial) && (path==='/' || path==='/homologacao/')) {

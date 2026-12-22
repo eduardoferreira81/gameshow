@@ -1,3 +1,4 @@
+import siteMenu from '../wp-content/themes/gameshow/design-system/site-menu.js';
 import {syncPreviewProfiles,previewProfiles} from './preview-profiles.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -69,6 +70,14 @@ test('isolated MySQL newsroom: human approval, corrections, scheduling, roles an
     await n.saveRecord(admin,'settings','site-design',{theme:'signal'},0,'published');
     assert.equal((await n.publicRecord('settings','site-design')).payload.theme,'signal');
     await assert.rejects(n.saveRecord(admin,'settings','site-design',{theme:'unknown'},1,'published'),{code:'INVALID'});
+    const menus=siteMenu.defaults();menus.header[1].enabled=false;menus.header[0].labels.en='Latest';
+    await assert.rejects(n.saveRecord(writer,'settings','site-menu',menus,0,'published'),{code:'FORBIDDEN'});
+    await n.saveRecord(admin,'settings','site-menu',menus,0,'published');
+    assert.deepEqual((await n.publicRecord('settings','site-menu')).payload,menus);
+    await assert.rejects(n.saveRecord(admin,'settings','site-menu',menus,0,'published'),{code:'CONFLICT'});
+    const invalid=siteMenu.defaults();invalid.header[0].href='javascript:alert(1)';
+    await assert.rejects(n.saveRecord(admin,'settings','site-menu',invalid,1,'published'),{code:'INVALID'});
+    assert.deepEqual((await n.publicRecord('settings','site-menu')).payload,menus);
     await assert.rejects(n.importCompanyDirectory({role:'publisher',id:'4'}),{code:'FORBIDDEN'});
     const companies=await n.importCompanyDirectory(admin);
     assert.ok(companies.created>=100);

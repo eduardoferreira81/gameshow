@@ -1,3 +1,4 @@
+import {applySiteMenu} from './site-menu.mjs';
 import {normalizePageHeader} from '../design-system/page-header.mjs';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
@@ -22,7 +23,7 @@ const flagArt={
 };
 const flagNames={'pt-BR':'Português (Brasil)',en:'English',es:'Español'};
 function flag(l){return '<svg class="gs-language-flag" viewBox="0 0 30 20" aria-hidden="true" focusable="false">'+flagArt[l]+'</svg><span class="gs-language-code">'+({'pt-BR':'PT',en:'EN',es:'ES'}[l])+'</span>';}
-export function presentSite(html,{path,query,theme='next-level'}){
+export function presentSite(html,{path,query,theme='next-level',siteMenu=null}){
  if(path==='/'&&query.get('comparar-layouts')==='1')return gameConceptGallery();
  if(!html.includes('</head>')||/^\/(?:redacao\/admin|api|homologacao)(\/|$)/.test(path))return html;
  const requested=query.get('tema-preview'),chosen=themeIds.includes(requested)?requested:themeIds.includes(theme)?theme:'next-level';
@@ -39,7 +40,7 @@ export function presentSite(html,{path,query,theme='next-level'}){
  }
  if(previousConceptIds.includes(chosen))html=html.replace('</head>','<script src="/assets/next-level/game-concepts-legacy.js" defer></script></head>');
  if(conceptIds.includes(chosen))html=html.replace('</head>','<script src="/assets/next-level/game-concepts.js" defer></script></head>');
- html=localizeInterface(html,lang);
+ html=applySiteMenu(localizeInterface(html,lang),siteMenu,path,lang);
  const localeLinks=locales.map(l=>{
    const q=new URLSearchParams(query);q.set('lang',l);
    return '<a hreflang="'+l+'" lang="'+l+'" aria-label="'+flagNames[l]+'" title="'+flagNames[l]+'" href="'+path+'?'+q.toString().replaceAll('&','&amp;')+'"'+(l===lang?' aria-current="true"':'')+'>'+flag(l)+'</a>';
@@ -85,5 +86,6 @@ export function presentSite(html,{path,query,theme='next-level'}){
    html=normalizePageHeader(normalizePublicControls(html),path);
    html=html.replace('</head>','<link rel="stylesheet" href="/assets/next-level/action-controls.css"><link rel="stylesheet" href="/assets/next-level/page-header.css">'+(chosen==='next-level'?'<link rel="stylesheet" href="/assets/next-level/light-presence.css">':'<link rel="stylesheet" href="/assets/next-level/concept-parity.css">')+'</head>');
  }
+ html=html.replace('</head>','<link rel="stylesheet" href="/assets/next-level/site-menu.css"></head>');
  return html;
 }
