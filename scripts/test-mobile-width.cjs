@@ -35,6 +35,9 @@ const {chromium}=require('playwright-core');
      const languages=page.locator('.gs-menu-language .gs-language');
      assert.ok(await languages.isVisible(),'language selector available in menu');
      assert.equal(await languages.locator('a:visible').count(),3);
+     const active=languages.locator('a[aria-current]');
+     assert.equal(await active.evaluate(e=>getComputedStyle(e).outlineStyle),'none');
+     assert.equal(await active.evaluate(e=>getComputedStyle(e,'::after').height),'2px');
      await page.locator('.gs-mobile-menu > summary').click();
     }
 
@@ -129,6 +132,16 @@ const {chromium}=require('playwright-core');
    const context=await browser.newContext({viewport:{width,height:800},isMobile:true,hasTouch:true,deviceScaleFactor:2});
    const page=await context.newPage();
    await page.goto(base+'/noticias/');
+   const flags=page.locator('.nl-head-row > .gs-language');
+   assert.ok(await flags.isVisible());
+   const flagBox=await flags.boundingBox(),logo=await page.locator('.nl-head-row > a').first().boundingBox();
+   const controls=await page.locator('.nl-head-row > .nl-head-controls').boundingBox();
+   assert.ok(flagBox.x-logo.x-logo.width>=18,JSON.stringify({width,flagBox,logo}));
+   assert.ok(controls.x>=flagBox.x+flagBox.width,JSON.stringify({width,controls,flagBox}));
+   const active=flags.locator('a[aria-current]');
+   assert.equal(await active.evaluate(e=>getComputedStyle(e).outlineStyle),'none');
+   assert.equal(await active.evaluate(e=>getComputedStyle(e).backgroundColor),'rgba(0, 0, 0, 0)');
+   assert.equal(await active.evaluate(e=>getComputedStyle(e,'::after').height),'2px');
    const menu=page.locator('.gs-mobile-menu');
    if(await menu.isVisible()){
     await menu.locator('summary').click();
