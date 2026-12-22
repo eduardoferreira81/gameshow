@@ -38,10 +38,18 @@
 :root[data-gs-theme="next-level"] .ds-action:focus-visible{
  outline:var(--stroke-focus,3px) solid var(--focus);outline-offset:3px
 }
-/* Equal-width options within a group; both groups use the same size token. */
+/* The frozen preview bundle contains !important toolbar overrides.
+   Counter only that legacy selector; Action owns the visible surfaces. */
+:root[data-gs-theme="next-level"] .console-toolbar button.ds-action[data-ds-toggle]{
+ padding:var(--sp-2,8px) var(--control-pad) calc(var(--sp-2,8px) + 3px)!important;
+ border:0!important;background:none!important;color:var(--ds-action-ink)!important;
+ border-radius:8px!important;box-shadow:none!important;
+ font-size:var(--control-font)!important;font-weight:800!important;
+}
+/* Equal-width options across both groups; both groups use the same size token. */
 :root[data-gs-theme="next-level"] .console-toolbar :is(.console-type-switch,.console-view-switch){
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ds-control-gap);
- align-items:stretch;margin:0;min-inline-size:0;
+ align-items:stretch;margin:0;min-inline-size:0;flex:1 1 0;
 }
 :root[data-gs-theme="next-level"] .console-toolbar :is(.console-type-switch,.console-view-switch)>.ds-action{
  inline-size:100%;min-inline-size:0;--control-pad:var(--sp-3,12px);
