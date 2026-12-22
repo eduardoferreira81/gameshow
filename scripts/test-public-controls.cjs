@@ -34,7 +34,7 @@ const {chromium}=require('playwright-core');
      rail.scrollTop=rail.scrollHeight;
      await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
      const footer=document.querySelector('footer').getBoundingClientRect().top;
-     const topics=rail.querySelector('.gs-rail-topics').getBoundingClientRect().bottom;
+     const topics=rail.querySelector('.ds-content-card').getBoundingClientRect().bottom;
      const catalog=document.querySelector('.console-library').getBoundingClientRect().bottom;
      return footer-Math.max(topics,catalog);
     });
