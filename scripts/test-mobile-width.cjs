@@ -71,7 +71,12 @@ const {chromium}=require('playwright-core');
     assert.equal(metrics.markRight,'0px',path+' diagonal marks meet the right edge');
     assert.notEqual(metrics.markTransform,'none',path+' marks remain inclined');
     assert.ok(metrics.markWidth>=32&&metrics.markWidth<=46,path+' compact endmark');
-    assert.equal(await page.locator('main .ds-breadcrumb:visible').count(),0,path);
+    const crumbs=page.locator('.gs-page-crumb .ds-breadcrumb:visible');
+    assert.ok(await crumbs.count()<=1,path+' duplicate breadcrumb');
+    if(await crumbs.count()){
+     const accent=await crumbs.first().evaluate(e=>getComputedStyle(e,'::before').content);
+     assert.notEqual(accent,'none',path+' breadcrumb start mark');
+    }
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),path+' overflow');
     if(path!=='/busca/'){
      const columns=page.locator('.ds-page-columns');
