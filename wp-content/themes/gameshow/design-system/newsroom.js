@@ -387,7 +387,7 @@
   const actions=node('div',null,{class:'nr-actions'});
   const save=button('Publicar menus',async()=>{
    if(!editable)return;
-   for(const items of Object.values(data))for(const item of items){item.href=item.href.trim();for(const l of api.locales)item.labels[l]=item.labels[l].trim();}
+   for(const items of [data.header,data.footer])for(const item of items){item.href=item.href.trim();for(const l of api.locales)item.labels[l]=item.labels[l].trim();}
    if(!api.valid(data))throw Error('Confira os nomes nos três idiomas, os links e os submenus.');
    if(!await GSDialog.confirm('Publicar os menus no portal para todos os visitantes?'))return;
    save.disabled=true;

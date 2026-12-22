@@ -154,7 +154,7 @@ const {chromium}=require('playwright-core');
   assert.equal(menuRecord.payload.footer.find(i=>i.id==='consoles').enabled,false);
   assert.equal(menuRecord.payload.header.find(i=>i.labels.en==='Saturn').parent,'consoles');
   assert.ok(menuRecord.payload.header.findIndex(i=>i.id==='consoles')<menuRecord.payload.header.findIndex(i=>i.id==='hardware'));
-  const publicPage=await page.context().newPage();
+  const publicPage=await browser.newPage({viewport:{width:390,height:844}});
   await publicPage.setViewportSize({width:390,height:844});
   await publicPage.goto(base+'/noticias/?lang=en');
   await publicPage.locator('.gs-mobile-menu>summary').click();
