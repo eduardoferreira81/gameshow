@@ -77,3 +77,9 @@
 :root[data-gs-theme="next-level"] .gs-company-badge[data-company="sega"]{background:#2448a8}
 :root[data-gs-theme="next-level"] .gs-company-badge[data-company="atari"]{background:#743a23}
 @media(max-width:767px){:root[data-gs-theme="next-level"] .console-toolbar .gs-view-switch{display:none!important}}
+
+@media(min-width:768px){
+ :root[data-gs-theme="next-level"] .console-toolbar{flex-wrap:nowrap!important}
+ :root[data-gs-theme="next-level"] .console-toolbar :is(.console-type-switch,.console-view-switch){flex:1 1 0!important}
+ :root[data-gs-theme="next-level"] .console-toolbar button.ds-action{height:44px!important;min-height:44px!important}
+}
