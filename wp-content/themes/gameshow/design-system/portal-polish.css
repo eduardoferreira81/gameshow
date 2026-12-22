@@ -176,9 +176,9 @@
 .gs-directory-copy p {margin:8px 0 0;line-height:1.55}
 .gs-directory-copy .gs-directory-read {font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .gs-directory-credit {display:block;margin-top:6px;opacity:.75;font-size:11px}
-.gs-directory-views:has(#directory-grid:checked) .gs-directory-rows {grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}
-.gs-directory-views:has(#directory-grid:checked) .gs-directory-row {display:flex;flex-direction:column}
-.gs-directory-views:has(#directory-grid:checked) .gs-directory-art {width:100%}
+main:has(#directory-grid:checked) .gs-directory-views .gs-directory-rows {grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}
+main:has(#directory-grid:checked) .gs-directory-views .gs-directory-row {display:flex;flex-direction:column}
+main:has(#directory-grid:checked) .gs-directory-views .gs-directory-art {width:100%}
 @media(max-width:900px) {
  :root[data-gs-theme="next-level"] .gs-directory-layout {grid-template-columns:minmax(0,1fr)}
 }
@@ -267,8 +267,8 @@
  font-size:22px;cursor:pointer;line-height:1;
 }
 .gs-directory-gallery-controls button:focus-visible {outline:2px solid white;outline-offset:2px}
-.gs-directory-views:has(#directory-grid:checked) .gs-directory-gallery,
-.gs-directory-views:has(#directory-grid:checked) .gs-directory-art {
+main:has(#directory-grid:checked) .gs-directory-views .gs-directory-gallery,
+main:has(#directory-grid:checked) .gs-directory-views .gs-directory-art {
  width:100%;aspect-ratio:16/9;height:auto;
 }
 @media(max-width:540px) {
@@ -285,8 +285,8 @@
 .gs-directory-copy h2 {-webkit-line-clamp:2}
 .gs-directory-copy p {-webkit-line-clamp:3}
 .gs-directory-meta {flex-wrap:nowrap;overflow:hidden}
-.gs-directory-views:has(#directory-grid:checked) .gs-directory-row {min-height:0}
-:root[data-gs-theme="next-level"] .gs-directory-views:has(#directory-grid:checked) .gs-directory-art {height:auto;aspect-ratio:16/9}
+main:has(#directory-grid:checked) .gs-directory-views .gs-directory-row {min-height:0}
+:root[data-gs-theme="next-level"] main:has(#directory-grid:checked) .gs-directory-views .gs-directory-art {height:auto;aspect-ratio:16/9}
 @media(max-width:540px) {
  :root[data-gs-theme="next-level"] .gs-directory-row {min-height:0}
  .gs-directory-meta {flex-wrap:wrap}
@@ -439,6 +439,7 @@
  :root[data-direction="next-level"] .gs-menu-language .gs-language a::before {content:none!important}
  /* A single, readable card layout replaces the view selector on phones. */
  :root[data-direction="next-level"] .gs-directory-views > .gs-view-switch,
+ :root[data-direction="next-level"] .ds-page-header > .gs-view-switch,
  :root[data-direction="next-level"] .directory-display.gs-view-switch {
   display:none!important;
  }

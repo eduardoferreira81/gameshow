@@ -6,7 +6,7 @@
  display:none!important;
 }
 :root[data-gs-theme="next-level"] main[data-ds-page-kind="section"] .ds-page-header {
- display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;
+ display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
  gap:8px 20px;min-height:0;height:auto;
  padding:0 0 14px;margin:0 0 16px;
  background:none!important;border:0;border-bottom:1px solid var(--card-edge,var(--ed-line));
@@ -28,8 +28,19 @@
 :root[data-gs-theme="next-level"] main[data-ds-page-kind="section"] .ds-page-header > p {
  margin:0;padding:0;color:var(--ed-muted,inherit);font:500 .9rem/1.4 var(--ed-body,system-ui,sans-serif);opacity:1;
 }
+/* The shared toolbar spans the full page. No second row for the view switch. */
+:root[data-gs-theme="next-level"] .ds-page-header > .gs-view-switch {
+ flex:none;margin:0 0 0 auto;
+}
+:root[data-gs-theme="next-level"] .ds-page-header--with-view > p {order:1;flex-basis:100%}
+:root[data-gs-theme="next-level"] .ds-page-columns .gs-directory-views {
+ margin:0;display:block;
+}
+:root[data-gs-theme="next-level"] .ds-page-columns .gs-article-rail {margin-block-start:0;padding-block-start:0}
+:root[data-gs-theme="next-level"] .ds-page-columns .ds-release-grid {margin-block-start:0}
+:root[data-gs-theme="next-level"] .ds-page-columns .ds-page-content > .nl-wrap:empty {display:none}
 /* The listing surface is not another card; keep the actual content cards. */
-:root[data-gs-theme="next-level"][data-direction="next-level"] main[data-ds-page-kind="section"] :is(.ds-directory,.gs-article-surface):has(> .ds-page-header) {
+:root[data-gs-theme="next-level"][data-direction="next-level"] main[data-ds-page-kind="section"] :is(.ds-directory,.gs-article-surface):is(.ds-page-content,:has(> .ds-page-header)) {
  background:none!important;box-shadow:none!important;border:0!important;border-radius:0;
  padding:0!important;backdrop-filter:none;
 }

@@ -1,4 +1,6 @@
 import React from 'react';
+import {htmlToDOM} from 'html-react-parser';
+import render from 'dom-serializer';
 const h=React.createElement;
 export function PageHeader({title,description,className=''}) {
  return h('header',{className:['ds-page-header',className].filter(Boolean).join(' ')},
@@ -8,15 +10,48 @@ export const isSectionPage=path=>/^\/[a-z0-9-]+\/$/.test(path);
 
 // The approved preview still includes legacy section header classes. Keep their
 // hooks for the calendar and console catalog, but give them the shared DS style.
+const hasClass=(node,name)=>(node.attribs?.class??'').split(/\s+/).includes(name);
+const find=(node,predicate)=>predicate(node)?node:(node.children??[]).map(child=>find(child,predicate)).find(Boolean);
+const addClass=(node,name)=>{if(!hasClass(node,name))node.attribs.class=[node.attribs.class,name].filter(Boolean).join(' ')};
+const remove=node=>{const parent=node.parent;parent.children=parent.children.filter(child=>child!==node)};
+const append=(parent,node)=>{node.parent=parent;parent.children.push(node)};
+
+// Render one full-width toolbar before both columns. Keep the controls in the
+// same main element so the approved preview and radio inputs retain their state.
+function alignSectionHeader(markup,path){
+ const main=htmlToDOM(markup,{lowerCaseAttributeNames:false})[0];
+ const header=find(main,n=>hasClass(n,'ds-page-header'));
+ if(!header)return markup;
+ const surface=header.parent;
+ const views=find(surface,n=>hasClass(n,'gs-view-switch'));
+ if(views){remove(views);append(header,views);addClass(header,'ds-page-header--with-view')}
+ // Counts and redundant directory descriptions are not useful in a heading. Descriptions of distinct
+ // sections (such as the editorial team) remain available.
+ if(hasClass(header,'gs-directory-head')||hasClass(header,'console-library-head')||
+   (hasClass(header,'ds-directory-head')&&['/noticias/','/reviews/','/analises/','/guias/','/hardware/','/retro-lab/','/lancamentos/'].includes(path))){
+  header.children.filter(node=>node.name==='p').forEach(remove);
+ }
+ const layout=find(main,n=>(hasClass(n,'gs-directory-layout')||hasClass(n,'gs-article-layout'))&&find(n,c=>c===header));
+ if(layout){
+  addClass(surface,'ds-page-content');
+  remove(header);
+  const parent=layout.parent,index=parent.children.indexOf(layout);
+  header.parent=parent;
+  parent.children.splice(index,0,header);
+  addClass(layout,'ds-page-columns');
+ }
+ return render(main,{encodeEntities:'utf8'});
+}
 export function normalizePageHeader(html,path){
  if(!isSectionPage(path))return html;
  return html.replace(/<main\b[^>]*>[\s\S]*?<\/main>/,main=>{
   main=main.replace(/<main\b([^>]*)>/,(_,attrs)=>'<main'+attrs+' data-ds-page-kind="section">');
-  return main.replace(/<(header|div)\b([^>]*\bclass="([^"]*)"[^>]*)>/g,(tag,name,attrs,classes)=>{
+  main=main.replace(/<(header|div)\b([^>]*\bclass="([^"]*)"[^>]*)>/g,(tag,name,attrs,classes)=>{
    if(classes.split(/\s+/).some(c=>['gs-directory-head','ds-directory-head','console-library-head','gs-page-intro'].includes(c))&&!classes.includes('ds-page-header')){
     return '<'+name+attrs.replace(/class="([^"]*)"/,'class="$1 ds-page-header"')+'>';
    }
    return tag;
   });
+  return alignSectionHeader(main,path);
  });
 }
