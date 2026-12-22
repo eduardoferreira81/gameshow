@@ -163,3 +163,65 @@ html body .ds-gallery__dialog .ds-gallery__frame figure {
   max-width:100%!important;
   margin:0 auto!important;
 }
+
+/* Overlay navigation stays within the image, leaving its full width available. */
+html body .ds-gallery .ds-gallery__stage > .ds-gallery__controls:not([hidden]),
+html body .ds-gallery__dialog .ds-gallery__frame > .ds-gallery__controls:not([hidden]) {
+  display:flex!important;
+  position:absolute!important;
+  top:0!important;
+  bottom:auto!important;
+  left:10px!important;
+  right:10px!important;
+  width:auto!important;
+  height:var(--gallery-image-height,100%)!important;
+  margin:0!important;
+  padding:0!important;
+  gap:0!important;
+  justify-content:space-between!important;
+  align-items:center!important;
+  pointer-events:none!important;
+}
+html body .ds-gallery .ds-gallery__stage > .ds-gallery__controls button,
+html body .ds-gallery__dialog .ds-gallery__controls button {
+  flex:0 0 36px!important;
+  width:36px!important;
+  height:36px!important;
+  min-width:36px!important;
+  min-height:36px!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:50%!important;
+  background:rgba(10,15,27,.58)!important;
+  color:white!important;
+  font-size:0!important;
+  cursor:pointer;
+  pointer-events:auto!important;
+}
+html body .ds-gallery .ds-gallery__stage > .ds-gallery__controls button::after,
+html body .ds-gallery__dialog .ds-gallery__controls button::after {
+  content:"";
+  display:block;
+  width:9px;
+  height:9px;
+  border:solid currentColor;
+  border-width:0 2px 2px 0;
+  transform:rotate(135deg);
+  margin-left:4px;
+}
+html body .ds-gallery .ds-gallery__stage > .ds-gallery__controls button[data-gallery-next]::after {
+  transform:rotate(-45deg);
+  margin-left:-4px;
+}
+html body .ds-gallery__dialog .ds-gallery__controls button[aria-label="Próxima imagem"]::after {
+  transform:rotate(-45deg);
+  margin-left:-4px;
+}
+html body .ds-gallery .ds-gallery__stage > .ds-gallery__controls button:hover,
+html body .ds-gallery .ds-gallery__stage > .ds-gallery__controls button:focus-visible,
+html body .ds-gallery__dialog .ds-gallery__controls button:hover,
+html body .ds-gallery__dialog .ds-gallery__controls button:focus-visible {
+  background:rgba(10,15,27,.85)!important;
+  outline:2px solid white;
+  outline-offset:2px;
+}
