@@ -196,3 +196,42 @@
   transition:none!important;transform:none!important;
  }
 }
+
+/* Keep the heading artwork clear of the section action. */
+:root[data-gs-theme="next-level"] .home-content-card > .ds-content-card__header:has(> .ds-text-link) {
+ column-gap:10px;
+}
+:root[data-gs-theme="next-level"] .home-content-card > .ds-content-card__header:has(> .ds-text-link)::before {
+ position:static;inset:auto;z-index:auto;order:2;flex:0 0 var(--ds-heading-mark-width,24px);
+ width:var(--ds-heading-mark-width,24px);height:20px;align-self:center;
+ margin-inline-start:auto;transform:skewX(-29deg);
+}
+:root[data-gs-theme="next-level"] .home-content-card > .ds-content-card__header:has(> .ds-text-link) > .ds-text-link {
+ order:3;margin-inline-start:0;flex:none;
+}
+:root[data-gs-theme="next-level"] .home-content-card .ds-calendar-list .ds-home-release-compact {
+ display:flex;align-items:center;gap:clamp(12px,1.2vw,20px);
+ padding:clamp(14px,1.3vw,20px)!important;
+}
+:root[data-gs-theme="next-level"] .home-content-card .ds-home-release-compact time {
+ flex:0 0 auto;min-width:68px;box-sizing:border-box;padding:8px 10px;
+}
+:root[data-gs-theme="next-level"] .home-content-card .home-release-art {
+ display:block;flex:0 0 clamp(58px,7vw,96px);aspect-ratio:16/10;overflow:hidden;
+ background:var(--ds-card-item-fill);
+}
+:root[data-gs-theme="next-level"] .home-content-card .home-release-art img {
+ display:block;width:100%;height:100%;object-fit:cover;
+}
+:root[data-gs-theme="next-level"] .home-content-card .home-release-copy {min-width:0;flex:1}
+:root[data-gs-theme="next-level"] .home-content-card .home-release-row .card-arrow {display:none!important}
+:root[data-gs-theme="next-level"] .editorial-home .ds-calendar-panel:focus-within {outline:none!important}
+:root[data-gs-theme="next-level"] .home-content-card .home-release-row:focus:not(:focus-visible) {outline:none!important}
+:root[data-gs-theme="next-level"] .home-content-card .home-release-row:focus-visible {
+ outline:2px solid currentColor!important;outline-offset:2px!important;
+}
+@media(max-width:480px) {
+ :root[data-gs-theme="next-level"] .home-content-card .ds-home-release-compact {gap:9px;padding:10px!important}
+ :root[data-gs-theme="next-level"] .home-content-card .home-release-art {flex-basis:48px}
+ :root[data-gs-theme="next-level"] .home-content-card .ds-home-release-compact time {min-width:54px;padding:6px}
+}
