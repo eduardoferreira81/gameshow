@@ -72,7 +72,7 @@ export function presentSite(html,{path,query,theme='next-level'}){
    '<details class="gs-header-search"><summary aria-label="'+searchLabel+'">'+searchIcon+'</summary>'+
    '<div class="gs-header-search__panel"><form action="/busca/" method="get" role="search">'+
    '<label>'+searchLabel+'<input name="q" type="search" maxlength="120" autocomplete="off" placeholder="'+searchLabel+'"></label>'+
-   '<input type="hidden" name="lang" value="'+lang+'">'+(chosen==='next-level'?renderToStaticMarkup(React.createElement(Action,{type:'submit',size:'sm'},searchLabel)):'<button type="submit">'+searchLabel+'</button>')+'</form>'+
+   '<input type="hidden" name="lang" value="'+lang+'">'+((chosen==='next-level'||conceptIds.includes(chosen))?renderToStaticMarkup(React.createElement(Action,{type:'submit',size:'sm'},searchLabel)):'<button type="submit">'+searchLabel+'</button>')+'</form>'+
    '<div class="gs-header-search__results" aria-live="polite"></div></div></details>');
  html=html.replace('</head>','<link rel="stylesheet" href="/assets/next-level/portal-polish.css"><script defer src="/assets/next-level/header-search.js"></script></head>');
  if(themeIds.includes(requested)){
@@ -83,7 +83,7 @@ export function presentSite(html,{path,query,theme='next-level'}){
  }
  if(chosen==='next-level'||conceptIds.includes(chosen)){
    html=normalizePageHeader(normalizePublicControls(html),path);
-   html=html.replace('</head>','<link rel="stylesheet" href="/assets/next-level/action-controls.css"><link rel="stylesheet" href="/assets/next-level/page-header.css">'+(chosen==='next-level'?'<link rel="stylesheet" href="/assets/next-level/light-presence.css">':'')+'</head>');
+   html=html.replace('</head>','<link rel="stylesheet" href="/assets/next-level/action-controls.css"><link rel="stylesheet" href="/assets/next-level/page-header.css">'+(chosen==='next-level'?'<link rel="stylesheet" href="/assets/next-level/light-presence.css">':'<link rel="stylesheet" href="/assets/next-level/concept-parity.css">')+'</head>');
  }
  return html;
 }

@@ -8,7 +8,7 @@ test('ten previews have distinct structures and preserve editorial links',()=>{
  assert.equal(gameConcepts.length,10);
  gameConcepts.forEach(({id},i)=>{
   const out=presentSite(fixture,{path:'/',query:new URLSearchParams({'tema-preview':id})});
-  for(const value of [markers[i],'Jogo de teste','/materias/jogo/','Outra matéria','gx-footer','game-concepts.css'])assert.ok(out.includes(value),id+' '+value);
+  for(const value of [markers[i],'Jogo de teste','/materias/jogo/','Outra matéria','gx-footer','game-concepts.css','concept-parity.css','gx-header-tools','gx-footer-main'])assert.ok(out.includes(value),id+' '+value);
   assert.ok(!out.includes('premium-concepts.css'));
  });
  const gallery=presentSite(fixture,{path:'/',query:new URLSearchParams({'comparar-layouts':'1'})});
