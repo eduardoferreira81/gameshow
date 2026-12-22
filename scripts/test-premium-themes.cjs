@@ -49,6 +49,20 @@ const {chromium}=require('playwright-core');
    assert.equal(await page.locator('.gx-header').count(),1);
    assert.equal(await page.locator('.gx-footer').count(),1);
    assert.ok(await page.locator('.gx-main h1').count());
+   const checkChrome=async()=>{
+    const chrome=await page.evaluate(()=>{
+     const h=document.querySelector('.gx-header'),f=document.querySelector('.gx-footer'),tools=h.querySelector('.gx-header-tools'),flags=tools.querySelector('.gs-language');
+     const br=h.querySelector('.gx-brand').getBoundingClientRect(),fr=flags.getBoundingClientRect(),tr=tools.getBoundingClientRect(),hr=h.getBoundingClientRect(),a=flags.querySelector('[aria-current]');
+     return {gap:fr.left-br.right,right:hr.right-tr.right,brandTop:br.top,flagsTop:fr.top,active:getComputedStyle(a).backgroundColor,underline:getComputedStyle(a,'::after').height,header:getComputedStyle(h).backgroundColor,footer:getComputedStyle(f).backgroundColor,groups:f.querySelectorAll('.gx-footer-main nav').length};
+    });
+    assert.ok(chrome.gap>=64||Math.abs(chrome.brandTop-chrome.flagsTop)>40,theme+' brand separation '+JSON.stringify(chrome));
+    assert.ok(chrome.right<90,theme+' tools should be right aligned '+JSON.stringify(chrome));
+    assert.equal(chrome.active,'rgba(0, 0, 0, 0)',theme+' active language');
+    assert.equal(chrome.underline,'2px',theme+' language underline');
+    assert.equal(chrome.header,chrome.footer,theme+' cohesive chrome');
+    assert.equal(chrome.groups,3,theme+' footer groups');
+   };
+   await checkChrome();
    if(['aaa','interactive'].includes(theme) && await page.locator('[data-gx-slide]').count()>1){
     await page.locator('[data-gx-next]').click();
     assert.equal(await page.locator('[data-gx-slide]:not([hidden])').count(),1);
@@ -62,10 +76,12 @@ const {chromium}=require('playwright-core');
    assert.equal(await page.locator('main .gs-view-switch').count(),0);
    await page.locator('.gx-header .gx-modes [data-theme-choice="light"]').first().click();
    assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
+   await checkChrome();
    await page.locator('.gx-header .gx-modes [data-theme-choice="dark"]').first().click();
    await page.setViewportSize({width:390,height:844});
    await page.goto(base+'/?tema-preview='+theme);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),theme+' mobile overflow');
+   assert.equal(await page.locator('.gx-header-tools > .gs-language').isVisible(),false,theme+' mobile flags belong in menu');
    await page.locator('.gx-menu summary').click();
    assert.ok(await page.locator('.gx-menu-panel .gs-language').isVisible(),theme+' mobile languages');
    assert.ok(await page.locator('.gx-menu-panel .gx-modes').isVisible(),theme+' mobile modes');

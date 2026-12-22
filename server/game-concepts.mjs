@@ -13,26 +13,30 @@ const menu=path=>'<details class="gx-menu"><summary aria-label="Menu">☰</summa
 const modes=()=>'<div class="gx-modes" role="group" aria-label="Tema"><button type="button" data-theme-choice="light" aria-label="Claro" aria-pressed="false">☀</button><button type="button" data-theme-choice="dark" aria-label="Escuro" aria-pressed="false">☾</button><button type="button" data-theme-choice="auto" aria-label="Sistema" aria-pressed="false">◐</button></div>';
 const language='<!--gs-language-->';
 function header(id,path){
- const b=brand(),n=nav(path),m=menu(path),s=modes()+search();
+ const b=brand(),n=nav(path),m=menu(path);
+ const tools='<div class="gx-header-tools">'+language+modes()+search()+m+'</div>';
  const heads={
-  aaa:'<div class="gx-bar">'+b+n+language+s+m+'</div>',
-  network:'<div class="gx-network-top"><span>PORTAL DE VIDEOGAMES</span>'+language+s+m+'</div><div class="gx-mast">'+b+'<span>Jogos, cultura e memória</span></div><div class="gx-network-nav">'+n+'</div>',
-  interactive:'<div class="gx-bar">'+b+''+language+s+m+'</div>',
-  arena:'<div class="gx-bar">'+b+'<span class="gx-mode">ARENA / TRANSMISSÃO</span>'+language+s+m+'</div><div class="gx-arena-nav">'+n+'</div>',
-  universe:'<div class="gx-bar">'+b+language+s+m+'</div>',
-  mosaic:'<div class="gx-bar">'+b+language+s+m+'</div><div class="gx-mosaic-nav">'+n+'</div>',
-  chronicle:'<div class="gx-bar">'+b+language+s+m+'</div><div class="gx-chronicle-nav">'+n+'</div>',
-  studio:'<div class="gx-bar">'+b+language+s+m+'</div><div class="gx-studio-nav">'+n+'</div>',
-  command:'<div class="gx-bar">'+b+language+s+m+'</div><div class="gx-command-nav">'+n+'</div>',
-  versus:'<div class="gx-bar">'+b+language+s+m+'</div><div class="gx-versus-nav">'+n+'</div>'
+  aaa:'<div class="gx-bar">'+b+n+tools+'</div>',
+  network:'<div class="gx-network-top"><span>PORTAL DE VIDEOGAMES</span>'+tools+'</div><div class="gx-mast">'+b+'<span>Jogos, cultura e memória</span></div><div class="gx-network-nav">'+n+'</div>',
+  interactive:'<div class="gx-bar">'+b+tools+'</div>',
+  arena:'<div class="gx-bar">'+b+'<span class="gx-mode">ARENA / TRANSMISSÃO</span>'+tools+'</div><div class="gx-arena-nav">'+n+'</div>',
+  universe:'<div class="gx-bar">'+b+tools+'</div>',
+  mosaic:'<div class="gx-bar">'+b+tools+'</div><div class="gx-mosaic-nav">'+n+'</div>',
+  chronicle:'<div class="gx-bar">'+b+tools+'</div><div class="gx-chronicle-nav">'+n+'</div>',
+  studio:'<div class="gx-bar">'+b+tools+'</div><div class="gx-studio-nav">'+n+'</div>',
+  command:'<div class="gx-bar">'+b+tools+'</div><div class="gx-command-nav">'+n+'</div>',
+  versus:'<div class="gx-bar">'+b+tools+'</div><div class="gx-versus-nav">'+n+'</div>'
  };
  return '<header id="topo" class="gx-header">'+heads[id]+'</header>';
 }
+function footer(path){
+ const groups=[['Explore',routes.slice(0,4)],['Acervo',routes.slice(4,7)],['Gameshow',[...routes.slice(7),['/creditos/','Créditos']]]];
+ return '<footer class="gx-footer"><div class="gx-footer-main"><div class="gx-footer-brand">'+brand()+'<p>Jogos, cultura e memória dos videogames.</p></div>'+groups.map(([label,links])=>'<nav aria-label="'+label+'"><strong>'+label+'</strong>'+links.map(([url,name])=>a(url,name)).join('')+'</nav>').join('')+'</div><div class="gx-footer-end"><p>© Gameshow · Portal editorial de games</p><a href="#topo">Voltar ao topo ↑</a></div></footer>';
+}
 function art(c,hero=false){
- if(c?.src&&/^\/(?!\/)/.test(c.src))return '<img src="'+esc(c.src)+'" alt="" decoding="async">';
- if(hero)return '<img class="gx-world-art" src="/assets/next-level/game-world.svg" alt="" decoding="async">';
+ if(c?.src&&/^\/(?!\/)/.test(c.src))return '<img src="'+esc(c.src)+'" alt="'+esc(c.alt||'')+'" decoding="async">';
  if(c?.svg)return '<div class="gx-svg-art">'+c.svg+'</div>';
- return '<div class="gx-artwork" aria-hidden="true"><span class="gx-sun"></span><span class="gx-mountain"></span><span class="gx-grid"></span><span class="gx-orbit"></span></div>';
+ return '<div class="gx-no-cover" aria-label="Sem imagem de capa">'+mark+'<span>Sem capa</span></div>';
 }
 function card(c,kind='tile',i=0){
  if(!c?.href||!c.title)return '';
@@ -127,7 +131,7 @@ export function gameConceptEdition(document,id,path){
   const main=htmlToDOM(original,{lowerCaseAttributeNames:false}).find(n=>n.name==='main');return main?home(main,id):original;
  });
  return document.replace(/<header\b[^>]*\bid="topo"[^>]*>[\s\S]*?<\/header>/,()=>header(id,path))
- .replace(/<footer\b[^>]*class="gs-site-footer"[^>]*>[\s\S]*?<\/footer>/,()=>'<footer class="gx-footer">'+brand()+nav(path)+'<p>© Gameshow · Portal editorial de games</p></footer>')
+ .replace(/<footer\b[^>]*class="gs-site-footer"[^>]*>[\s\S]*?<\/footer>/,()=>footer(path))
  .replace(/<body\b([^>]*)>/,(_,attrs)=>'<body'+(attrs.includes('class=')?attrs.replace(/\bclass="([^"]*)"/,'class="$1 gx-site gx-'+id+'"'):attrs+' class="gx-site gx-'+id+'"')+'>');
 }
 export function gameConceptGallery(){
