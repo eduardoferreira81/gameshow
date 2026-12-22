@@ -1,9 +1,13 @@
 import React from 'react';
 const h=React.createElement;
 
-// Shared frame for editorial sidebar cards. The body is supplied by the caller.
-export function ContentCard({title,children}) {
- return h('section',{className:'ds-content-card'},
-  h('header',{className:'ds-content-card__header'},h('h2',null,title)),
+// One header contract for all ContentCards. Icons and actions are optional.
+export function ContentCardHeader({title,icon,action,section=false}) {
+ return h('header',{className:'ds-content-card__header'+(section?' ds-section-heading':'')},
+  icon,h('h2',null,title),action);
+}
+export function ContentCard({title,icon,action,children,className=''}) {
+ return h('section',{className:['ds-content-card',className].filter(Boolean).join(' ')},
+  h(ContentCardHeader,{title,icon,action}),
   h('div',{className:'ds-content-card__body'},children));
 }
