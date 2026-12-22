@@ -30,7 +30,7 @@ const {chromium}=require('playwright-core');
     for(const e of sizes.header)assert.ok(e.left>=-1&&e.right<=width+1,JSON.stringify({width,path,e}));
     if(path==='/noticias/'){
      assert.equal(await page.locator('.nl-head-row .gs-language:not(.gs-menu-language .gs-language)').isVisible(),false,'header flags hidden on phones');
-     assert.equal(await page.locator('.gs-directory-views .gs-view-switch').isVisible(),false,'view selector hidden on phones');
+     assert.equal(await page.locator('.ds-page-header .gs-view-switch').isVisible(),false,'view selector hidden on phones');
      await page.locator('.gs-mobile-menu > summary').click();
      const languages=page.locator('.gs-menu-language .gs-language');
      assert.ok(await languages.isVisible(),'language selector available in menu');
@@ -55,6 +55,44 @@ const {chromium}=require('playwright-core');
     assert.equal(metrics.style,'italic',path);
     assert.equal(await page.locator('main .ds-breadcrumb:visible').count(),0,path);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),path+' overflow');
+    if(path!=='/busca/'){
+     const columns=page.locator('.ds-page-columns');
+     assert.ok(await columns.isVisible(),path+' shared columns missing');
+     const box=await columns.boundingBox(),head=await header.boundingBox();
+     assert.ok(head.y+head.height<=box.y+1,path+' heading must precede both columns');
+     if(width===1280){
+      const first=await columns.locator(':scope > :first-child').boundingBox();
+      const side=await columns.locator('.gs-article-rail > :first-child').boundingBox();
+      assert.ok(Math.abs(first.y-side.y)<=3,JSON.stringify({path,first,side}));
+     }
+    }
+    if(['/noticias/','/reviews/','/analises/','/guias/','/hardware/','/retro-lab/','/consoles/','/lancamentos/'].includes(path)){
+     assert.equal(await header.locator('p').count(),0,path+' redundant count');
+     const views=header.locator('.gs-view-switch');
+     assert.equal(await views.count(),1,path+' view selector not in header');
+     assert.equal(await views.isVisible(),width===1280,path+' mobile/desktop selector');
+     if(width===1280){
+      const title=await header.locator('h1').boundingBox(),switchBox=await views.boundingBox();
+      assert.ok(Math.abs((title.y+title.height/2)-(switchBox.y+switchBox.height/2))<=2,path+' view alignment');
+     }
+    }
+    if(width===1280&&path==='/noticias/'){
+     const first=await page.locator('.gs-directory-row').first().boundingBox(),side=await page.locator('.gs-rail-topics').first().boundingBox();
+     assert.ok(Math.abs(first.y-side.y)<=3,JSON.stringify({first,side}));
+     await header.locator('label[for="directory-grid"]').click();
+     assert.ok(await header.locator('#directory-grid').isChecked());
+     assert.equal(await page.locator('.gs-directory-row').first().evaluate(e=>getComputedStyle(e).flexDirection),'column');
+     await header.locator('label[for="directory-list"]').click();
+     assert.ok(await header.locator('#directory-list').isChecked());
+     assert.equal(await page.locator('.gs-directory-row').first().evaluate(e=>getComputedStyle(e).display),'grid');
+    }
+    if(width===1280&&['/consoles/','/lancamentos/'].includes(path)){
+     await header.locator('button[data-display-choice="grid"]').click();
+     assert.equal(await page.locator('main').getAttribute('data-directory-display'),'grid');
+     await header.locator('button[data-display-choice="list"]').click();
+     assert.equal(await page.locator('main').getAttribute('data-directory-display'),'list');
+    }
+
    }
    await page.goto(base+'/materias/teste/');
    const crumb=page.locator('main .ds-breadcrumb');
