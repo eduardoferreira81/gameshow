@@ -39,3 +39,6 @@
  :root[data-gs-theme="next-level"]:not([data-theme]) :is(.gs-console-card,.ds-console-showcase-card,.gs-directory-row,.gs-rail-ad,.gs-rail-stories,.gs-rail-topics,.gs-profile-story){background:var(--gs-light-surface,#fff)!important;border-color:var(--gs-light-border,#cfcaef)!important;color:var(--gs-light-ink,#17213d)!important}
  :root[data-gs-theme="next-level"]:not([data-theme]) .nl-head-row .nl-desktop-nav .ds-nav-link:is(:hover,:focus-visible,[aria-current="page"]){color:#17210b!important}
 }
+
+:root[data-gs-theme="next-level"][data-theme="light"] :is(header#topo,.gs-site-footer) {background:var(--nl-light-shell,linear-gradient(105deg,#272054,#302166))!important}
+@media(prefers-color-scheme:light){:root[data-gs-theme="next-level"]:not([data-theme]) :is(header#topo,.gs-site-footer){background:var(--nl-light-shell,linear-gradient(105deg,#272054,#302166))!important}}
