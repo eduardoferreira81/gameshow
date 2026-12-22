@@ -6,8 +6,9 @@ const {chromium}=require('playwright-core');
  const {createNewsroomBrowser}=await import('../cms/newsroom-browser.mjs');
  const article={slug:'teste',published_at:'2026-12-20T12:00:00Z',title:'Matéria de teste',summary:'Resumo editorial',body:'Texto.',content_type:'news',fact_state:'confirmed',metadata:{media:'cover',platforms:[],sources:[]}};
  const media={slug:'cover',payload:{assetPath:'/assets/next-level/media/game-factorio-14.webp',alt:'Captura de jogo',verified:true,proof:'fonte',license:'licença'}};
+ let menuRecord=null;
  const newsroom={publicList:async type=>!type||type==='news'?[article]:[],publicGet:async()=>article,
-  publicRecords:async kind=>kind==='media'?[media]:[],publicRecord:async()=>null,publicCalendar:async()=>[]};
+  publicRecords:async kind=>kind==='media'?[media]:[],publicRecord:async(kind,key)=>kind==='settings'&&key==='site-menu'?menuRecord:null,publicCalendar:async()=>[]};
  const admin=createNewsroomBrowser({auth:{},newsroom,origin:'https://example.test',csrfKey:Buffer.alloc(32,1),
   authBrowser:async()=>false,assets:'/assets/next-level/',pool:{}});
  const server=createGameshow({fullPreview:true,newsroom,admin}).listen(0,'127.0.0.1');
@@ -92,6 +93,11 @@ const {chromium}=require('playwright-core');
   await page.route('**/api/cms/**',async route=>{
    const url=new URL(route.request().url()),path=url.pathname;
    const game={slug:'teste',state:'published',revision:1,payload:{title:'Jogo de teste',description:'Descrição',platforms:['PC']}};
+   if(path.endsWith('/record')&&route.request().method()==='POST'){
+    const data=route.request().postDataJSON();
+    if(data.slug==='site-menu'){assert.equal(data.state,'published');menuRecord={slug:'site-menu',state:'published',revision:(menuRecord?.revision??0)+1,payload:data.payload};return route.fulfill({json:menuRecord});}
+   }
+   if(path.endsWith('/records')&&url.searchParams.get('kind')==='settings')return route.fulfill({json:menuRecord?[menuRecord]:[]});
    if(path.endsWith('/decide')){
     decisionAttempts++;
     if(decisionAttempts===1)return route.fulfill({status:409,json:{error:'SEPARATION',message:'Responsável independente necessário.'}});
@@ -119,6 +125,48 @@ const {chromium}=require('playwright-core');
   await page.locator('#nr-nav').getByRole('button',{name:'Aparência',exact:true}).click();
   await page.locator('.nr-theme').first().waitFor();
   assert.equal(await page.locator('.nr-theme').count(),11);
+  await page.locator('#nr-nav').getByRole('button',{name:'Menus e Navegação',exact:true}).click();
+  const menuRow=id=>page.locator('[data-menu-id="'+id+'"]');
+  await menuRow('noticias').locator('summary').click();
+  await menuRow('noticias').locator('[name="menu-label-pt-BR"]').fill('Últimas');
+  await menuRow('noticias').locator('[name="menu-label-en"]').fill('Latest');
+  await menuRow('noticias').locator('[name="menu-label-es"]').fill('Actualidad');
+  await menuRow('reviews').getByRole('checkbox',{name:'Visível'}).uncheck();
+  await menuRow('consoles').getByRole('button',{name:'Mover para cima'}).click();
+  assert.ok((await page.locator('.nr-menu-preview-content').innerText()).includes('Últimas'));
+  assert.ok(!(await page.locator('.nr-menu-preview-content').innerText()).includes('Reviews'));
+  await page.getByRole('button',{name:'Adicionar item',exact:true}).click();
+  const child=page.locator('.nr-menu-row').last();
+  await child.locator('[name="menu-label-pt-BR"]').fill('Saturn');
+  await child.locator('[name="menu-label-en"]').fill('Saturn');
+  await child.locator('[name="menu-label-es"]').fill('Saturn');
+  await child.locator('[name="menu-href"]').fill('/consoles/sega-saturn/ficha/');
+  await child.getByRole('combobox',{name:'Submenu de'}).click();
+  await page.getByRole('option',{name:'Plataformas',exact:true}).click();
+  await page.getByRole('button',{name:'Rodapé',exact:true}).click();
+  await menuRow('consoles').getByRole('checkbox',{name:'Visível'}).uncheck();
+  // Local preview has not changed the published configuration.
+  assert.equal(menuRecord,null);
+  await page.getByRole('button',{name:'Publicar menus',exact:true}).click();
+  await page.locator('dialog[open]').getByRole('button',{name:'Confirmar',exact:true}).click();
+  await page.getByText('Menus publicados.',{exact:true}).waitFor();
+  assert.equal(menuRecord.payload.header.find(i=>i.id==='reviews').enabled,false);
+  assert.equal(menuRecord.payload.footer.find(i=>i.id==='consoles').enabled,false);
+  assert.equal(menuRecord.payload.header.find(i=>i.labels.en==='Saturn').parent,'consoles');
+  assert.ok(menuRecord.payload.header.findIndex(i=>i.id==='consoles')<menuRecord.payload.header.findIndex(i=>i.id==='hardware'));
+  const publicPage=await browser.newPage({viewport:{width:390,height:844}});
+  await publicPage.setViewportSize({width:390,height:844});
+  await publicPage.goto(base+'/noticias/?lang=en');
+  await publicPage.locator('.gs-mobile-menu>summary').click();
+  assert.equal(await publicPage.locator('.gs-mobile-menu [data-gs-menu-item="reviews"]').count(),0);
+  assert.equal(await publicPage.locator('.gs-mobile-menu [data-gs-menu-item="noticias"]').innerText(),'Latest');
+  await publicPage.locator('.gs-mobile-menu [data-gs-menu-group="consoles"]>summary').click();
+  assert.ok(await publicPage.locator('.gs-mobile-menu .gs-menu-submenu').getByText('Saturn',{exact:true}).isVisible());
+  assert.equal(await publicPage.locator('footer [data-gs-menu-item="consoles"]').count(),0);
+  assert.ok(await publicPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await publicPage.close();
+  menuRecord=null;
+
   await page.locator('#nr-nav').getByRole('button',{name:'Correções',exact:true}).click();
   await page.getByRole('button',{name:'Aceitar e publicar',exact:true}).click();
   await page.locator('dialog[open] textarea').fill('Informações conferidas.');

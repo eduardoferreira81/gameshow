@@ -78,6 +78,10 @@
    ['Gerencie versões em inglês e espanhol de matérias.','Manage English and Spanish versions of articles.','Gestiona versiones en inglés y español de artículos.'],
    ['Selecione a matéria publicada e informe título, resumo e texto traduzidos. Também é possível traduzir no editor da matéria.','Select a published article and enter its translated title, summary and text. You can also translate in the article editor.','Selecciona un artículo publicado e indica título, resumen y texto traducidos. También puedes traducir en el editor del artículo.'],
    ['A versão precisa estar publicada ou pronta na revisão da matéria para aparecer no portal.','The version must be published or ready in the article review to appear on the site.','La versión debe estar publicada o lista en la revisión del artículo para aparecer en el portal.']],
+  'Menus e Navegação':[
+   ['Organize os links públicos do cabeçalho e do rodapé.','Organize public header and footer links.','Organiza enlaces públicos del encabezado y el pie de página.'],
+   ['Arraste os itens ou use as setas, edite os nomes e marque Visível para exibir cada opção.','Drag items or use arrows, edit labels and select Visible for each item.','Arrastra elementos o usa las flechas, edita nombres y marca Visible para cada opción.'],
+   ['Confira a prévia nos três idiomas antes de publicar. Ocultar não exclui a página.','Check the preview in all three languages before publishing. Hiding does not delete the page.','Confirma la vista previa en los tres idiomas antes de publicar. Ocultar no elimina la página.']],
   'Aparência':[
    ['Compare identidades visuais do portal.','Compare the site visual identities.','Compara identidades visuales del portal.'],
    ['Abra uma prévia para navegar pela proposta. Use Ativar tema para escolhê-la.','Open a preview to explore a proposal. Use Activate theme to select it.','Abre una vista previa para explorar la propuesta. Usa Activar tema para elegirla.'],

@@ -3,6 +3,7 @@ import {conceptIds,previousConceptIds} from '../server/game-concept-definitions.
 import {validateDocument,documentText} from '../editor/document.mjs';
 import {editorialLocalizations} from './editorial-localizations.mjs';
 import {sourceHash,articleTranslationHash} from './localized-content.mjs';
+import siteMenu from '../wp-content/themes/gameshow/design-system/site-menu.js';
 import consoleNavigation from '../catalog/console-navigation.cjs';
 import enrichment from './console-preview-enrichment.json' with {type:'json'};
 import { companyDirectory } from './company-directory.mjs';
@@ -621,6 +622,7 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
         }
       }
       if(kind==='settings'&&key==='console-navigation')check(consoleNavigation.validNavigation(payload),'Regras de navegação inválidas.');
+      if(kind==='settings'&&key==='site-menu')check(state==='published'&&siteMenu.valid(payload),'Menu inválido. Confira nomes, links HTTPS ou caminhos públicos e submenus.');
       if(kind==='settings'&&key==='site-design')check(['next-level',...conceptIds,...previousConceptIds,'arcade-ink','signal','museum','prism','broadcast'].includes(payload.theme),'Tema inválido.');
       if(kind==='source')check(publicUrl(payload.url)&&['primary','discovery','secondary','licensed'].includes(payload.kind)&&
         text(payload.name,180)&&(!payload.feedUrl||publicUrl(payload.feedUrl)),'Fonte inválida.');

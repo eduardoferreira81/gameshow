@@ -32,7 +32,7 @@ function adminPage(assets,version) {
       h('meta',{name:'robots',content:'noindex,nofollow'}),h('title',null,'Redação · Gameshow'),
       h('link',{rel:'stylesheet',href:assets+'tokens.css'}),h('link',{rel:'stylesheet',href:assets+'themes.css'}),h('link',{rel:'stylesheet',href:assets+'editorial-ui.css'}),
       h('link',{rel:'stylesheet',href:assets+'actions.css'}),h('link',{rel:'stylesheet',href:assets+'select.css'}),h('link',{rel:'stylesheet',href:assets+'newsroom.css'}),h('link',{rel:'stylesheet',href:assets+'view-switch.css'}),
-      h('script',{src:assets+'view-switch.js',defer:true}),h('script',{src:assets+'ui-dialog.js',defer:true}),h('script',{src:assets+'select.js',defer:true}),h('script',{src:assets+'newsroom-guide.js',defer:true}),h('script',{src:assets+'newsroom-i18n.js',defer:true}),h('script',{src:assets+'media-browser.js',defer:true}),h('script',{src:assets+'rich-editor.js',defer:true}),h('script',{src:assets+'newsroom.js',defer:true})),
+      h('script',{src:assets+'view-switch.js',defer:true}),h('script',{src:assets+'ui-dialog.js',defer:true}),h('script',{src:assets+'select.js',defer:true}),h('script',{src:assets+'newsroom-guide.js',defer:true}),h('script',{src:assets+'newsroom-i18n.js',defer:true}),h('script',{src:assets+'media-browser.js',defer:true}),h('script',{src:assets+'rich-editor.js',defer:true}),h('script',{src:assets+'site-menu.js',defer:true}),h('script',{src:assets+'newsroom.js',defer:true})),
     h('body',{className:'newsroom'},h('header',{className:'nr-header'},h('strong',null,'Gameshow · Estúdio editorial'),
       h('details',{className:'nr-version-info'},h('summary',null,'CMS '+version.release+' · '+version.fingerprint.slice(0,12)),
         h('div',{className:'nr-version-popover'},

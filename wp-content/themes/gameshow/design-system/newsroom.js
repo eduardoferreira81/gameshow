@@ -148,7 +148,7 @@
  }
  const types=[['news','Notícia'],['review','Review'],['analysis','Análise'],['guide','Guia'],['release','Lançamento'],['hardware','Hardware'],['retro','Retro Lab']];
  const facts=[['rumor','Rumor'],['confirmed','Confirmado'],['official','Anúncio oficial'],['leak','Vazamento'],['denied','Desmentido'],['updated','Atualizado'],['investigating','Em apuração']];
- const modules=['Painel','Estatísticas','Operação','Matérias','Correções','Radar','Tarefas','Fontes','Mídia de jogos','Mídia de consoles','Outras mídias','Autorizações de mídia','Assessorias','Eventos','Lançamentos','Consoles','Jogos','Equipe','Empresas','Curadoria','Traduções','Aparência','Configurações','Usuários','Auditoria'];
+ const modules=['Painel','Estatísticas','Operação','Matérias','Correções','Radar','Tarefas','Fontes','Mídia de jogos','Mídia de consoles','Outras mídias','Autorizações de mídia','Assessorias','Eventos','Lançamentos','Consoles','Jogos','Equipe','Empresas','Curadoria','Traduções','Aparência','Menus e Navegação','Configurações','Usuários','Auditoria'];
  const kinds={'Fontes':'source','Mídia de jogos':'media','Mídia de consoles':'media','Outras mídias':'media','Eventos':'event','Lançamentos':'release','Consoles':'console','Jogos':'game','Equipe':'profile','Empresas':'source','Curadoria':'curation','Traduções':'translation','Configurações':'settings'};
  const examples={
   source:{name:'',url:'https://',kind:'primary',feedUrl:'',enabled:false},
@@ -368,6 +368,97 @@
   }
   period.onchange=()=>run(draw);form.onsubmit=e=>e.preventDefault();await draw();
  }
+ async function menusPage(c){
+  const api=window.GSSiteMenu,record=(await request('records?kind=settings')).find(r=>r.slug==='site-menu');
+  let data=api.valid(record?.payload)?structuredClone(record.payload):api.defaults(),section='header',locale='pt-BR';
+  const editable=['admin','publisher'].includes(role);
+  c.append(node('p','Edite o cabeçalho e o rodapé separadamente. Ocultar um link não exclui a página.'));
+  const top=node('div',null,{class:'nr-actions nr-menu-tabs'}),list=node('div',null,{class:'nr-menu-list'}),preview=node('section',null,{class:'nr-menu-preview'});
+  const header=button('Cabeçalho',()=>{section='header';draw();}),footer=button('Rodapé',()=>{section='footer';draw();});
+  const add=button('Adicionar item',()=>{
+   if(data[section].length>=24)throw Error('Limite de 24 opções por menu.');
+   const id='item-'+crypto.randomUUID().slice(0,8);
+   data[section].push({id,href:'/',labels:{'pt-BR':'',en:'',es:''},enabled:true,parent:'',...(section==='footer'?{group:'explore'}:{})});opened.add(id);draw();
+  });
+  const opened=new Set(),previewBar=node('div',null,{class:'nr-repeat-heading'}),previewContent=node('div',null,{'data-menu-copy':'',class:'nr-menu-preview-content'});
+  const lang=field(previewBar,'Idioma da prévia','menuPreviewLocale',locale,'select',[['pt-BR','Português'],['en','English'],['es','Español']]);
+  lang.onchange=()=>{locale=lang.value;drawPreview();};
+  previewBar.prepend(node('h2','Prévia das alterações'));preview.append(previewBar,previewContent);
+  const actions=node('div',null,{class:'nr-actions'});
+  const save=button('Publicar menus',async()=>{
+   if(!editable)return;
+   for(const items of [data.header,data.footer])for(const item of items){item.href=item.href.trim();for(const l of api.locales)item.labels[l]=item.labels[l].trim();}
+   if(!api.valid(data))throw Error('Confira os nomes nos três idiomas, os links e os submenus.');
+   if(!await GSDialog.confirm('Publicar os menus no portal para todos os visitantes?'))return;
+   save.disabled=true;
+   try{await request('record',{kind:'settings',slug:'site-menu',state:'published',revision:record?.revision??0,payload:data});await show('Menus e Navegação');status('Menus publicados.');}
+   finally{save.disabled=false;}
+  });save.dataset.variant='primary';
+  const reset=button('Restaurar padrão',async()=>{if(await GSDialog.confirm('Restaurar a configuração padrão na prévia? Nada será publicado até confirmar.')){data=api.defaults();opened.clear();draw();}});
+  top.append(header,footer);if(editable)top.append(add);
+  if(editable)actions.append(save,reset);c.append(top,preview,list,actions);
+  function copy(tag,text,attrs={}){const n=node(tag,null,attrs);n.textContent=text;return n;}
+  function drawPreview(){
+   previewContent.replaceChildren();
+   const makeItem=item=>{
+    const part=node('div',null,{class:'nr-menu-preview-item'});part.append(copy('span',item.labels[locale]||'…'));
+    if(item.children?.length){const nested=node('div',null,{class:'nr-menu-preview-children'});for(const child of item.children)nested.append(copy('span',child.labels[locale]||'…'));part.append(nested);}
+    return part;
+   };
+   const visible=api.visible(data[section]);
+   if(section==='header')for(const item of visible)previewContent.append(makeItem(item));
+   else for(const group of api.groups){if(!visible.some(i=>i.group===group))continue;const col=node('div',null,{class:'nr-menu-preview-group'});col.append(copy('strong',api.groupLabels[group][locale]));for(const item of visible.filter(i=>i.group===group))col.append(makeItem(item));previewContent.append(col);}
+   if(!visible.length)previewContent.append(node('p','Nenhuma opção visível.'));
+  }
+  function move(from,to){const items=data[section];if(to<0||to>=items.length||from===to)return;const [item]=items.splice(from,1);items.splice(to,0,item);draw();}
+  function draw(){
+   header.setAttribute('aria-pressed',String(section==='header'));footer.setAttribute('aria-pressed',String(section==='footer'));
+   header.dataset.variant=section==='header'?'primary':'outline';footer.dataset.variant=section==='footer'?'primary':'outline';
+   list.replaceChildren();const items=data[section];
+   if(!items.length)list.append(node('p','Nenhuma opção cadastrada.'));
+   items.forEach((item,index)=>{
+    const row=node('article',null,{class:'nr-menu-row','data-menu-id':item.id}),bar=node('div',null,{class:'nr-menu-row-bar'});
+    const grip=node('span','⋮⋮',{class:'nr-menu-grip','aria-hidden':'true',draggable:String(editable)});
+    if(editable){
+     grip.ondragstart=e=>{e.dataTransfer.setData('text/plain',item.id);e.dataTransfer.effectAllowed='move';};
+     row.ondragover=e=>{e.preventDefault();e.dataTransfer.dropEffect='move';};
+     row.ondrop=e=>{e.preventDefault();const from=items.findIndex(x=>x.id===e.dataTransfer.getData('text/plain'));if(from>=0)move(from,index);};
+    }
+    const title=copy('strong',item.labels['pt-BR']||'…',{'data-menu-copy':''});
+    const visible=field(bar,'Visível','menu-visible',item.enabled,'checkbox');visible.checked=item.enabled;visible.disabled=!editable;
+    const parentName=()=>items.find(i=>i.id===item.parent)?.labels['pt-BR'];
+    const context=copy('small',section==='footer'?api.groupLabels[item.group]['pt-BR']:parentName()?'↳ '+parentName():'');
+    visible.onchange=()=>{item.enabled=visible.checked;row.dataset.enabled=String(item.enabled);drawPreview();};
+    const labels=node('div',null,{class:'nr-menu-row-label'});labels.append(title,context);
+    bar.prepend(grip,labels);
+    if(editable){
+     const up=button('↑',()=>move(index,index-1)),down=button('↓',()=>move(index,index+1));
+     up.setAttribute('aria-label','Mover para cima');down.setAttribute('aria-label','Mover para baixo');
+     up.disabled=index===0;down.disabled=index===items.length-1;
+     bar.append(up,down,button('Remover',async()=>{if(await GSDialog.confirm('Remover esta opção do menu?')){data[section]=items.filter(i=>i.id!==item.id);for(const child of data[section])if(child.parent===item.id)child.parent='';opened.delete(item.id);draw();}}));
+    }
+    const details=node('details',null,{class:'nr-menu-editor'});details.open=opened.has(item.id);details.ontoggle=()=>{if(details.open)opened.add(item.id);else opened.delete(item.id);};
+    const grid=node('div',null,{class:'nr-field-grid'});details.append(node('summary','Editar opção'),grid);
+    for(const [l,label] of [['pt-BR','Nome em português'],['en','Nome em inglês'],['es','Nome em espanhol']]){
+     const input=field(grid,label,'menu-label-'+l,item.labels[l]);input.maxLength=48;input.disabled=!editable;
+     input.oninput=()=>{item.labels[l]=input.value;if(l==='pt-BR')title.textContent=input.value||'…';drawPreview();};
+    }
+    const url=field(grid,'Destino (URL HTTPS ou caminho /...)','menu-href',item.href);url.maxLength=250;url.disabled=!editable;
+    url.oninput=()=>{item.href=url.value;};
+    if(section==='header'){
+     const parents=[['','Menu principal'],...items.filter(i=>i.id!==item.id&&!i.parent&&!items.some(c=>c.parent===item.id)).map(i=>[i.id,i.labels['pt-BR']||i.id])];
+     const parent=field(grid,'Submenu de','menu-parent',item.parent,'select',parents);parent.disabled=!editable;
+     parent.onchange=()=>{item.parent=parent.value;draw();};
+    }else{
+     const group=field(grid,'Grupo do rodapé','menu-group',item.group,'select',api.groups.map(g=>[g,api.groupLabels[g]['pt-BR']]));group.disabled=!editable;
+     group.onchange=()=>{item.group=group.value;context.textContent=api.groupLabels[item.group]['pt-BR'];drawPreview();};
+    }
+    row.dataset.enabled=String(item.enabled);row.append(bar,details);list.append(row);
+   });
+   drawPreview();
+  }
+  draw();
+ }
  async function appearance(c){
   const rows=await request('records?kind=settings'),record=rows.find(r=>r.slug==='site-design');
   const active=record?.state==='published'?record.payload.theme:'next-level';
@@ -405,7 +496,7 @@
    ['Redação',['Matérias','Correções','Radar','Tarefas','Traduções']],
    ['Biblioteca',['Mídia de jogos','Mídia de consoles','Outras mídias','Autorizações de mídia','Consoles','Jogos','Equipe','Empresas']],
    ['Programação',['Fontes','Assessorias','Eventos','Lançamentos','Curadoria']],
-   ['Administração',['Aparência','Configurações','Usuários','Auditoria']]
+   ['Administração',['Aparência','Menus e Navegação','Configurações','Usuários','Auditoria']]
   ];
   const toggle=button('Navegação · '+current,()=>{n.dataset.open=n.dataset.open==='true'?'false':'true';toggle.setAttribute('aria-expanded',n.dataset.open);});
   toggle.className='nr-nav-toggle';toggle.setAttribute('aria-expanded','false');
@@ -414,7 +505,7 @@
   body.append(node('p','Áreas do CMS',{class:'nr-nav-title'}),search);
   for(const [label,items] of groups){
    const group=node('section',null,{class:'nr-nav-group'});group.append(node('h2',label));
-   for(const m of items){if(!modules.includes(m)||m==='Usuários'&&role!=='admin')continue;
+   for(const m of items){if(!modules.includes(m)||m==='Usuários'&&role!=='admin'||m==='Menus e Navegação'&&!['admin','publisher'].includes(role))continue;
     const b=button(m,()=>show(m));if(m===current)b.setAttribute('aria-current','true');group.append(b);}
    body.append(group);
   }
@@ -451,6 +542,7 @@
    }));diagnostics.append(actions);c.append(diagnostics);
   }
   if(m==='Aparência')return appearance(c);
+  if(m==='Menus e Navegação')return menusPage(c);
   if(m==='Estatísticas')return analyticsPage(c);
 
   if(m==='Painel'){

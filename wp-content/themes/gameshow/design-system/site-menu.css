@@ -1,0 +1,26 @@
+/* Shared menu hierarchy, retaining the typography, palette and controls of each theme. */
+.gs-menu-group{position:relative;min-width:0;align-self:start}
+.gs-menu-group>summary{display:flex;align-items:center;gap:.3em;cursor:pointer;list-style:none;font:inherit;color:inherit;white-space:nowrap;padding:10px 0}
+.gs-menu-group>summary::-webkit-details-marker{display:none}
+.gs-menu-group>summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.gs-menu-group[open]>summary span{transform:rotate(180deg)}
+.gs-menu-submenu{position:absolute;z-index:80;inset-block-start:100%;inset-inline-start:0;min-width:160px;width:max-content;max-width:260px;display:grid;gap:4px;padding:8px;border:1px solid var(--card-edge,var(--line,var(--pc-line,#777)));border-radius:10px;background:var(--card-fill,var(--surface,var(--gc-panel,var(--pc-panel,var(--ed-bg,#171b32)))));color:var(--ed-ink,var(--ink,var(--gc-text,inherit)));box-shadow:0 8px 20px #0003}
+.gs-menu-submenu a{display:block!important;white-space:normal!important;padding:8px!important;overflow-wrap:anywhere}
+.gs-menu-group:not([open])>.gs-menu-submenu{display:none}
+.gs-mobile-menu .gs-menu-submenu,.gx-menu .gs-menu-submenu,.gc-menu .gs-menu-submenu,.iv-menu .gs-menu-submenu,.gx-rail .gs-menu-submenu,.gx-network-side .gs-menu-submenu,.gx-command-categories .gs-menu-submenu,.gc-hub-rail .gs-menu-submenu{position:static;width:100%;min-width:0;max-width:100%;box-shadow:none;background:none;border:0;padding:0 0 0 10px;border-inline-start:1px solid currentColor;border-radius:0}
+.gs-mobile-menu .gs-menu-group,.gx-menu .gs-menu-group,.gc-menu .gs-menu-group,.iv-menu .gs-menu-group{max-width:100%}
+.gs-mobile-menu .gs-menu-group>summary,.gx-menu .gs-menu-group>summary,.gc-menu .gs-menu-group>summary,.iv-menu .gs-menu-group>summary{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:1000px){.gs-menu-submenu{position:static;width:100%;min-width:0;box-shadow:none}}
+/* Long custom menus remain usable without forcing the header beyond the viewport. */
+:root[data-gs-menu-dense] header .nl-desktop-nav,
+:root[data-gs-menu-dense] header .gx-nav:not(.gx-menu .gx-nav),
+:root[data-gs-menu-dense] header .gc-nav:not(.gc-menu .gc-nav),
+:root[data-gs-menu-dense] header .iv-nav:not(.iv-menu .iv-nav){display:none!important}
+:root[data-gs-menu-dense] header :is(.gs-mobile-menu,.gx-menu,.gc-menu,.iv-menu){display:block!important}
+.gx-menu[open] .gx-menu-panel,.iv-menu[open] .iv-nav,.gc-menu[open] .gc-nav{max-height:72dvh;overflow-y:auto}
+:is(.gs-mobile-menu,.gx-menu,.gc-menu,.iv-menu) [data-gs-menu-item]{white-space:normal!important;min-width:0;overflow-wrap:anywhere}
+/* Use the alternate theme's own surface and text tokens for desktop popovers. */
+.pc-theme .gs-menu-submenu{background:var(--pc-surface);color:var(--pc-ink);border-color:var(--pc-line)}
+.gc-site .gs-menu-submenu{background:var(--gc-panel);color:var(--gc-text);border-color:var(--gc-line)}
+.gx-site .gs-menu-submenu{background:var(--surface);color:var(--ink);border-color:var(--line)}
+:is(.iv-menu,.gc-menu,.gx-menu) .gs-menu-submenu{background:none;color:inherit;border-color:currentColor}
