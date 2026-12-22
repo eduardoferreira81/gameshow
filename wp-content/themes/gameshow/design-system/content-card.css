@@ -89,3 +89,30 @@
 :root[data-gs-theme="next-level"] .nl-nav .ds-nav-link:is(:hover,:focus-visible,[aria-current="page"]) {
  color:#17210b!important;
 }
+
+/* Compact version of the page endmark for the narrower card. */
+.ds-content-card__header {--ds-heading-mark-width:clamp(18px,2vw,24px)}
+:root[data-gs-theme="next-level"][data-direction="next-level"][data-theme="light"] .nl-head-row .nl-desktop-nav .ds-nav-link,
+:root[data-gs-theme="next-level"][data-direction="next-level"][data-theme="light"] .nl-head-row .nl-desktop-nav .ds-nav-link:is(:hover,:focus-visible,[aria-current="page"]) {
+ background:none!important;border:0!important;box-shadow:none!important;transform:none!important;
+}
+:root[data-gs-theme="next-level"][data-direction="next-level"][data-theme="light"] .nl-head-row .nl-desktop-nav .ds-nav-link::before {
+ inset:2px 0 3px!important;clip-path:none!important;transform:skewX(-10deg)!important;
+ border:0!important;border-radius:4px!important;background:transparent!important;box-shadow:none!important;
+}
+:root[data-gs-theme="next-level"][data-direction="next-level"][data-theme="light"] .nl-head-row .nl-desktop-nav .ds-nav-link:is(:hover,:focus-visible,[aria-current="page"])::before {
+ background:#b9f51c!important;box-shadow:0 3px 0 #719914!important;
+}
+@media(prefers-color-scheme:light){
+ :root[data-gs-theme="next-level"][data-direction="next-level"]:not([data-theme]) .nl-head-row .nl-desktop-nav .ds-nav-link,
+ :root[data-gs-theme="next-level"][data-direction="next-level"]:not([data-theme]) .nl-head-row .nl-desktop-nav .ds-nav-link:is(:hover,:focus-visible,[aria-current="page"]) {
+  background:none!important;border:0!important;box-shadow:none!important;transform:none!important;
+ }
+ :root[data-gs-theme="next-level"][data-direction="next-level"]:not([data-theme]) .nl-head-row .nl-desktop-nav .ds-nav-link::before {
+  inset:2px 0 3px!important;clip-path:none!important;transform:skewX(-10deg)!important;
+  border:0!important;border-radius:4px!important;background:transparent!important;box-shadow:none!important;
+ }
+ :root[data-gs-theme="next-level"][data-direction="next-level"]:not([data-theme]) .nl-head-row .nl-desktop-nav .ds-nav-link:is(:hover,:focus-visible,[aria-current="page"])::before {
+  background:#b9f51c!important;box-shadow:0 3px 0 #719914!important;
+ }
+}
