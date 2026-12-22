@@ -41,6 +41,30 @@ const {chromium}=require('playwright-core');
    }
    await context.close();
   }
+  // All public sections reuse the compact DS header; detail navigation stays visible.
+  for(const width of [390,1280]){
+   const page=await browser.newPage({viewport:{width,height:900}});
+   for(const path of ['/noticias/','/reviews/','/analises/','/guias/','/hardware/','/retro-lab/','/consoles/','/lancamentos/','/especiais/','/redacao/','/busca/']){
+    const response=await page.goto(base+path);assert.equal(response.status(),200,path);
+    const header=page.locator('main .ds-page-header').first();
+    assert.ok(await header.isVisible(),path+' shared header missing');
+    const metrics=await header.evaluate(e=>({h:e.getBoundingClientRect().height,bg:getComputedStyle(e).backgroundColor,shadow:getComputedStyle(e).boxShadow,style:getComputedStyle(e.querySelector('h1')).fontStyle}));
+    assert.ok(metrics.h<=120,JSON.stringify({width,path,metrics}));
+    assert.equal(metrics.bg,'rgba(0, 0, 0, 0)',path);
+    assert.equal(metrics.shadow,'none',path);
+    assert.equal(metrics.style,'italic',path);
+    assert.equal(await page.locator('main .ds-breadcrumb:visible').count(),0,path);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),path+' overflow');
+   }
+   await page.goto(base+'/materias/teste/');
+   const crumb=page.locator('main .ds-breadcrumb');
+   assert.ok(await crumb.isVisible());
+   assert.ok(await crumb.locator('a[href="/analises/"]').isVisible());
+   const current=crumb.locator('.ds-breadcrumb-current');
+   assert.equal(await current.evaluate(e=>getComputedStyle(e).backgroundColor),'rgba(0, 0, 0, 0)');
+   assert.equal(await current.evaluate(e=>getComputedStyle(e).borderTopWidth),'0px');
+   await page.close();
+  }
   for(const width of [1024,1080,1280,1366,1390,1440,1600]){
    const context=await browser.newContext({viewport:{width,height:800},isMobile:true,hasTouch:true,deviceScaleFactor:2});
    const page=await context.newPage();

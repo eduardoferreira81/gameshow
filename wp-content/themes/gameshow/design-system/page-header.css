@@ -1,0 +1,58 @@
+/* Next Level: one compact heading and one unobtrusive navigation treatment. */
+:root[data-gs-theme="next-level"] main[data-ds-page-kind="section"] {
+ padding-block-start:clamp(16px,2vw,28px)!important;
+}
+:root[data-gs-theme="next-level"] main[data-ds-page-kind="section"] :is(.gs-page-crumb,.gs-crumb-shell,.ds-breadcrumb) {
+ display:none!important;
+}
+:root[data-gs-theme="next-level"] main[data-ds-page-kind="section"] .ds-page-header {
+ display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;
+ gap:8px 20px;min-height:0;height:auto;
+ padding:0 0 14px;margin:0 0 16px;
+ background:none!important;border:0;border-bottom:1px solid var(--card-edge,var(--ed-line));
+ border-radius:0;box-shadow:none!important;backdrop-filter:none;
+}
+:root[data-gs-theme="next-level"] main[data-ds-page-kind="section"] .ds-page-header > :is(small,.ds-directory-kicker,.gs-demo-label) {
+ display:none;
+}
+:root[data-gs-theme="next-level"] main[data-ds-page-kind="section"] .ds-page-header > h1 {
+ display:flex;align-items:baseline;gap:12px;min-width:0;
+ margin:0;padding:0;overflow-wrap:anywhere;
+ font:italic 800 clamp(2rem,3.5vw,3.25rem)/1.08 var(--ed-display,Barlow,system-ui,sans-serif);
+ letter-spacing:-.035em;color:var(--ed-ink,inherit);
+}
+:root[data-gs-theme="next-level"] .ds-page-header > h1::before {
+ content:"";display:block;flex:0 0 5px;height:.8em;background:var(--ed-accent,#b9f51c);
+ transform:skew(-9deg);border-radius:2px;
+}
+:root[data-gs-theme="next-level"] main[data-ds-page-kind="section"] .ds-page-header > p {
+ margin:0;padding:0;color:var(--ed-muted,inherit);font:500 .9rem/1.4 var(--ed-body,system-ui,sans-serif);opacity:1;
+}
+/* The listing surface is not another card; keep the actual content cards. */
+:root[data-gs-theme="next-level"][data-direction="next-level"] main[data-ds-page-kind="section"] :is(.ds-directory,.gs-article-surface):has(> .ds-page-header) {
+ background:none!important;box-shadow:none!important;border:0!important;border-radius:0;
+ padding:0!important;backdrop-filter:none;
+}
+:root[data-gs-theme="next-level"] .gs-page-frame > .gs-page-crumb {
+ padding-block:12px 10px;
+}
+:root[data-gs-theme="next-level"] .ds-breadcrumb {
+ color:var(--ed-muted,inherit);font:500 .8125rem/1.4 var(--ed-body,system-ui,sans-serif);
+}
+:root[data-gs-theme="next-level"] .ds-breadcrumb ol {gap:4px 7px}
+:root[data-gs-theme="next-level"] .ds-breadcrumb li {gap:7px;flex:0 1 auto}
+:root[data-gs-theme="next-level"] .ds-breadcrumb :is(a,.ds-breadcrumb-current) {
+ background:none;border:0;border-radius:0;padding:4px 0;
+ font:inherit;min-width:0;
+}
+:root[data-gs-theme="next-level"] .ds-breadcrumb a {min-height:32px;color:var(--ed-ink,inherit)}
+:root[data-gs-theme="next-level"] .ds-breadcrumb a:is(:hover,:focus-visible) {background:none;text-decoration:underline}
+:root[data-gs-theme="next-level"] .ds-breadcrumb-current {opacity:.85;overflow-wrap:anywhere}
+:root[data-gs-theme="next-level"] .ds-breadcrumb a svg {width:14px;height:14px}
+:root[data-gs-theme="next-level"] .ds-breadcrumb-separator {flex:none}
+@media(max-width:640px){
+ :root[data-gs-theme="next-level"] main[data-ds-page-kind="section"] .ds-page-header {
+  flex-direction:column;align-items:flex-start;gap:5px;padding-bottom:10px;margin-bottom:12px;
+ }
+ :root[data-gs-theme="next-level"] .gs-page-frame > .gs-page-crumb {padding-block:8px}
+}
