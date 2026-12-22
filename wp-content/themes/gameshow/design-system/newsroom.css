@@ -670,3 +670,9 @@
 .nr-menu-preview-group{flex:1 1 120px;display:grid;align-content:start;gap:8px;min-width:0}
 .nr-menu-preview-group strong{color:#b9f51c}
 @media(max-width:650px){.nr-menu-row-bar{gap:6px}.nr-menu-row-label{flex-basis:calc(100% - 55px)}.nr-menu-editor .nr-field-grid{grid-template-columns:minmax(0,1fr)}}
+
+.nr-ds-catalog{display:grid;gap:14px;min-width:0}
+.nr-ds-gallery,.nr-ds-preview,.nr-ds-global-preview{display:block;width:100%;box-sizing:border-box;border:1px solid var(--nr-line,#bbc2d4);background:#fff}
+.nr-ds-gallery{height:clamp(340px,60vh,680px)}
+.nr-ds-preview,.nr-ds-global-preview{height:200px}
+.nr-ds-catalog form{min-width:0}

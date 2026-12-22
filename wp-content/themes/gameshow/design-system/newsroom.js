@@ -462,15 +462,13 @@
  async function componentEditor(c){
   const api=window.GSComponents,record=(await request('records?kind=settings')).find(r=>r.slug==='site-components');
   let values=api.valid(record?.payload)?{...record.payload}:api.defaults();
-  const panel=node('section',null,{class:'nr-item'}),form=node('form',null),sample=node('div',null,{class:'gs-component-sample'});
+  const panel=node('section',null,{class:'nr-item'}),form=node('form',null),sample=node('iframe',null,{class:'nr-ds-global-preview',title:'Prévia dos ajustes globais'});
   panel.append(node('h2','Design system · Componentes'),node('p','Ajustes do Next Level para cards, tipografia e modo claro.'),form,sample);c.append(panel);
   const labels={radius:'Raio da borda (px)',border:'Espessura da borda (px)',shadow:'Suavidade da sombra (px)',padding:'Espaçamento interno (px)',titleSize:'Tamanho do título (px)',metaSize:'Tamanho dos metadados (px)',lightHeader:'Cabeçalho claro',lightInk:'Texto claro',lightSurface:'Superfície clara',lightBorder:'Borda clara'};
   function preview(){
-   sample.replaceChildren(node('strong','Console de exemplo'),node('p','Nintendo · 2025'));
-   Object.assign(sample.style,{borderRadius:values.radius+'px',border:values.border+'px solid '+values.lightBorder,boxShadow:'0 4px '+values.shadow+'px #14153924',padding:values.padding+'px',background:values.lightSurface,color:values.lightInk});
-   sample.firstChild.style.fontSize=values.titleSize+'px';sample.lastChild.style.fontSize=values.metaSize+'px';
-   const header=node('div','Gameshow · Notícias · Consoles');header.style.background=values.lightHeader;header.style.color='#fff';header.style.padding='8px';sample.prepend(header);
+   try{const style=sample.contentDocument?.getElementById('draft-style');if(style)style.textContent=api.css(values);}catch{}
   }
+  sample.onload=preview;sample.src='/assets/ds-catalog-preview?component=consoleCard&mode=light';
   for(const [key,label] of Object.entries(labels)){
    const input=field(form,label,key,values[key],api.colors.includes(key)?'color':'number');
    if(api.ranges[key]){input.min=api.ranges[key][0];input.max=api.ranges[key][1];input.step=1;}
@@ -484,26 +482,41 @@
  async function catalogEditor(c){
   const api=window.GSComponentCatalog,record=(await request('records?kind=settings')).find(r=>r.slug==='site-component-catalog');
   let values=api.valid(record?.payload)?structuredClone(record.payload):{},selected='consoleCard',mode='light';
-  const panel=node('section',null,{class:'nr-item'}),form=node('form',null),fields=node('div',null),sample=node('div',null,{class:'gs-component-sample'});
-  panel.append(node('h2','Catálogo do design system'),node('p','Personalize cada componente do Next Level. Campos desmarcados mantêm a aparência original.'),form,sample);c.append(panel);
+  const panel=node('section',null,{class:'nr-item nr-ds-catalog'}),form=node('form',null),fields=node('div',null);
+  const gallery=node('iframe',null,{class:'nr-ds-gallery',title:'Galeria visual de componentes do design system'});
+  const sample=node('iframe',null,{class:'nr-ds-preview',title:'Prévia do componente selecionado'});
+  panel.append(node('h2','Catálogo visual do design system'),
+   node('p','Selecione um componente na galeria para editar seus parâmetros. As prévias usam os estilos do portal Next Level.'),
+   gallery,sample,form);c.append(panel);
   const choice=field(form,'Componente','component',selected,'select',Object.entries(api.components).map(([id,[name]])=>[id,name]));
-  const modeChoice=field(form,'Modo da prévia','preview-mode','light','select',[['light','Claro'],['dark','Escuro']]);modeChoice.onchange=()=>{mode=modeChoice.value;preview();};
+  const modeChoice=field(form,'Modo da prévia','preview-mode','light','select',[['light','Claro'],['dark','Escuro']]);
   form.append(fields);
   const names={radius:'Raio (px)',border:'Borda (px)',shadow:'Sombra (px)',padding:'Espaçamento (px)',fontSize:'Fonte (px)',background:'Fundo',foreground:'Texto',borderColor:'Cor da borda'};
-  function preview(){
-   const v=values[selected]??{},d=api.sample(selected);
-   const title=node('strong',selected==='companyBadge'?'Nintendo':api.components[selected][0]);
-   const detail=node('p',selected==='companyBadge'?'2017 · 8ª geração':'Prévia do componente');
-   const exemplar=node(selected==='action'?'button':'div',null,{class:'gs-component-exemplar'});
-   exemplar.append(title);
-   if(!['action','navigation','tag','companyBadge','viewSwitch','filter','input','select'].includes(selected))exemplar.append(detail);
-   if(selected==='breadcrumb')exemplar.replaceChildren(node('span','Início  ›  Notícias  ›  Matéria'));
-   sample.replaceChildren(exemplar);
-   Object.assign(sample.style,{borderRadius:(v.radius??d.radius)+'px',border:(v.border??d.border)+'px solid '+(v[mode+'_borderColor']??(mode==='light'?'#cfcaef':'#555a80')),
-    boxShadow:'0 4px '+(v.shadow??d.shadow)+'px #14153924',padding:(v.padding??d.padding)+'px',
-    background:v[mode+'_background']??(mode==='light'?'#ffffff':'#202746'),color:v[mode+'_foreground']??(mode==='light'?'#17213d':'#ffffff'),fontSize:(v.fontSize??d.fontSize)+'px'});
-   Object.assign(exemplar.style,{fontSize:(v.fontSize??d.fontSize)+'px'});
+  const previewUrl=(id,g=false)=>'/assets/ds-catalog-preview?'+new URLSearchParams(g?{gallery:'1',mode}:{component:id,mode});
+  function updateDraft(){
+   try{
+    const doc=sample.contentDocument;if(!doc?.getElementById('draft-style'))return;
+    doc.getElementById('draft-style').textContent=api.css({[selected]:values[selected]??{}});
+   }catch{}
   }
+  function preview(){
+   if(sample.dataset.component!==selected||sample.dataset.mode!==mode){
+    sample.dataset.component=selected;sample.dataset.mode=mode;sample.src=previewUrl(selected);
+   }else updateDraft();
+  }
+  sample.onload=updateDraft;
+  gallery.onload=()=>{
+   const doc=gallery.contentDocument;if(!doc)return;
+   doc.addEventListener('click',e=>{
+    const target=e.target.closest('[data-component]');
+    e.preventDefault();
+    if(!target||!Object.hasOwn(api.components,target.dataset.component))return;
+    selected=target.dataset.component;choice.value=selected;choice.dispatchEvent(new Event('change',{bubbles:true}));
+    sample.scrollIntoView({block:'center',behavior:'smooth'});
+   });
+  };
+  gallery.src=previewUrl('',true);
+  modeChoice.onchange=()=>{mode=modeChoice.value;gallery.src=previewUrl('',true);preview();};
   function draw(){
    fields.replaceChildren();
    const v=values[selected]??{},defaults=api.sample(selected);
