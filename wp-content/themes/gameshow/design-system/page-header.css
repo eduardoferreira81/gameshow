@@ -150,3 +150,9 @@
   padding-block-start:36px;
  }
 }
+
+/* The platform catalog uses a plain main, unlike editorial-home directories.
+   Reserve the same footer clearance for both columns, including the sticky rail. */
+:root:is([data-gs-theme="next-level"],[data-gs-concept]) main[data-ds-page-kind="section"]:has(.console-library.ds-page-content) {
+ padding-block-end:var(--portal-space);
+}

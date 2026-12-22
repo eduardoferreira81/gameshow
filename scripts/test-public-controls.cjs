@@ -26,10 +26,26 @@ const {chromium}=require('playwright-core');
    assert.ok(metrics.every(m=>m.bg==='rgba(0, 0, 0, 0)'),JSON.stringify(metrics));
    assert.ok(metrics.every(m=>m.font===metrics[0].font),JSON.stringify(metrics));
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'page overflow '+width);
+   // The sticky sidebar must stop above the footer, even at the end of the catalog.
+   const checkFooterGap=async()=>{
+    const gap=await page.evaluate(async()=>{
+     window.scrollTo(0,document.documentElement.scrollHeight);
+     const rail=document.querySelector('.gs-article-rail');
+     rail.scrollTop=rail.scrollHeight;
+     await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+     const footer=document.querySelector('footer').getBoundingClientRect().top;
+     const topics=rail.querySelector('.gs-rail-topics').getBoundingClientRect().bottom;
+     const catalog=document.querySelector('.console-library').getBoundingClientRect().bottom;
+     return footer-Math.max(topics,catalog);
+    });
+    assert.ok(gap>=15,width+' footer clearance: '+gap);
+   };
+   await checkFooterGap();
    await page.locator('[data-type-choice="portatil"]').click();
    assert.equal(await page.locator('[data-type-choice="portatil"]').getAttribute('aria-pressed'),'true');
    await page.locator('[data-console-view="brand"]').click();
    assert.equal(await page.locator('[data-console-view="brand"]').getAttribute('aria-pressed'),'true');
+   await checkFooterGap();
    await page.screenshot({path:'/tmp/gameshow-ds-'+width+'.png'});
    await page.close();
   }
