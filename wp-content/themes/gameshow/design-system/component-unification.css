@@ -10,7 +10,7 @@
 }
 :root[data-gs-theme="next-level"] :is(.gs-console-maker,.gs-rail-copy small) {font-size:var(--gs-card-meta,13px)!important}
 :root[data-gs-theme="next-level"][data-theme="light"] :is(.nl-brand-zone,.gs-mast) {
- background:var(--gs-light-header,#272054)!important;color:#fff!important;
+ background:linear-gradient(105deg,var(--gs-light-header,#272054),#302166)!important;color:#fff!important;
 }
 :root[data-gs-theme="next-level"][data-theme="light"] :is(.gs-console-card,.gs-directory-row,.gs-rail-ad,.gs-rail-stories,.gs-rail-topics,.gs-profile-story) {
  background:var(--gs-light-surface,#fff)!important;border-color:var(--gs-light-border,#cfcaef)!important;color:var(--gs-light-ink,#17213d)!important;
