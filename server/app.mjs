@@ -1,3 +1,4 @@
+import componentSettings from '../wp-content/themes/gameshow/design-system/site-components.js';
 import {engagementMarkup} from './public-engagement.mjs';
 import {publicSearch,searchResults} from './public-search.mjs';
 import {localizeArticle,localizedArticleMap} from '../cms/localized-content.mjs';
@@ -71,6 +72,10 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
       if(reviewing&&(!fullPreview||!newsroom))return send(503,'text/plain; charset=utf-8','Prévia indisponível sem acesso ao CMS de produção.');
       if(reviewing&&(!/^\/(?:$|(?:consoles|materias|noticias|reviews|analises|guias|hardware|retro-lab|lancamentos|equipe|jogos|busca|especiais|creditos)(?:\/|$))/.test(path)||/\.\.|%|\\/.test(path)))return send(404,'text/plain; charset=utf-8','Página não encontrada.');
       locale=locales.includes(url.searchParams.get('lang'))?url.searchParams.get('lang'):'pt-BR';
+      if(path==='/assets/site-components-config.css'){
+        const record=newsroom?await newsroom.publicRecord('settings','site-components'):null;
+        return send(200,'text/css; charset=utf-8',componentSettings.css(record?.payload));
+      }
       if(path==='/api/public/analytics'){
         const headers={'Cache-Control':'no-store','Content-Type':'application/json; charset=utf-8','X-Content-Type-Options':'nosniff'};
         const reply=(status,data)=>{res.writeHead(status,headers);res.end(JSON.stringify(data));};

@@ -1,0 +1,41 @@
+/* Shared Next Level surfaces. Keep component layouts independent of their surface. */
+:root[data-gs-theme="next-level"] :is(.gs-console-card,.gs-directory-row,.gs-rail-ad,.gs-rail-stories,.gs-rail-topics,.gs-profile-story,.ds-console-showcase-card,.console-facts-card,.console-variant-card) {
+ border:var(--gs-card-border,1px) solid var(--card-edge,var(--ed-line,#8585ad))!important;
+ border-radius:var(--gs-card-radius,2px)!important;
+ box-shadow:var(--gs-card-shadow,0 4px 12px #14153924)!important;
+}
+:root[data-gs-theme="next-level"] :is(.gs-console-card,.gs-rail-ad,.gs-rail-stories,.gs-rail-topics,.gs-profile-story) {padding:var(--gs-card-padding,16px)!important}
+:root[data-gs-theme="next-level"] :is(.gs-console-name,.gs-rail-copy b,.gs-rail-topics h2,.gs-rail-stories h2,.gs-rail-ad strong) {
+ font-family:var(--font-sans,system-ui,sans-serif)!important;font-size:var(--gs-card-title,16px)!important;font-weight:700!important;line-height:1.35!important;
+}
+:root[data-gs-theme="next-level"] :is(.gs-console-maker,.gs-rail-copy small) {font-size:var(--gs-card-meta,13px)!important}
+:root[data-gs-theme="next-level"][data-theme="light"] :is(.nl-brand-zone,.gs-mast) {
+ background:var(--gs-light-header,#272054)!important;color:#fff!important;
+}
+:root[data-gs-theme="next-level"][data-theme="light"] :is(.gs-console-card,.gs-directory-row,.gs-rail-ad,.gs-rail-stories,.gs-rail-topics,.gs-profile-story) {
+ background:var(--gs-light-surface,#fff)!important;border-color:var(--gs-light-border,#cfcaef)!important;color:var(--gs-light-ink,#17213d)!important;
+}
+:root[data-gs-theme="next-level"][data-theme="light"] .nl-head-row .nl-desktop-nav .ds-nav-link:is(:hover,:focus-visible,[aria-current="page"]) {color:#17210b!important}
+:root[data-gs-theme="next-level"] .gs-company-badge {display:inline-flex;align-items:center;align-self:flex-start;padding:3px 9px;border-radius:2px;font:700 var(--gs-card-meta,13px)/1.3 var(--font-sans,system-ui,sans-serif);background:#39415c;color:#fff;white-space:nowrap}
+.gs-company-badge[data-company="nintendo"]{background:#b51e31;color:#fff}
+.gs-company-badge[data-company="sony"]{background:#164b9c;color:#fff}
+.gs-company-badge[data-company="microsoft"]{background:#176a37;color:#fff}
+.gs-company-badge[data-company="sega"]{background:#2448a8;color:#fff}
+.gs-company-badge[data-company="atari"]{background:#743a23;color:#fff}
+:root[data-gs-theme="next-level"] .ds-console-showcase-card {
+ border:var(--gs-card-border,1px) solid var(--card-edge,var(--ed-line,#8585ad))!important;
+ border-radius:var(--gs-card-radius,2px)!important;
+ box-shadow:var(--gs-card-shadow,0 4px 12px #14153924)!important;
+}
+:root[data-gs-theme="next-level"] .ds-console-showcase-card :is(b,.gs-console-name) {
+ font-family:var(--font-sans,system-ui,sans-serif)!important;font-size:var(--gs-card-title,16px)!important;font-weight:700!important;
+}
+:root[data-gs-theme="next-level"] .ds-console-showcase-card small {font-size:var(--gs-card-meta,13px)!important}
+:root[data-gs-theme="next-level"][data-theme="light"] .ds-console-showcase-card {
+ background:var(--gs-light-surface,#fff)!important;border-color:var(--gs-light-border,#cfcaef)!important;color:var(--gs-light-ink,#17213d)!important;
+}
+@media(prefers-color-scheme:light) {
+ :root[data-gs-theme="next-level"]:not([data-theme]) :is(.nl-brand-zone,.gs-mast){background:var(--gs-light-header,#272054)!important;color:#fff!important}
+ :root[data-gs-theme="next-level"]:not([data-theme]) :is(.gs-console-card,.ds-console-showcase-card,.gs-directory-row,.gs-rail-ad,.gs-rail-stories,.gs-rail-topics,.gs-profile-story){background:var(--gs-light-surface,#fff)!important;border-color:var(--gs-light-border,#cfcaef)!important;color:var(--gs-light-ink,#17213d)!important}
+ :root[data-gs-theme="next-level"]:not([data-theme]) .nl-head-row .nl-desktop-nav .ds-nav-link:is(:hover,:focus-visible,[aria-current="page"]){color:#17210b!important}
+}

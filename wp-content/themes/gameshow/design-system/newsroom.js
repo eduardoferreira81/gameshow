@@ -459,9 +459,32 @@
   }
   draw();
  }
+ async function componentEditor(c){
+  const api=window.GSComponents,record=(await request('records?kind=settings')).find(r=>r.slug==='site-components');
+  let values=api.valid(record?.payload)?{...record.payload}:api.defaults();
+  const panel=node('section',null,{class:'nr-item'}),form=node('form',null),sample=node('div',null,{class:'gs-component-sample'});
+  panel.append(node('h2','Design system · Componentes'),node('p','Ajustes do Next Level para cards, tipografia e modo claro.'),form,sample);c.append(panel);
+  const labels={radius:'Raio da borda (px)',border:'Espessura da borda (px)',shadow:'Suavidade da sombra (px)',padding:'Espaçamento interno (px)',titleSize:'Tamanho do título (px)',metaSize:'Tamanho dos metadados (px)',lightHeader:'Cabeçalho claro',lightInk:'Texto claro',lightSurface:'Superfície clara',lightBorder:'Borda clara'};
+  function preview(){
+   sample.replaceChildren(node('strong','Console de exemplo'),node('p','Nintendo · 2025'));
+   Object.assign(sample.style,{borderRadius:values.radius+'px',border:values.border+'px solid '+values.lightBorder,boxShadow:'0 4px '+values.shadow+'px #14153924',padding:values.padding+'px',background:values.lightSurface,color:values.lightInk});
+   sample.firstChild.style.fontSize=values.titleSize+'px';sample.lastChild.style.fontSize=values.metaSize+'px';
+   const header=node('div','Gameshow · Notícias · Consoles');header.style.background=values.lightHeader;header.style.color='#fff';header.style.padding='8px';sample.prepend(header);
+  }
+  for(const [key,label] of Object.entries(labels)){
+   const input=field(form,label,key,values[key],api.colors.includes(key)?'color':'number');
+   if(api.ranges[key]){input.min=api.ranges[key][0];input.max=api.ranges[key][1];input.step=1;}
+   input.oninput=()=>{values[key]=api.colors.includes(key)?input.value:Number(input.value);if(api.valid(values))preview();};
+  }
+  form.append(node('button','Publicar ajustes',{type:'submit'}),button('Restaurar valores padrão',()=>{values=api.defaults();preview();for(const input of form.querySelectorAll('input'))if(input.name in values)input.value=values[input.name];}));
+  form.onsubmit=e=>{e.preventDefault();run(async()=>{if(!api.valid(values))throw Error('Confira os valores.');if(!await GSDialog.confirm('Publicar os ajustes visuais do Next Level?'))return;
+   await request('record',{kind:'settings',slug:'site-components',state:'published',revision:record?.revision??0,payload:values});await show('Aparência');status('Ajustes publicados.');});};
+  preview();
+ }
  async function appearance(c){
   const rows=await request('records?kind=settings'),record=rows.find(r=>r.slug==='site-design');
   const active=record?.state==='published'?record.payload.theme:'next-level';
+  if(['admin','publisher'].includes(role))await componentEditor(c);
   c.append(node('a','Comparar as dez propostas',{href:'/homologacao/?comparar-layouts=1',target:'_blank',rel:'noopener'}));
   const grid=node('div',null,{class:'nr-grid'});c.append(grid);
   for(const [id,name,desc] of [['next-level','Next Level','Visual atual do portal.'],...themes]){

@@ -16,6 +16,13 @@ const tag=(n,t)=>all(n,x=>x.name===t)[0];
 const copy=n=>parse(render(n))[0];
 const set=(n,s)=>{if(n)n.children=[{type:'text',data:String(s??'')}]};
 const replaceChildren=(n,children)=>{if(n)n.children=children};
+function companyMeta(n,maker,extra){
+ if(!n)return;
+ const badge=parse('<span class="gs-company-badge"></span>')[0];
+ attr(badge,'data-company',String(maker??'').toLowerCase());set(badge,maker);
+ n.children=[...(maker?[badge]:[]),{type:'text',data:(maker&&extra?' · ':'')+String(extra??'')}];
+}
+
 const attr=(n,k,v)=>{if(n){n.attribs??={};if(v==null)delete n.attribs[k];else n.attribs[k]=String(v)}};
 const articleHref=a=>'/materias/'+a.slug+'/';
 const labels={news:'Notícias',review:'Reviews',analysis:'Análises',guide:'Guias',release:'Lançamentos',hardware:'Hardware',retro:'Retro Lab'};
@@ -109,7 +116,7 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
      const n=copy(original.get(r.slug)??samples[0]),p=r.payload;
      attr(n,'href','/consoles/'+r.slug+'/ficha/');
      set(by(n,'gs-console-name')??tag(n,'b'),p.title);
-     set(by(n,'gs-console-maker')??tag(n,'small'),[p.manufacturer??p.maker,p.year,p.generation?p.generation+'ª geração':null].filter(Boolean).join(' · '));
+     companyMeta(by(n,'gs-console-maker')??tag(n,'small'),p.manufacturer??p.maker,[p.year,p.generation?p.generation+'ª geração':null].filter(Boolean).join(' · '));
      const img=tag(n,'img');if(!original.has(r.slug)&&img){attr(img,'hidden','');attr(img,'src',null)}
      if(consoleImage(p.coverPath)&&img){attr(img,'src',p.coverPath);attr(img,'hidden',null)}
      return n;
@@ -186,7 +193,7 @@ export function approvedConsoleDirectory(body,records,settings) {
        replaceChildren(grid,items.map(r=>{
          const n=copy(originals.get(r.slug)??originalCards[0]),p=r.payload;
          attr(n,'href','/consoles/'+r.slug+'/ficha/?view='+(view==='brand'?'brand':'generation')+'&type='+type);
-         set(tag(n,'b'),p.title);set(tag(n,'small'),[p.year,p.manufacturer??p.maker].filter(Boolean).join(' · '));
+         set(tag(n,'b'),p.title);companyMeta(tag(n,'small'),p.manufacturer??p.maker,p.year);
          const img=tag(n,'img'),src=consoleImage(p.coverPath);
          if(src&&img){attr(img,'src',src);attr(img,'hidden',null)}
          else if(!originals.has(r.slug)&&img){attr(img,'src',null);attr(img,'hidden','')}
