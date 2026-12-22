@@ -124,7 +124,7 @@ export async function approvedPublicPage(newsroom,route,locale='pt-BR') {
   if(types[route]){
     const articles=await newsroom.publicList(types[route]);
     const rows=await directoryArticles(newsroom,await localizedArticles(newsroom,articles,locale));
-    const main=renderToStaticMarkup(newsroomSection(route,rows));
+    const main=renderToStaticMarkup(newsroomSection(route,rows,locale));
     body=page.body.replace(/<main\b[\s\S]*?<\/main>/,()=>main);
   } else if(route==='/lancamentos/')body=approvedCalendar(page.body,await calendarRecords(newsroom,locale),locale);
   else if(route==='/consoles/'){

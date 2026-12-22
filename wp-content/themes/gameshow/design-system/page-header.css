@@ -108,3 +108,45 @@
  }
  :root[data-gs-theme="next-level"] .gs-page-frame > .gs-page-crumb {padding-block:8px}
 }
+
+/* Publication-day divider: a narrow brand mark and a quiet, full-column rule. */
+:root[data-gs-theme="next-level"] .ds-publication-feed {
+ --ds-date-height:22px;--ds-date-gap:14px;
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+ grid-auto-rows:auto!important;align-content:start;gap:22px!important;
+}
+:root[data-gs-theme="next-level"] .ds-publication-group {
+ display:grid;min-width:0;gap:var(--ds-date-gap,14px);
+}
+:root[data-gs-theme="next-level"] .ds-publication-day {
+ display:flex;align-items:center;gap:12px;min-width:0;height:var(--ds-date-height,22px);
+ color:var(--ed-accent,#b9f51c);font:750 .875rem/1.3 var(--ed-body,system-ui,sans-serif);
+ letter-spacing:.025em;
+}
+:root[data-gs-theme="next-level"] .ds-publication-day::before {
+ content:"";flex:0 0 4px;height:16px;transform:skew(-9deg);
+ border-radius:2px;background:currentColor;
+}
+:root[data-gs-theme="next-level"] .ds-publication-day time {white-space:nowrap}
+:root[data-gs-theme="next-level"] .ds-publication-day::after {
+ content:"";height:1px;flex:1;min-width:0;
+ background:linear-gradient(to right,color-mix(in srgb,var(--ed-accent,#b9f51c) 38%,transparent),var(--card-edge,#353c60));
+}
+:root[data-gs-theme="next-level"][data-theme="light"] .ds-publication-day {color:#486709}
+:root[data-gs-theme="next-level"] .ds-publication-items {
+ display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;gap:14px;min-width:0;
+}
+:root[data-gs-theme="next-level"] :is(.home-news-cards,.gs-profile-stories).ds-publication-feed .ds-publication-items {
+ grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));
+ gap:var(--space-grid,14px);
+}
+/* Home cards sharing a day stay in a grid. On a narrow panel, one column remains readable. */
+@media(max-width:760px){
+ :root[data-gs-theme="next-level"] :is(.home-news-cards,.gs-profile-stories).ds-publication-feed .ds-publication-items {grid-template-columns:minmax(0,1fr)}
+}
+/* Preserve first-card alignment even when the initial date is shown. */
+@media(min-width:901px){
+ :root[data-gs-theme="next-level"] .ds-page-columns:has(.gs-directory-rows .ds-publication-group:first-child > .ds-publication-day) > .gs-directory-rail {
+  padding-block-start:36px;
+ }
+}

@@ -42,13 +42,13 @@ export async function renderNewsroomRoute(newsroom,path,{locale='pt-BR'}={}) {
   if(path==='/') {
     const [articles,curation,events,media,releases]=await Promise.all([newsroom.publicList(),newsroom.publicRecord('curation','home'),newsroom.publicRecords('event'),newsroom.publicRecords('media'),calendarRecords(newsroom)]);
     const assets=new Map(media.filter(m=>m.payload.verified&&m.payload.proof&&m.payload.license).map(m=>[m.slug,m.payload]));
-    return renderNewsroom(path,newsroomHome(articles.map(a=>({...a,media:withIllustration(a,assets.get(a.metadata.media))})),curation,events,{releases:releases.sort((a,b)=>a.payload.date.localeCompare(b.payload.date))}),'Gameshow');
+    return renderNewsroom(path,newsroomHome(articles.map(a=>({...a,media:withIllustration(a,assets.get(a.metadata.media))})),curation,events,{locale,releases:releases.sort((a,b)=>a.payload.date.localeCompare(b.payload.date))}),'Gameshow');
   }
   if(sections[path]) {
     const articles=await newsroom.publicList(sections[path]);
     const translations=await localizedArticleMap(newsroom,locale);
     const localized=articles.map(a=>localizeArticle(a,locale,translations)).filter(Boolean);
-    return renderNewsroom(path,newsroomSection(path,await directoryArticles(newsroom,localized)),path.split('/')[1]);
+    return renderNewsroom(path,newsroomSection(path,await directoryArticles(newsroom,localized),locale),path.split('/')[1]);
   }
   const article=/^\/materias\/([a-z0-9-]+)\/$/.exec(path);
   if(article) {
@@ -112,7 +112,7 @@ export async function renderNewsroomRoute(newsroom,path,{locale='pt-BR'}={}) {
     const translations=await localizedArticleMap(newsroom,locale);
     articles=(await Promise.all(articles.map(async a=>{const full=await newsroom.publicGet(a.slug);return full?localizeArticle(full,locale,translations):null;}))).filter(Boolean);
     articles=await directoryArticles(newsroom,articles);
-    return renderNewsroom(path,newsroomRecord('profile',{...r,articles}),r.payload.title);
+    return renderNewsroom(path,newsroomRecord('profile',{...r,articles},locale),r.payload.title);
   }
   const rail=async()=>directoryArticles(newsroom,(await newsroom.publicList?.()??[]).slice(0,4));
   if(path==='/equipe/' || path==='/redacao/') {

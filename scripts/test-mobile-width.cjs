@@ -2,8 +2,8 @@ const assert=require('node:assert/strict');
 const {chromium}=require('playwright-core');
 (async()=>{
  const {createGameshow}=await import('../server/app.mjs');
- const article={slug:'teste',title:'Factorio: o papel da logística na construção de fábricas',summary:'Uma matéria editorial com título longo.',body:'Texto.',content_type:'analysis',fact_state:'confirmed',metadata:{}};
- const newsroom={publicList:async()=>[article],publicGet:async()=>article,publicRecords:async()=>[],
+ const article={slug:'teste',title:'Factorio: o papel da logística na construção de fábricas',summary:'Uma matéria editorial com título longo.',body:'Texto.',content_type:'analysis',fact_state:'confirmed',published_at:'2026-12-20T12:00:00Z',metadata:{}};
+ const newsroom={publicList:async type=>[{...article,content_type:type||'news'},{...article,content_type:type||'news',slug:'teste-2',published_at:'2026-12-19T12:00:00Z'}],publicGet:async()=>article,publicRecords:async()=>[],
   publicRecord:async()=>null,publicCalendar:async()=>[],publicConsoleArticles:async()=>[]};
  const server=createGameshow({fullPreview:true,newsroom}).listen(0,'127.0.0.1');
  await new Promise(r=>server.once('listening',r));
@@ -28,9 +28,18 @@ const {chromium}=require('playwright-core');
     assert.equal(sizes.w,width,JSON.stringify({width,path,sizes}));
     assert.ok(sizes.scroll<=width+1,JSON.stringify({width,path,sizes}));
     for(const e of sizes.header)assert.ok(e.left>=-1&&e.right<=width+1,JSON.stringify({width,path,e}));
+    if(path==='/?lang=pt-BR'){
+     assert.equal(await page.locator('.home-news-cards .ds-publication-day').count(),2);
+     assert.equal(await page.locator('.home-news-cards .ds-publication-items .ds-card').count(),2);
+    }
     if(path==='/noticias/'){
      assert.equal(await page.locator('.nl-head-row .gs-language:not(.gs-menu-language .gs-language)').isVisible(),false,'header flags hidden on phones');
      assert.equal(await page.locator('main .gs-view-switch').count(),0,'no editorial view selector');
+     const separators=page.locator('.ds-publication-day');
+     assert.equal(await separators.count(),2);
+     assert.equal(await separators.first().locator('time').innerText(),'20 DEZ 2026');
+     const marker=await separators.first().boundingBox(),row=await page.locator('.gs-directory-row').first().boundingBox();
+     assert.ok(Math.abs(marker.x-row.x)<=1&&Math.abs(marker.width-row.width)<=1);
      await page.locator('.gs-mobile-menu > summary').click();
      const languages=page.locator('.gs-menu-language .gs-language');
      assert.ok(await languages.isVisible(),'language selector available in menu');
@@ -72,7 +81,9 @@ const {chromium}=require('playwright-core');
      if(width===1280){
       const first=await columns.locator(':scope > :first-child').boundingBox();
       const side=await columns.locator('.gs-article-rail > :first-child').boundingBox();
-      assert.ok(Math.abs(first.y-side.y)<=3,JSON.stringify({path,first,side}));
+      const firstCard=columns.locator('.gs-directory-row').first();
+      const aligned=await firstCard.count()?await firstCard.boundingBox():first;
+      assert.ok(Math.abs(aligned.y-side.y)<=3,JSON.stringify({path,first,aligned,side}));
       assert.ok(Math.abs(head.x-first.x)<=1&&Math.abs(head.x+head.width-first.x-first.width)<=1,JSON.stringify({path,head,first,side}));
       assert.ok(head.x+head.width<side.x,path+' header must end before sidebar');
      }else{
@@ -94,6 +105,9 @@ const {chromium}=require('playwright-core');
     }
     if(width===1280&&path==='/noticias/'){
      const first=await page.locator('.gs-directory-row').first().boundingBox(),side=await page.locator('.gs-rail-topics').first().boundingBox();
+     const marker=await page.locator('.ds-publication-day').first().boundingBox();
+     assert.ok(Math.abs(marker.x-first.x)<=1&&Math.abs(marker.width-first.width)<=1);
+     assert.equal(await page.locator('.ds-publication-day').count(),2);
      assert.ok(Math.abs(first.y-side.y)<=3,JSON.stringify({first,side}));
      assert.equal(await page.locator('.gs-directory-row').first().evaluate(e=>getComputedStyle(e).display),'grid');
     }
@@ -117,6 +131,7 @@ const {chromium}=require('playwright-core');
    assert.match(light.art,/linear-gradient/);
    assert.notEqual(light.art,dark.art);
    assert.notEqual(light.color,dark.color);
+   assert.equal(await page.locator('.ds-publication-day').first().evaluate(e=>getComputedStyle(e).color),'rgb(72, 103, 9)');
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'light theme overflow');
    await page.evaluate(()=>localStorage.setItem('gs-theme','dark'));
    await page.goto(base+'/materias/teste/');
