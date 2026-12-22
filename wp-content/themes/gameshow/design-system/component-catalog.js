@@ -1,0 +1,76 @@
+'use strict';
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.GSComponentCatalog=api;})(typeof window==='undefined'?globalThis:window,()=>{
+ const components={
+  consoleCard:['Card de console','.ds-console-showcase-card,.gs-console-card'],
+  editorialCard:['Card editorial','.gs-directory-row,.ds-card'],
+  profileCard:['Card de perfil','.gs-profile-story,.ds-team-card'],
+  adCard:['Publicidade','.gs-rail-ad'],
+  relatedCard:['Leia também','.gs-rail-stories'],
+  topicsCard:['Explore por assunto','.gs-rail-topics'],
+  topicLink:['Link de assunto','.gs-rail-topics nav a'],
+  companyBadge:['Badge de fabricante','.gs-company-badge'],
+  navigation:['Link de navegação','.nl-nav .ds-nav-link'],
+  action:['Botão','.ds-action'],
+  viewSwitch:['Lista e grade','.gs-view-switch button'],
+  filter:['Filtro','.console-toolbar .ds-action'],
+  pageHeader:['Cabeçalho de página','.ds-page-header h1'],
+  publicationDay:['Separador de data','.ds-publication-day'],
+  input:['Campo de formulário','.gs-console-filter input,.gs-console-filter select'],
+  footer:['Rodapé','.gs-site-footer'],
+  breadcrumb:['Trilha de navegação','.ds-breadcrumb'],
+  articleCard:['Card de matéria','.ds-card'],
+  featureCard:['Card de destaque','.ds-feature-card,.home-hero'],
+  reviewCard:['Card de review','.ds-review-card'],
+  releaseCard:['Card de lançamento','.ds-calendar-release'],
+  consolePanel:['Painel de console','.console-facts-card,.console-variant-card'],
+  gallery:['Galeria de imagens','.article-gallery'],
+  galleryButton:['Setas da galeria','.article-gallery button'],
+  search:['Busca no cabeçalho','.gs-header-search__panel'],
+  menu:['Menu móvel','.gs-mobile-menu'],
+  select:['Seletor','.gs-select-native'],
+  tag:['Tag editorial','.ds-tag'],
+  pagination:['Paginação','.gs-pagination'],
+  panel:['Painel','.ds-panel'],
+  table:['Tabela','.entry-content table'],
+  link:['Link editorial','.gs-editorial-link'],
+  calendar:['Calendário','.ds-calendar'],
+  articleHeader:['Cabeçalho de matéria','.ds-article-kickers'],
+  profile:['Perfil editorial','.ds-profile-intro'],
+  toolbar:['Barra de filtros','.console-toolbar']
+ };
+ const ranges={radius:[0,24],border:[0,4],shadow:[0,24],padding:[0,32],fontSize:[10,48]};
+ const colors=['background','foreground','borderColor'];
+ const sample=(id)=>({radius:2,border:1,shadow:12,padding:12,fontSize:16});
+ function valid(value){
+  if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).length>Object.keys(components).length)return false;
+  return Object.entries(value).every(([id,v])=>Object.hasOwn(components,id)&&v&&typeof v==='object'&&!Array.isArray(v)&&
+   Object.entries(v).every(([k,x])=>Object.hasOwn(ranges,k)?Number.isInteger(x)&&x>=ranges[k][0]&&x<=ranges[k][1]:
+    colors.some(c=>k==='light_'+c||k==='dark_'+c)&&typeof x==='string'&&/^#[0-9a-f]{6}$/i.test(x)));
+ }
+ function css(value){
+  if(!valid(value))return '';
+  let out='';
+  for(const [id,v] of Object.entries(value)){
+   const selectors=components[id][1].split(',').map(s=>':root[data-gs-theme="next-level"] '+s).join(',');
+   let rules=[];
+   if(v.radius!==undefined)rules.push('border-radius:'+v.radius+'px!important');
+   if(v.border!==undefined)rules.push('border-width:'+v.border+'px!important','border-style:solid!important');
+   if(v.shadow!==undefined)rules.push('box-shadow:0 4px '+v.shadow+'px #14153924!important');
+   if(v.padding!==undefined)rules.push('padding:'+v.padding+'px!important');
+   if(v.fontSize!==undefined)rules.push('font-size:'+v.fontSize+'px!important');
+   if(rules.length)out+=selectors+'{'+rules.join(';')+'}\n';
+   for(const mode of ['light','dark']){
+    const props={background:'background-color',foreground:'color',borderColor:'border-color'},r=[];
+    for(const [key,prop] of Object.entries(props))if(v[mode+'_'+key])r.push(prop+':'+v[mode+'_'+key]+'!important');
+    if(r.length){
+     const sel=components[id][1].split(',').map(s=>':root[data-gs-theme="next-level"][data-theme="'+mode+'"] '+s).join(',');
+     out+=sel+'{'+r.join(';')+'}\n';
+     const auto=components[id][1].split(',').map(s=>':root[data-gs-theme="next-level"]:not([data-theme]) '+s).join(',');
+     out+='@media(prefers-color-scheme:'+mode+'){'+auto+'{'+r.join(';')+'}}\n';
+    }
+   }
+  }
+  return out;
+ }
+ return {components,ranges,colors,sample,valid,css};
+});

@@ -26,7 +26,7 @@ function tiles(items,assets){
     h('li',{key:item.id,className:'gs-console-tile','data-ve-card':'console'},
       h('a',{href:fact(item),className:'gs-console-card'},
         photo({...item,alt:''},assets),h('span',{className:'gs-console-name'},item.name),
-        h('span',{className:'gs-console-maker'},item.maker&&h('span',{className:'gs-company-badge','data-company':String(item.maker).toLowerCase()},item.maker),[item.year,item.generation?labels.generation[item.generation]:item.generationLabel].filter(Boolean).map(v=>' · '+v).join(''))),
+        h('span',{className:'gs-console-maker'},item.maker&&h('span',{className:'gs-company-badge','data-company':String(item.maker).toLowerCase()},[item.maker,item.year].filter(Boolean).join(' · ')),item.generation?' · '+labels.generation[item.generation]:item.generationLabel?' · '+item.generationLabel:'')),
       null)));
 }
 
@@ -184,3 +184,4 @@ export function consolePage(path,assets,items,liveRows=null,pagination=null){
 
   ]};
 }
+

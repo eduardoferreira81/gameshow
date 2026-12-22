@@ -1,3 +1,4 @@
+import componentCatalog from '../wp-content/themes/gameshow/design-system/component-catalog.js';
 import componentSettings from '../wp-content/themes/gameshow/design-system/site-components.js';
 import {mediaTypes} from './console-media.mjs';
 import {conceptIds,previousConceptIds} from '../server/game-concept-definitions.mjs';
@@ -624,6 +625,7 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       }
       if(kind==='settings'&&key==='console-navigation')check(consoleNavigation.validNavigation(payload),'Regras de navegação inválidas.');
       if(kind==='settings'&&key==='site-menu')check(state==='published'&&siteMenu.valid(payload),'Menu inválido. Confira nomes, links HTTPS ou caminhos públicos e submenus.');
+      if(kind==='settings'&&key==='site-component-catalog')check(state==='published'&&componentCatalog.valid(payload),'Catálogo visual inválido.');
       if(kind==='settings'&&key==='site-components')check(state==='published'&&componentSettings.valid(payload),'Configuração visual inválida.');
       if(kind==='settings'&&key==='site-design')check(['next-level',...conceptIds,...previousConceptIds,'arcade-ink','signal','museum','prism','broadcast'].includes(payload.theme),'Tema inválido.');
       if(kind==='source')check(publicUrl(payload.url)&&['primary','discovery','secondary','licensed'].includes(payload.kind)&&
@@ -774,3 +776,4 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
     },
   };
 }
+
