@@ -145,7 +145,16 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
       }
       const cmsConsoleRoute=/^\/consoles\/(?:([a-z0-9-]+)\/(ficha\/)?)?$/.exec(path);
       if(newsroom&&cmsConsoleRoute&&cmsConsoleRoute[1]!=='creditos'){
-        const items=await cmsConsoleItems(newsroom,locale);
+        let items;
+        if(cmsConsoleRoute[1]){
+          const record=await newsroom.publicRecord('console',cmsConsoleRoute[1]);
+          if(!record)return send(404,'text/plain; charset=utf-8','Página não encontrada.');
+          const [current,records]=await Promise.all([cmsConsoleItems(newsroom,locale,[record]),newsroom.publicRecords('console')]);
+          const navigationItems=records.map(r=>({id:r.slug,name:r.payload.title,maker:r.payload.maker??r.payload.manufacturer,
+            kind:r.payload.kind,generation:r.payload.generation,year:r.payload.year,releaseDates:r.payload.releaseDates}));
+          items=navigationItems.map(i=>i.id===current[0].id?current[0]:i);
+          if(!items.some(i=>i.id===current[0].id))items.push(current[0]);
+        } else items=await cmsConsoleItems(newsroom,locale);
         if(items.length){
           let page,detailItem,detailArticles,detailNavigation;
           if(!cmsConsoleRoute[1]){
