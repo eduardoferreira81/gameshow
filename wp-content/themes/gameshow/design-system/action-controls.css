@@ -31,7 +31,9 @@
 :root[data-gs-theme="next-level"] .ds-action[data-ds-toggle][aria-pressed="true"]{
  --ds-action-fill:var(--ed-accent);--ds-action-ink:var(--ed-accent-ink);--ds-action-edge:var(--ed-edge);
 }
-:root[data-gs-theme="next-level"] .ds-action[data-ds-toggle]::after {border:1px solid var(--ds-action-edge)}
+/* Selected filters have the same unoutlined lime face as primary Actions. */
+:root[data-gs-theme="next-level"] .ds-action[data-ds-toggle]:not([aria-pressed="true"])::after {border:1px solid var(--ds-action-edge)}
+:root[data-gs-theme="next-level"] .ds-action[data-ds-toggle][aria-pressed="true"]::after {border:0}
 :root[data-gs-theme="next-level"] .ds-action:is(:disabled,[aria-disabled="true"],[aria-busy="true"]){
  --ds-action-fill:var(--ed-raised);--ds-action-ink:var(--ed-muted);--ds-action-edge:var(--ed-line);cursor:not-allowed;
 }

@@ -38,6 +38,22 @@ const {chromium}=require('playwright-core');
   await page.locator('.gs-header-search summary').click();
   assert.ok(await page.locator('.gs-header-search__panel button.ds-action').isVisible());
   assert.ok((await page.locator('.gs-header-search__panel button.ds-action').boundingBox()).height>=44);
+  // The selected filter uses the approved lime Action, including the raised base.
+  const shape=await page.evaluate(()=>{
+   const selected=document.querySelector('[data-type-choice][aria-pressed="true"]');
+   const primary=document.querySelector('.gs-header-search__panel button.ds-action');
+   const face=(e,pseudo)=>{
+    const s=getComputedStyle(e,pseudo);
+    return {fill:s.backgroundColor,transform:s.transform,radius:s.borderTopLeftRadius,top:s.top,bottom:s.bottom,border:s.borderTopWidth};
+   };
+   const read=e=>({face:face(e,'::after'),edge:face(e,'::before')});
+   return {selected:read(selected),primary:read(primary)};
+  });
+  assert.deepEqual(shape.selected,shape.primary,JSON.stringify(shape));
+  assert.notEqual(shape.primary.face.transform,'none','inclined face');
+  assert.notEqual(shape.primary.face.radius,'0px','rounded corners');
+  assert.notEqual(shape.primary.face.fill,shape.primary.edge.fill,'visible raised base');
+  assert.ok(parseFloat(shape.primary.face.bottom)>0,'face relief');
   await page.close();
  }finally{await browser?.close();server.close();}
 })().catch(err=>{console.error(err);process.exitCode=1});
