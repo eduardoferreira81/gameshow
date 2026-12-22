@@ -87,5 +87,6 @@ export function presentSite(html,{path,query,theme='next-level',siteMenu=null}){
    html=html.replace('</head>','<link rel="stylesheet" href="/assets/next-level/action-controls.css"><link rel="stylesheet" href="/assets/next-level/page-header.css">'+(chosen==='next-level'?'<link rel="stylesheet" href="/assets/next-level/light-presence.css">':'<link rel="stylesheet" href="/assets/next-level/concept-parity.css">')+'</head>');
  }
  html=html.replace('</head>','<link rel="stylesheet" href="/assets/next-level/site-menu.css"></head>');
+ if(chosen==='next-level')html=html.replace('</head>','<link rel="stylesheet" href="/assets/next-level/component-unification.css"><link rel="stylesheet" href="/assets/site-components-config.css"></head>');
  return html;
 }

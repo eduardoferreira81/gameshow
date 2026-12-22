@@ -206,7 +206,7 @@ export function EditorialRail({related=[]}){
             r.consoleIdentity?h(ConsoleBadge,{identity:r.consoleIdentity}):
             r.thumbnail?h('img',{src:r.thumbnail.path,alt:'',loading:'lazy',title:r.thumbnail.title+' · '+r.thumbnail.credit+' · '+r.thumbnail.license}):
             h(Icon,{name:({news:'bolt',review:'star',analysis:'book',guide:'gamepad',hardware:'chip',retro:'lab',release:'calendar'})[r.content_type]??'book'})),
-        h('span',{className:'gs-rail-copy'},h('small',null,labels[r.content_type]??'Matéria'),h('b',null,r.title)))),
+        h('span',{className:'gs-rail-copy'},new Set(related.map(x=>x.content_type)).size>1&&h('small',null,labels[r.content_type]??'Matéria'),h('b',null,r.title)))),
       related.some(r=>r.thumbnail?.source?.startsWith('https://'))&&h('details',{className:'gs-rail-credit'},
         h('summary',null,'Créditos das imagens de referência'),
         ...[...new Map(related.filter(r=>r.thumbnail?.source?.startsWith('https://')).map(r=>[r.thumbnail.path,r.thumbnail])).values()].map(t=>
