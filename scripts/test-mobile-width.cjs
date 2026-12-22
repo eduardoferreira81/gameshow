@@ -30,7 +30,7 @@ const {chromium}=require('playwright-core');
     for(const e of sizes.header)assert.ok(e.left>=-1&&e.right<=width+1,JSON.stringify({width,path,e}));
     if(path==='/noticias/'){
      assert.equal(await page.locator('.nl-head-row .gs-language:not(.gs-menu-language .gs-language)').isVisible(),false,'header flags hidden on phones');
-     assert.equal(await page.locator('.ds-page-header .gs-view-switch').isVisible(),false,'view selector hidden on phones');
+     assert.equal(await page.locator('main .gs-view-switch').count(),0,'no editorial view selector');
      await page.locator('.gs-mobile-menu > summary').click();
      const languages=page.locator('.gs-menu-language .gs-language');
      assert.ok(await languages.isVisible(),'language selector available in menu');
@@ -48,11 +48,13 @@ const {chromium}=require('playwright-core');
     const response=await page.goto(base+path);assert.equal(response.status(),200,path);
     const header=page.locator('main .ds-page-header').first();
     assert.ok(await header.isVisible(),path+' shared header missing');
-    const metrics=await header.evaluate(e=>({h:e.getBoundingClientRect().height,bg:getComputedStyle(e).backgroundColor,shadow:getComputedStyle(e).boxShadow,style:getComputedStyle(e.querySelector('h1')).fontStyle}));
+    const metrics=await header.evaluate(e=>({h:e.getBoundingClientRect().height,bg:getComputedStyle(e).backgroundColor,shadow:getComputedStyle(e).boxShadow,style:getComputedStyle(e.querySelector('h1')).fontStyle,uppercase:getComputedStyle(e.querySelector('h1')).textTransform,art:getComputedStyle(e,'::before').backgroundImage}));
     assert.ok(metrics.h<=120,JSON.stringify({width,path,metrics}));
     assert.equal(metrics.bg,'rgba(0, 0, 0, 0)',path);
     assert.equal(metrics.shadow,'none',path);
     assert.equal(metrics.style,'italic',path);
+    assert.equal(metrics.uppercase,'uppercase',path);
+    assert.match(metrics.art,/linear-gradient/,path);
     assert.equal(await page.locator('main .ds-breadcrumb:visible').count(),0,path);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),path+' overflow');
     if(path!=='/busca/'){
@@ -69,9 +71,10 @@ const {chromium}=require('playwright-core');
     if(['/noticias/','/reviews/','/analises/','/guias/','/hardware/','/retro-lab/','/consoles/','/lancamentos/'].includes(path)){
      assert.equal(await header.locator('p').count(),0,path+' redundant count');
      const views=header.locator('.gs-view-switch');
-     assert.equal(await views.count(),1,path+' view selector not in header');
-     assert.equal(await views.isVisible(),width===1280,path+' mobile/desktop selector');
-     if(width===1280){
+     assert.equal(await views.count(),path==='/consoles/'?1:0,path+' only platforms have a selector');
+     assert.equal(await page.locator('main .gs-view-switch').count(),path==='/consoles/'?1:0,path+' selector elsewhere');
+     if(path==='/consoles/')assert.equal(await views.isVisible(),width===1280,path+' mobile/desktop selector');
+     if(path==='/consoles/'&&width===1280){
       const title=await header.locator('h1').boundingBox(),switchBox=await views.boundingBox();
       assert.ok(Math.abs((title.y+title.height/2)-(switchBox.y+switchBox.height/2))<=2,path+' view alignment');
      }
@@ -79,14 +82,9 @@ const {chromium}=require('playwright-core');
     if(width===1280&&path==='/noticias/'){
      const first=await page.locator('.gs-directory-row').first().boundingBox(),side=await page.locator('.gs-rail-topics').first().boundingBox();
      assert.ok(Math.abs(first.y-side.y)<=3,JSON.stringify({first,side}));
-     await header.locator('label[for="directory-grid"]').click();
-     assert.ok(await header.locator('#directory-grid').isChecked());
-     assert.equal(await page.locator('.gs-directory-row').first().evaluate(e=>getComputedStyle(e).flexDirection),'column');
-     await header.locator('label[for="directory-list"]').click();
-     assert.ok(await header.locator('#directory-list').isChecked());
      assert.equal(await page.locator('.gs-directory-row').first().evaluate(e=>getComputedStyle(e).display),'grid');
     }
-    if(width===1280&&['/consoles/','/lancamentos/'].includes(path)){
+    if(width===1280&&path==='/consoles/'){
      await header.locator('button[data-display-choice="grid"]').click();
      assert.equal(await page.locator('main').getAttribute('data-directory-display'),'grid');
      await header.locator('button[data-display-choice="list"]').click();
@@ -94,6 +92,20 @@ const {chromium}=require('playwright-core');
     }
 
    }
+   await page.goto(base+'/noticias/');
+   const heading=page.locator('main .ds-page-header');
+   const metrics=()=>heading.evaluate(e=>({theme:document.documentElement.dataset.theme,art:getComputedStyle(e,'::before').backgroundImage,color:getComputedStyle(e.querySelector('h1')).color}));
+   const dark=await metrics();
+   assert.equal(dark.theme,'dark');
+   await page.evaluate(()=>localStorage.setItem('gs-theme','light'));
+   await page.reload();
+   const light=await metrics();
+   assert.equal(light.theme,'light');
+   assert.match(light.art,/linear-gradient/);
+   assert.notEqual(light.art,dark.art);
+   assert.notEqual(light.color,dark.color);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'light theme overflow');
+   await page.evaluate(()=>localStorage.setItem('gs-theme','dark'));
    await page.goto(base+'/materias/teste/');
    const crumb=page.locator('main .ds-breadcrumb');
    assert.ok(await crumb.isVisible());

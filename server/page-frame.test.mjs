@@ -35,16 +35,27 @@ test('Next Level section headers share compact markup and detail pages retain br
  assert.match(renderToStaticMarkup(React.createElement(PageHeader,{title:'Busca',description:'5 itens'})),/<header class="ds-page-header"><h1>Busca<\/h1><p>5 itens<\/p><\/header>/);
 });
 
-test('a shared section toolbar precedes both columns and owns the view selector',async()=>{
+test('a shared section heading precedes both columns without a view selector',async()=>{
  const {normalizePageHeader}=await import('../design-system/page-header.mjs');
  const {htmlToDOM}=await import('html-react-parser');
  const html=normalizePageHeader('<main><div class="home-shell"><div class="gs-directory-layout"><section class="gs-directory-surface"><header class="gs-directory-head"><h1>Notícias</h1><p>5 matérias publicadas</p></header><div class="gs-directory-views"><div class="gs-view-switch"><input id="directory-grid"></div><article>Publicação</article></div></section><aside>Publicidade</aside></div></div></main>','/noticias/');
  const main=htmlToDOM(html)[0],shell=main.children[0],header=shell.children[0],layout=shell.children[1];
- assert.equal(header.name,'header');assert.match(header.attribs.class,/ds-page-header--with-view/);
- assert.equal(header.children[1].attribs.class,'gs-view-switch');
+ assert.equal(header.name,'header');assert.doesNotMatch(header.attribs.class,/ds-page-header--with-view/);
+ assert.equal(header.children.length,1);
  assert.match(layout.attribs.class,/ds-page-columns/);
  assert.equal(layout.children[1].name,'aside');
  assert.doesNotMatch(html,/5 matérias publicadas/);
- assert.equal((html.match(/id="directory-grid"/g)||[]).length,1);
+ assert.doesNotMatch(html,/directory-grid|gs-view-switch/);
  assert.match(html,/Publicação/);
+});
+
+test('only the platform catalog retains a view selector; calendar remains a list',async()=>{
+ const {normalizePageHeader}=await import('../design-system/page-header.mjs');
+ const markup='<main data-directory-display="grid"><div class="home-shell"><div class="gs-article-layout"><section><header class="ds-directory-head"><h1>Seção</h1></header><div class="directory-display gs-view-switch"><button data-display-choice="list">Lista</button><button data-display-choice="grid">Grade</button></div></section><aside>Publicidade</aside></div></div></main>';
+ const platforms=normalizePageHeader(markup,'/consoles/');
+ assert.match(platforms,/ds-page-header--with-view/);
+ assert.match(platforms,/data-display-choice="grid"/);
+ const calendar=normalizePageHeader(markup,'/lancamentos/');
+ assert.doesNotMatch(calendar,/data-display-choice|gs-view-switch/);
+ assert.match(calendar,/data-directory-display="list"/);
 });
