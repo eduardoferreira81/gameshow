@@ -5,7 +5,7 @@ import {publicSearch,searchResults} from './public-search.mjs';
 import {localizeArticle,localizedArticleMap} from '../cms/localized-content.mjs';
 import { presentSite, themeIds, locales } from './site-presentation.mjs';
 import { fullPreviewHtml, fullPreviewCss, fullPreviewCsp, previewAsset, previewPublicShell, approvedPublicPage } from './full-preview.mjs';
-import { cmsConsoleItems, cmsConsoleCatalog, cmsConsoleDetail, cmsConsoleMain } from './cms-console.mjs';
+import { cmsConsoleItems, cmsConsoleCatalog, cmsConsoleDetail, cmsConsoleMain, basicConsoleDetail } from './cms-console.mjs';
 import { renderNewsroom } from './presentation.mjs';
 import { renderNewsroomRoute } from '../cms/newsroom-routes.mjs';
 import { createServer } from 'node:http';
@@ -147,14 +147,17 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
       if(newsroom&&cmsConsoleRoute&&cmsConsoleRoute[1]!=='creditos'){
         const items=await cmsConsoleItems(newsroom,locale);
         if(items.length){
-          let page;
+          let page,detailItem,detailArticles,detailNavigation;
           if(!cmsConsoleRoute[1]){
             let filters;try{filters=parseConsoleQuery(url.searchParams);}catch{return send(400,'text/plain; charset=utf-8','Filtros inválidos.');}
             page=cmsConsoleCatalog(items,filters);
           }else{
             const item=items.find(x=>x.id===cmsConsoleRoute[1]);
             if(!item)return send(404,'text/plain; charset=utf-8','Página não encontrada.');
-            let articles=await newsroom.publicConsoleArticles(item.id);
+            detailItem=item;
+            let articles=[];
+            try { articles=await newsroom.publicConsoleArticles(item.id); }
+            catch(error) { console.error('console-related lookup failed',error.code??error.name); }
             if(locale!=='pt-BR'){
               const translations=await localizedArticleMap(newsroom,locale);
               articles=(await Promise.all(articles.map(async a=>{
@@ -162,11 +165,23 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
                 return full?localizeArticle(full,locale,translations):null;
               }))).filter(Boolean);
             }
-            const navigation=await newsroom.publicRecord('settings','console-navigation');
-            page=cmsConsoleDetail(item,path,articles,items,url.searchParams,navigation?.payload);
+            let navigation=null;
+            try { navigation=await newsroom.publicRecord('settings','console-navigation'); }
+            catch(error) { console.error('console navigation lookup failed',error.code??error.name); }
+            detailArticles=articles;detailNavigation=navigation?.payload;
           }
-          const html=renderNewsroom(path,cmsConsoleMain(page.children),page.title,{description:page.description});
-          const presented=fullPreview?await previewPublicShell(html,path):html;
+          let presented;
+          try {
+            if(detailItem)page=cmsConsoleDetail(detailItem,path,detailArticles,items,url.searchParams,detailNavigation);
+            const html=renderNewsroom(path,cmsConsoleMain(page.children),page.title,{description:page.description});
+            presented=fullPreview?await previewPublicShell(html,path):html;
+          } catch(error) {
+            if(!detailItem)throw error;
+            console.error('console rich rendering failed',detailItem.id,error.code??error.name,error.message);
+            page=basicConsoleDetail(detailItem);
+            const html=renderNewsroom(path,cmsConsoleMain(page.children),page.title,{description:page.description});
+            presented=fullPreview?await previewPublicShell(html,path):html;
+          }
           return send(200,'text/html; charset=utf-8',indexOrigin?indexableHtml(presented,indexOrigin,path):presented,indexOrigin?{'X-Robots-Tag':'index, follow'}:{});
         }
       }
@@ -234,7 +249,8 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
         if (article) return send(200,'text/html; charset=utf-8',renderPublishedArticle(article));
       }
       return send(404,'text/plain; charset=utf-8','Página não encontrada.');
-    } catch {
+    } catch (error) {
+      console.error('Gameshow request failed',publicPath??url?.pathname,error.code??error.name,error.message);
       // Do not expose DB errors, paths, inputs or stack traces.
       if (!res.headersSent) send(503,'text/plain; charset=utf-8','Temporariamente indisponível.');
       else res.end();

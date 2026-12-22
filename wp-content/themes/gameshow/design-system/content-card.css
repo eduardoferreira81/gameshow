@@ -263,3 +263,15 @@
 :root[data-gs-theme="next-level"] .home-content-card > .ds-content-card__header:has(> .ds-text-link)::before {
  order:3;margin-inline-start:0;margin-inline-end:4px;
 }
+
+/* Breadcrumbs share the section heading's diagonal accent. */
+:root[data-gs-theme="next-level"] .gs-page-crumb .ds-breadcrumb {
+ position:relative;isolation:isolate;min-height:34px;box-sizing:border-box;
+ padding-inline-end:38px!important;border-bottom:1px solid var(--card-edge,#8585ad);
+}
+:root[data-gs-theme="next-level"] .gs-page-crumb .ds-breadcrumb::after {
+ content:"";position:absolute;right:5px;top:3px;bottom:4px;width:24px;
+ transform:skewX(-29deg);pointer-events:none;
+ background:linear-gradient(to right,color-mix(in srgb,var(--ed-accent,#b9f51c) 32%,transparent) 0 62%,transparent 62% 80%,color-mix(in srgb,var(--ed-accent,#b9f51c) 22%,transparent) 80%);
+}
+:root[data-gs-theme="next-level"] .home-hero__copy :is(.ds-actions,.ds-action) {display:none!important}

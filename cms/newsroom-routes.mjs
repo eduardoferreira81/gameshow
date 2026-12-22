@@ -15,7 +15,7 @@ export async function calendarRecords(newsroom,locale='pt-BR') {
   for(const r of linked)if(!byKey.has(r.slug))byKey.set(r.slug,r);
   const gameMap=new Map(games.map(r=>[r.slug,r.payload])),assets=new Map(media.filter(r=>r.payload.verified&&r.payload.proof&&r.payload.license).map(r=>[r.slug,r.payload]));
   return [...byKey.values()].map(r=>{
-    const game=gameMap.get(r.payload.gameSlug),image=assets.get(game?.imageMedia??r.payload.imageMedia);
+    const game=gameMap.get(r.payload.gameSlug),image=assets.get(r.payload.imageMedia)??assets.get(game?.imageMedia);
     const localized=localizeRecord('release',r,locale);
     return {...localized,payload:{...localized.payload,gameSlug:game?r.payload.gameSlug:null,coverPath:image?.assetPath??null}};
   }).sort((a,b)=>a.payload.date.localeCompare(b.payload.date));
