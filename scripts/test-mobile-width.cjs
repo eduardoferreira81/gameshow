@@ -48,7 +48,7 @@ const {chromium}=require('playwright-core');
     const response=await page.goto(base+path);assert.equal(response.status(),200,path);
     const header=page.locator('main .ds-page-header').first();
     assert.ok(await header.isVisible(),path+' shared header missing');
-    const metrics=await header.evaluate(e=>({h:e.getBoundingClientRect().height,bg:getComputedStyle(e).backgroundColor,shadow:getComputedStyle(e).boxShadow,style:getComputedStyle(e.querySelector('h1')).fontStyle,uppercase:getComputedStyle(e.querySelector('h1')).textTransform,art:getComputedStyle(e,'::before').backgroundImage}));
+    const metrics=await header.evaluate(e=>({h:e.getBoundingClientRect().height,bg:getComputedStyle(e).backgroundColor,shadow:getComputedStyle(e).boxShadow,style:getComputedStyle(e.querySelector('h1')).fontStyle,uppercase:getComputedStyle(e.querySelector('h1')).textTransform,art:getComputedStyle(e,'::before').backgroundImage,markRight:getComputedStyle(e,'::before').right,markTransform:getComputedStyle(e,'::before').transform,markWidth:parseFloat(getComputedStyle(e,'::before').width)}));
     assert.ok(metrics.h<=120,JSON.stringify({width,path,metrics}));
     assert.equal(metrics.bg,'rgba(0, 0, 0, 0)',path);
     assert.equal(metrics.shadow,'none',path);
@@ -56,6 +56,9 @@ const {chromium}=require('playwright-core');
     assert.equal(metrics.uppercase,'uppercase',path);
     assert.match(metrics.art,/linear-gradient/,path);
     assert.equal((metrics.art.match(/linear-gradient/g)||[]).length,1,path+' no filled field behind the title');
+    assert.equal(metrics.markRight,'0px',path+' diagonal marks meet the right edge');
+    assert.notEqual(metrics.markTransform,'none',path+' marks remain inclined');
+    assert.ok(metrics.markWidth>=32&&metrics.markWidth<=46,path+' compact endmark');
     assert.equal(await page.locator('main .ds-breadcrumb:visible').count(),0,path);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),path+' overflow');
     if(path!=='/busca/'){
@@ -82,6 +85,8 @@ const {chromium}=require('playwright-core');
      if(path==='/consoles/'&&width===1280){
       const title=await header.locator('h1').boundingBox(),switchBox=await views.boundingBox();
       assert.ok(Math.abs((title.y+title.height/2)-(switchBox.y+switchBox.height/2))<=2,path+' view alignment');
+      const head=await header.boundingBox();
+      assert.ok(head.x+head.width-switchBox.x-switchBox.width>=metrics.markWidth,path+' selector clears endmark');
      }
     }
     if(width===1280&&path==='/noticias/'){
