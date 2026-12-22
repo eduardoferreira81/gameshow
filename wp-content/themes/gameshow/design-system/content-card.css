@@ -163,3 +163,36 @@
  :root[data-gs-theme="next-level"] .home-content-card > .ds-content-card__header {flex-wrap:wrap;padding-inline-end:12px;gap:6px}
  :root[data-gs-theme="next-level"] .home-content-card > .ds-content-card__header h2 {min-width:0;flex:1}
 }
+
+/* Home children use the Retro Lab item surface, including links and focus.
+   Layouts remain independent so artwork and text retain their proportions. */
+:root[data-gs-theme="next-level"][data-direction="next-level"] .editorial-home .home-content-card .ds-card-surface--item {
+ box-sizing:border-box!important;min-width:0;max-width:100%;
+ border:0!important;border-radius:var(--gs-card-radius,2px)!important;
+ background:var(--ds-card-item-fill)!important;
+ box-shadow:var(--ds-card-item-glow)!important;
+ transition:box-shadow .18s ease,transform .18s ease!important;
+}
+:root[data-gs-theme="next-level"][data-direction="next-level"] .editorial-home .home-content-card .ds-card-surface--item:is(:hover,:focus-visible,:focus-within) {
+ border:0!important;box-shadow:var(--ds-card-hover-glow)!important;
+ transform:translateY(-2px)!important;
+}
+:root[data-gs-theme="next-level"] .editorial-home .home-content-card .ds-calendar-list {
+ width:100%;min-width:0;box-sizing:border-box;padding:0!important;margin:0!important;
+ align-items:stretch!important;list-style:none;
+}
+:root[data-gs-theme="next-level"] .editorial-home .home-content-card .ds-calendar-list > li {
+ width:100%;min-width:0;box-sizing:border-box;padding:0!important;margin:0!important;
+}
+:root[data-gs-theme="next-level"] .editorial-home .home-content-card .ds-calendar-list .ds-home-release-compact {
+ width:100%!important;min-width:0;box-sizing:border-box;
+}
+:root[data-gs-theme="next-level"] .editorial-home .home-content-card :is(.home-news-cards,.home-reviews,.ds-console-showcase,.ds-more-grid) {
+ min-width:0;max-width:100%;box-sizing:border-box;
+}
+@media(prefers-reduced-motion:reduce) {
+ :root[data-gs-theme="next-level"][data-direction="next-level"] .editorial-home .home-content-card .ds-card-surface--item,
+ :root[data-gs-theme="next-level"][data-direction="next-level"] .editorial-home .home-content-card .ds-card-surface--item:is(:hover,:focus-visible,:focus-within) {
+  transition:none!important;transform:none!important;
+ }
+}
