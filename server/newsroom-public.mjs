@@ -58,7 +58,7 @@ export function newsroomHome(articles,curation,events,{releases=[],locale='pt-BR
   const reviews=scored.length?scored:ranked.filter(a=>a.content_type==='analysis').slice(0,2);
   const retro=ranked.find(a=>a.content_type==='retro'),hardware=ranked.find(a=>a.content_type==='hardware');
   const feature=(a,icon,title,link)=>panel(icon,title,link,a?h(Surface,{className:'ds-feature-card'},
-    art(a)&&h('img',{src:art(a),alt:a.media.alt??''}),h('div',null,h('h3',null,a.title),h('p',null,a.summary),h(Action,{href:href(a),size:'sm'},'Explorar'))):h('p',null,'Em breve.'));
+    art(a)&&h('img',{src:art(a),alt:a.media.alt??''}),h('div',null,h('h3',null,h('a',{className:'ds-feature-card__link',href:href(a)},a.title)),h('p',null,a.summary))):h('p',null,'Em breve.'));
   return shell(
     hero&&h('section',{className:'home-lead','aria-label':'Destaques editoriais'},
       h('article',{className:'home-hero'},h('a',{className:'home-hero__link',href:href(hero)},art(hero)&&h('div',{className:'home-hero__art'},h('img',{src:art(hero),alt:''})),

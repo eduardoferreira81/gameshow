@@ -235,3 +235,31 @@
  :root[data-gs-theme="next-level"] .home-content-card .home-release-art {flex-basis:48px}
  :root[data-gs-theme="next-level"] .home-content-card .ds-home-release-compact time {min-width:54px;padding:6px}
 }
+
+/* The CMS radius is shared by card surfaces, including reading pages. */
+:root[data-gs-theme="next-level"][data-direction="next-level"] :is(
+ .ds-card-surface,.ds-content-card,.ds-panel,.gs-panel,.ve-article,.ve-profile,
+ .gs-console-card,.gs-directory-row,.gs-rail-stories,.gs-rail-topics,.gs-profile-story,
+ .console-profile-main,.console-facts-card,.console-variant-card,.ds-calendar-release,
+ .ds-home-release-compact,.ds-console-showcase-card,.ds-feature-card,.ds-review-card,.ds-more-card
+) {border-radius:var(--gs-card-radius,2px)!important}
+:root[data-gs-theme="next-level"] :is(.ds-card__media,.ds-review-card__link > img,.gs-directory-art) {
+ border-radius:var(--gs-card-radius,2px)!important;
+}
+/* A single native link covers the feature card. */
+:root[data-gs-theme="next-level"] .ds-feature-card:has(.ds-feature-card__link) {position:relative}
+:root[data-gs-theme="next-level"] .ds-feature-card__link {color:inherit;text-decoration:none}
+:root[data-gs-theme="next-level"] .ds-feature-card__link::after {
+ content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;
+}
+:root[data-gs-theme="next-level"] .ds-feature-card__link:focus-visible {outline:none!important}
+:root[data-gs-theme="next-level"] .ds-feature-card__link:focus-visible::after {
+ outline:2px solid currentColor;outline-offset:-3px;
+}
+/* Section links precede the decorative stripes with a clear gap. */
+:root[data-gs-theme="next-level"] .home-content-card > .ds-content-card__header:has(> .ds-text-link) > .ds-text-link {
+ order:2;margin-inline-start:auto;
+}
+:root[data-gs-theme="next-level"] .home-content-card > .ds-content-card__header:has(> .ds-text-link)::before {
+ order:3;margin-inline-start:0;margin-inline-end:4px;
+}
