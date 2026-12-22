@@ -16,15 +16,19 @@ const addClass=(node,name)=>{if(!hasClass(node,name))node.attribs.class=[node.at
 const remove=node=>{const parent=node.parent;parent.children=parent.children.filter(child=>child!==node)};
 const append=(parent,node)=>{node.parent=parent;parent.children.push(node)};
 
-// Render one full-width toolbar before both columns. Keep the controls in the
-// same main element so the approved preview and radio inputs retain their state.
+// Render one full-width heading before both columns. Only the platform catalog
+// needs a view selector; editorial directories use the fixed list presentation.
 function alignSectionHeader(markup,path){
  const main=htmlToDOM(markup,{lowerCaseAttributeNames:false})[0];
  const header=find(main,n=>hasClass(n,'ds-page-header'));
  if(!header)return markup;
  const surface=header.parent;
  const views=find(surface,n=>hasClass(n,'gs-view-switch'));
- if(views){remove(views);append(header,views);addClass(header,'ds-page-header--with-view')}
+ if(views){
+  remove(views);
+  if(path==='/consoles/'){append(header,views);addClass(header,'ds-page-header--with-view')}
+ }
+ if(path!=='/consoles/'&&Object.hasOwn(main.attribs,'data-directory-display'))main.attribs['data-directory-display']='list';
  // Counts and redundant directory descriptions are not useful in a heading. Descriptions of distinct
  // sections (such as the editorial team) remain available.
  if(hasClass(header,'gs-directory-head')||hasClass(header,'console-library-head')||

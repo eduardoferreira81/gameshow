@@ -8,7 +8,12 @@
 :root[data-gs-theme="next-level"] main[data-ds-page-kind="section"] .ds-page-header {
  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
  gap:8px 20px;min-height:0;height:auto;
- padding:0 0 14px;margin:0 0 16px;
+ position:relative;isolation:isolate;
+ padding:clamp(10px,1.2vw,17px) 12px clamp(12px,1.3vw,18px) 0;margin:0 0 16px;
+ --ds-heading-art:var(--ed-accent,#b9f51c);
+ --ds-heading-field:color-mix(in srgb,var(--ds-heading-art) 9%,transparent);
+ --ds-heading-stripe:color-mix(in srgb,var(--ds-heading-art) 32%,transparent);
+ --ds-heading-stripe-fine:color-mix(in srgb,var(--ds-heading-art) 24%,transparent);
  background:none!important;border:0;border-bottom:1px solid var(--card-edge,var(--ed-line));
  border-radius:0;box-shadow:none!important;backdrop-filter:none;
 }
@@ -18,8 +23,8 @@
 :root[data-gs-theme="next-level"] main[data-ds-page-kind="section"] .ds-page-header > h1 {
  display:flex;align-items:baseline;gap:12px;min-width:0;
  margin:0;padding:0;overflow-wrap:anywhere;
- font:italic 800 clamp(2rem,3.5vw,3.25rem)/1.08 var(--ed-display,Barlow,system-ui,sans-serif);
- letter-spacing:-.035em;color:var(--ed-ink,inherit);
+ font:italic 800 clamp(2rem,3.8vw,3.5rem)/1.06 var(--ed-display,Barlow,system-ui,sans-serif);
+ letter-spacing:-.04em;text-transform:uppercase;color:var(--ed-ink,inherit);
 }
 :root[data-gs-theme="next-level"] .ds-page-header > h1::before {
  content:"";display:block;flex:0 0 5px;height:.8em;background:var(--ed-accent,#b9f51c);
@@ -27,6 +32,27 @@
 }
 :root[data-gs-theme="next-level"] main[data-ds-page-kind="section"] .ds-page-header > p {
  margin:0;padding:0;color:var(--ed-muted,inherit);font:500 .9rem/1.4 var(--ed-body,system-ui,sans-serif);opacity:1;
+}
+/* A diagonal signature, not a card: it fades behind the title and remains
+   secondary to the editorial content. */
+:root[data-gs-theme="next-level"][data-theme="light"] main[data-ds-page-kind="section"] .ds-page-header {
+ --ds-heading-field:color-mix(in srgb,var(--ds-heading-art) 6%,transparent);
+ --ds-heading-stripe:color-mix(in srgb,var(--ds-heading-art) 25%,transparent);
+ --ds-heading-stripe-fine:color-mix(in srgb,var(--ds-heading-art) 17%,transparent);
+}
+:root[data-gs-theme="next-level"] main[data-ds-page-kind="section"] .ds-page-header::before {
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:
+  linear-gradient(119deg,transparent 0 34%,var(--ds-heading-stripe) 34% 43%,transparent 43% 49%,var(--ds-heading-stripe-fine) 49% 52%,transparent 52%) right center / clamp(110px,25%,290px) 100% no-repeat,
+  linear-gradient(119deg,var(--ds-heading-field) 0 37%,transparent 37.2% 100%);
+}
+:root[data-gs-theme="next-level"] main[data-ds-page-kind="section"] .ds-page-header::after {
+ content:"";position:absolute;bottom:-1px;left:0;width:clamp(55px,16%,180px);height:2px;
+ background:var(--ds-heading-art);clip-path:polygon(0 0,97% 0,100% 100%,0 100%);pointer-events:none;
+}
+/* The sole view selector remains associated with the platform catalog. */
+:root[data-gs-theme="next-level"] main[data-ds-page-kind="section"] .ds-page-header--with-view::before {
+ background-position:right 80px center,left center;
 }
 /* The shared toolbar spans the full page. No second row for the view switch. */
 :root[data-gs-theme="next-level"] .ds-page-header > .gs-view-switch {
@@ -63,7 +89,15 @@
 :root[data-gs-theme="next-level"] .ds-breadcrumb-separator {flex:none}
 @media(max-width:640px){
  :root[data-gs-theme="next-level"] main[data-ds-page-kind="section"] .ds-page-header {
-  flex-direction:column;align-items:flex-start;gap:5px;padding-bottom:10px;margin-bottom:12px;
+  flex-direction:column;align-items:flex-start;gap:5px;padding-block:10px 12px;margin-bottom:12px;
+  --ds-heading-stripe:color-mix(in srgb,var(--ds-heading-art) 22%,transparent);
+  --ds-heading-stripe-fine:color-mix(in srgb,var(--ds-heading-art) 15%,transparent);
+ }
+ :root[data-gs-theme="next-level"] main[data-ds-page-kind="section"] .ds-page-header > h1 {
+  font-size:clamp(1.9rem,8.2vw,2.5rem);
+ }
+ :root[data-gs-theme="next-level"] main[data-ds-page-kind="section"] .ds-page-header--with-view::before {
+  background-position:right center,left center;
  }
  :root[data-gs-theme="next-level"] .gs-page-frame > .gs-page-crumb {padding-block:8px}
 }
