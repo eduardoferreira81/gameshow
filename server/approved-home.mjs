@@ -49,6 +49,10 @@ function bindArticle(n,a,kind){
   const title=tag(n,'h1')??tag(n,'h3')??tag(n,'b');set(title,a.title);
   const p=tag(n,'p');if(p)set(p,a.summary);
   const label=by(n,'ds-tag');if(label){set(label,labels[a.content_type]??'Matéria');attr(label,'data-content-type',a.content_type)}
+  if(kind==='hero'){
+    const removeActions=x=>{if(x.children){x.children=x.children.filter(c=>!cls(c,'ds-actions')&&!cls(c,'ds-action'));x.children.forEach(removeActions)}};
+    removeActions(n);
+  }
   if(kind==='review'){const small=tag(n,'small');set(small,(a.metadata?.platforms??[]).join(' · '))}
   if(kind==='feature'){
     const action=by(n,'ds-action'),heading=tag(n,'h3');

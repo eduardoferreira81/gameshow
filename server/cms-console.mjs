@@ -96,3 +96,15 @@ export function cmsConsoleDetail(item,path,articles=[],items=[],query=new URLSea
 export function cmsConsoleMain(children) {
   return h('main',{id:'conteudo'},h('div',{className:'nl-wrap gs-internal'},...children));
 }
+
+// Keep the published profile accessible if an optional rich section fails.
+export function basicConsoleDetail(item) {
+  const paragraphs=Array.isArray(item.history)?item.history.filter(p=>typeof p==='string'):[];
+  return {title:item.name+' · Ficha técnica',description:item.description,children:[
+    h('div',{className:'console-profile-main'},
+      h('a',{href:'/consoles/'},'Todos os consoles'),h('h1',null,item.name),
+      item.description&&h('p',null,item.description),
+      item.assetPath&&h('img',{src:item.assetPath,alt:item.name}),
+      ...paragraphs.map((p,i)=>h('p',{key:i},p)),consoleFacts(item))
+  ]};
+}

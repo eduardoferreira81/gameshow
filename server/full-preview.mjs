@@ -112,8 +112,14 @@ export async function fullPreviewHtml(newsroom=null,locale='pt-BR') {
   const assets=new Map(media.filter(m=>m.payload.verified&&m.payload.proof&&m.payload.license).map(m=>[m.slug,m.payload]));
   const page=b.pages['/'];
   const localized=await localizedArticles(newsroom,articles,locale);
+  const articleBySlug=new Map(articles.map(a=>[a.slug,a]));
+  const homeReleases=releases.map(r=>{
+    const article=articleBySlug.get(r.payload.articleSlug);
+    const cover=assets.get(article?.metadata?.media);
+    return {...r,payload:{...r.payload,coverPath:r.payload.coverPath??safeMediaPath(cover?.assetPath)}};
+  });
   const body=approvedHome(page.body,{articles:localized.map(a=>({...a,media:assets.get(a.metadata?.media)})),
-    curation,releases,locale,consoles:consoles.map(r=>({...r,payload:{...r.payload,coverPath:safeMediaPath(assets.get(r.payload.imageMedia)?.assetPath)??(isCatalogImage(r.payload.image?.path)?r.payload.image.path:null)}}))});
+    curation,releases:homeReleases,locale,consoles:consoles.map(r=>({...r,payload:{...r.payload,coverPath:safeMediaPath(assets.get(r.payload.imageMedia)?.assetPath)??(isCatalogImage(r.payload.image?.path)?r.payload.image.path:null)}}))});
   return documentFor(b,page,body,'/');
 }
 export async function approvedPublicPage(newsroom,route,locale='pt-BR') {
@@ -155,3 +161,4 @@ export async function previewPublicShell(html,route){
   return title?result.replace('<title>Gameshow</title>','<title>'+title+'</title>'):result;
 }
 export const fullPreviewCsp="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; frame-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'; frame-ancestors 'self'";
+
