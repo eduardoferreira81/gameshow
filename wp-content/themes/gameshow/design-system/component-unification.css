@@ -42,3 +42,6 @@
 
 :root[data-gs-theme="next-level"][data-theme="light"] :is(header#topo,.gs-site-footer) {background:var(--nl-light-shell,linear-gradient(105deg,#272054,#302166))!important}
 @media(prefers-color-scheme:light){:root[data-gs-theme="next-level"]:not([data-theme]) :is(header#topo,.gs-site-footer){background:var(--nl-light-shell,linear-gradient(105deg,#272054,#302166))!important}}
+
+:root[data-gs-theme="next-level"] :is(.ds-console-showcase-card,.gs-console-card,.gs-console-maker,.gs-rail-ad,.gs-rail-stories,.gs-rail-topics,.gs-directory-row,.gs-profile-story){box-sizing:border-box;min-width:0;max-width:100%}
+:root[data-gs-theme="next-level"] .gs-company-badge{max-width:100%;white-space:normal;overflow-wrap:anywhere}
