@@ -52,6 +52,11 @@ const {chromium}=require('playwright-core');
   await page.keyboard.press('Escape');
   assert.equal(await dialog.count(),0);
   await page.setViewportSize({width:390,height:844});
+  await page.waitForFunction(()=>{
+   const img=document.querySelector('.ds-gallery [data-gallery-slide]:not([hidden]) img').getBoundingClientRect();
+   const b=document.querySelector('[data-gallery-next]').getBoundingClientRect();
+   return Math.abs(b.top+b.height/2-img.top-img.height/2)<3;
+  });
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'mobile overflow');
   const mobile=await page.evaluate(()=>{
    const rect=s=>{const r=document.querySelector(s).getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,height:r.height};};
