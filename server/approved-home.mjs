@@ -50,7 +50,15 @@ function bindArticle(n,a,kind){
   const p=tag(n,'p');if(p)set(p,a.summary);
   const label=by(n,'ds-tag');if(label){set(label,labels[a.content_type]??'Matéria');attr(label,'data-content-type',a.content_type)}
   if(kind==='review'){const small=tag(n,'small');set(small,(a.metadata?.platforms??[]).join(' · '))}
-  if(kind==='feature'){const action=by(n,'ds-action');attr(action,'href',articleHref(a));attr(n,'data-card-destination',articleHref(a))}
+  if(kind==='feature'){
+    const action=by(n,'ds-action'),heading=tag(n,'h3');
+    if(heading){
+      const remove=x=>{if(x.children){x.children=x.children.filter(c=>c!==action);x.children.forEach(remove)}};
+      if(action)remove(n);
+      heading.children=parse(renderToStaticMarkup(React.createElement('a',{className:'ds-feature-card__link',href:articleHref(a)},a.title)));
+      attr(n,'data-card-destination',null);
+    }
+  }
   image(n,a,original);
   return n;
 }
