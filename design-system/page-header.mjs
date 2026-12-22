@@ -16,7 +16,8 @@ const addClass=(node,name)=>{if(!hasClass(node,name))node.attribs.class=[node.at
 const remove=node=>{const parent=node.parent;parent.children=parent.children.filter(child=>child!==node)};
 const append=(parent,node)=>{node.parent=parent;parent.children.push(node)};
 
-// Render one full-width heading before both columns. Only the platform catalog
+// Reserve a heading row before both columns; CSS confines its visual width
+// to the primary column. Only the platform catalog
 // needs a view selector; editorial directories use the fixed list presentation.
 function alignSectionHeader(markup,path){
  const main=htmlToDOM(markup,{lowerCaseAttributeNames:false})[0];
