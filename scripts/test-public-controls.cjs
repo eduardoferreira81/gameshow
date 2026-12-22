@@ -1,0 +1,40 @@
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright-core');
+(async()=>{
+ const {createGameshow}=await import('../server/app.mjs');
+ const {consoleSeed}=await import('../cms/console-seed.mjs');
+ const {once}=await import('node:events');
+ const newsroom={publicList:async()=>[],publicRecords:async k=>k==='console'?consoleSeed():[],publicRecord:async()=>null,publicConsoleArticles:async()=>[]};
+ const server=createGameshow({fullPreview:true,newsroom}).listen(0,'127.0.0.1');await once(server,'listening');
+ const base='http://127.0.0.1:'+server.address().port;
+ let browser;
+ try{
+  browser=await chromium.launch({executablePath:process.env.CHROME_EXECUTABLE,headless:true,args:['--no-sandbox']});
+  for(const width of [320,390,768,1280]){
+   const page=await browser.newPage({viewport:{width,height:900}});
+   await page.goto(base+'/consoles/');
+   const buttons=page.locator('button[data-ds-toggle]');
+   assert.equal(await buttons.count(),4);
+   const metrics=await buttons.evaluateAll(els=>els.map(e=>({label:e.textContent.trim(),h:e.getBoundingClientRect().height,w:e.getBoundingClientRect().width,cls:e.className,fill:getComputedStyle(e,'::after').backgroundColor})));
+   console.log(width,JSON.stringify(metrics));
+   assert.ok(metrics.every(m=>m.h>=44),JSON.stringify(metrics));
+   assert.ok(metrics.every(m=>Math.abs(m.h-metrics[0].h)<1),JSON.stringify(metrics));
+   assert.ok(Math.abs(metrics[0].w-metrics[1].w)<1);
+   assert.ok(Math.abs(metrics[2].w-metrics[3].w)<1);
+   assert.notEqual(metrics[0].fill,metrics[1].fill);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'page overflow '+width);
+   await page.locator('[data-type-choice="portatil"]').click();
+   assert.equal(await page.locator('[data-type-choice="portatil"]').getAttribute('aria-pressed'),'true');
+   await page.locator('[data-console-view="brand"]').click();
+   assert.equal(await page.locator('[data-console-view="brand"]').getAttribute('aria-pressed'),'true');
+   await page.screenshot({path:'/tmp/gameshow-ds-'+width+'.png'});
+   await page.close();
+  }
+  const page=await browser.newPage({viewport:{width:390,height:900}});
+  await page.goto(base+'/consoles/');
+  await page.locator('.gs-header-search summary').click();
+  assert.ok(await page.locator('.gs-header-search__panel button.ds-action').isVisible());
+  assert.ok((await page.locator('.gs-header-search__panel button.ds-action').boundingBox()).height>=44);
+  await page.close();
+ }finally{await browser?.close();server.close();}
+})().catch(err=>{console.error(err);process.exitCode=1});
