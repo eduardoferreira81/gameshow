@@ -1,3 +1,4 @@
+import componentCatalog from '../wp-content/themes/gameshow/design-system/component-catalog.js';
 import componentSettings from '../wp-content/themes/gameshow/design-system/site-components.js';
 import {engagementMarkup} from './public-engagement.mjs';
 import {publicSearch,searchResults} from './public-search.mjs';
@@ -74,7 +75,8 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
       locale=locales.includes(url.searchParams.get('lang'))?url.searchParams.get('lang'):'pt-BR';
       if(path==='/assets/site-components-config.css'){
         const record=newsroom?await newsroom.publicRecord('settings','site-components'):null;
-        return send(200,'text/css; charset=utf-8',componentSettings.css(record?.payload));
+        const catalog=newsroom?await newsroom.publicRecord('settings','site-component-catalog'):null;
+        return send(200,'text/css; charset=utf-8',componentSettings.css(record?.payload)+'\n'+componentCatalog.css(catalog?.payload));
       }
       if(path==='/api/public/analytics'){
         const headers={'Cache-Control':'no-store','Content-Type':'application/json; charset=utf-8','X-Content-Type-Options':'nosniff'};
@@ -239,3 +241,4 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
     }
   });
 }
+

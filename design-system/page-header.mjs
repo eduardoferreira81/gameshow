@@ -27,7 +27,7 @@ function alignSectionHeader(markup,path){
  const views=find(surface,n=>hasClass(n,'gs-view-switch'));
  if(views){
   remove(views);
-  if(path==='/consoles/'){append(header,views);addClass(header,'ds-page-header--with-view')}
+  if(path==='/consoles/'){const toolbar=find(main,n=>hasClass(n,'console-toolbar'));append(toolbar??header,views);if(!toolbar)addClass(header,'ds-page-header--with-view')}
  }
  if(path!=='/consoles/'&&Object.hasOwn(main.attribs,'data-directory-display'))main.attribs['data-directory-display']='list';
  // Counts and redundant directory descriptions are not useful in a heading. Descriptions of distinct
@@ -60,3 +60,4 @@ export function normalizePageHeader(html,path){
   return alignSectionHeader(main,path);
  });
 }
+

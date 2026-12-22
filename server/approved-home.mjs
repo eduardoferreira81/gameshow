@@ -19,8 +19,8 @@ const replaceChildren=(n,children)=>{if(n)n.children=children};
 function companyMeta(n,maker,extra){
  if(!n)return;
  const badge=parse('<span class="gs-company-badge"></span>')[0];
- attr(badge,'data-company',String(maker??'').toLowerCase());set(badge,maker);
- n.children=[...(maker?[badge]:[]),{type:'text',data:(maker&&extra?' · ':'')+String(extra??'')}];
+ attr(badge,'data-company',String(maker??'').toLowerCase());set(badge,[maker,extra].filter(Boolean).join(' · '));
+ n.children=maker?[badge]:[{type:'text',data:String(extra??'')}];
 }
 
 const attr=(n,k,v)=>{if(n){n.attribs??={};if(v==null)delete n.attribs[k];else n.attribs[k]=String(v)}};
@@ -206,3 +206,4 @@ export function approvedConsoleDirectory(body,records,settings) {
  const head=by(root,'console-library-head');if(head)set(tag(head,'p'),records.length+' aparelhos e expansões');
  return body.replace(/<main\b[\s\S]*?<\/main>/,()=>render(root));
 }
+

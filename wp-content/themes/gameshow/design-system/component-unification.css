@@ -1,47 +1,13 @@
-/* Shared Next Level surfaces. Keep component layouts independent of their surface. */
-:root[data-gs-theme="next-level"] :is(.gs-console-card,.gs-directory-row,.gs-rail-ad,.gs-rail-stories,.gs-rail-topics,.gs-profile-story,.ds-console-showcase-card,.console-facts-card,.console-variant-card) {
- border:var(--gs-card-border,1px) solid var(--card-edge,var(--ed-line,#8585ad))!important;
- border-radius:var(--gs-card-radius,2px)!important;
- box-shadow:var(--gs-card-shadow,0 4px 12px #14153924)!important;
-}
-:root[data-gs-theme="next-level"] :is(.gs-console-card,.gs-rail-ad,.gs-rail-stories,.gs-rail-topics,.gs-profile-story) {padding:var(--gs-card-padding,16px)!important}
-:root[data-gs-theme="next-level"] :is(.gs-console-name,.gs-rail-copy b,.gs-rail-topics h2,.gs-rail-stories h2,.gs-rail-ad strong) {
- font-family:var(--font-sans,system-ui,sans-serif)!important;font-size:var(--gs-card-title,16px)!important;font-weight:700!important;line-height:1.35!important;
-}
-:root[data-gs-theme="next-level"] :is(.gs-console-maker,.gs-rail-copy small) {font-size:var(--gs-card-meta,13px)!important}
-:root[data-gs-theme="next-level"][data-theme="light"] :is(.nl-brand-zone,.gs-mast) {
- background:var(--nl-light-shell,linear-gradient(105deg,#161541,#302166 68%,#272352))!important;color:#fff!important;
-}
-:root[data-gs-theme="next-level"][data-theme="light"] :is(.gs-console-card,.gs-directory-row,.gs-rail-ad,.gs-rail-stories,.gs-rail-topics,.gs-profile-story) {
- background:var(--gs-light-surface,#fff)!important;border-color:var(--gs-light-border,#cfcaef)!important;color:var(--gs-light-ink,#17213d)!important;
-}
-:root[data-gs-theme="next-level"][data-theme="light"] .nl-head-row .nl-desktop-nav .ds-nav-link:is(:hover,:focus-visible,[aria-current="page"]) {color:#17210b!important}
-:root[data-gs-theme="next-level"] .gs-company-badge {display:inline-flex;align-items:center;align-self:flex-start;padding:3px 9px;border-radius:2px;font:700 var(--gs-card-meta,13px)/1.3 var(--font-sans,system-ui,sans-serif);background:#39415c;color:#fff;white-space:nowrap}
-.gs-company-badge[data-company="nintendo"]{background:#b51e31;color:#fff}
-.gs-company-badge[data-company="sony"]{background:#164b9c;color:#fff}
-.gs-company-badge[data-company="microsoft"]{background:#176a37;color:#fff}
-.gs-company-badge[data-company="sega"]{background:#2448a8;color:#fff}
-.gs-company-badge[data-company="atari"]{background:#743a23;color:#fff}
-:root[data-gs-theme="next-level"] .ds-console-showcase-card {
- border:var(--gs-card-border,1px) solid var(--card-edge,var(--ed-line,#8585ad))!important;
- border-radius:var(--gs-card-radius,2px)!important;
- box-shadow:var(--gs-card-shadow,0 4px 12px #14153924)!important;
-}
-:root[data-gs-theme="next-level"] .ds-console-showcase-card :is(b,.gs-console-name) {
- font-family:var(--font-sans,system-ui,sans-serif)!important;font-size:var(--gs-card-title,16px)!important;font-weight:700!important;
-}
-:root[data-gs-theme="next-level"] .ds-console-showcase-card small {font-size:var(--gs-card-meta,13px)!important}
-:root[data-gs-theme="next-level"][data-theme="light"] .ds-console-showcase-card {
- background:var(--gs-light-surface,#fff)!important;border-color:var(--gs-light-border,#cfcaef)!important;color:var(--gs-light-ink,#17213d)!important;
-}
-@media(prefers-color-scheme:light) {
- :root[data-gs-theme="next-level"]:not([data-theme]) :is(.nl-brand-zone,.gs-mast){background:var(--nl-light-shell,linear-gradient(105deg,#161541,#302166 68%,#272352))!important;color:#fff!important}
- :root[data-gs-theme="next-level"]:not([data-theme]) :is(.gs-console-card,.ds-console-showcase-card,.gs-directory-row,.gs-rail-ad,.gs-rail-stories,.gs-rail-topics,.gs-profile-story){background:var(--gs-light-surface,#fff)!important;border-color:var(--gs-light-border,#cfcaef)!important;color:var(--gs-light-ink,#17213d)!important}
- :root[data-gs-theme="next-level"]:not([data-theme]) .nl-head-row .nl-desktop-nav .ds-nav-link:is(:hover,:focus-visible,[aria-current="page"]){color:#17210b!important}
+undefined
+:root[data-gs-theme="next-level"] .console-toolbar > .directory-display.gs-view-switch{position:static!important;inset:auto!important;margin:0!important;transform:none!important;align-self:center!important;box-sizing:border-box!important;flex:0 0 92px!important;height:44px!important;padding:0!important}
+:root[data-gs-theme="next-level"] .console-toolbar > :is(.console-type-switch,.console-view-switch){position:static!important;align-self:center!important;margin:0!important;transform:none!important}
+
+@media(min-width:768px){
+ :root[data-gs-theme="next-level"] .console-toolbar{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr)) 92px!important;grid-template-rows:44px!important;align-items:center!important;gap:8px!important}
+ :root[data-gs-theme="next-level"] .console-toolbar > :is(.console-type-switch,.console-view-switch){display:contents!important}
+ :root[data-gs-theme="next-level"] .console-toolbar > :is(.console-type-switch,.console-view-switch) > button{box-sizing:border-box!important;height:44px!important;min-height:44px!important;margin:0!important;align-self:center!important}
+ :root[data-gs-theme="next-level"] .console-toolbar > .directory-display.gs-view-switch{grid-column:5!important;grid-row:1!important;align-self:center!important;box-sizing:border-box!important;height:44px!important}
 }
 
-:root[data-gs-theme="next-level"][data-theme="light"] :is(header#topo,.gs-site-footer) {background:var(--nl-light-shell,linear-gradient(105deg,#272054,#302166))!important}
-@media(prefers-color-scheme:light){:root[data-gs-theme="next-level"]:not([data-theme]) :is(header#topo,.gs-site-footer){background:var(--nl-light-shell,linear-gradient(105deg,#272054,#302166))!important}}
-
-:root[data-gs-theme="next-level"] :is(.ds-console-showcase-card,.gs-console-card,.gs-console-maker,.gs-rail-ad,.gs-rail-stories,.gs-rail-topics,.gs-directory-row,.gs-profile-story){box-sizing:border-box;min-width:0;max-width:100%}
-:root[data-gs-theme="next-level"] .gs-company-badge{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+/* Action faces reserve 3px for their lower edge. Align icon faces with them. */
+@media(min-width:768px){:root[data-gs-theme="next-level"] .console-toolbar > .directory-display.gs-view-switch{translate:0 3px!important}}

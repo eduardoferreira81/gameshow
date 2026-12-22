@@ -92,15 +92,14 @@ const {chromium}=require('playwright-core');
     }
     if(['/noticias/','/reviews/','/analises/','/guias/','/hardware/','/retro-lab/','/consoles/','/lancamentos/'].includes(path)){
      assert.equal(await header.locator('p').count(),0,path+' redundant count');
-     const views=header.locator('.gs-view-switch');
+     const views=path==='/consoles/'?page.locator('.console-toolbar .gs-view-switch'):header.locator('.gs-view-switch');
      assert.equal(await views.count(),path==='/consoles/'?1:0,path+' only platforms have a selector');
      assert.equal(await page.locator('main .gs-view-switch').count(),path==='/consoles/'?1:0,path+' selector elsewhere');
      if(path==='/consoles/')assert.equal(await views.isVisible(),width===1280,path+' mobile/desktop selector');
      if(path==='/consoles/'&&width===1280){
-      const title=await header.locator('h1').boundingBox(),switchBox=await views.boundingBox();
-      assert.ok(Math.abs((title.y+title.height/2)-(switchBox.y+switchBox.height/2))<=2,path+' view alignment');
-      const head=await header.boundingBox();
-      assert.ok(head.x+head.width-switchBox.x-switchBox.width>=metrics.markWidth,path+' selector clears endmark');
+      const filter=await page.locator('.console-toolbar [data-type-choice]').first().boundingBox(),switchBox=await views.boundingBox();
+      assert.ok(Math.abs((filter.y+filter.height/2)-(switchBox.y+switchBox.height/2))<=2,path+' toolbar alignment '+JSON.stringify({filter,switchBox,toolbar:await page.locator('.console-toolbar').evaluate(e=>({display:getComputedStyle(e).display,rect:e.getBoundingClientRect().toJSON()}))}));
+      assert.ok(Math.abs(filter.height-switchBox.height)<=2,path+' toolbar control height');
      }
     }
     if(width===1280&&path==='/noticias/'){
@@ -112,9 +111,9 @@ const {chromium}=require('playwright-core');
      assert.equal(await page.locator('.gs-directory-row').first().evaluate(e=>getComputedStyle(e).display),'grid');
     }
     if(width===1280&&path==='/consoles/'){
-     await header.locator('button[data-display-choice="grid"]').click();
+     await page.locator('.console-toolbar .gs-view-switch button[data-display-choice="grid"]').click();
      assert.equal(await page.locator('main').getAttribute('data-directory-display'),'grid');
-     await header.locator('button[data-display-choice="list"]').click();
+     await page.locator('.console-toolbar .gs-view-switch button[data-display-choice="list"]').click();
      assert.equal(await page.locator('main').getAttribute('data-directory-display'),'list');
     }
 

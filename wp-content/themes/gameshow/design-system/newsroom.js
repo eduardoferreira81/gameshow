@@ -481,10 +481,55 @@
    await request('record',{kind:'settings',slug:'site-components',state:'published',revision:record?.revision??0,payload:values});await show('Aparência');status('Ajustes publicados.');});};
   preview();
  }
+ async function catalogEditor(c){
+  const api=window.GSComponentCatalog,record=(await request('records?kind=settings')).find(r=>r.slug==='site-component-catalog');
+  let values=api.valid(record?.payload)?structuredClone(record.payload):{},selected='consoleCard',mode='light';
+  const panel=node('section',null,{class:'nr-item'}),form=node('form',null),fields=node('div',null),sample=node('div',null,{class:'gs-component-sample'});
+  panel.append(node('h2','Catálogo do design system'),node('p','Personalize cada componente do Next Level. Campos desmarcados mantêm a aparência original.'),form,sample);c.append(panel);
+  const choice=field(form,'Componente','component',selected,'select',Object.entries(api.components).map(([id,[name]])=>[id,name]));
+  const modeChoice=field(form,'Modo da prévia','preview-mode','light','select',[['light','Claro'],['dark','Escuro']]);modeChoice.onchange=()=>{mode=modeChoice.value;preview();};
+  form.append(fields);
+  const names={radius:'Raio (px)',border:'Borda (px)',shadow:'Sombra (px)',padding:'Espaçamento (px)',fontSize:'Fonte (px)',background:'Fundo',foreground:'Texto',borderColor:'Cor da borda'};
+  function preview(){
+   const v=values[selected]??{},d=api.sample(selected);
+   sample.replaceChildren(node('strong',api.components[selected][0]),node('p','Prévia dos parâmetros'));
+   Object.assign(sample.style,{borderRadius:(v.radius??d.radius)+'px',border:(v.border??d.border)+'px solid '+(v[mode+'_borderColor']??(mode==='light'?'#cfcaef':'#555a80')),
+    boxShadow:'0 4px '+(v.shadow??d.shadow)+'px #14153924',padding:(v.padding??d.padding)+'px',
+    background:v[mode+'_background']??(mode==='light'?'#ffffff':'#202746'),color:v[mode+'_foreground']??(mode==='light'?'#17213d':'#ffffff'),fontSize:(v.fontSize??d.fontSize)+'px'});
+  }
+  function draw(){
+   fields.replaceChildren();
+   const v=values[selected]??{},defaults=api.sample(selected);
+   for(const [key,range] of Object.entries(api.ranges)){
+    const line=node('div',null),on=field(line,'Personalizar '+names[key],'use-'+key,Object.hasOwn(v,key),'checkbox');
+    const input=field(line,names[key],key,v[key]??defaults[key],'number');on.checked=Object.hasOwn(v,key);
+    input.min=range[0];input.max=range[1];input.step=1;input.disabled=!on.checked;
+    const update=()=>{input.disabled=!on.checked;values[selected]??={};if(on.checked)values[selected][key]=Number(input.value);else delete values[selected][key];preview();};
+    on.onchange=update;input.oninput=update;fields.append(line);
+   }
+   for(const mode of ['light','dark'])for(const key of api.colors){
+    const k=mode+'_'+key,line=node('div',null),label=names[key]+(mode==='light'?' · claro':' · escuro');
+    const on=field(line,'Personalizar '+label,'use-'+k,false,'checkbox'),input=field(line,label,k,v[k]??(key==='foreground'?'#17213d':key==='borderColor'?'#cfcaef':'#ffffff'),'color');
+    on.checked=Object.hasOwn(v,k);input.disabled=!on.checked;
+    const update=()=>{input.disabled=!on.checked;values[selected]??={};if(on.checked)values[selected][k]=input.value;else delete values[selected][k];preview();};
+    on.onchange=update;input.oninput=update;fields.append(line);
+   }
+   preview();
+  }
+  choice.onchange=()=>{selected=choice.value;draw();};
+  form.append(button('Restaurar componente',()=>{delete values[selected];draw();}),node('button','Publicar catálogo',{type:'submit'}));
+  form.onsubmit=e=>{e.preventDefault();run(async()=>{
+   if(!api.valid(values))throw Error('Confira os valores do catálogo.');
+   if(!await GSDialog.confirm('Publicar as personalizações do catálogo?'))return;
+   await request('record',{kind:'settings',slug:'site-component-catalog',state:'published',revision:record?.revision??0,payload:values});
+   await show('Aparência');status('Catálogo publicado.');
+  });};
+  draw();
+ }
  async function appearance(c){
   const rows=await request('records?kind=settings'),record=rows.find(r=>r.slug==='site-design');
   const active=record?.state==='published'?record.payload.theme:'next-level';
-  if(['admin','publisher'].includes(role))await componentEditor(c);
+  if(['admin','publisher'].includes(role)){await catalogEditor(c);await componentEditor(c);}
   c.append(node('a','Comparar as dez propostas',{href:'/homologacao/?comparar-layouts=1',target:'_blank',rel:'noopener'}));
   const grid=node('div',null,{class:'nr-grid'});c.append(grid);
   for(const [id,name,desc] of [['next-level','Next Level','Visual atual do portal.'],...themes]){
@@ -1269,3 +1314,4 @@
  });};
  run(session);
 })();
+
