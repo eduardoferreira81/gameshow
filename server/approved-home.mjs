@@ -1,3 +1,6 @@
+import React from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {PublicationDay,publicationGroups} from '../design-system/publication-day.mjs';
 import consoleNavigation from '../catalog/console-navigation.cjs';
 import { htmlToDOM } from 'html-react-parser';
 import render from 'dom-serializer';
@@ -47,13 +50,22 @@ function bindArticle(n,a,kind){
 function panel(root,title){return all(root,n=>n.name==='section'&&cls(n,'ds-panel')).find(n=>{
  const head=by(n,'ds-section-heading'),h=head&&tag(head,'h2');return h&&all(h,x=>x.type==='text').map(x=>x.data).join('').includes(title);
 })}
-function cards(container,selector,items,bind){
+function cards(container,selector,items,bind,{chronological=false,locale='pt-BR'}={}){
   if(!container)return;
   const samples=all(container,n=>cls(n,selector));
   if(!samples.length)return;
   const links=new Map(samples.map(n=>[(n.name==='a'?n:tag(n,'a'))?.attribs?.href,n]));
-  const next=items.filter(a=>validSlug(a.slug)).map(a=>bind(copy(links.get(articleHref(a))??samples[0]),a));
-  replaceChildren(container,next);
+  const card=a=>bind(copy(links.get(articleHref(a))??samples[0]),a);
+  const valid=items.filter(a=>validSlug(a.slug));
+  if(chronological){
+    attr(container,'class',container.attribs.class+' ds-publication-feed');
+    replaceChildren(container,publicationGroups(valid).map(({day,articles})=>{
+      const group=parse('<div class="ds-publication-group"><div class="ds-publication-items"></div></div>')[0];
+      replaceChildren(by(group,'ds-publication-items'),articles.map(card));
+      if(day)group.children.unshift(...parse(renderToStaticMarkup(React.createElement(PublicationDay,{day,locale}))));
+      return group;
+    }));
+  }else replaceChildren(container,valid.map(card));
 }
 export function approvedHome(body,{articles=[],curation=null,releases=[],consoles=[],locale='pt-BR'}={}){
  const root=parse(body).find(n=>n.name==='main');
@@ -69,7 +81,7 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
    cards(rail,'ds-rail-card',ranked.slice(1,4),(n,a)=>bindArticle(n,a,'rail'));
  } else if(lead)replaceChildren(lead,parse('<p>Nenhuma matéria publicada.</p>'));
  const news=panel(root,'Últimas Notícias'),reviews=panel(root,'Análises em Destaque'),guides=all(root,n=>n.name==='section'&&cls(n,'home-guides'))[0];
- cards(by(news??{},'home-news-cards'),'ds-card',ranked.filter(a=>a.content_type==='news').slice(0,3),(n,a)=>bindArticle(n,a,'card'));
+ cards(by(news??{},'home-news-cards'),'ds-card',publicationGroups(articles.filter(a=>a.content_type==='news'&&validSlug(a.slug))).flatMap(g=>g.articles).slice(0,3),(n,a)=>bindArticle(n,a,'card'),{chronological:true,locale});
  const scored=ranked.filter(a=>a.content_type==='review');
  const reviewItems=(scored.length?scored:ranked.filter(a=>a.content_type==='analysis')).slice(0,2);
  cards(by(reviews??{},'home-reviews'),'ds-review-card',reviewItems,(n,a)=>bindArticle(n,a,'review'));
