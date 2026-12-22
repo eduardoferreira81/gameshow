@@ -28,6 +28,16 @@ const {chromium}=require('playwright-core');
     assert.equal(sizes.w,width,JSON.stringify({width,path,sizes}));
     assert.ok(sizes.scroll<=width+1,JSON.stringify({width,path,sizes}));
     for(const e of sizes.header)assert.ok(e.left>=-1&&e.right<=width+1,JSON.stringify({width,path,e}));
+    if(path==='/noticias/'){
+     assert.equal(await page.locator('.nl-head-row .gs-language:not(.gs-menu-language .gs-language)').isVisible(),false,'header flags hidden on phones');
+     assert.equal(await page.locator('.gs-directory-views .gs-view-switch').isVisible(),false,'view selector hidden on phones');
+     await page.locator('.gs-mobile-menu > summary').click();
+     const languages=page.locator('.gs-menu-language .gs-language');
+     assert.ok(await languages.isVisible(),'language selector available in menu');
+     assert.equal(await languages.locator('a:visible').count(),3);
+     await page.locator('.gs-mobile-menu > summary').click();
+    }
+
    }
    await context.close();
   }

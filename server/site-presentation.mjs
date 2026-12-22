@@ -51,6 +51,14 @@ export function presentSite(html,{path,query,theme='next-level'}){
  }
  const languages='<nav class="gs-language" aria-label="'+(lang==='en'?'Language':lang==='es'?'Idioma':'Idioma')+'">'+localeLinks+'</nav>';
  html=html.includes('<!--gs-language-->')?html.replace('<!--gs-language-->',languages):html.replace('</nav>','</nav>'+languages);
+ // On narrow screens the language selector lives with the other menu actions.
+ if(chosen==='next-level'){
+   const menuLabel=lang==='en'?'Language':'Idioma';
+   const mobileLanguages='<div class="gs-menu-language"><span>'+menuLabel+'</span><div class="gs-language" role="group" aria-label="'+menuLabel+'">'+localeLinks+'</div></div>';
+   html=html.replace(/(<details\b[^>]*class="[^"]*\bgs-mobile-menu\b[^"]*"[^>]*>[\s\S]*?<\/nav>)(\s*<\/details>)/,
+     (_,before,after)=>before.replace(/<\/nav>$/,mobileLanguages+'</nav>')+after);
+ }
+
  // Keep search available in the header, with a normal form as a no-script fallback.
  const searchLabel=lang==='en'?'Search':lang==='es'?'Buscar':'Buscar';
  const searchIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></svg>';

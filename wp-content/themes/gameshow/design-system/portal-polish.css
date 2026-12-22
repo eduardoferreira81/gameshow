@@ -397,3 +397,73 @@
  color:#17210b!important;
  background:#b8f527!important;
 }
+
+/* Keep language selection in the menu on phones. */
+.gs-menu-language {display:none!important}
+@media(max-width:760px) {
+ :root[data-direction="next-level"]:has(.gs-menu-language) .nl-head-row .gs-language:not(.gs-menu-language .gs-language) {
+  display:none!important;
+ }
+ :root[data-direction="next-level"] .nl-head-controls .gs-mobile-menu > nav .gs-menu-language {
+  display:block!important;
+  grid-column:1/-1;
+  border-top:1px solid #8996b344;
+  padding:12px 4px 2px;
+  margin-top:4px;
+ }
+ :root[data-direction="next-level"] .gs-menu-language > span {
+  display:block;
+  font-size:12px;
+  font-weight:700;
+  margin-bottom:8px;
+  color:inherit;
+ }
+ :root[data-direction="next-level"] .gs-menu-language .gs-language {
+  display:flex!important;
+  align-items:center;
+  gap:10px;
+  margin:0!important;
+ }
+ :root[data-direction="next-level"] .gs-menu-language .gs-language a {
+  display:grid!important;
+  place-items:center;
+  width:42px!important;
+  min-width:42px!important;
+  height:36px!important;
+  min-height:36px!important;
+  padding:5px!important;
+  margin:0!important;
+  border-radius:7px!important;
+  transform:none!important;
+ }
+ :root[data-direction="next-level"] .gs-menu-language .gs-language a::before {content:none!important}
+ /* A single, readable card layout replaces the view selector on phones. */
+ :root[data-direction="next-level"] .gs-directory-views > .gs-view-switch,
+ :root[data-direction="next-level"] .directory-display.gs-view-switch {
+  display:none!important;
+ }
+ :root[data-direction="next-level"] .gs-directory-views .gs-directory-rows {
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-auto-rows:auto!important;
+  gap:14px;
+ }
+ :root[data-direction="next-level"] .gs-directory-views .gs-directory-row {
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  min-height:0!important;
+  gap:12px;
+  padding:12px;
+ }
+ :root[data-direction="next-level"] .gs-directory-views :is(.gs-directory-art,.gs-directory-gallery) {
+  width:100%!important;
+  height:auto!important;
+  aspect-ratio:16/9!important;
+ }
+ :root[data-direction="next-level"] .gs-directory-meta {flex-wrap:wrap}
+ :root[data-direction="next-level"] .gs-directory-copy :is(h2,p) {
+  display:block;
+  overflow:visible;
+  -webkit-line-clamp:unset;
+ }
+}
