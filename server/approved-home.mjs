@@ -103,6 +103,15 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
      const n=copy(sample),p=r.payload,d=new Date(p.date+'T12:00:00Z'),a=tag(n,'a'),t=tag(n,'time');
      attr(t,'datetime',p.date);set(tag(t,'b'),p.date.slice(8));set(tag(t,'small'),new Intl.DateTimeFormat(locale,{month:'short',timeZone:'UTC'}).format(d).replace('.','').toUpperCase()+' '+p.date.slice(0,4));
      const c=by(n,'home-release-copy');set(tag(c,'b'),p.title);set(tag(c,'small'),(p.platforms??[]).join(' · '));
+     if(a){
+       a.children=a.children.filter(x=>!cls(x,'card-arrow')&&!cls(x,'home-release-art'));
+       const src=consoleImage(p.coverPath);
+       if(src){
+         const art=parse(renderToStaticMarkup(React.createElement('span',{className:'home-release-art','aria-hidden':'true'},
+           React.createElement('img',{src,alt:'',loading:'lazy',decoding:'async'}))))[0];
+         const index=a.children.indexOf(c);a.children.splice(index<0?a.children.length:index,0,art);
+       }
+     }
      attr(a,'href',validSlug(p.gameSlug)?'/jogos/'+p.gameSlug+'/':validSlug(p.articleSlug)?'/materias/'+p.articleSlug+'/':'/lancamentos/');
      return n;
    }));
