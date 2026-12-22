@@ -1,3 +1,4 @@
+import {normalizePageHeader} from '../design-system/page-header.mjs';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {Action} from '../design-system/action.mjs';
@@ -80,8 +81,8 @@ export function presentSite(html,{path,query,theme='next-level'}){
    html=html.replace(/(<body\b[^>]*>)/,'$1<div class="gs-preview-banner">'+labels[0]+' · '+name+' <a href="/">'+labels[1]+'</a> <a href="/?comparar-layouts=1">'+labels[2]+'</a></div>');
  }
  if(chosen==='next-level'){
-   html=normalizePublicControls(html);
-   html=html.replace('</head>','<link rel="stylesheet" href="/assets/next-level/action-controls.css"></head>');
+   html=normalizePageHeader(normalizePublicControls(html),path);
+   html=html.replace('</head>','<link rel="stylesheet" href="/assets/next-level/action-controls.css"><link rel="stylesheet" href="/assets/next-level/page-header.css"></head>');
  }
  return html;
 }

@@ -73,7 +73,10 @@ export function framePublicPage(body,route) {
  }
  const labels={'/consoles/':'Plataformas','/lancamentos/':'Lançamentos','/especiais/':'Especiais','/redacao/':'Redação','/guias/':'Guias','/noticias/':'Notícias','/reviews/':'Reviews','/analises/':'Análises','/hardware/':'Hardware','/retro-lab/':'Retro Lab'};
  const label=labels[route]||((content.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1]||'Gameshow').replace(/<[^>]+>/g,'').trim());
- const nav=crumb||renderToStaticMarkup(React.createElement(Breadcrumb,{items:[{label:'Início',href:'/'},{label}]}));
+ const parent=route.split('/')[1],parentRoute='/'+parent+'/';
+ const parentLabel=labels[parentRoute]||({'equipe':'Equipe editorial','eventos':'Especiais'}[parent]);
+ const items=[{label:'Início',href:'/'},...(route!==parentRoute&&parentLabel?[{label:parentLabel,href:parent==='eventos'?'/especiais/':parentRoute}]:[]),{label}];
+ const nav=crumb||renderToStaticMarkup(React.createElement(Breadcrumb,{items}));
  content=content.replace(/<main\b([^>]*)>/,(_,attrs)=>'<main'+(attrs.includes('class="')?attrs.replace('class="','class="gs-page-frame '):attrs+' class="gs-page-frame"')+'><div class="home-shell gs-page-crumb">'+nav+'</div>');
  return body.replace(main,()=>content);
 }
