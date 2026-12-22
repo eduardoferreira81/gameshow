@@ -31,5 +31,26 @@ const {chromium}=require('playwright-core');
    }
    await context.close();
   }
+  for(const width of [1024,1080,1280,1366,1390,1440,1600]){
+   const context=await browser.newContext({viewport:{width,height:800},isMobile:true,hasTouch:true,deviceScaleFactor:2});
+   const page=await context.newPage();
+   await page.goto(base+'/noticias/');
+   const menu=page.locator('.gs-mobile-menu');
+   if(await menu.isVisible()){
+    await menu.locator('summary').click();
+    const layout=await menu.evaluate(el=>{
+     const nav=el.querySelector('nav'),r=nav.getBoundingClientRect();
+     const links=[...nav.querySelectorAll('a')].map(a=>{const b=a.getBoundingClientRect();return {left:b.left,right:b.right,top:b.top,bottom:b.bottom};});
+     return {left:r.left,right:r.right,links};
+    });
+    assert.ok(layout.left>=0&&layout.right<=width+1,JSON.stringify({width,layout}));
+    assert.ok(layout.right-layout.left>=260,JSON.stringify({width,layout}));
+    for(let i=0;i<layout.links.length;i++)for(let j=i+1;j<layout.links.length;j++){
+     const a=layout.links[i],b=layout.links[j];
+     assert.ok(a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top,JSON.stringify({width,a,b}));
+    }
+   }
+   await context.close();
+  }
  }finally{await browser?.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -325,3 +325,75 @@
 @media(max-width:640px) {
  .gs-page-frame > .gs-page-crumb {padding-block:16px 12px}
 }
+
+/* The menu panel belongs to the navigation, not to the icon button. */
+:root[data-direction="next-level"] .nl-head-controls .gs-mobile-menu {
+ position:relative!important;
+ flex:0 0 auto!important;
+ width:auto!important;
+ padding:0!important;
+ border:0!important;
+ background:transparent!important;
+}
+:root[data-direction="next-level"] .nl-head-controls .gs-mobile-menu > nav {
+ position:absolute!important;
+ inset:calc(100% + 8px) 0 auto auto!important;
+ z-index:100;
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:6px!important;
+ box-sizing:border-box!important;
+ width:min(320px,calc(100vw - 24px))!important;
+ max-height:75dvh;
+ overflow-y:auto;
+ padding:12px!important;
+ border:1px solid var(--card-edge,#46516c)!important;
+ border-radius:12px!important;
+ background:#1c2642!important;
+ box-shadow:0 12px 32px #080c2255;
+}
+:root[data-direction="next-level"] .nl-head-controls .gs-mobile-menu:not([open]) > nav {
+ display:none!important;
+}
+:root[data-direction="next-level"] .nl-head-controls .gs-mobile-menu > nav a {
+ display:flex!important;
+ align-items:center!important;
+ justify-content:flex-start!important;
+ box-sizing:border-box!important;
+ min-width:0!important;
+ min-height:44px!important;
+ padding:8px 10px!important;
+ margin:0!important;
+ white-space:normal!important;
+ line-height:1.3!important;
+ font-size:14px!important;
+ text-decoration:none!important;
+ color:#f1f3ff!important;
+ border-radius:7px!important;
+ transform:none!important;
+ background:transparent!important;
+ box-shadow:none!important;
+}
+:root[data-direction="next-level"] .nl-head-controls .gs-mobile-menu > nav a::before {
+ content:none!important;
+}
+:root[data-direction="next-level"] .nl-head-controls .gs-mobile-menu > nav a:is(:hover,:focus-visible) {
+ background:#303b5a!important;
+}
+:root[data-direction="next-level"] .nl-head-controls .gs-mobile-menu > nav a[aria-current="page"] {
+ background:#b8f527!important;
+ color:#17210b!important;
+}
+:root[data-direction="next-level"][data-theme="light"] .nl-head-controls .gs-mobile-menu > nav {
+ background:#f5f6fc!important;
+}
+:root[data-direction="next-level"][data-theme="light"] .nl-head-controls .gs-mobile-menu > nav a {
+ color:#242b46!important;
+}
+:root[data-direction="next-level"][data-theme="light"] .nl-head-controls .gs-mobile-menu > nav a:is(:hover,:focus-visible) {
+ background:#e1e6f3!important;
+}
+:root[data-direction="next-level"][data-theme="light"] .nl-head-controls .gs-mobile-menu > nav a[aria-current="page"] {
+ color:#17210b!important;
+ background:#b8f527!important;
+}
