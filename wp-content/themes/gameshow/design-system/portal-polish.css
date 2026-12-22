@@ -14,11 +14,26 @@
 }
  :root[data-gs-theme="next-level"] .gs-language a {
  display:grid;place-items:center;min-width:32px;min-height:32px;
- padding:5px;border-radius:6px;text-decoration:none;
+ padding:5px;border-radius:6px;text-decoration:none;position:relative;
 }
 .gs-language-flag {width:23px;height:16px;display:block;border-radius:2px;box-shadow:0 0 0 1px #ffffff55}
 .gs-language-code {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-:root[data-gs-theme="next-level"] .gs-language a[aria-current] {outline:2px solid var(--ed-accent,#b9f51c);outline-offset:1px}
+/* Language is a utility, not part of the wordmark. The active flag uses
+   the same slim accent underline as section headings. */
+:root[data-gs-theme="next-level"] .gs-language a[aria-current] {
+ background:transparent;
+}
+:root[data-gs-theme="next-level"] .gs-language a[aria-current]::after {
+ content:"";position:absolute;inset-inline:calc(50% - 11.5px);bottom:3px;height:2px;
+ background:var(--ed-accent,#b9f51c);
+ clip-path:polygon(0 0,94% 0,100% 100%,0 100%);pointer-events:none;
+}
+:root[data-gs-theme="next-level"][data-theme="light"] .gs-language a[aria-current]::after {
+ background:var(--ed-edge,#719914);
+}
+:root[data-gs-theme="next-level"] .gs-language a:focus-visible {
+ outline:2px solid var(--ed-accent,#b9f51c);outline-offset:2px;
+}
 :root[data-gs-theme="next-level"] .gs-language a:is(:hover,:focus-visible) {background:#78839c33}
 .gs-header-search {position:relative;flex:none}
 .gs-header-search>summary {
@@ -114,7 +129,12 @@
  :root[data-gs-theme="next-level"] .nl-head-row {padding-inline:16px}
  :root[data-gs-theme="next-level"] .nl-desktop-nav {flex:0 0 auto}
  :root[data-gs-theme="next-level"] .nl-desktop-nav .ds-nav-link {padding-inline:5px}
- :root[data-gs-theme="next-level"] .gs-language {margin-inline:8px}
+}
+@media(min-width:761px) {
+ :root[data-gs-theme="next-level"] .nl-head-row > .gs-language {
+  margin-inline-start:auto;margin-inline-end:clamp(8px,1vw,16px);
+ }
+ :root[data-gs-theme="next-level"] .nl-head-row > .nl-head-controls {margin-inline-start:0}
 }
 @media(min-width:1280px) and (max-width:1390px) {
  :root[data-gs-theme="next-level"] .nl-desktop-nav {display:none}
