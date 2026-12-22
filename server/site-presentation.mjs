@@ -28,7 +28,7 @@ export function presentSite(html,{path,query,theme='next-level'}){
  const requested=query.get('tema-preview'),chosen=themeIds.includes(requested)?requested:themeIds.includes(theme)?theme:'next-level';
  const lang=locales.includes(query.get('lang'))?query.get('lang'):'pt-BR';
  html=conceptIds.includes(chosen)?gameConceptEdition(html,chosen,path):previousConceptIds.includes(chosen)?legacyConceptEdition(html,chosen,path):investorEdition(html,chosen,path);
- html=html.replace(/<html\b([^>]*)>/i,(_,attrs)=>'<html lang="'+lang+'"'+attrs.replace(/\s(?:lang|data-gs-theme)="[^"]*"/g,'')+' data-gs-theme="'+chosen+'">');
+ html=html.replace(/<html\b([^>]*)>/i,(_,attrs)=>'<html lang="'+lang+'"'+attrs.replace(/\s(?:lang|data-gs-theme)="[^"]*"/g,'')+' data-gs-theme="'+chosen+'"'+(conceptIds.includes(chosen)?' data-gs-concept="true"':'')+'>');
  html=html.replace(/(<a[^>]*class="ve-signature"[^>]*>)<svg[\s\S]*?<\/svg>/g,'$1'+controllerMark);
  html=html.replace(/(<a\b[^>]*class="footer-word"[^>]*>)(?:<svg[\s\S]*?<\/svg>)?/g,'$1'+controllerMark);
  html=html.replace('</head>','<link rel="stylesheet" href="/assets/next-level/'+(previousConceptIds.includes(chosen)?'game-concepts-legacy.css':conceptIds.includes(chosen)?'game-concepts.css':chosen==='next-level'?'premium-themes.css':'premium-concepts.css')+'">'+(conceptIds.includes(chosen)&&path==='/'?'':'<link rel="stylesheet" href="/assets/next-level/mobile-width.css">')+'</head>');
@@ -56,6 +56,7 @@ export function presentSite(html,{path,query,theme='next-level'}){
  }
  const languages='<nav class="gs-language" aria-label="'+(lang==='en'?'Language':lang==='es'?'Idioma':'Idioma')+'">'+localeLinks+'</nav>';
  html=html.includes('<!--gs-language-->')?html.replace('<!--gs-language-->',languages):html.replace('</nav>','</nav>'+languages);
+ if(conceptIds.includes(chosen))html=html.replace('<!--gx-mobile-language-->',languages);
  // On narrow screens the language selector lives with the other menu actions.
  if(chosen==='next-level'){
    const menuLabel=lang==='en'?'Language':'Idioma';
@@ -80,9 +81,9 @@ export function presentSite(html,{path,query,theme='next-level'}){
    const labels=lang==='en'?['Preview','Exit preview','Compare proposals']:lang==='es'?['Vista previa','Salir de la vista previa','Comparar propuestas']:['Prévia','Sair da prévia','Comparar propostas'];
    html=html.replace(/(<body\b[^>]*>)/,'$1<div class="gs-preview-banner">'+labels[0]+' · '+name+' <a href="/">'+labels[1]+'</a> <a href="/?comparar-layouts=1">'+labels[2]+'</a></div>');
  }
- if(chosen==='next-level'){
+ if(chosen==='next-level'||conceptIds.includes(chosen)){
    html=normalizePageHeader(normalizePublicControls(html),path);
-   html=html.replace('</head>','<link rel="stylesheet" href="/assets/next-level/action-controls.css"><link rel="stylesheet" href="/assets/next-level/page-header.css"></head>');
+   html=html.replace('</head>','<link rel="stylesheet" href="/assets/next-level/action-controls.css"><link rel="stylesheet" href="/assets/next-level/page-header.css">'+(chosen==='next-level'?'<link rel="stylesheet" href="/assets/next-level/light-presence.css">':'')+'</head>');
  }
  return html;
 }
