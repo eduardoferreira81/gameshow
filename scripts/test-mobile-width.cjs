@@ -81,7 +81,9 @@ const {chromium}=require('playwright-core');
      if(width===1280){
       const first=await columns.locator(':scope > :first-child').boundingBox();
       const side=await columns.locator('.gs-article-rail > :first-child').boundingBox();
-      assert.ok(Math.abs(first.y-side.y)<=3,JSON.stringify({path,first,side}));
+      const firstCard=columns.locator('.gs-directory-row').first();
+      const aligned=await firstCard.count()?await firstCard.boundingBox():first;
+      assert.ok(Math.abs(aligned.y-side.y)<=3,JSON.stringify({path,first,aligned,side}));
       assert.ok(Math.abs(head.x-first.x)<=1&&Math.abs(head.x+head.width-first.x-first.width)<=1,JSON.stringify({path,head,first,side}));
       assert.ok(head.x+head.width<side.x,path+' header must end before sidebar');
      }else{
