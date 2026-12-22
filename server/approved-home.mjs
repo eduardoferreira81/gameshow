@@ -110,6 +110,7 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
  if(feature){if(r)bindArticle(feature,r,'feature');else replaceChildren(feature,parse('<p>Em breve.</p>'))}
  const calendar=by(root,'ds-calendar-list');
  if(calendar){
+   const credits=[];
    const sample=tag(calendar,'li');
    if(sample)replaceChildren(calendar,releases.filter(r=>/^\d{4}-\d\d-\d\d$/.test(r.payload?.date??'')).slice(0,3).map(r=>{
      const n=copy(sample),p=r.payload,d=new Date(p.date+'T12:00:00Z'),a=tag(n,'a'),t=tag(n,'time');
@@ -117,7 +118,8 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
      const c=by(n,'home-release-copy');set(tag(c,'b'),p.title);set(tag(c,'small'),(p.platforms??[]).join(' · '));
      if(a){
        a.children=a.children.filter(x=>!cls(x,'card-arrow')&&!cls(x,'home-release-art'));
-       const src=consoleImage(p.coverPath);
+       const src=consoleImage(p.coverPath)??(p.artCredit?.path===p.coverPath?p.coverPath:null);
+       if(src&&p.artCredit&&!credits.some(c=>c.source===p.artCredit.source))credits.push(p.artCredit);
        if(src){
          const art=parse(renderToStaticMarkup(React.createElement('span',{className:'home-release-art','aria-hidden':'true'},
            React.createElement('img',{src,alt:'',loading:'lazy',decoding:'async'}))))[0];
@@ -127,6 +129,15 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
      attr(a,'href',validSlug(p.gameSlug)?'/jogos/'+p.gameSlug+'/':validSlug(p.articleSlug)?'/materias/'+p.articleSlug+'/':'/lancamentos/');
      return n;
    }));
+   if(credits.length){
+     const parent=all(root,n=>(n.children??[]).includes(calendar))[0];
+     if(parent){
+       const creditMarkup=credits.map(c=>renderToStaticMarkup(React.createElement('small',{className:'home-release-credit'},
+         'Imagem: ',React.createElement('a',{href:c.source},c.author),' · ',
+         React.createElement('a',{href:c.license},'CC BY 4.0'),' · Redimensionada')));
+       parent.children.splice(parent.children.indexOf(calendar)+1,0,...parse(creditMarkup.join('')));
+     }
+   }
  }
  const showcase=by(root,'ds-console-showcase');
  if(showcase){
