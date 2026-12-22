@@ -3,7 +3,6 @@ import {PublicationGroups, PublicationTime, publicationGroups} from '../design-s
 import {PageHeader} from '../design-system/page-header.mjs';
 import {ViewSwitch} from '../design-system/view-switch.mjs';
 import {Breadcrumb} from '../design-system/navigation-tools.mjs';
-import {consoleSeed,isCatalogImage} from '../cms/console-seed.mjs';
 import {renderEditorialDocument} from '../editor/render.mjs';
 import {profilePath,profilePortraits,sortProfiles} from '../cms/preview-profiles.mjs';
 import { CalendarPanel, ReleaseRow } from '../design-system/calendar.mjs';
@@ -144,25 +143,11 @@ export function articleDates(a) {
   const published=date(a.published_at,'Publicado em'),updated=date(a.updated_at,'Atualizado em');
   return [published,updated&&published&&Date.parse(updated.iso)-Date.parse(published.iso)>1000?updated:null].filter(Boolean);
 }
-// Platform news may use a credited catalog photograph when no article image is linked.
-let railCatalog;
-export function platformRailThumbnail(article) {
-  const title=String(article.title??'');
-  const match=/^Nintendo Switch 2\b/i.test(title)?'nintendo-switch-2':
-    /^Nintendo (?:lista|anuncia|revela).*\bSwitch\b/i.test(title)?'nintendo-switch':
-    /^PlayStation 5\b|^PS5\b/i.test(title)?'playstation-5':
-    /^Xbox (?:Series X|destaca|detalha|reúne)\b/i.test(title)?'xbox-series-x':null;
-  if(!match)return null;
-  railCatalog??=new Map(consoleSeed().map(r=>[r.slug,r.payload]));
-  const image=railCatalog.get(match)?.image;
-  return image&&isCatalogImage(image.path)?{path:image.path,credit:image.credit,license:image.license,source:image.source,title:railCatalog.get(match).title}:null;
-}
 export function newsroomArticle(a,media=null,items=[],related=[]) {
   const m=a.metadata??{};
   const cover=(m.media?items.find(v=>v.media===m.media)?.image:null)??media??null;
   const images=[...new Map([...(cover?[cover]:[]),...(items.map(v=>v.image))].filter(Boolean).map(i=>[i.assetPath,i])).values()];
-  const legacyFactorio=a.slug==='factorio-automacao'&&m.mediaLayout==='inline'&&items.map(v=>v.media).join(',')==='collection-factorio-14,collection-factorio-19,collection-factorio-21';
-  const layout=mediaLayoutFor(a.content_type,legacyFactorio?'gallery':m.mediaLayout,images.length);
+  const layout=mediaLayoutFor(a.content_type,m.mediaLayout,images.length);
   const paragraphs=a.body.split('\n').filter(Boolean);
   const inline=new Map();
   if(layout==='inline'&&!m.document)items.filter(item=>!cover||item.image.assetPath!==cover.assetPath).forEach((item,i)=>{

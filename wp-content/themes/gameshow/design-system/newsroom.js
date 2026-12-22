@@ -148,7 +148,7 @@
  }
  const types=[['news','Notícia'],['review','Review'],['analysis','Análise'],['guide','Guia'],['release','Lançamento'],['hardware','Hardware'],['retro','Retro Lab']];
  const facts=[['rumor','Rumor'],['confirmed','Confirmado'],['official','Anúncio oficial'],['leak','Vazamento'],['denied','Desmentido'],['updated','Atualizado'],['investigating','Em apuração']];
- const modules=['Painel','Estatísticas','Operação','Matérias','Correções','Radar','Tarefas','Fontes','Mídia de jogos','Mídia de consoles','Outras mídias','Autorizações de mídia','Assessorias','Eventos','Lançamentos','Consoles','Jogos','Equipe','Empresas','Curadoria','Traduções','Aparência','Menus e Navegação','Configurações','Usuários','Auditoria'];
+ const modules=['Painel','Estatísticas','Operação','Matérias','Correções','Radar','Tarefas','Fontes','Mídia de jogos','Mídia de consoles','Outras mídias','Autorizações de mídia','Assessorias','Eventos','Lançamentos','Consoles','Jogos','Equipe','Empresas','Curadoria','Traduções','Aparência','Design system','Menus e Navegação','Configurações','Usuários','Auditoria'];
  const kinds={'Fontes':'source','Mídia de jogos':'media','Mídia de consoles':'media','Outras mídias':'media','Eventos':'event','Lançamentos':'release','Consoles':'console','Jogos':'game','Equipe':'profile','Empresas':'source','Curadoria':'curation','Traduções':'translation','Configurações':'settings'};
  const examples={
   source:{name:'',url:'https://',kind:'primary',feedUrl:'',enabled:false},
@@ -478,7 +478,7 @@
   }
   form.append(node('button','Publicar ajustes',{type:'submit'}),button('Restaurar valores padrão',()=>{values=api.defaults();preview();for(const input of form.querySelectorAll('input'))if(input.name in values)input.value=values[input.name];}));
   form.onsubmit=e=>{e.preventDefault();run(async()=>{if(!api.valid(values))throw Error('Confira os valores.');if(!await GSDialog.confirm('Publicar os ajustes visuais do Next Level?'))return;
-   await request('record',{kind:'settings',slug:'site-components',state:'published',revision:record?.revision??0,payload:values});await show('Aparência');status('Ajustes publicados.');});};
+   await request('record',{kind:'settings',slug:'site-components',state:'published',revision:record?.revision??0,payload:values});await show('Design system');status('Ajustes publicados.');});};
   preview();
  }
  async function catalogEditor(c){
@@ -492,10 +492,17 @@
   const names={radius:'Raio (px)',border:'Borda (px)',shadow:'Sombra (px)',padding:'Espaçamento (px)',fontSize:'Fonte (px)',background:'Fundo',foreground:'Texto',borderColor:'Cor da borda'};
   function preview(){
    const v=values[selected]??{},d=api.sample(selected);
-   sample.replaceChildren(node('strong',api.components[selected][0]),node('p','Prévia dos parâmetros'));
+   const title=node('strong',selected==='companyBadge'?'Nintendo':api.components[selected][0]);
+   const detail=node('p',selected==='companyBadge'?'2017 · 8ª geração':'Prévia do componente');
+   const exemplar=node(selected==='action'?'button':'div',null,{class:'gs-component-exemplar'});
+   exemplar.append(title);
+   if(!['action','navigation','tag','companyBadge','viewSwitch','filter','input','select'].includes(selected))exemplar.append(detail);
+   if(selected==='breadcrumb')exemplar.replaceChildren(node('span','Início  ›  Notícias  ›  Matéria'));
+   sample.replaceChildren(exemplar);
    Object.assign(sample.style,{borderRadius:(v.radius??d.radius)+'px',border:(v.border??d.border)+'px solid '+(v[mode+'_borderColor']??(mode==='light'?'#cfcaef':'#555a80')),
     boxShadow:'0 4px '+(v.shadow??d.shadow)+'px #14153924',padding:(v.padding??d.padding)+'px',
     background:v[mode+'_background']??(mode==='light'?'#ffffff':'#202746'),color:v[mode+'_foreground']??(mode==='light'?'#17213d':'#ffffff'),fontSize:(v.fontSize??d.fontSize)+'px'});
+   Object.assign(exemplar.style,{fontSize:(v.fontSize??d.fontSize)+'px'});
   }
   function draw(){
    fields.replaceChildren();
@@ -522,14 +529,14 @@
    if(!api.valid(values))throw Error('Confira os valores do catálogo.');
    if(!await GSDialog.confirm('Publicar as personalizações do catálogo?'))return;
    await request('record',{kind:'settings',slug:'site-component-catalog',state:'published',revision:record?.revision??0,payload:values});
-   await show('Aparência');status('Catálogo publicado.');
+   await show('Design system');status('Catálogo publicado.');
   });};
   draw();
  }
  async function appearance(c){
   const rows=await request('records?kind=settings'),record=rows.find(r=>r.slug==='site-design');
   const active=record?.state==='published'?record.payload.theme:'next-level';
-  if(['admin','publisher'].includes(role)){await catalogEditor(c);await componentEditor(c);}
+  if(['admin','publisher'].includes(role))c.append(button('Editar componentes do design system',()=>show('Design system')));
   c.append(node('a','Comparar as dez propostas',{href:'/homologacao/?comparar-layouts=1',target:'_blank',rel:'noopener'}));
   const grid=node('div',null,{class:'nr-grid'});c.append(grid);
   for(const [id,name,desc] of [['next-level','Next Level','Visual atual do portal.'],...themes]){
@@ -564,7 +571,7 @@
    ['Redação',['Matérias','Correções','Radar','Tarefas','Traduções']],
    ['Biblioteca',['Mídia de jogos','Mídia de consoles','Outras mídias','Autorizações de mídia','Consoles','Jogos','Equipe','Empresas']],
    ['Programação',['Fontes','Assessorias','Eventos','Lançamentos','Curadoria']],
-   ['Administração',['Aparência','Menus e Navegação','Configurações','Usuários','Auditoria']]
+   ['Administração',['Aparência','Design system','Menus e Navegação','Configurações','Usuários','Auditoria']]
   ];
   const toggle=button('Navegação · '+current,()=>{n.dataset.open=n.dataset.open==='true'?'false':'true';toggle.setAttribute('aria-expanded',n.dataset.open);});
   toggle.className='nr-nav-toggle';toggle.setAttribute('aria-expanded','false');
@@ -573,7 +580,7 @@
   body.append(node('p','Áreas do CMS',{class:'nr-nav-title'}),search);
   for(const [label,items] of groups){
    const group=node('section',null,{class:'nr-nav-group'});group.append(node('h2',label));
-   for(const m of items){if(!modules.includes(m)||m==='Usuários'&&role!=='admin'||m==='Menus e Navegação'&&!['admin','publisher'].includes(role))continue;
+   for(const m of items){if(!modules.includes(m)||m==='Usuários'&&role!=='admin'||['Menus e Navegação','Design system'].includes(m)&&!['admin','publisher'].includes(role))continue;
     const b=button(m,()=>show(m));if(m===current)b.setAttribute('aria-current','true');group.append(b);}
    body.append(group);
   }
@@ -610,6 +617,7 @@
    }));diagnostics.append(actions);c.append(diagnostics);
   }
   if(m==='Aparência')return appearance(c);
+  if(m==='Design system'){if(!['admin','publisher'].includes(role))return;await catalogEditor(c);await componentEditor(c);return;}
   if(m==='Menus e Navegação')return menusPage(c);
   if(m==='Estatísticas')return analyticsPage(c);
 

@@ -2,7 +2,7 @@
 :root:is([data-gs-theme="next-level"],[data-gs-concept]) main[data-ds-page-kind="section"] {
  padding-block-start:clamp(16px,2vw,28px)!important;
 }
-:root:is([data-gs-theme="next-level"],[data-gs-concept]) main[data-ds-page-kind="section"] :is(.gs-page-crumb,.gs-crumb-shell,.ds-breadcrumb) {
+:root:is([data-gs-theme="next-level"],[data-gs-concept]) main[data-ds-page-kind="section"] .gs-crumb-shell:empty {
  display:none!important;
 }
 :root:is([data-gs-theme="next-level"],[data-gs-concept]) main[data-ds-page-kind="section"] .ds-page-header {
@@ -149,10 +149,4 @@
  :root:is([data-gs-theme="next-level"],[data-gs-concept]) .ds-page-columns:has(.gs-directory-rows .ds-publication-group:first-child > .ds-publication-day) > .gs-directory-rail {
   padding-block-start:36px;
  }
-}
-
-/* The platform catalog uses a plain main, unlike editorial-home directories.
-   Reserve the same footer clearance for both columns, including the sticky rail. */
-:root:is([data-gs-theme="next-level"],[data-gs-concept]) main[data-ds-page-kind="section"]:has(.console-library.ds-page-content) {
- padding-block-end:var(--portal-space);
 }
