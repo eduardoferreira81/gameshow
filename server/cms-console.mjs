@@ -12,24 +12,30 @@ import timeline from '../catalog/console-timeline.cjs';
 import { consoleFacts, consoleVariants } from './console-facts.mjs';
 const h=React.createElement;
 const safeUpload=p=>typeof p==='string'&&/^\/cms-media\/[a-f0-9]{64}\.(png|jpg|webp)$/.test(p);
-export async function cmsConsoleItems(newsroom,locale='pt-BR') {
-  const rows=await newsroom.publicRecords('console');
+async function optionalMedia(newsroom,id){
+  if(!id)return null;
+  try{return await newsroom.publicRecord('media',id);}
+  catch(error){console.error('console media lookup failed',error.code??error.name);return null;}
+}
+
+export async function cmsConsoleItems(newsroom,locale='pt-BR',records=null) {
+  const rows=records??await newsroom.publicRecords('console');
   return Promise.all(rows.map(async r=>{
     const p=r.payload;
-    const media=p.imageMedia?await newsroom.publicRecord('media',p.imageMedia):null;
+    const media=await optionalMedia(newsroom,p.imageMedia);
     const raw=media?.payload?.verified&&media.payload.proof&&media.payload.license?
       {path:media.payload.assetPath,credit:media.payload.credit,license:media.payload.license,source:media.payload.sourceUrl}:p.image;
     const img=updatedConsolePhoto(r.slug,raw);
     const path=img&&(isCatalogImage(img.path)||safeUpload(img.path))?img.path:null;
-    const logo=p.logoMedia?await newsroom.publicRecord('media',p.logoMedia):null;
+    const logo=await optionalMedia(newsroom,p.logoMedia);
     const identity=consoleIdentity(r.slug,p,logo?.payload);
     const variants=await Promise.all((Array.isArray(p.variants)?p.variants:[]).map(async v=>{
-      const media=v.imageMedia?await newsroom.publicRecord('media',v.imageMedia):null;
+      const media=await optionalMedia(newsroom,v.imageMedia);
       const m=media?.payload;
       return {...v,assetPath:m?.verified&&m.proof&&m.license&&(safeUpload(m.assetPath)||isCatalogImage(m.assetPath))?m.assetPath:null,
         imageCredit:m?.credit,sourceUrl:m?.sourceUrl,license:m?.license};
     }));
-    const gallery=await Promise.all((p.galleryMedia??[]).map(id=>newsroom.publicRecord('media',id)));
+    const gallery=await Promise.all((p.galleryMedia??[]).map(id=>optionalMedia(newsroom,id)));
     const galleryImages=gallery.map(r=>r?.payload).filter(m=>m?.verified&&m.proof&&m.license&&
       ['console-photo','console-edition'].includes(m.assetType)&&m.consoleSlug===r.slug);
     return localizeConsole({...p,identity,variants,galleryImages,id:r.slug,name:p.title,image:undefined,assetPath:path,imageCredit:img,profile:true,photoHeight:img?.height??500},locale);
