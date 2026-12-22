@@ -1,0 +1,76 @@
+/* Next Level's final Action contract, including the approved bundle's legacy controls.
+   Semantic sizes are shared, not per-page heights. Icon controls remain a separate role. */
+:root[data-gs-theme="next-level"] {
+ --ds-control-sm:var(--target-min,44px);
+ --ds-control-md:var(--ds-action-md,48px);
+ --ds-control-lg:var(--ds-action-lg,56px);
+ --ds-control-xl:var(--ds-action-xl,64px);
+ --ds-control-gap:var(--sp-2,8px);
+}
+:root[data-gs-theme="next-level"] .ds-action {
+ --control-height:var(--ds-control-md);
+ --control-pad:var(--sp-4,16px);
+ --control-font:var(--ds-action-display-md,1.125rem);
+ box-sizing:border-box;position:relative;isolation:isolate;
+ display:inline-flex;align-items:center;justify-content:center;
+ min-block-size:var(--control-height);min-inline-size:var(--ds-control-sm);
+ block-size:auto;max-inline-size:100%;
+ margin:0;padding:var(--sp-2,8px) var(--control-pad) calc(var(--sp-2,8px) + 3px);
+ border:0;background:none;box-shadow:none;color:var(--ds-action-ink);
+ font:800 var(--control-font)/1.15 var(--ed-display,Barlow,system-ui,sans-serif);
+ text-align:center;letter-spacing:0;text-decoration:none;white-space:normal;
+ overflow-wrap:anywhere;overflow:visible;cursor:pointer;
+}
+:root[data-gs-theme="next-level"] .ds-action[data-size="sm"]{--control-height:var(--ds-control-sm);--control-pad:var(--sp-3,12px);--control-font:var(--ds-action-display-sm,1rem)}
+:root[data-gs-theme="next-level"] .ds-action[data-size="lg"]{--control-height:var(--ds-control-lg);--control-pad:var(--sp-5,20px);--control-font:var(--ds-action-display-lg,1.25rem)}
+:root[data-gs-theme="next-level"] .ds-action[data-size="xl"]{--control-height:var(--ds-control-xl);--control-pad:var(--sp-6,24px);--control-font:var(--ds-action-display-xl,1.5rem)}
+:root[data-gs-theme="next-level"] .ds-action[data-ds-toggle]{
+ --ds-action-fill:var(--ed-raised);--ds-action-ink:var(--ed-ink);--ds-action-edge:var(--ed-line);
+ color:var(--ds-action-ink);background:none;border:0;box-shadow:none;
+}
+:root[data-gs-theme="next-level"] .ds-action[data-ds-toggle][aria-pressed="true"]{
+ --ds-action-fill:var(--ed-accent);--ds-action-ink:var(--ed-accent-ink);--ds-action-edge:var(--ed-edge);
+}
+/* Selected filters have the same unoutlined lime face as primary Actions. */
+:root[data-gs-theme="next-level"] .ds-action[data-ds-toggle]:not([aria-pressed="true"])::after {border:1px solid var(--ds-action-edge)}
+:root[data-gs-theme="next-level"] .ds-action[data-ds-toggle][aria-pressed="true"]::after {border:0}
+:root[data-gs-theme="next-level"] .ds-action:is(:disabled,[aria-disabled="true"],[aria-busy="true"]){
+ --ds-action-fill:var(--ed-raised);--ds-action-ink:var(--ed-muted);--ds-action-edge:var(--ed-line);cursor:not-allowed;
+}
+:root[data-gs-theme="next-level"] .ds-action:focus-visible{
+ outline:var(--stroke-focus,3px) solid var(--focus);outline-offset:3px
+}
+/* The frozen preview bundle contains !important toolbar overrides.
+   Counter only that legacy selector; Action owns the visible surfaces. */
+:root[data-gs-theme="next-level"] .console-toolbar button.ds-action[data-ds-toggle]{
+ padding:var(--sp-2,8px) var(--control-pad) calc(var(--sp-2,8px) + 3px)!important;
+ border:0!important;background:none!important;color:var(--ds-action-ink)!important;
+ border-radius:8px!important;box-shadow:none!important;
+ font-size:var(--control-font)!important;font-weight:800!important;
+}
+/* Equal-width options across both groups; both groups use the same size token. */
+:root[data-gs-theme="next-level"] .console-toolbar :is(.console-type-switch,.console-view-switch){
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ds-control-gap);
+ align-items:stretch;margin:0;min-inline-size:0;flex:1 1 0;
+}
+:root[data-gs-theme="next-level"] .console-toolbar :is(.console-type-switch,.console-view-switch)>.ds-action{
+ inline-size:100%;min-inline-size:0;--control-pad:var(--sp-3,12px);
+}
+:root[data-gs-theme="next-level"] .console-toolbar {gap:var(--ds-control-gap);align-items:center}
+:root[data-gs-theme="next-level"] .gs-view-switch :is(button,label){
+ inline-size:var(--ds-control-sm);block-size:var(--ds-control-sm);
+ min-inline-size:var(--ds-control-sm);min-block-size:var(--ds-control-sm);
+}
+:root[data-gs-theme="next-level"] :is(.gs-header-search__panel,.gs-search-page) input:not([type="hidden"]){
+ min-block-size:var(--ds-control-sm);
+}
+@media(max-width:600px){
+ :root[data-gs-theme="next-level"] .console-toolbar{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-3,12px)
+ }
+ :root[data-gs-theme="next-level"] .console-toolbar :is(.console-type-switch,.console-view-switch){grid-column:1/-1}
+}
+@media(forced-colors:active){
+ :root[data-gs-theme="next-level"] .ds-action{border:1px solid ButtonText;background:ButtonFace;color:ButtonText}
+ :root[data-gs-theme="next-level"] .ds-action[data-ds-toggle][aria-pressed="true"]{background:Highlight;color:HighlightText}
+}

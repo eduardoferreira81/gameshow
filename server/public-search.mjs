@@ -1,4 +1,5 @@
 import React from 'react';
+import {Action} from '../design-system/action.mjs';
 import {renderNewsroom} from './presentation.mjs';
 import {localizedArticles} from './full-preview.mjs';
 const h=React.createElement;
@@ -22,7 +23,7 @@ export async function publicSearch(newsroom,query,locale){
  const none=locale==='en'?'No results found.':locale==='es'?'No se encontraron resultados.':'Nenhum resultado encontrado.';
  const main=h('main',{id:'conteudo',className:'editorial-home'},h('section',{className:'home-shell gs-search-page'},h('h1',null,title),
   h('form',{action:'/busca/',method:'get'},h('label',null,title+' ',h('input',{name:'q',defaultValue:q,maxLength:120})),
-   h('input',{type:'hidden',name:'lang',value:locale}),h('button',{type:'submit'},title)),
+   h('input',{type:'hidden',name:'lang',value:locale}),h(Action,{type:'submit',size:'sm'},title)),
   q&&(results.length?h('ul',null,...results.map(r=>h('li',{key:r.href},h('a',{href:r.href},r.title)))):h('p',null,none))));
  return renderNewsroom('/busca/',main,title);
 }
