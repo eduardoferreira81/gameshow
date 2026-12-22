@@ -31,7 +31,9 @@
 :root:is([data-gs-theme="next-level"],[data-gs-concept]) .ds-action[data-ds-toggle][aria-pressed="true"]{
  --ds-action-fill:var(--ed-accent);--ds-action-ink:var(--ed-accent-ink);--ds-action-edge:var(--ed-edge);
 }
-:root:is([data-gs-theme="next-level"],[data-gs-concept]) .ds-action[data-ds-toggle]::after {border:1px solid var(--ds-action-edge)}
+/* Selected filters have the same unoutlined lime face as primary Actions. */
+:root:is([data-gs-theme="next-level"],[data-gs-concept]) .ds-action[data-ds-toggle]:not([aria-pressed="true"])::after {border:1px solid var(--ds-action-edge)}
+:root:is([data-gs-theme="next-level"],[data-gs-concept]) .ds-action[data-ds-toggle][aria-pressed="true"]::after {border:0}
 :root:is([data-gs-theme="next-level"],[data-gs-concept]) .ds-action:is(:disabled,[aria-disabled="true"],[aria-busy="true"]){
  --ds-action-fill:var(--ed-raised);--ds-action-ink:var(--ed-muted);--ds-action-edge:var(--ed-line);cursor:not-allowed;
 }
@@ -72,3 +74,4 @@
  :root:is([data-gs-theme="next-level"],[data-gs-concept]) .ds-action{border:1px solid ButtonText;background:ButtonFace;color:ButtonText}
  :root:is([data-gs-theme="next-level"],[data-gs-concept]) .ds-action[data-ds-toggle][aria-pressed="true"]{background:Highlight;color:HighlightText}
 }
+
