@@ -35,7 +35,7 @@ const {chromium}=require('playwright-core');
   });
   assert.ok(Math.abs(bounds.text.left-bounds.image.left)<2,'image aligns with text');
   assert.ok(Math.abs(bounds.text.right-bounds.image.right)<2,'image fills reading width');
-  assert.ok(bounds.prev.right<=bounds.image.left&&bounds.next.left>=bounds.image.right,'arrows outside image');
+  assert.ok(bounds.prev.left>=bounds.image.left&&bounds.next.right<=bounds.image.right,'arrows stay inside image');
   assert.ok(Math.abs(bounds.prev.top+bounds.prev.height/2-bounds.image.top-bounds.image.height/2)<3,'arrows centered');
   console.log('Gallery accessibility:',await page.locator('.ds-gallery').ariaSnapshot());
   await page.locator('[data-gallery-next]').click();
@@ -52,7 +52,18 @@ const {chromium}=require('playwright-core');
   await page.keyboard.press('Escape');
   assert.equal(await dialog.count(),0);
   await page.setViewportSize({width:390,height:844});
+  await page.waitForFunction(()=>{
+   const img=document.querySelector('.ds-gallery [data-gallery-slide]:not([hidden]) img').getBoundingClientRect();
+   const b=document.querySelector('[data-gallery-next]').getBoundingClientRect();
+   return Math.abs(b.top+b.height/2-img.top-img.height/2)<3;
+  });
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'mobile overflow');
+  const mobile=await page.evaluate(()=>{
+   const rect=s=>{const r=document.querySelector(s).getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,height:r.height};};
+   return {image:rect('.ds-gallery [data-gallery-slide]:not([hidden]) img'),prev:rect('[data-gallery-prev]'),next:rect('[data-gallery-next]')};
+  });
+  assert.ok(mobile.prev.left>=mobile.image.left&&mobile.next.right<=mobile.image.right,'mobile arrows stay inside image');
+  assert.ok(Math.abs(mobile.next.top+mobile.next.height/2-mobile.image.top-mobile.image.height/2)<3,'mobile arrows centered');
   console.log('Gallery accessibility:',await page.locator('.ds-gallery').ariaSnapshot());
   await page.locator('[data-gallery-next]').click();
   assert.equal(await page.locator('[data-gallery-slide]:visible img').getAttribute('alt'),'Cena 21');
