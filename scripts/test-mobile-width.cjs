@@ -111,9 +111,9 @@ const {chromium}=require('playwright-core');
      assert.equal(await page.locator('.gs-directory-row').first().evaluate(e=>getComputedStyle(e).display),'grid');
     }
     if(width===1280&&path==='/consoles/'){
-     await views.locator('button[data-display-choice="grid"]').click();
+     await page.locator('.console-toolbar .gs-view-switch button[data-display-choice="grid"]').click();
      assert.equal(await page.locator('main').getAttribute('data-directory-display'),'grid');
-     await views.locator('button[data-display-choice="list"]').click();
+     await page.locator('.console-toolbar .gs-view-switch button[data-display-choice="list"]').click();
      assert.equal(await page.locator('main').getAttribute('data-directory-display'),'list');
     }
 
