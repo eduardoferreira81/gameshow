@@ -49,7 +49,23 @@
   tableRow:['Linha de tabela','.entry-content tr'],
   galleryImage:['Imagem da galeria','.article-gallery img'],
   breadcrumbCurrent:['Página atual da trilha','.ds-breadcrumb-current'],
-  header:['Cabeçalho do site','.gs-site-header']
+  header:['Cabeçalho do site','.gs-mast'],
+  cardSurface:['Superfície de card','.ds-card-surface'],
+  icon:['Ícone','.ds-icon'],
+  contentIcon:['Ícone de seção','.ds-section-icon'],
+  editorialTag:['Tag de notícia','.ds-tag[data-content-type="news"]'],
+  reviewTag:['Tag de review','.ds-tag[data-content-type="review"]'],
+  actionPrimary:['Botão · principal','.ds-action[data-variant="primary"]'],
+  actionSecondary:['Botão · secundário','.ds-action[data-variant="secondary"]'],
+  actionAccent:['Botão · destaque','.ds-action[data-variant="accent"]'],
+  actionOutline:['Botão · contorno','.ds-action[data-variant="outline"]'],
+  actionNeutral:['Botão · neutro','.ds-action[data-variant="neutral"]'],
+  actionDanger:['Botão · perigo','.ds-action[data-variant="danger"]'],
+  score:['Nota de avaliação','.ds-score'],
+  share:['Compartilhamento','.ds-share-panel'],
+  consolePhoto:['Imagem de console','.gs-console-photo'],
+  articleImage:['Imagem editorial','.ds-article-image'],
+  mobileNavigation:['Navegação móvel','.gs-mobile-menu .nl-nav']
  };
  const legacy={relatedCard:['Leia também','.ds-content-card'],topicsCard:['Explore por assunto','.ds-content-card']};
  const lookup=id=>components[id]??legacy[id];

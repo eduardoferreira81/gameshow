@@ -1,3 +1,4 @@
+import {catalogPreview} from './ds-catalog-preview.mjs';
 import componentCatalog from '../wp-content/themes/gameshow/design-system/component-catalog.js';
 import componentSettings from '../wp-content/themes/gameshow/design-system/site-components.js';
 import {engagementMarkup} from './public-engagement.mjs';
@@ -108,6 +109,12 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
         const origin=!reviewing && path==='/' && newsroom && publicOrigin(publicSiteOrigin);
         return send(200,'text/html; charset=utf-8',origin?indexableHtml(page,origin,path):page,
           {'Content-Security-Policy':fullPreviewCsp,'X-Gameshow-Renderer':'full-preview',...(origin?{'X-Robots-Tag':'index, follow'}:{})});
+      }
+      if(path==='/assets/ds-catalog-preview'){
+        const html=catalogPreview({component:url.searchParams.get('component'),mode:url.searchParams.get('mode'),gallery:url.searchParams.get('gallery')==='1'});
+        res.writeHead(html?200:404,{...headers,'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store',
+          'Content-Security-Policy':"default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; frame-ancestors 'self'; object-src 'none'; base-uri 'none'"});
+        return res.end(req.method==='HEAD'?undefined:html??'Componente não encontrado.');
       }
       if (fullPreview && path==='/assets/full-preview.css') {
         const route=url.searchParams.get('route')??'/';
