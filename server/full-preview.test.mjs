@@ -26,7 +26,7 @@ test('review routes use published CMS data and remain read-only',async t=>{
  const newsroom={
   publicList:async()=>[],
   publicRecords:async kind=>{calls.push(kind);return kind==='console'?[{slug:'test-console',payload:{title:'Console do CMS',kind:'home',year:2025,history:['História real'],specs:[],games:[],sources:[]}}]:[];},
-  publicRecord:async()=>null,
+  publicRecord:async(kind,slug)=>kind==='console'&&slug==='test-console'?{slug,payload:{title:'Console do CMS',kind:'home',year:2025,history:['História real'],specs:[],games:[],sources:[]}}:null,
   publicConsoleArticles:async()=>[]
  };
  const server=createGameshow({fullPreview:true,newsroom}).listen(0,'127.0.0.1');
