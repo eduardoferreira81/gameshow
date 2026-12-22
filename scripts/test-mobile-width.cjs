@@ -98,12 +98,12 @@ const {chromium}=require('playwright-core');
      if(path==='/consoles/')assert.equal(await views.isVisible(),width===1280,path+' mobile/desktop selector');
      if(path==='/consoles/'&&width===1280){
       const filter=await page.locator('.console-toolbar [data-type-choice]').first().boundingBox(),switchBox=await views.boundingBox();
-      assert.ok(Math.abs((filter.y+filter.height/2)-(switchBox.y+switchBox.height/2))<=2,path+' toolbar alignment '+JSON.stringify({filter,switchBox,toolbar:await page.locator('.console-toolbar').evaluate(e=>({display:getComputedStyle(e).display,rect:e.getBoundingClientRect().toJSON()}))}));
+      assert.ok(Math.abs((filter.y+filter.height/2)-(switchBox.y+switchBox.height/2))<=2,path+' toolbar alignment');
       assert.ok(Math.abs(filter.height-switchBox.height)<=2,path+' toolbar control height');
      }
     }
     if(width===1280&&path==='/noticias/'){
-     const first=await page.locator('.gs-directory-row').first().boundingBox(),side=await page.locator('.gs-rail-topics').first().boundingBox();
+     const first=await page.locator('.gs-directory-row').first().boundingBox(),side=await page.locator('.gs-directory-rail .ds-content-card').first().boundingBox();
      const marker=await page.locator('.ds-publication-day').first().boundingBox();
      assert.ok(Math.abs(marker.x-first.x)<=1&&Math.abs(marker.width-first.width)<=1);
      assert.equal(await page.locator('.ds-publication-day').count(),2);
