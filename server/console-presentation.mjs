@@ -1,3 +1,4 @@
+import {CompanyBadge} from '../design-system/company-badge.mjs';
 import React from 'react';
 import { Action } from '../design-system/action.mjs';
 import { consoles, consoleById, relatedByConsole, consoleEditorial } from '../catalog/consoles.mjs';
@@ -26,7 +27,7 @@ function tiles(items,assets){
     h('li',{key:item.id,className:'gs-console-tile','data-ve-card':'console'},
       h('a',{href:fact(item),className:'gs-console-card'},
         photo({...item,alt:''},assets),h('span',{className:'gs-console-name'},item.name),
-        h('span',{className:'gs-console-maker'},item.maker&&h('span',{className:'gs-company-badge','data-company':String(item.maker).toLowerCase()},[item.maker,item.year].filter(Boolean).join(' · ')),item.generation?' · '+labels.generation[item.generation]:item.generationLabel?' · '+item.generationLabel:'')),
+        h('span',{className:'gs-console-maker'},h(CompanyBadge,{maker:item.maker,year:item.year,generation:item.generation?labels.generation[item.generation]:item.generationLabel}))),
       null)));
 }
 

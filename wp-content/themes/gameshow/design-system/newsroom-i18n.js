@@ -10,7 +10,7 @@
  ['Autorizações de mídia','Media permissions','Permisos de medios'],['Assessorias','Press contacts','Prensa'],
  ['Eventos','Events','Eventos'],['Lançamentos','Releases','Lanzamientos'],['Consoles','Consoles','Consolas'],
  ['Jogos','Games','Juegos'],['Equipe','Team','Equipo'],['Empresas','Companies','Empresas'],
- ['Curadoria','Curation','Curaduría'],['Traduções','Translations','Traducciones'],['Aparência','Appearance','Apariencia'],
+ ['Curadoria','Curation','Curaduría'],['Traduções','Translations','Traducciones'],['Aparência','Appearance','Apariencia'],['Design system','Design system','Sistema de diseño'],
  ['Configurações','Settings','Configuración'],['Usuários','Users','Usuarios'],['Auditoria','Audit log','Auditoría'],
  ['Redação · Gameshow','Gameshow newsroom','Redacción · Gameshow'],['Gameshow · Estúdio editorial','Gameshow · Editorial studio','Gameshow · Estudio editorial'],
  ['Ver portal','View site','Ver portal'],['Acessar redação','Newsroom sign-in','Acceder a redacción'],['Usuário','Username','Usuario'],

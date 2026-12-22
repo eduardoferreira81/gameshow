@@ -42,7 +42,7 @@ test('directory cards use a single cover and Factorio uses its gallery in the ar
    ...article,slug:'factorio-automacao',galleryImages:[image(1),image(2)],media:image(1)
  }]));
  assert.doesNotMatch(html,/gs-directory-gallery/);
- const factorio=renderToStaticMarkup(newsroomArticle({...article,slug:'factorio-automacao',metadata:{mediaLayout:'inline'}},null,
+ const factorio=renderToStaticMarkup(newsroomArticle({...article,slug:'factorio-automacao',metadata:{mediaLayout:'gallery'}},null,
   [14,19,21].map((n,i)=>({media:'collection-factorio-'+n,image:image(i+1),after:i}))));
  assert.match(factorio,/data-ds-gallery/);
 });

@@ -102,7 +102,8 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
         siteMenu=(await newsroom.publicRecord('settings','site-menu'))?.payload??null;
       }
       // The review branch serves the complete trusted visual bundle.
-      if (fullPreview && (newsroom || !editorial) && (path==='/' || path==='/homologacao/')) {
+      if (fullPreview && !newsroom && (path==='/' || path==='/homologacao/')) return send(503,'text/plain; charset=utf-8','CMS temporariamente indisponível.');
+      if (fullPreview && newsroom && (path==='/' || path==='/homologacao/')) {
         const page=await fullPreviewHtml(newsroom,locale);
         const origin=!reviewing && path==='/' && newsroom && publicOrigin(publicSiteOrigin);
         return send(200,'text/html; charset=utf-8',origin?indexableHtml(page,origin,path):page,
@@ -201,6 +202,11 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
           return send(200,'text/html; charset=utf-8',indexOrigin?indexableHtml(presented,indexOrigin,path):presented,
             indexOrigin?{'X-Robots-Tag':'index, follow'}:{});
         }
+      }
+      if(newsroom||fullPreview) {
+        const staticAsset=[nextLevelAssets,originalAssets].some(prefix=>path.startsWith(prefix));
+        const systemPath=staticAsset||path==='/robots.txt'||path==='/review-preview/search.json'||redirects.has(path);
+        if(!systemPath)return send(404,'text/plain; charset=utf-8','Página não encontrada.');
       }
       if (path==='/' && editorial) return send(200,'text/html; charset=utf-8',renderHome(await editorial.listPublished()));
       if (path==='/api/public/articles' && editorial) {

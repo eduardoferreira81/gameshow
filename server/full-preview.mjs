@@ -1,4 +1,3 @@
-import {releaseFallbackArt} from '../design-system/release-art.mjs';
 import switchApi from '../wp-content/themes/gameshow/design-system/view-switch.js';
 import React from 'react';
 import {htmlToDOM} from 'html-react-parser';
@@ -118,8 +117,7 @@ export async function fullPreviewHtml(newsroom=null,locale='pt-BR') {
     const article=articleBySlug.get(r.payload.articleSlug);
     const cover=assets.get(article?.metadata?.media);
     const coverPath=r.payload.coverPath??safeMediaPath(cover?.assetPath);
-    const fallback=coverPath?null:releaseFallbackArt(r.payload.title);
-    return {...r,payload:{...r.payload,coverPath:coverPath??fallback?.path??null,artCredit:fallback}};
+    return {...r,payload:{...r.payload,coverPath:coverPath??null}};
   });
   const body=approvedHome(page.body,{articles:localized.map(a=>({...a,media:assets.get(a.metadata?.media)})),
     curation,releases:homeReleases,locale,consoles:consoles.map(r=>({...r,payload:{...r.payload,coverPath:safeMediaPath(assets.get(r.payload.imageMedia)?.assetPath)??(isCatalogImage(r.payload.image?.path)?r.payload.image.path:null)}}))});

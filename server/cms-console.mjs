@@ -1,5 +1,4 @@
 import {ArticleGallery} from '../design-system/article-media.mjs';
-import {updatedConsolePhoto} from '../cms/console-photo-updates.mjs';
 import {consoleIdentity} from '../cms/console-media.mjs';
 import {localizeConsole} from '../cms/console-technical-locales.mjs';
 import consoleNavigation from '../catalog/console-navigation.cjs';
@@ -25,7 +24,7 @@ export async function cmsConsoleItems(newsroom,locale='pt-BR',records=null) {
     const media=await optionalMedia(newsroom,p.imageMedia);
     const raw=media?.payload?.verified&&media.payload.proof&&media.payload.license?
       {path:media.payload.assetPath,credit:media.payload.credit,license:media.payload.license,source:media.payload.sourceUrl}:p.image;
-    const img=updatedConsolePhoto(r.slug,raw);
+    const img=raw;
     const path=img&&(isCatalogImage(img.path)||safeUpload(img.path))?img.path:null;
     const logo=await optionalMedia(newsroom,p.logoMedia);
     const identity=consoleIdentity(r.slug,p,logo?.payload);

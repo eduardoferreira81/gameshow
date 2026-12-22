@@ -275,3 +275,47 @@
  background:linear-gradient(to right,color-mix(in srgb,var(--ed-accent,#b9f51c) 32%,transparent) 0 62%,transparent 62% 80%,color-mix(in srgb,var(--ed-accent,#b9f51c) 22%,transparent) 80%);
 }
 :root[data-gs-theme="next-level"] .home-hero__copy :is(.ds-actions,.ds-action) {display:none!important}
+
+/* Shared manufacturer label, with a distinct metadata line. */
+:root[data-gs-theme="next-level"] .gs-company-badge {
+ --badge-tone:#55627f;--badge-ink:#fff;
+ display:inline-flex;flex-direction:column;align-items:flex-start;justify-content:center;
+ gap:1px;position:relative;isolation:isolate;overflow:hidden;
+ padding:5px 12px 5px 9px;max-width:100%;white-space:normal;
+ border:1px solid color-mix(in srgb,var(--badge-tone),#fff 28%);
+ border-inline-start:3px solid color-mix(in srgb,var(--badge-tone),#fff 55%);
+ border-radius:var(--gs-card-radius,2px);color:var(--badge-ink);
+ background:linear-gradient(125deg,color-mix(in srgb,var(--badge-tone),#111827 28%),var(--badge-tone));
+ box-shadow:inset 0 1px 0 #ffffff24;line-height:1.15;
+}
+:root[data-gs-theme="next-level"] .gs-company-badge::after {
+ content:"";position:absolute;inset:0 3px 0 auto;width:7px;transform:skewX(-25deg);
+ background:linear-gradient(to right,#ffffff24 0 55%,transparent 55% 75%,#ffffff18 75%);pointer-events:none;
+}
+:root[data-gs-theme="next-level"] .gs-company-badge[data-company="nintendo"] {--badge-tone:#bd2034;background:linear-gradient(125deg,#84152b,var(--badge-tone))}
+:root[data-gs-theme="next-level"] .gs-company-badge[data-company="sony"] {--badge-tone:#2464ba;background:linear-gradient(125deg,#183875,var(--badge-tone))}
+:root[data-gs-theme="next-level"] .gs-company-badge[data-company="microsoft"] {--badge-tone:#208346;background:linear-gradient(125deg,#16532f,var(--badge-tone))}
+:root[data-gs-theme="next-level"] .gs-company-badge[data-company="sega"] {--badge-tone:#2448a8;background:linear-gradient(125deg,#202e75,var(--badge-tone))}
+:root[data-gs-theme="next-level"] .gs-company-badge[data-company="atari"] {--badge-tone:#88482b;background:linear-gradient(125deg,#592b20,var(--badge-tone))}
+:root[data-gs-theme="next-level"] .gs-company-badge__name {font-size:.82rem;font-weight:750;letter-spacing:.015em}
+:root[data-gs-theme="next-level"] .gs-company-badge__meta {font-size:.7rem;font-weight:550;color:#ffffffe0}
+:root[data-gs-theme="next-level"] .gs-company-badge__meta[hidden] {display:none}
+
+/* The breadcrumb uses the same start mark, rule and end marks as section headings. */
+:root[data-gs-theme="next-level"] .gs-page-crumb .ds-breadcrumb {
+ --crumb-accent:var(--ed-accent,#b9f51c);
+ padding:4px 38px 8px 17px!important;min-height:38px;
+ border:0;border-bottom:1px solid var(--card-edge,#8585ad);
+ background:linear-gradient(var(--crumb-accent),var(--crumb-accent)) left bottom / clamp(48px,12%,140px) 2px no-repeat;
+}
+:root[data-gs-theme="next-level"] .gs-page-crumb .ds-breadcrumb::before {
+ content:"";position:absolute;left:2px;top:7px;bottom:12px;width:4px;
+ transform:skewX(-12deg);background:var(--crumb-accent);pointer-events:none;
+}
+:root[data-gs-theme="next-level"] .gs-page-crumb .ds-breadcrumb::after {
+ top:3px;bottom:6px;width:24px;
+}
+@media(max-width:640px){
+ :root[data-gs-theme="next-level"] .gs-page-crumb .ds-breadcrumb {padding-inline-end:27px!important}
+ :root[data-gs-theme="next-level"] .gs-page-crumb .ds-breadcrumb::after {width:14px;right:2px}
+}

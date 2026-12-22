@@ -18,9 +18,13 @@ const set=(n,s)=>{if(n)n.children=[{type:'text',data:String(s??'')}]};
 const replaceChildren=(n,children)=>{if(n)n.children=children};
 function companyMeta(n,maker,extra){
  if(!n)return;
- const badge=parse('<span class="gs-company-badge"></span>')[0];
- attr(badge,'data-company',String(maker??'').toLowerCase());set(badge,[maker,extra].filter(Boolean).join(' · '));
- n.children=maker?[badge]:[{type:'text',data:String(extra??'')}];
+ const badge=parse('<span class="gs-company-badge"><span class="gs-company-badge__name"></span><span class="gs-company-badge__meta"></span></span>')[0];
+ attr(badge,'data-company',String(maker??'').toLowerCase());
+ set(by(badge,'gs-company-badge__name'),maker);
+ const meta=Array.isArray(extra)?extra.filter(Boolean).join(' · '):extra;
+ set(by(badge,'gs-company-badge__meta'),meta);
+ if(!meta)attr(by(badge,'gs-company-badge__meta'),'hidden','');
+ n.children=maker?[badge]:[{type:'text',data:String(meta??'')}];
 }
 
 const attr=(n,k,v)=>{if(n){n.attribs??={};if(v==null)delete n.attribs[k];else n.attribs[k]=String(v)}};
@@ -35,7 +39,7 @@ function image(n,a,originalHref){
     if(img){attr(img,'src',src);attr(img,'alt',a.media.alt??'')}
     else {const target=by(n,'ds-card__media')??by(n,'home-hero__art')??n;
       replaceChildren(target,parse('<img alt="" loading="lazy">'));attr(tag(target,'img'),'src',src);attr(tag(target,'img'),'alt',a.media.alt??'')}
-  } else if(originalHref!==articleHref(a)&&img){
+  } else if(img||by(n,'home-hero__art')||by(n,'ds-card__media')){
     if(cls(n,'ds-rail-card')){attr(img,'src',null);attr(img,'hidden','')}
     else if(by(n,'home-hero__art')){replaceChildren(by(n,'home-hero__art'),[])}
     else if(by(n,'ds-card__media')){replaceChildren(by(n,'ds-card__media'),parse('<span class="ds-card__placeholder" aria-hidden="true"><svg class="ds-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m13 2-9 12h7l-1 8 10-13h-7l1-7Z"></path></svg></span>'))}
@@ -110,7 +114,7 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
  if(feature){if(r)bindArticle(feature,r,'feature');else replaceChildren(feature,parse('<p>Em breve.</p>'))}
  const calendar=by(root,'ds-calendar-list');
  if(calendar){
-   const credits=[];
+   
    const sample=tag(calendar,'li');
    if(sample)replaceChildren(calendar,releases.filter(r=>/^\d{4}-\d\d-\d\d$/.test(r.payload?.date??'')).slice(0,3).map(r=>{
      const n=copy(sample),p=r.payload,d=new Date(p.date+'T12:00:00Z'),a=tag(n,'a'),t=tag(n,'time');
@@ -118,8 +122,7 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
      const c=by(n,'home-release-copy');set(tag(c,'b'),p.title);set(tag(c,'small'),(p.platforms??[]).join(' · '));
      if(a){
        a.children=a.children.filter(x=>!cls(x,'card-arrow')&&!cls(x,'home-release-art'));
-       const src=consoleImage(p.coverPath)??(p.artCredit?.path===p.coverPath?p.coverPath:null);
-       if(src&&p.artCredit&&!credits.some(c=>c.source===p.artCredit.source))credits.push(p.artCredit);
+       const src=consoleImage(p.coverPath);
        if(src){
          const art=parse(renderToStaticMarkup(React.createElement('span',{className:'home-release-art','aria-hidden':'true'},
            React.createElement('img',{src,alt:'',loading:'lazy',decoding:'async'}))))[0];
@@ -129,15 +132,7 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
      attr(a,'href',validSlug(p.gameSlug)?'/jogos/'+p.gameSlug+'/':validSlug(p.articleSlug)?'/materias/'+p.articleSlug+'/':'/lancamentos/');
      return n;
    }));
-   if(credits.length){
-     const parent=all(root,n=>(n.children??[]).includes(calendar))[0];
-     if(parent){
-       const creditMarkup=credits.map(c=>renderToStaticMarkup(React.createElement('small',{className:'home-release-credit'},
-         'Imagem: ',React.createElement('a',{href:c.source},c.author),' · ',
-         React.createElement('a',{href:c.license},'CC BY 4.0'),' · Redimensionada')));
-       parent.children.splice(parent.children.indexOf(calendar)+1,0,...parse(creditMarkup.join('')));
-     }
-   }
+
  }
  const showcase=by(root,'ds-console-showcase');
  if(showcase){
@@ -149,7 +144,7 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
      attr(n,'href','/consoles/'+r.slug+'/ficha/');
      set(by(n,'gs-console-name')??tag(n,'b'),p.title);
      companyMeta(by(n,'gs-console-maker')??tag(n,'small'),p.manufacturer??p.maker,[p.year,p.generation?p.generation+'ª geração':null].filter(Boolean).join(' · '));
-     const img=tag(n,'img');if(!original.has(r.slug)&&img){attr(img,'hidden','');attr(img,'src',null)}
+     const img=tag(n,'img');if(img){attr(img,'hidden','');attr(img,'src',null)}
      if(consoleImage(p.coverPath)&&img){attr(img,'src',p.coverPath);attr(img,'hidden',null)}
      return n;
    }));else replaceChildren(showcase,[]);
@@ -178,7 +173,7 @@ export function approvedCalendar(body,releases,locale='pt-BR') {
    set(tag(t,'small'),new Intl.DateTimeFormat(locale,{month:'short',timeZone:'UTC'}).format(d).replace('.','').toUpperCase()+' '+p.date.slice(0,4));
    set(tag(by(n,'ds-calendar-release__copy'),'b'),p.title);
    const art=by(n,'ds-calendar-release__art'),src=consoleImage(p.coverPath);
-   if(src&&art){replaceChildren(art,parse('<img alt="" loading="lazy">'));attr(tag(art,'img'),'src',src)}
+   if(art){replaceChildren(art,src?parse('<img alt="" loading="lazy">'):[]);if(src)attr(tag(art,'img'),'src',src)}
    const platforms=by(n,'ds-calendar-release__platforms');
    if(platforms)replaceChildren(platforms,(p.platforms??[]).map(name=>{
      const mark=marks.get(name);
@@ -228,7 +223,7 @@ export function approvedConsoleDirectory(body,records,settings) {
          set(tag(n,'b'),p.title);companyMeta(tag(n,'small'),p.manufacturer??p.maker,p.year);
          const img=tag(n,'img'),src=consoleImage(p.coverPath);
          if(src&&img){attr(img,'src',src);attr(img,'hidden',null)}
-         else if(!originals.has(r.slug)&&img){attr(img,'src',null);attr(img,'hidden','')}
+         else if(img){attr(img,'src',null);attr(img,'hidden','')}
          return n;
        }));
        return g;

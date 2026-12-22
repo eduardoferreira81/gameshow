@@ -82,6 +82,10 @@
    ['Organize os links públicos do cabeçalho e do rodapé.','Organize public header and footer links.','Organiza enlaces públicos del encabezado y el pie de página.'],
    ['Arraste os itens ou use as setas, edite os nomes e marque Visível para exibir cada opção.','Drag items or use arrows, edit labels and select Visible for each item.','Arrastra elementos o usa las flechas, edita nombres y marca Visible para cada opción.'],
    ['Confira a prévia nos três idiomas antes de publicar. Ocultar não exclui a página.','Check the preview in all three languages before publishing. Hiding does not delete the page.','Confirma la vista previa en los tres idiomas antes de publicar. Ocultar no elimina la página.']],
+  'Design system':[
+   ['Ajuste a aparência dos componentes compartilhados.','Adjust shared component styles.','Ajusta los estilos de componentes compartidos.'],
+   ['Escolha um componente e confira os modos claro e escuro.','Choose a component and check light and dark modes.','Elige un componente y revisa los modos claro y oscuro.'],
+   ['Publique para aplicar os parâmetros ao tema Next Level.','Publish to apply settings to the Next Level theme.','Publica para aplicar los parámetros al tema Next Level.']],
   'Aparência':[
    ['Compare identidades visuais do portal.','Compare the site visual identities.','Compara identidades visuales del portal.'],
    ['Abra uma prévia para navegar pela proposta. Use Ativar tema para escolhê-la.','Open a preview to explore a proposal. Use Activate theme to select it.','Abre una vista previa para explorar la propuesta. Usa Activar tema para elegirla.'],

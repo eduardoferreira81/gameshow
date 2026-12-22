@@ -2,7 +2,7 @@
 :root:is([data-gs-theme="next-level"],[data-gs-concept]) main[data-ds-page-kind="section"] {
  padding-block-start:clamp(16px,2vw,28px)!important;
 }
-:root:is([data-gs-theme="next-level"],[data-gs-concept]) main[data-ds-page-kind="section"] :is(.gs-page-crumb,.gs-crumb-shell,.ds-breadcrumb) {
+:root:is([data-gs-theme="next-level"],[data-gs-concept]) main[data-ds-page-kind="section"] .gs-crumb-shell:empty {
  display:none!important;
 }
 :root:is([data-gs-theme="next-level"],[data-gs-concept]) main[data-ds-page-kind="section"] .ds-page-header {
