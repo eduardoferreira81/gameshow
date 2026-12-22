@@ -101,3 +101,28 @@
 :root[data-gs-theme="next-level"]:not([data-theme]) .gs-publication-day {color:#486709}
 
 }
+
+:root[data-gs-theme="next-level"][data-direction="next-level"][data-theme="light"] .gs-viewport-art {
+ background:radial-gradient(ellipse at 12% 10%,#f0eaff 0%,transparent 60%),radial-gradient(ellipse at 88% 76%,#e9edff 0%,transparent 58%),#fafaff!important;
+ opacity:1!important;
+}
+:root[data-gs-theme="next-level"][data-direction="next-level"][data-theme="light"] .gs-site-footer .footer-main nav a,
+:root[data-gs-theme="next-level"][data-direction="next-level"][data-theme="light"] .gs-site-footer .footer-bottom a {color:#f1edff!important;opacity:1}
+:root[data-gs-theme="next-level"][data-direction="next-level"][data-theme="light"] .gs-site-footer .footer-word span,
+:root[data-gs-theme="next-level"][data-direction="next-level"][data-theme="light"] .gs-site-footer .footer-word svg {color:#b8f51c!important}
+:root[data-gs-theme="next-level"][data-direction="next-level"][data-theme="light"] .gs-site-footer .footer-bottom span {color:#f1edff!important}
+:root[data-gs-theme="next-level"][data-direction="next-level"][data-theme="light"] .gs-site-footer :is(.footer-main nav a,.footer-bottom a):hover {color:#b8f51c!important}
+
+@media(prefers-color-scheme:light){
+:root[data-gs-theme="next-level"][data-direction="next-level"]:not([data-theme]) .gs-viewport-art {
+ background:radial-gradient(ellipse at 12% 10%,#f0eaff 0%,transparent 60%),radial-gradient(ellipse at 88% 76%,#e9edff 0%,transparent 58%),#fafaff!important;
+ opacity:1!important;
+}
+:root[data-gs-theme="next-level"][data-direction="next-level"]:not([data-theme]) .gs-site-footer .footer-main nav a,
+:root[data-gs-theme="next-level"][data-direction="next-level"]:not([data-theme]) .gs-site-footer .footer-bottom a {color:#f1edff!important;opacity:1}
+:root[data-gs-theme="next-level"][data-direction="next-level"]:not([data-theme]) .gs-site-footer .footer-word span,
+:root[data-gs-theme="next-level"][data-direction="next-level"]:not([data-theme]) .gs-site-footer .footer-word svg {color:#b8f51c!important}
+:root[data-gs-theme="next-level"][data-direction="next-level"]:not([data-theme]) .gs-site-footer .footer-bottom span {color:#f1edff!important}
+:root[data-gs-theme="next-level"][data-direction="next-level"]:not([data-theme]) .gs-site-footer :is(.footer-main nav a,.footer-bottom a):hover {color:#b8f51c!important}
+
+}
