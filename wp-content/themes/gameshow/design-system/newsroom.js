@@ -777,6 +777,11 @@
    }
    c.append(details);
   }
+  if(m==='Empresas'&&role==='admin')c.append(button('Preencher condições do levantamento',async()=>{
+   if(!await GSDialog.confirm('Preencher somente empresas sem condições cadastradas? Os dados existentes e estados serão preservados.'))return;
+   const r=await request('company-guidance-import',{});await show(m);
+   status(r.updated+' empresas preenchidas; '+r.skipped+' preservadas ou sem correspondência.');
+  }));
   if(m==='Empresas'&&role==='admin')c.append(button('Importar diretório de empresas',async()=>{
    if(!await GSDialog.confirm('Adicionar sugestões como rascunho sem ativar consultas?'))return;
    const r=await request('company-import',{});await show(m);status(r.created+' empresas adicionadas; '+r.skipped+' existentes preservadas.');
@@ -1084,10 +1089,34 @@
   const group=field(f,'Grupo editorial independente (fontes secundárias)','independenceGroup',p.independenceGroup??'');
   const independent=field(f,'Conferi a independência deste grupo editorial','independenceVerified','','checkbox');independent.checked=!!p.independenceVerified;
   const enabled=field(f,'Permitir consultas automáticas','enabled','','checkbox');enabled.checked=!!p.enabled;
+  let readGuidance=()=>undefined;
+  if(current==='Empresas'||p.category==='company'){
+   const g=p.mediaGuidance??{};
+   f.append(node('p','Condições para o DOT. A licença de cada imagem continua sendo verificada no acervo.'));
+   const decision=field(f,'Uso de imagens','mediaDecision',g.decision??'review','select',
+    [['review','Revisar escopo antes de usar'],['conditional','Permitido nas condições registradas'],['restricted','Licença incompatível']]);
+   const origin=field(f,'Origem permitida','mediaOrigin',g.origin??'press-material','select',
+    [['press-material','Material oficial para imprensa'],['own-gameplay','Captura própria de gameplay'],['any-verified','Qualquer mídia individualmente verificada']]);
+   const access=field(f,'Acesso à licença','mediaAccess',g.access??'unknown','select',
+    [['unknown','Não confirmado'],['public','Público'],['press','Elegibilidade como imprensa'],['registered','Cadastro obrigatório'],['invited','Convite ou aprovação']]);
+   const accessConfirmed=field(f,'Confirmei acesso ou elegibilidade exigidos','mediaAccessConfirmed','','checkbox');accessConfirmed.checked=!!g.accessConfirmed;
+   const scope=field(f,'Materiais e território cobertos','mediaScope',g.scope??'','textarea');
+   const evidence=field(f,'URL da licença ou evidência','mediaEvidence',g.evidenceUrl??'','url');
+   const checked=field(f,'Data da verificação (AAAA-MM-DD)','mediaChecked',g.checkedAt??'','text');
+   const instructions=field(f,'Instruções para o DOT','mediaInstructions',g.instructions??'','textarea');
+   f.append(button('Carregar condições do levantamento',async()=>{
+    const seed=await request('company-guidance-seed?name='+encodeURIComponent(name.value));
+    if(!seed)throw Error('Empresa sem correspondência no levantamento.');
+    const v=seed.guidance;decision.value=v.decision;scope.value=v.scope;evidence.value=v.evidenceUrl;
+    checked.value=v.checkedAt;instructions.value=v.instructions;origin.value=v.origin;access.value=v.access;accessConfirmed.checked=!!v.accessConfirmed;status('Condições carregadas. Salve para registrar.');
+   }));
+   readGuidance=()=>!scope.value.trim()&&!evidence.value.trim()&&!instructions.value.trim()?null:({decision:decision.value,scope:scope.value.trim(),evidenceUrl:evidence.value.trim(),
+    checkedAt:checked.value.trim(),instructions:instructions.value.trim(),origin:origin.value,access:access.value,accessConfirmed:accessConfirmed.checked});
+  }
   const state=field(f,'Estado do cadastro','state',record?.state??'draft','select',[['draft','Rascunho'],['published','Ativo no cadastro'],['archived','Arquivado']]);
   f.append(node('button','Salvar fonte',{type:'submit'}));f.onsubmit=e=>{e.preventDefault();run(async()=>{
    await request('record',{kind:'source',slug:key.value,payload:{...p,name:name.value,url:url.value,feedUrl:feed.value,kind:kind.value,
-    region:region.value.trim(),archiveUrls:archive.value.split(/\s+/).filter(Boolean),archiveIndexUrls:indexes.value.split(/\s+/).filter(Boolean),independenceGroup:group.value.trim(),independenceVerified:independent.checked,enabled:enabled.checked,category:current==='Empresas'?'company':p.category??'source'},state:state.value,revision:record?.revision??0});
+    ...(readGuidance()!==undefined?{mediaGuidance:readGuidance()}:{}),region:region.value.trim(),archiveUrls:archive.value.split(/\s+/).filter(Boolean),archiveIndexUrls:indexes.value.split(/\s+/).filter(Boolean),independenceGroup:group.value.trim(),independenceVerified:independent.checked,enabled:enabled.checked,category:current==='Empresas'?'company':p.category??'source'},state:state.value,revision:record?.revision??0});
    await show(current);status('Fonte salva.');
   });};c.append(f,button('Voltar',()=>show(current)));
  }
@@ -1116,6 +1145,8 @@
   const selectedGame=p.gameSlug??(record?.gameSlugs??[])[0]??'';
   const assetType=field(f,'Tipo de mídia','assetType',p.assetType??'game-art','select',
    [['game-art','Arte ou captura de jogo'],['console-photo','Foto de console'],['console-logo','Logo de console'],['console-edition','Edição de console'],['other','Outra mídia']]);
+  const originKind=field(f,'Origem comprovada da imagem','originKind',p.originKind??'unknown','select',
+   [['unknown','Não informada'],['press-material','Material oficial para imprensa'],['own-gameplay','Captura própria de gameplay'],['other','Outra origem']]);
   const consoleRecord=field(f,'Console da imagem','consoleSlug',p.consoleSlug??'','select',
    [['','Sem console'],...org.platforms.filter(r=>r.state!=='archived').map(r=>[r.slug,r.payload.title])]);
   const edition=field(f,'Identificador da edição (opcional)','editionSlug',p.editionSlug??'');
@@ -1152,7 +1183,7 @@
   f.onsubmit=e=>{e.preventDefault();run(async()=>{
    const slugify=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,90).replace(/-$/,'');
    const identifier=id.value.trim()||[game.value,slugify(title.value)||'imagem',crypto.randomUUID().slice(0,8)].filter(Boolean).join('-').slice(0,120).replace(/-$/,'');
-   await request('record',{kind:'media',slug:identifier,payload:{...p,title:title.value.trim(),assetType:assetType.value,consoleSlug:consoleRecord.value,editionSlug:edition.value.trim(),gameSlug:game.value,gameSlugs:[...new Set([game.value,...(record?.gameSlugs??[]).filter(g=>g!==selectedGame)].filter(Boolean))],companySlug:company.value,platformSlug:platform.value,assetPath:path.value,sourceUrl:url.value,credit:credit.value,alt:alt.value,
+   await request('record',{kind:'media',slug:identifier,payload:{...p,title:title.value.trim(),assetType:assetType.value,originKind:originKind.value,consoleSlug:consoleRecord.value,editionSlug:edition.value.trim(),gameSlug:game.value,gameSlugs:[...new Set([game.value,...(record?.gameSlugs??[]).filter(g=>g!==selectedGame)].filter(Boolean))],companySlug:company.value,platformSlug:platform.value,assetPath:path.value,sourceUrl:url.value,credit:credit.value,alt:alt.value,
      holder:holder.value||undefined,promotional:promotional.checked,usagePolicy:usagePolicy.value,policyId:policy.value,license:license.value,proof:proof.value,verified:verified.checked},state:state.value,revision:record?.revision??0});
    await show('Mídia');status('Imagem salva.');
   });};actions.append(button('Voltar',()=>show('Mídia')));c.append(f);
