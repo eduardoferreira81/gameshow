@@ -44,12 +44,19 @@ export function cardFrom(a,kind=''){
  let href=a.attribs?.href;if(!href||!/^\/(?!\/)/.test(href))return null;
  href=href.replace(/^\/plataformas\//,'/consoles/');
  const source=has(a,'ds-action')&&a.parent?a.parent:a;
- const titleNode=find(source,n=>/^h[1-4]$/.test(n.name??''))??find(a,n=>n.name==='b'||n.name==='strong');
+ const named=find(source,n=>has(n,'home-release-copy')||has(n,'ds-home-release-copy')||has(n,'gs-console-name'));
+ const titleNode=(named&&find(named,n=>n.name==='b'||n.name==='strong'))??named??find(source,n=>/^h[1-4]$/.test(n.name??''))??find(a,n=>n.name==='b'||n.name==='strong');
  const title=clean(txt(titleNode))||clean(txt(a));if(!title)return null;
  const img=find(source,n=>n.name==='img'&&n.attribs?.src);
  const desc=clean(txt(find(source,n=>n.name==='p')));
  const tag=clean(txt(find(a,n=>has(n,'ds-tag')||has(n,'ds-badge'))))||kind;
- return {href,title,desc,tag,src:img?.attribs?.src??'',alt:img?.attribs?.alt??''};
+ const badge=find(source,n=>has(n,'gs-company-badge')),time=find(source,n=>n.name==='time');
+ const company=badge?.attribs?.['data-company']??'';
+ const maker=clean(txt(find(badge??{},n=>has(n,'gs-company-badge__name'))))||clean(txt(badge));
+ const meta=clean(txt(find(badge??{},n=>has(n,'gs-company-badge__meta'))));
+ const platforms=named&&(has(named,'home-release-copy')||has(named,'ds-home-release-copy'))?clean(txt(find(named,n=>n.name==='small'))):'';
+ return {href,title,desc,tag,src:img?.attribs?.src??'',alt:img?.attribs?.alt??'',
+  company,maker,companyMeta:meta,platforms,date:time?.attribs?.datetime??time?.attribs?.dateTime??''};
 }
 function image(c){return c.src&&/^\/(?!\/)/.test(c.src)?'<img src="'+esc(c.src)+'" alt="'+esc(c.alt)+'" loading="lazy">':'<span class="iv-no-image" aria-hidden="true">'+mark+'</span>'}
 function card(c,style='',i=0){

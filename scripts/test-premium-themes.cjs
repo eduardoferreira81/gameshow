@@ -50,6 +50,10 @@ const {chromium}=require('playwright-core');
    assert.equal(await page.locator('.gx-header').count(),1);
    assert.equal(await page.locator('.gx-footer').count(),1);
    assert.ok(await page.locator('.gx-main h1').count());
+   assert.equal(await page.locator('.gx-lead .gx-read').count(),0,theme+' redundant hero action');
+   assert.ok(await page.locator('link[href="/assets/site-components-config.css"]').count(),theme+' CMS design settings');
+   const radius=await page.locator('.gx-lead>a').first().evaluate(e=>getComputedStyle(e).borderTopLeftRadius);
+   assert.equal(radius,'2px',theme+' shared card radius');
    const checkChrome=async()=>{
     const chrome=await page.evaluate(()=>{
      const h=document.querySelector('.gx-header'),f=document.querySelector('.gx-footer'),tools=h.querySelector('.gx-header-tools'),flags=tools.querySelector('.gs-language');
@@ -78,6 +82,9 @@ const {chromium}=require('playwright-core');
    await page.locator('.gx-header .gx-modes [data-theme-choice="light"]').first().click();
    assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
    await checkChrome();
+   await page.locator('.gx-header .gs-header-search>summary').click();
+   assert.ok(await page.locator('.gs-header-search__panel input[type=search]').isVisible(),theme+' light search');
+   await page.locator('.gx-header .gs-header-search>summary').click();
    await page.locator('.gx-header .gx-modes [data-theme-choice="dark"]').first().click();
    await page.setViewportSize({width:390,height:844});
    await page.goto(base+'/?tema-preview='+theme);

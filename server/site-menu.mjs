@@ -26,6 +26,9 @@ export function applySiteMenu(html,settings,path,locale='pt-BR'){
   if(/class="[^"]*\bpc-footer\b/.test(footer))footer=footer.replace(/(<div class="pc-footer-end">[\s\S]*?)<a\b[^>]*href="\/creditos\/"[^>]*>[\s\S]*?<\/a>/,'$1');
   return footer;
  });
+ // The Universe map mirrors the configured header destinations.
+ html=html.replace(/(<nav\b[^>]*class="gx-worlds"[^>]*>)[\s\S]*?<\/nav>/gi,(_,open)=>
+  open+top.map((item,i)=>link(item).replace('>','><span aria-hidden="true">'+String(i+1).padStart(2,'0')+'</span>')).join('')+'</nav>');
  // Main and mobile navigation, plus themes that mirror the main menu in a sidebar.
  return html.replace(/(<nav\b[^>]*class="[^"]*\b(?:nl-nav|gx-nav|gc-nav|iv-nav)\b[^"]*"[^>]*>)([\s\S]*?)<\/nav>/gi,(all,open,body,offset)=>{
   // Footer links were already rendered independently.

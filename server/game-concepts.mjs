@@ -1,5 +1,8 @@
 import {htmlToDOM} from 'html-react-parser';
 import render from 'dom-serializer';
+import React from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {Icon} from '../design-system/editorial-ui.mjs';
 import {panelData,cardFrom} from './investor-editions.mjs';
 import {gameConcepts,conceptIds} from './game-concept-definitions.mjs';
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
@@ -38,20 +41,33 @@ function art(c,hero=false){
  if(c?.svg)return '<div class="gx-svg-art">'+c.svg+'</div>';
  return '<div class="gx-no-cover" aria-label="Sem imagem de capa">'+mark+'<span>Sem capa</span></div>';
 }
+const icons={news:'bolt',review:'star',calendar:'calendar',platform:'gamepad',retro:'lab',guide:'book',default:'layers'};
+function sectionIcon(title){
+ const t=title.toLowerCase(),key=t.includes('not')?'news':t.includes('review')||t.includes('anális')?'review':
+  t.includes('calend')||t.includes('lanç')?'calendar':t.includes('plataform')?'platform':t.includes('retro')?'retro':t.includes('guia')?'guide':'default';
+ return renderToStaticMarkup(React.createElement(Icon,{name:icons[key]}));
+}
+function companyBadge(c){
+ if(!c.company||!c.maker)return '';
+ return '<span class="gs-company-badge" data-ds-component="companyBadge" data-company="'+esc(c.company)+'"><span class="gs-company-badge__name">'+esc(c.maker)+'</span>'+(c.companyMeta?'<span class="gs-company-badge__meta">'+esc(c.companyMeta)+'</span>':'')+'</span>';
+}
 function card(c,kind='tile',i=0){
  if(!c?.href||!c.title)return '';
- return '<article class="gx-card gx-'+kind+'"><a href="'+esc(c.href)+'"><div class="gx-art">'+art(c)+'</div><div class="gx-copy">'+
- '<span class="gx-kicker">'+esc(c.tag||'Gameshow')+'</span><h3>'+esc(c.title)+'</h3>'+
+ const component=c.company?'consoleCard':c.calendar?'calendarItem':'articleCard';
+ return '<article class="gx-card gx-'+kind+'"><a data-ds-component="'+component+'" href="'+esc(c.href)+'"><div class="gx-art">'+art(c)+'</div><div class="gx-copy">'+
+ companyBadge(c)+(c.calendar&&c.date?'<time class="gx-release-date" data-ds-component="dateBadge" datetime="'+esc(c.date)+'">'+esc(c.dayLabel||c.date)+'</time>':'')+
+ '<h3>'+esc(c.title)+'</h3>'+
+ (c.calendar&&c.platforms?'<p class="gx-card-meta">'+esc(c.platforms)+'</p>':'')+
  (kind==='lead'||kind==='story'?c.desc?'<p>'+esc(c.desc)+'</p>':'':'')+'</div></a></article>';
 }
 const list=(items,kind)=>items.map((c,i)=>card(c,kind,i)).join('');
 function section(title,items,cls,url=''){
  if(!items.length)return '';
- return '<section class="gx-section '+cls+'"><div class="gx-section-title"><h2>'+esc(title)+'</h2>'+(url?a(url,'Ver seção ↗','gx-more'):'')+'</div><div class="gx-items">'+(items.some(c=>c.day)?datedCards(items):list(items,'tile'))+'</div></section>';
+ return '<section class="gx-section '+cls+'" data-ds-component="contentCard"><header class="gx-section-title"><span class="ds-section-icon">'+sectionIcon(title)+'</span><h2>'+esc(title)+'</h2>'+(url?a(url,'Ver seção ↗','gx-more'):'')+'</header><div class="gx-items">'+(items.some(c=>c.day)?datedCards(items):list(items,'tile'))+'</div></section>';
 }
 function unique(items){const seen=new Set();return items.filter(c=>c?.href&&c.title&&!seen.has(c.href)&&seen.add(c.href));}
 function textList(items){return '<ol class="gx-ranked">'+items.map(c=>'<li>'+a(c.href,c.title)+'</li>').join('')+'</ol>';}
-function feature(c){return '<article class="gx-lead"><a href="'+esc(c.href)+'"><div class="gx-lead-art">'+art(c,true)+'</div><div class="gx-lead-copy"><span class="gx-kicker">'+esc(c.tag||'Destaque')+'</span><h1>'+esc(c.title)+'</h1>'+(c.desc?'<p>'+esc(c.desc)+'</p>':'')+'<span class="gx-read">Ler matéria <b>↗</b></span></div></a></article>';}
+function feature(c){return '<article class="gx-lead"><a data-ds-component="featureCard" href="'+esc(c.href)+'"><div class="gx-lead-art">'+art(c,true)+'</div><div class="gx-lead-copy"><span class="gx-kicker">'+esc(c.tag||'Destaque')+'</span><h1>'+esc(c.title)+'</h1>'+(c.desc?'<p>'+esc(c.desc)+'</p>':'')+'</div></a></article>';}
 function datedCards(items){
  let day=null;
  return items.map(c=>{const marker=c.day&&c.day!==day?'<div class="gx-date"><time datetime="'+esc(c.day)+'">'+esc(c.dayLabel)+'</time></div>':'';day=c.day;return marker+card(c,'tile');}).join('');
@@ -66,6 +82,13 @@ function timeline(items){
 }
 function extract(main){
  const {hero,rail,panels}=panelData(main);
+ const consoles=[];
+ function collectConsoles(n){
+  if((n.attribs?.class??'').split(/\s+/).includes('ds-console-showcase-card')){const c=cardFrom(n,'Plataformas');if(c)consoles.push(c);}
+  for(const child of n.children??[])collectConsoles(child);
+ }
+ collectConsoles(main);
+ if(consoles.length&&!panels.some(p=>/plataformas|consoles/i.test(p.title)))panels.push({title:'Plataformas',href:'/consoles/',items:consoles});
  function find(n,p){if(p(n))return n;for(const x of n.children??[]){const y=find(x,p);if(y)return y;}return null;}
  const anchors=[];
  function walk(n){if(n.name==='a'&&n.attribs?.href?.startsWith('/')){
@@ -77,13 +100,16 @@ function extract(main){
  walk(main);
  const all=unique([hero,...rail,...panels.flatMap(p=>p.items)]);
  for(const c of all){const match=anchors.find(x=>x.href===c.href&&(x.src||x.svg));if(match){c.src ||= match.src;c.svg=match.svg;}}
- for(const p of panels)for(const c of p.items){const match=anchors.find(x=>x.href===c.href&&x.day);if(match){c.day=match.day;c.dayLabel=match.dayLabel;}}
+ for(const p of panels)for(const c of p.items){
+  if(/calendário|lançamentos/i.test(p.title))c.calendar=true;
+  const match=anchors.find(x=>x.href===c.href&&x.day);if(match){c.day=match.day;c.dayLabel=match.dayLabel;}
+ }
  const pick=(...terms)=>panels.find(p=>terms.some(t=>p.title.toLowerCase().includes(t)));
  return {all,panels,news:pick('notícias','noticias'),reviews:pick('reviews','análises'),retro:pick('retro'),platform:pick('plataformas','consoles'),calendar:pick('calendário','lançamentos')};
 }
 function home(main,id){
  const {all,panels,news,reviews,retro,platform,calendar}=extract(main);
- if(!all.length)return '<main id="conteudo" class="gx-main"><h1>Gameshow</h1><p>Nenhuma matéria publicada.</p></main>';
+ if(!all.length)return '<main id="conteudo" class="gx-main"><div class="gx-wrap"><h1>Gameshow</h1><p>Nenhum conteúdo publicado.</p></div></main>';
  const [lead,...rest]=all;
  const newsItems=unique([...(news?.items??[]),...rest]).filter(c=>c.href!==lead.href);
  const reviewItems=reviews?.items??[],secondary=unique([...newsItems,...rest]);
