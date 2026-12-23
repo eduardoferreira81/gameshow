@@ -1,0 +1,1414 @@
+[
+  {
+    "name": "Capcom",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Press Center admite mídia das Américas para acesso a ativos; licença de reprodução do arquivo não foi verificada.",
+      "instructions": "Consultar termos exibidos no cadastro e no ativo. Site comum restringe reprodução.\nPress Center admite mídia das Américas para acesso a ativos; licença de reprodução do arquivo não foi verificada.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://press.capcom.com/user/registration",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Nintendo",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Portal europeu: artes e screenshots expressamente disponibilizados no Press Portal para conteúdo editorial. Alcance brasileiro e publicidade incidental não confirmados.",
+      "instructions": "Registrar pessoa elegível e manter credenciais privadas. Usar apenas Portal Content em notícia ou análise contextualizada. Não modificar imagens; não criar galeria isolada, guia de estratégia ou walkthrough. Não usar em outras finalidades comerciais ou publicidade. Confirmar se o portal e a região cobrem o Brasil antes de liberar. Material de terceiros requer direitos próprios.",
+      "evidenceUrl": "https://3d264ed804a5e3efdc04-7ea4f245e03c2336a863398439e89dea.ssl.cf3.rackcdn.com/NintendoPressPortal_legaltermsofuse.pdf",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "registered",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Sony Interactive Entertainment",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Página de notícias não concede por si licença às imagens. Termos de site e políticas de outras divisões não equivalem a licença SIE.",
+      "instructions": "Procurar autorização no kit do jogo ou publicadora responsável.\nPágina de notícias não concede por si licença às imagens. Termos de site e políticas de outras divisões não equivalem a licença SIE.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://sonyinteractive.com/en/news/",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "SEGA",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Diretrizes examinadas abrangem vídeo de gameplay e suas condições; não comprovam reprodução de arte de press kit em capa.",
+      "instructions": "Procurar instrução de imprensa específica do jogo, incluindo direitos de terceiros.\nDiretrizes examinadas abrangem vídeo de gameplay e suas condições; não comprovam reprodução de arte de press kit em capa.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://support.sega.com/hc/en-us/articles/44194402112529-STREAMING-GUIDELINES",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Square Enix",
+    "aliases": [
+      "Square-Enix"
+    ],
+    "guidance": {
+      "decision": "conditional",
+      "scope": "Press Hub norte-americano, para membros da imprensa e seus veículos; apenas ativos disponibilizados para cobertura do grupo.",
+      "instructions": "Acessar como imprensa com credenciais próprias se fornecidas. Conferir restrições geográficas e temporais de cada ativo, embargo e regras de classificação etária aplicáveis. Para vídeos classificados M seguir age gate exigido. Não remover ou modificar marcas e avisos. Se a cobertura do Brasil não estiver estabelecida para o ativo, encaminhar para revisão.",
+      "evidenceUrl": "https://press.na.square-enix.com/en-US/Site/TermsAndConditions",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "press",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Microsoft / Xbox",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Diretrizes gerais exigem permissão na licença aplicável e distinguem direitos de terceiros.",
+      "instructions": "Verificar kit e licença do título, inclusive publicadora. Não presumir proibição de todo Xbox.\nDiretrizes gerais exigem permissão na licença aplicável e distinguem direitos de terceiros.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.microsoft.com/en-us/legal/intellectualproperty/copyright/permissions",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Ubisoft",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Press Center existe; termos de uso dos arquivos não foram confirmados nesta consulta.",
+      "instructions": "Verificar licença do ativo de imprensa; a política de conteúdo de fãs não substitui o kit.\nPress Center existe; termos de uso dos arquivos não foram confirmados nesta consulta.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.ubisoft.com/pt-br/company/press",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Electronic Arts",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Política permite anúncios passivos em sites de fãs usando conteúdo EA, dentro do escopo de projetos pessoais. Não libera automaticamente portal profissional.",
+      "instructions": "Somente aplicar se o projeto efetivamente se enquadrar na política. Exibir aviso de não afiliação, não usar conteúdo de terceiros ou inédito. Para portal fora desse escopo, procurar licença de imprensa.\nPolítica permite anúncios passivos em sites de fãs usando conteúdo EA, dentro do escopo de projetos pessoais. Não libera automaticamente portal profissional.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://help.ea.com/pt-br/articles/security-and-rules/ea-content-policy/",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "CD PROJEKT RED",
+    "aliases": [
+      "CD Projekt Red",
+      "company-cd-projekt"
+    ],
+    "guidance": {
+      "decision": "conditional",
+      "scope": "Press Center: material promocional fornecido ao jornalista cadastrado e ao veículo representado.",
+      "instructions": "Cadastrar jornalista real e veículo; ativar conta pelo e-mail. Usar só material do Press Center em notícia editorial do produto. Manter marcas, direitos e avisos intactos; não modificar a arte, não sugerir parceria/endosso e não usar em conteúdo ofensivo ou ilegal. A licença é revogável e não transferível. Não compartilhar credenciais. Não solicitar autorização por matéria dentro do escopo.",
+      "evidenceUrl": "https://regulations.cdprojektred.com/en/press_regulations",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "registered",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Epic Games",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Política de fãs restringe fins comerciais e excepciona monetização de vídeos de fãs individuais; não estabelece licença geral de capa.",
+      "instructions": "Verificar press kit e titular do jogo. Não estender política de vídeos a capas.\nPolítica de fãs restringe fins comerciais e excepciona monetização de vídeos de fãs individuais; não estabelece licença geral de capa.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://legal.epicgames.com/epicgames/fan-art-policy?lang=pt-BR",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Bandai Namco",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Press Room oferece ativos estáticos à imprensa mediante cadastro e aprovação; termos de reprodução do ativo não foram verificados.",
+      "instructions": "Solicitar acesso profissional ao Press Room e conferir termos do material. Direitos de franquias licenciadas exigem atenção.\nPress Room oferece ativos estáticos à imprensa mediante cadastro e aprovação; termos de reprodução do ativo não foram verificados.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.bandainamcoent.com/press-center",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Bethesda",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Política permite vídeos de fãs sob condições, inclusive monetização em plataforma. Escopo não comprova licença de capa estática.",
+      "instructions": "Verificar kit de imprensa por título.\nPolítica permite vídeos de fãs sob condições, inclusive monetização em plataforma. Escopo não comprova licença de capa estática.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://bethesda.net/en-US/news/bethesda-video-policy",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Rockstar / Take-Two",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Política de fãs limita uso a não comercial e define restrições a monetização de gameplay.",
+      "instructions": "Não usar essa política como licença de capa monetizada. Procurar material de imprensa com termos próprios.\nPolítica de fãs limita uso a não comercial e define restrições a monetização de gameplay.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Activision Blizzard",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Portal de imprensa identificado; termos de reprodução de imagem não foram confirmados nesta consulta.",
+      "instructions": "Conferir termos do portal e do título, inclusive parceiros e embargo.\nPortal de imprensa identificado; termos de reprodução de imagem não foram confirmados nesta consulta.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://press.activision.com/",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Valve",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Contato de imprensa identificado. Política de vídeos não estabelece licença geral para imagens de capa.",
+      "instructions": "Procurar kit específico do jogo e suas condições.\nContato de imprensa identificado. Política de vídeos não estabelece licença geral para imagens de capa.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.valvesoftware.com/en/press",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "FromSoftware",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "FAQ restringe compartilhamento de capturas a uso pessoal e limita exceção de compartilhamento por console a uso não comercial.",
+      "instructions": "Não usar essa permissão para capa monetizada; consultar publicadora regional do título.\nFAQ restringe compartilhamento de capturas a uso pessoal e limita exceção de compartilhamento por console a uso não comercial.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.fromsoftware.jp/ww/faq-other.html",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Warner Bros. Games",
+    "aliases": [
+      "Warner Bros Games",
+      "company-warner-bros"
+    ],
+    "guidance": {
+      "decision": "review",
+      "scope": "Press Centre UK/Ireland para veículos convidados e aprovados, ligado ao lançamento local. Brasil não confirmado.",
+      "instructions": "Aguardar convite e acesso do veículo aprovados; usar só no veículo autorizado e na cobertura do lançamento local. Respeitar embargo e instruções do ativo. Manter créditos e avisos; apenas redimensionamento usual de imagens, sem alterações. Não vender, sublicenciar, redistribuir ou copromover marcas de terceiros. Devolver ou excluir se solicitado. Não aplicar ao Brasil sem cobertura territorial confirmada.",
+      "evidenceUrl": "https://wbgamesuk.gamespress.com/Site/TermsAndConditions?popup=True",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "invited",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "THQ Nordic",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Política autoriza determinados vídeos monetizados, inclusive com restrições de direitos de terceiros; não cobre capa estática.",
+      "instructions": "Procurar termos de press kit por título.\nPolítica autoriza determinados vídeos monetizados, inclusive com restrições de direitos de terceiros; não cobre capa estática.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://thqnordic.com/legal/video-policy",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Devolver Digital",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Canal de influenciadores identificado, sem licença editorial de imagens verificada nesta consulta.",
+      "instructions": "Verificar press kit do jogo e condições do titular.\nCanal de influenciadores identificado, sem licença editorial de imagens verificada nesta consulta.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://influencers.devolverdigital.com/",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Focus Entertainment",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Página pública lista press kits, mas não foi localizada licença geral verificável para todos os ativos.",
+      "instructions": "Usar kit do título após verificar sua indicação de uso e restrições.\nPágina pública lista press kits, mas não foi localizada licença geral verificável para todos os ativos.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.focus-entmt.com/en/presskits",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Wube Software",
+    "aliases": [
+      "Wube"
+    ],
+    "guidance": {
+      "decision": "conditional",
+      "scope": "Assets, screenshots e artes do site oficial de Factorio e press kit.",
+      "instructions": "Usar somente assets do site/kit oficial em cobertura de Factorio; incluir link do jogo. A página aceita vídeos monetizados. Não atribuir à política permissão de publicidade com a imagem. Verificar condições de terceiros se presentes.",
+      "evidenceUrl": "https://factorio.com/support/press-kit",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "public",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Larian Studios",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "FAQ aceita anúncios passivos em conteúdo de criadores, mas não libera expressamente reutilização de key art oficial em capa; BG3 tem termos próprios.",
+      "instructions": "Verificar termos do press kit e do título, inclusive BG3.\nFAQ aceita anúncios passivos em conteúdo de criadores, mas não libera expressamente reutilização de key art oficial em capa; BG3 tem termos próprios.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://larian.com/support/faqs/intellectual-property-ip-usage-by-content-creators-for-streaming-recording-and-original-content_67",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Team Cherry",
+    "aliases": [],
+    "guidance": {
+      "decision": "conditional",
+      "scope": "Conteúdo original de proprietários do jogo e imprensa, incluindo análises e vídeos.",
+      "instructions": "Usar captura própria de gameplay de cópia legítima em conteúdo original. Monetização por anúncios é admitida para essas obras. Não reutilizar automaticamente artes promocionais ou sprites oficiais; a resposta sobre merchandising restringe cópia dessas artes.",
+      "evidenceUrl": "https://www.teamcherry.com.au/faq",
+      "checkedAt": "2026-12-23",
+      "origin": "own-gameplay",
+      "access": "public",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "ConcernedApe",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Página oficial de imprensa disponibiliza imagens e screenshots para cobertura de Stardew Valley. Uso editorial é inferido da finalidade do kit.",
+      "instructions": "Usar imagens do kit na notícia correspondente, preservar créditos. Monetização incidental não é expressamente tratada.\nPágina oficial de imprensa disponibiliza imagens e screenshots para cobertura de Stardew Valley. Uso editorial é inferido da finalidade do kit.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.stardewvalley.net/press/",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Hello Games",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Press kit oficial de No Man’s Sky oferece galeria de imagens para imprensa. Uso editorial inferido da finalidade do kit.",
+      "instructions": "Usar apenas imagens do kit na cobertura do jogo; preservar avisos. Conferir restrições específicas do arquivo.\nPress kit oficial de No Man’s Sky oferece galeria de imagens para imprensa. Uso editorial inferido da finalidade do kit.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.nomanssky.com/press/",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Supergiant Games",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Termos concedem licença pessoal de fansite exclusivamente não comercial.",
+      "instructions": "Não usar essa licença para portal monetizado; buscar licença própria do press kit.\nTermos concedem licença pessoal de fansite exclusivamente não comercial.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.supergiantgames.com/blog/terms-of-use/",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Klei Entertainment",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Página de contato oferece canal de imprensa, sem termos de imagem identificados.",
+      "instructions": "Localizar press kit do título e seus termos.\nPágina de contato oferece canal de imprensa, sem termos de imagem identificados.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.klei.com/contact",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Mojang / Minecraft",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Diretrizes permitem screenshots próprios e monetização de vídeos sob condições; não resolvem claramente capa estática de portal monetizado.",
+      "instructions": "Verificar finalidade e regras de imagens e marcas. Não extrapolar licença de vídeo para arte promocional.\nDiretrizes permitem screenshots próprios e monetização de vídeos sob condições; não resolvem claramente capa estática de portal monetizado.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.minecraft.net/en-us/usage-guidelines",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Riot Games",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Política de projetos de fãs limita finalidade comercial, com exceções de anúncios para jogadores individuais.",
+      "instructions": "Não enquadrar automaticamente portal editorial na exceção; verificar licença de imprensa.\nPolítica de projetos de fãs limita finalidade comercial, com exceções de anúncios para jogadores individuais.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.riotgames.com/pt-br/juridico",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "EXOR Studios",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Press kit de The Riftbreaker permite divulgação, mas exige consentimento escrito para projetos comerciais.",
+      "instructions": "Para portal monetizado, confirmar autorização escrita para esse uso.\nPress kit de The Riftbreaker permite divulgação, mas exige consentimento escrito para projetos comerciais.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.riftbreaker.com/press-kit/",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "2K Games",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Política 2K define uso não comercial excluindo monetização por publicidade.",
+      "instructions": "Procurar licença de imprensa do jogo; política de fãs não cobre o portal monetizado.\nPolítica 2K define uso não comercial excluindo monetização por publicidade.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://support.2k.com/hc/en-us/articles/201335153-Policy-on-posting-copyrighted-2K-material",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Gearbox Software",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Para títulos publicados pela 2K, política de fãs exclui monetização publicitária; Gearbox tem outros titulares por título.",
+      "instructions": "Verificar publicadora e press kit do jogo específico.\nPara títulos publicados pela 2K, política de fãs exclui monetização publicitária; Gearbox tem outros titulares por título.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://support.2k.com/hc/en-us/articles/201335153-Policy-on-posting-copyrighted-2K-material",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Remedy Entertainment",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Página de mídia da Remedy disponibiliza kits oficiais para cobertura. Uso editorial inferido da finalidade dos kits.",
+      "instructions": "Usar ativos do kit do jogo, respeitar embargo e avisos do arquivo. Não usar em anúncios.\nPágina de mídia da Remedy disponibiliza kits oficiais para cobertura. Uso editorial inferido da finalidade dos kits.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.remedygames.com/media-and-influencers",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "IO Interactive",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "IOI Press Room disponibiliza mídia por jogo para imprensa. Uso editorial inferido da finalidade da página.",
+      "instructions": "Usar somente o kit do título e respeitar avisos e embargos; franquias licenciadas podem ter restrições próprias.\nIOI Press Room disponibiliza mídia por jogo para imprensa. Uso editorial inferido da finalidade da página.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://ioi.dk/pt-br/press",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Kojima Productions",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Termos gerais limitam serviços a uso pessoal; exceção de monetização é para fan work em plataformas de vídeo.",
+      "instructions": "Procurar licença de imprensa específica do título.\nTermos gerais limitam serviços a uso pessoal; exceção de monetização é para fan work em plataformas de vídeo.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.kojimaproductions.jp/en/terms-of-use",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "505 Games",
+    "aliases": [],
+    "guidance": {
+      "decision": "conditional",
+      "scope": "Capturas e criações de gameplay, segundo termos e diretrizes do título.",
+      "instructions": "Usar somente captura própria de jogo coberto pelas diretrizes de criadores aplicáveis. A política admite capturas monetizadas dentro dessas diretrizes. Preservar avisos de direitos; não presumir licença de key art oficial.",
+      "evidenceUrl": "https://505games.com/legal/terms-of-use/",
+      "checkedAt": "2026-12-23",
+      "origin": "own-gameplay",
+      "access": "public",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Nacon",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Termos de MyNacon referem-se ao serviço pessoal, não definem licença editorial geral de artes.",
+      "instructions": "Consultar kit do título e direitos da publicadora.\nTermos de MyNacon referem-se ao serviço pessoal, não definem licença editorial geral de artes.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.nacongaming.com/en/terms-of-use",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "PLAION",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Press Server identificado; licença de reprodução dos ativos não foi verificada publicamente.",
+      "instructions": "Conferir termos do portal e do jogo antes de liberar.\nPress Server identificado; licença de reprodução dos ativos não foi verificada publicamente.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://press.plaion.com/en-US",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Paradox Interactive",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Página de Age of Wonders 4 para imprensa oferece key art e screenshots; uso editorial inferido da destinação.",
+      "instructions": "Usar ativos desse kit em notícias do jogo, preservar créditos e avisos. Outros jogos exigem nova verificação.\nPágina de Age of Wonders 4 para imprensa oferece key art e screenshots; uso editorial inferido da destinação.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.paradoxinteractive.com/games/age-of-wonders-4/for-press",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Koei Tecmo",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Página da publicadora consultada não contém licença editorial de imagens.",
+      "instructions": "Localizar press kit e termos do título e região.\nPágina da publicadora consultada não contém licença editorial de imagens.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.koeitecmoamerica.com/",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Nexon",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Guia de IP permite anúncios em plataformas de vídeo para conteúdo derivado, não licença editorial de arte oficial.",
+      "instructions": "Verificar press kit do título.\nGuia de IP permite anúncios em plataformas de vídeo para conteúdo derivado, não licença editorial de arte oficial.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://m.nexon.com/terms/716",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "NCSoft",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Página corporativa não concede reprodução de imagens de jogos.",
+      "instructions": "Localizar kit específico da publicadora.\nPágina corporativa não concede reprodução de imagens de jogos.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://about.ncsoft.com/en",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Pearl Abyss",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Manual de fã de Black Desert SA restringe comercialização de conteúdo de fã.",
+      "instructions": "Procurar kit editorial do título; não usar o manual como licença de capa.\nManual de fã de Black Desert SA restringe comercialização de conteúdo de fã.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.sa.playblackdesert.com/Pt-BR/Policy?policyNo=90",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Krafton",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Política de ativos de imprensa PUBG concede cobertura editorial, mas limita usos a não comerciais.",
+      "instructions": "Confirmar alcance de não comercial para o portal monetizado ou usar licença diferente. Preservar avisos e atribuição exigida.\nPolítica de ativos de imprensa PUBG concede cobertura editorial, mas limita usos a não comerciais.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://press.krafton.com/pt-BR/PUBG-Asset-Usage-and-Video-Agreement",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Smilegate",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Newsroom disponibiliza notícias; não foi verificada licença de reutilização de arte.",
+      "instructions": "Conferir recursos de imprensa do jogo.\nNewsroom disponibiliza notícias; não foi verificada licença de reutilização de arte.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://newsroom.smilegate.com/en/main/multigallery.html",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "HoYoverse",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "FAQ trata de criações de fãs e mercadorias, sem licença geral de capa oficial.",
+      "instructions": "Buscar kit oficial do jogo e termos de divulgação.\nFAQ trata de criações de fãs e mercadorias, sem licença geral de capa oficial.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://support.hoyoverse.com/hc/en-us/articles/51005649400729-What-are-the-guidelines-for-creating-and-selling-fan-made-content",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "NetEase Games",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Página de mídia identificada, sem termos de reprodução editorial confirmados.",
+      "instructions": "Verificar kit do jogo e titular.\nPágina de mídia identificada, sem termos de reprodução editorial confirmados.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.neteasegames.com/m/news/media/",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Tencent Games",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Level Infinite disponibiliza press kits de títulos na sua extranet. Uso editorial inferido da destinação do kit.",
+      "instructions": "Usar apenas ativos do título fornecidos pelo titular; verificar termos de acesso, território e embargo. Não extrapolar a todos os jogos Tencent.\nLevel Infinite disponibiliza press kits de títulos na sua extranet. Uso editorial inferido da destinação do kit.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://press.levelinfinite.com/en/Level-Infinite",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Shift Up",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Política de obras secundárias proíbe uso comercial, com exceção de receitas em plataformas de vídeo.",
+      "instructions": "Buscar licença de imprensa própria; exceção de vídeo não cobre capa.\nPolítica de obras secundárias proíbe uso comercial, com exceção de receitas em plataformas de vídeo.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://policy.shiftup.co.kr/ip/en/index.html",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Bungie",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Bungie oferece press kits na sua Press Room. Uso editorial inferido da finalidade do material.",
+      "instructions": "Usar kit do título e observar notas específicas e embargos. Política de criações de fãs não amplia direitos.\nBungie oferece press kits na sua Press Room. Uso editorial inferido da finalidade do material.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://press.bungie.com/Bungie",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Embark Studios",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Embark publica media kit e contato para imprensa.",
+      "instructions": "Usar mídia do kit no contexto do jogo correspondente, respeitando termos do arquivo; conferir titularidade de terceiros.\nEmbark publica media kit e contato para imprensa.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.embark-studios.com/press",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Arrowhead Game Studios",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Página de contato não concede licença de imagem.",
+      "instructions": "Verificar press kit e publicadora do título, como Sony para Helldivers.\nPágina de contato não concede licença de imagem.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.arrowheadgamestudios.com/contact/",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Sucker Punch Productions",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Página consultada é de Sucker Punch Pictures; não comprova direitos do estúdio de jogos.",
+      "instructions": "Consultar publicadora PlayStation e kit específico.\nPágina consultada é de Sucker Punch Pictures; não comprova direitos do estúdio de jogos.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.suckerpunch.com/",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Guerrilla Games",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Contato do estúdio não comprova autorização de imagens.",
+      "instructions": "Consultar kit PlayStation do título.\nContato do estúdio não comprova autorização de imagens.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.guerrilla-games.com/contact/",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Housemarque",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Site do estúdio não apresentou licença pública para imagens.",
+      "instructions": "Consultar kit da publicadora e jogo.\nSite do estúdio não apresentou licença pública para imagens.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://housemarque.com/",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Naughty Dog",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Media Relations oferece formulário de contato, sem licença de imagens nessa página.",
+      "instructions": "Consultar kit PlayStation do jogo.\nMedia Relations oferece formulário de contato, sem licença de imagens nessa página.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.naughtydog.com/press",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Insomniac Games",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Termos do site não comprovam licença editorial de imagens de jogos.",
+      "instructions": "Consultar publicadora e kit do título.\nTermos do site não comprovam licença editorial de imagens de jogos.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://insomniac.games/terms-of-use/",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Santa Monica Studio",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Central de suporte não apresenta licença de imagens de jogos.",
+      "instructions": "Consultar kit PlayStation do título.\nCentral de suporte não apresenta licença de imagens de jogos.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://support.sms.playstation.com/hc/en-us/",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Playground Games",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Contato do estúdio não contém licença de reprodução de imagens.",
+      "instructions": "Consultar mídia de Xbox/Forza por título.\nContato do estúdio não contém licença de reprodução de imagens.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://playground-games.com/contact",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Turn 10 Studios",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Página de criação de conteúdo consultada não estabelece licença de capa de imprensa.",
+      "instructions": "Consultar kit da publicadora e termos do jogo Forza.\nPágina de criação de conteúdo consultada não estabelece licença de capa de imprensa.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.xbox.com/",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "The Coalition",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Estúdio first-party Xbox; página institucional não concede licença de artes.",
+      "instructions": "Verificar kit do jogo no Xbox Wire.\nEstúdio first-party Xbox; página institucional não concede licença de artes.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.thecoalitionstudio.com/",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "id Software",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Página do estúdio não comprova licença de capa.",
+      "instructions": "Consultar kit Bethesda/Microsoft do jogo.\nPágina do estúdio não comprova licença de capa.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.idsoftware.com/en",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Arkane Studios",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Política Bethesda examinada cobre vídeos de fãs, inclusive monetização em vídeo.",
+      "instructions": "Consultar press kit do título.\nPolítica Bethesda examinada cobre vídeos de fãs, inclusive monetização em vídeo.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://bethesda.net/en-US/news/bethesda-video-policy",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Warhorse Studios",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Servidor PLAION lista ativos de produtos da Warhorse para imprensa.",
+      "instructions": "Usar ativos fornecidos no press server do título, respeitar condições de acesso e embargo.\nServidor PLAION lista ativos de produtos da Warhorse para imprensa.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://press.kochmedia.com/en-EN/Warhorse-Studios",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Saber Interactive",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "EULA do jogo não equivale a licença de imprensa.",
+      "instructions": "Consultar press kit e publicadora do título.\nEULA do jogo não equivale a licença de imprensa.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://saber.games/pt/eula/",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Embracer Group",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Página contém ativos corporativos do grupo; não abrange automaticamente jogos dos estúdios.",
+      "instructions": "Consultar kit do título e direitos da publicadora.\nPágina contém ativos corporativos do grupo; não abrange automaticamente jogos dos estúdios.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.embracer.com/news-media/media-assets/",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Asobo Studio",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Aviso legal do site não licencia artes de jogos.",
+      "instructions": "Consultar kit da publicadora do título.\nAviso legal do site não licencia artes de jogos.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.asobostudio.com/legal-notice",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Frontier Developments",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Página institucional não estabelece licença editorial para todos os jogos.",
+      "instructions": "Verificar kit específico do jogo e termos.\nPágina institucional não estabelece licença editorial para todos os jogos.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.frontier.co.uk/",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Techland",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Extranet Level Infinite lista ativos de produtos Techland.",
+      "instructions": "Usar apenas ativos específicos fornecidos para imprensa e respeitar avisos e embargo.\nExtranet Level Infinite lista ativos de produtos Techland.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://press.levelinfinite.com/Techland",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Rebellion Developments",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Contato de imprensa identificado, sem licença de imagens nessa página.",
+      "instructions": "Consultar kit do jogo.\nContato de imprensa identificado, sem licença de imagens nessa página.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.rebellion.com/press-contact/",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Avalanche Studios",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Press Room oficial disponibiliza ativos de imprensa. Licença de fãs tem escopo distinto.",
+      "instructions": "Usar ativos do press room do título conforme avisos; não extrapolar política de vídeos.\nPress Room oficial disponibiliza ativos de imprensa. Licença de fãs tem escopo distinto.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://avalanchestudios.com/press",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Avalanche Software",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Avalanche Software é distinta de Avalanche Studios Group. Press Centre WB oferece licença editorial para veículos aprovados.",
+      "instructions": "Confirmar cobertura territorial e acesso ao material WB específico; respeitar janela e integridade.\nAvalanche Software é distinta de Avalanche Studios Group. Press Centre WB oferece licença editorial para veículos aprovados.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://wbgamesuk.gamespress.com/Site/TermsAndConditions?popup=True",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Behaviour Interactive",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Diretrizes de fãs permitem anúncios legais junto ao conteúdo, mas dizem não constituir permissão de uso de conteúdo Behaviour.",
+      "instructions": "Procurar licença editorial do ativo; não confundir diretriz de fãs com licença de capa.\nDiretrizes de fãs permitem anúncios legais junto ao conteúdo, mas dizem não constituir permissão de uso de conteúdo Behaviour.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.bhvr.com/fan-created-content/",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Digital Extremes",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Warframe permite anúncios passivos em fansites e patrocínios limitados em conteúdo de fãs; restringe logos.",
+      "instructions": "Não aplicar automaticamente a portal de notícias. Verificar licença editorial de ativos oficiais.\nWarframe permite anúncios passivos em fansites e patrocínios limitados em conteúdo de fãs; restringe logos.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.warframe.com/en/contentpolicy",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Grinding Gear Games",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Página de imprensa fornece contato, sem licença pública de capa identificada.",
+      "instructions": "Consultar kit do título e termos.\nPágina de imprensa fornece contato, sem licença pública de capa identificada.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://grindinggear.com/?page=contact",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Owlcat Games",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Press page oferece kits por título, incluindo Rogue Trader e Pathfinder.",
+      "instructions": "Usar apenas arquivos do kit do jogo coberto; verificar avisos de IP de terceiros.\nPress page oferece kits por título, incluindo Rogue Trader e Pathfinder.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://owlcat.games/press",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "11 bit studios",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Página de contato não comprova licença editorial de imagens.",
+      "instructions": "Localizar kit específico do título.\nPágina de contato não comprova licença editorial de imagens.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://11bitstudios.com/contact/",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Turtle Rock Studios",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Termos de serviços concedem licença pessoal; não comprovam licença editorial.",
+      "instructions": "Consultar publicadora e kit do jogo.\nTermos de serviços concedem licença pessoal; não comprovam licença editorial.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.turtlerockstudios.com/terms/",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Bloober Team",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Press Center público lista kits de jogos para imprensa.",
+      "instructions": "Usar imagens do kit específico na cobertura correspondente, respeitar avisos.\nPress Center público lista kits de jogos para imprensa.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://blooberteam.prowly.com/presskits",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "People Can Fly",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Termos do site exigem consentimento escrito para reprodução comercial de materiais desse site.",
+      "instructions": "Não usar essa licença como base para portal monetizado; localizar kit independente do jogo.\nTermos do site exigem consentimento escrito para reprodução comercial de materiais desse site.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://peoplecanfly.ca/en/terms-of-use/",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Gunfire Games",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Página institucional não concede licença editorial de imagens.",
+      "instructions": "Verificar kit do jogo e publicadora.\nPágina institucional não concede licença editorial de imagens.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://gunfiregames.com/about/",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Crystal Dynamics",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Política de fãs admite anúncios em sites pessoais de fãs, mas portal editorial não é automaticamente esse caso; exclui terceiros.",
+      "instructions": "Consultar kit do título, sobretudo IP licenciada.\nPolítica de fãs admite anúncios em sites pessoais de fãs, mas portal editorial não é automaticamente esse caso; exclui terceiros.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://crystaldynamics.com/legal/fancontent/",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Eidos Montreal",
+    "aliases": [
+      "Eidos-Montréal"
+    ],
+    "guidance": {
+      "decision": "review",
+      "scope": "Media Kit oficial lista recursos por jogo; uso editorial inferido da destinação.",
+      "instructions": "Usar somente recursos do kit do jogo, observar avisos e direitos de terceiros, especialmente Marvel.\nMedia Kit oficial lista recursos por jogo; uso editorial inferido da destinação.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.eidosmontreal.com/media-kit/",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Aspyr",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Página de contato não licencia arte de capa.",
+      "instructions": "Verificar kit por jogo e titular.\nPágina de contato não licencia arte de capa.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://blog.aspyr.com/contact",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Virtuos",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Site menciona Media Kit corporativo; Virtuos é desenvolvedora parceira e pode não deter IP do jogo.",
+      "instructions": "Consultar publicadora do título e kit correspondente.\nSite menciona Media Kit corporativo; Virtuos é desenvolvedora parceira e pode não deter IP do jogo.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.virtuosgames.com/contact-us/",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "CI Games",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Página de contato não contém licença editorial de imagens.",
+      "instructions": "Buscar kit do jogo e termos do ativo.\nPágina de contato não contém licença editorial de imagens.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://cigames.com/en/contact/",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Pathea Games",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Termos do site são de uso pessoal não comercial.",
+      "instructions": "Procurar licença de imprensa do jogo.\nTermos do site são de uso pessoal não comercial.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://pathea.net/termsofuse/",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Kuro Games",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Página consultada não comprovou licença de imagens de jogos.",
+      "instructions": "Verificar material de imprensa por título.\nPágina consultada não comprovou licença de imagens de jogos.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.kurogames.com/contact",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Manjuu",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Termos de serviço consultados não foram comprovados como licença editorial.",
+      "instructions": "Consultar kit da publicadora do título.\nTermos de serviço consultados não foram comprovados como licença editorial.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.manjuu.co.jp/en/protocol/userAgreement",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Hypergryph",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Página institucional não comprova licença editorial.",
+      "instructions": "Consultar kit do jogo e publicadora regional.\nPágina institucional não comprova licença editorial.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.hypergryph.com/",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Lilith Games",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Termos de serviço não concedem licença editorial de capa identificada.",
+      "instructions": "Consultar kit do título.\nTermos de serviço não concedem licença editorial de capa identificada.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.lilith.com/termofservice/?locale=en-US",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Funcom",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Política permite usos não comerciais de fãs e vídeos com anúncios em condições próprias; não licencia capa editorial monetizada.",
+      "instructions": "Consultar kit do jogo com licença de imprensa.\nPolítica permite usos não comerciais de fãs e vídeos com anúncios em condições próprias; não licencia capa editorial monetizada.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.funcom.com/legal/",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Tripwire Interactive",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Página consultada não comprova licença editorial.",
+      "instructions": "Verificar kit e publicadora do jogo.\nPágina consultada não comprova licença editorial.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.tripwireinteractive.com/",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Offworld Industries",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Press Kit oficial de Squad disponibiliza recursos para imprensa.",
+      "instructions": "Usar ativos do kit na notícia sobre Squad, respeitando avisos e direitos de terceiros.\nPress Kit oficial de Squad disponibiliza recursos para imprensa.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.joinsquad.com/press",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Systemic Reaction",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Systemic Reaction aparece abrangida pela política de fãs Avalanche; exceção de anúncios é para plataformas de conteúdo.",
+      "instructions": "Verificar kit do título para portal editorial.\nSystemic Reaction aparece abrangida pela política de fãs Avalanche; exceção de anúncios é para plataformas de conteúdo.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://avalanchestudios.com/fan-content-policy",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Keen Games",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Impressum identifica titular, sem licença editorial de imagens.",
+      "instructions": "Consultar press kit do jogo.\nImpressum identifica titular, sem licença editorial de imagens.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.keengames.com/impressum",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Tarsier Studios",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Página de imprensa oferece contato, sem licença de imagem verificada.",
+      "instructions": "Consultar kit e publicadora do jogo.\nPágina de imprensa oferece contato, sem licença de imagem verificada.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://tarsier.se/press/",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Sandfall Interactive",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Aviso legal do site não concede licença editorial de artes.",
+      "instructions": "Consultar press kit do jogo.\nAviso legal do site não concede licença editorial de artes.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://www.sandfall.co/mentions-l%C3%A9gales",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Ninja Theory",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Página do estúdio não concede licença; títulos são publicados por terceiros.",
+      "instructions": "Consultar kit Xbox do título.\nPágina do estúdio não concede licença; títulos são publicados por terceiros.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://ninjatheory.com/",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  },
+  {
+    "name": "Digital Bros",
+    "aliases": [],
+    "guidance": {
+      "decision": "review",
+      "scope": "Página corporativa de contatos não licencia imagens dos jogos.",
+      "instructions": "Consultar kit da publicadora 505 Games por título.\nPágina corporativa de contatos não licencia imagens dos jogos.\nNão tratar esta indicação como licença automática. Conferir o arquivo específico, titular, região e avisos.",
+      "evidenceUrl": "https://digitalbros.com/contacts/",
+      "checkedAt": "2026-12-23",
+      "origin": "press-material",
+      "access": "unknown",
+      "accessConfirmed": false
+    }
+  }
+]
