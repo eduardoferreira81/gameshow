@@ -26,8 +26,9 @@ test('isolated MySQL newsroom: human approval, corrections, scheduling, roles an
     pool=createPool({...config,database:db});
     const n=createNewsroom(pool),other=createNewsroom(pool,{siteId:'other'});
     const admin={role:'admin',id:'1'},writer={role:'agent',id:'writer'},reviewer={role:'agent',id:'reviewer'};
+    await n.saveRecord(admin,'media','test-cover',editorialMedia[0].payload,0,'published');
     const a={slug:'gta-news',title:'Anúncio GTA',summary:'Resumo',body:'Texto original.',type:'news',factState:'official',
-      metadata:{translations:{en:{title:'GTA announcement',summary:'Summary',body:'English text.',state:'ready'},es:{title:'Anuncio',summary:'Resumen',body:'Texto español.',state:'draft'}},sources:[{name:'Rockstar',url:'https://www.rockstargames.com/news',kind:'primary',evidence:'Anúncio oficial verificado.'}]}};
+      metadata:{media:'test-cover',translations:{en:{title:'GTA announcement',summary:'Summary',body:'English text.',state:'ready'},es:{title:'Anuncio',summary:'Resumen',body:'Texto español.',state:'draft'}},sources:[{name:'Rockstar',url:'https://www.rockstargames.com/news',kind:'primary',evidence:'Anúncio oficial verificado.'}]}};
     let r=await n.create(writer,a);
     assert.equal(await n.publicGet(a.slug),null);
     await assert.rejects(n.action(writer,a.slug,'publish',r.revision),{code:'FORBIDDEN'});
@@ -132,12 +133,13 @@ test('isolated MySQL newsroom: human approval, corrections, scheduling, roles an
     const [discovery]=await n.discoveries(admin);
     await n.enqueue(admin,'draft','draft:'+discovery.fingerprint,{fingerprint:discovery.fingerprint});
     let calls=0;
-    const ai=createNewsroomWorker(pool,n,{fetchDocument:async()=>'',maxCallMicrousd:10,dailyMicrousd:20,monthlyMicrousd:20,
+    const ai=createNewsroomWorker(pool,n,{fetchDocument:async()=>'<article><p>'+('Contexto oficial confirmado. '.repeat(12))+'</p><img src="https://commons.wikimedia.org/wiki/File:STK_track_1.png"></article>',maxCallMicrousd:10,dailyMicrousd:20,monthlyMicrousd:20,
       provider:async()=>++calls===1?{title:'Rockstar anuncia GTA VI',summary:'Resumo verificado',body:'Texto novo e independente.',type:'news',factState:'official'}:
         {passed:true,notes:'Evidência conferida.'}});
+    await n.ensureEditorialPolicy();
     assert.equal(await ai.tick(),true);
     const generated=await n.get(admin,'pauta-'+discovery.fingerprint.slice(0,32));
-    assert.equal(generated.state,'review');
+    assert.equal(generated.state,'draft');
     assert.equal(await n.publicGet(generated.slug),null);
     assert.equal(calls,2);
     await assert.rejects(n.action(writer,generated.slug,'approve',generated.revision),{code:'FORBIDDEN'});

@@ -1,3 +1,4 @@
+import {policyKey,defaultPolicy,validEditorialPolicy,validDay,sourceDecision} from './editorial-policy.mjs';
 import componentCatalog from '../wp-content/themes/gameshow/design-system/component-catalog.js';
 import componentSettings from '../wp-content/themes/gameshow/design-system/site-components.js';
 import {mediaTypes} from './console-media.mjs';
@@ -51,8 +52,11 @@ function metadata(input={}) {
   const normalized=sources.map(s=>{
     check(s && publicUrl(s.url)&&text(s.name,180)&&['primary','secondary','discovery','licensed'].includes(s.kind)&&text(s.evidence??'',1500,true),'Fonte inválida.');
     return {url:publicUrl(s.url),name:s.name,kind:s.kind,evidence:s.evidence??'',author:String(s.author??'').slice(0,180),
-      publishedOn:String(s.publishedOn??'').slice(0,32),checkedAt:String(s.checkedAt??'').slice(0,32)};
+      publishedOn:String(s.publishedOn??'').slice(0,32),checkedAt:String(s.checkedAt??'').slice(0,32),...(s.independenceGroup?{independenceGroup:String(s.independenceGroup).slice(0,120)}:{})};
   });
+  const editorialDate=input.editorialDate??'';
+  check(!editorialDate||validDay(editorialDate)&&editorialDate<=new Date().toISOString().slice(0,10)&&
+    normalized.some(s=>s.publishedOn.slice(0,10)===editorialDate),'Data editorial exige uma data original documentada.');
   const refs=input.related??[];
   check(Array.isArray(refs)&&refs.length<=30&&refs.every(slug),'Relações inválidas.');
   const media=input.media??null;
@@ -80,7 +84,7 @@ function metadata(input={}) {
   check(score===null||typeof score==='number'&&Number.isFinite(score)&&score>=0&&score<=10,'Nota inválida.');
   const candidates=input.mediaCandidates??[];
   check(Array.isArray(candidates)&&candidates.length<=24&&candidates.every(v=>v&&publicUrl(v.url)&&publicUrl(v.pageUrl)&&text(v.alt??'',220,true)),'Candidatos de mídia inválidos.');
-  const result={...(document?{document}:{}),sources:normalized,mediaCandidates:candidates.map(v=>({url:v.url,pageUrl:v.pageUrl,alt:v.alt??'',rights:'unverified'})),media,mediaLayout,mediaItems:mediaItems.map(v=>({media:v.media,after:v.after??null,caption:v.caption??'',alt:v.alt??''})),releaseEvents:releaseEvents.map(e=>({key:e.key,title:e.title,date:e.date,status:e.status,platforms:e.platforms??[],sourceUrl:e.sourceUrl??'',gameSlug:e.gameSlug??''})),related:refs,score};
+  const result={...(document?{document}:{}),...(editorialDate?{editorialDate}:{}),sources:normalized,mediaCandidates:candidates.map(v=>({url:v.url,pageUrl:v.pageUrl,alt:v.alt??'',rights:'unverified'})),media,mediaLayout,mediaItems:mediaItems.map(v=>({media:v.media,after:v.after??null,caption:v.caption??'',alt:v.alt??''})),releaseEvents:releaseEvents.map(e=>({key:e.key,title:e.title,date:e.date,status:e.status,platforms:e.platforms??[],sourceUrl:e.sourceUrl??'',gameSlug:e.gameSlug??''})),related:refs,score};
   for(const key of ['platforms','tags']) {
     const a=input[key]??[];
     check(Array.isArray(a)&&a.length<=30&&a.every(v=>text(v,80)),'Lista inválida.');
@@ -155,12 +159,15 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
     if(actor.role==='contributor'&&String(r.author_id)!==actor.id)fail('FORBIDDEN');
   }
   async function publicationChecks(c,r) {
-    if(!r.metadata.sources.some(s=>s.kind==='primary'&&s.evidence.trim()) &&
-      !(['rumor','leak','denied'].includes(r.factState)&&r.metadata.sources.some(s=>s.kind!=='discovery'&&s.evidence.trim())))
-      fail('BLOCKED','Falta evidência de fonte primária ou atribuição verificável.');
+    const sources=r.metadata.sources.filter(s=>s.evidence.trim());
+    const corroboration=sourceDecision(sources.map(s=>({...s,independent:!!s.independenceGroup})));
+    if(!corroboration.accepted &&
+      !(['rumor','leak','denied'].includes(r.factState)&&sources.some(s=>s.kind==='secondary')))
+      fail('BLOCKED','Falta fonte primária ou corroboração independente documentada.');
     if(r.type==='review'&&(r.metadata.score===null||!r.metadata.evaluation.trim()))
       fail('BLOCKED','Review exige nota e avaliação documentada.');
     const mediaIds=[...new Set([r.metadata.media,...(r.metadata.mediaItems??[]).map(v=>v.media)].filter(Boolean))];
+    if(!mediaIds.length)fail('BLOCKED','Toda matéria exige uma imagem com autorização verificada.');
     for(const id of mediaIds) {
       const [rows]=await c.execute("SELECT payload FROM gs_newsroom_record WHERE site_id=? AND kind='media' AND slug=? AND state='published'",[siteId,id]);
       const m=rows[0]&&parse(rows[0].payload);
@@ -437,7 +444,7 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       check(type===null||types.includes(type),'Tipo inválido.');
       const [rows]=await pool.execute(`SELECT a.slug,a.title,a.summary,a.body,a.published_at,a.updated_at,m.content_type,m.fact_state,m.metadata
         FROM gs_article a JOIN gs_newsroom_article m ON (a.site_id,a.slug)=(m.site_id,m.slug)
-        WHERE a.site_id=? AND a.state='published'`+(type?' AND m.content_type=?':'')+' ORDER BY a.published_at DESC LIMIT 100',type?[siteId,type]:[siteId]);
+        WHERE a.site_id=? AND a.state='published'`+(type?' AND m.content_type=?':'')+` ORDER BY COALESCE(JSON_UNQUOTE(JSON_EXTRACT(m.metadata,'$.editorialDate')),DATE_FORMAT(a.published_at,'%Y-%m-%d %H:%i:%s')) DESC,a.published_at DESC LIMIT 100`,type?[siteId,type]:[siteId]);
       return rows.map(r=>({...r,metadata:parse(r.metadata)}));
     },
     async sitemapPaths() {
@@ -623,11 +630,18 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
           check(articles.length===1,'A matéria original precisa estar publicada.');
         }
       }
+      if(kind==='settings'&&key===policyKey)check(state==='published'&&validEditorialPolicy(payload),'Política editorial inválida.');
       if(kind==='settings'&&key==='console-navigation')check(consoleNavigation.validNavigation(payload),'Regras de navegação inválidas.');
       if(kind==='settings'&&key==='site-menu')check(state==='published'&&siteMenu.valid(payload),'Menu inválido. Confira nomes, links HTTPS ou caminhos públicos e submenus.');
       if(kind==='settings'&&key==='site-component-catalog')check(state==='published'&&componentCatalog.valid(payload),'Catálogo visual inválido.');
       if(kind==='settings'&&key==='site-components')check(state==='published'&&componentSettings.valid(payload),'Configuração visual inválida.');
       if(kind==='settings'&&key==='site-design')check(['next-level',...conceptIds,...previousConceptIds,'arcade-ink','signal','museum','prism','broadcast'].includes(payload.theme),'Tema inválido.');
+      if(kind==='source'&&payload.archiveUrls!==undefined)check(Array.isArray(payload.archiveUrls)&&payload.archiveUrls.length<=100&&
+        payload.archiveUrls.every(u=>publicUrl(u)&&new URL(u).origin===new URL(payload.url).origin),'URLs de arquivo devem pertencer à origem da fonte.');
+      if(kind==='source'&&payload.archiveIndexUrls!==undefined)check(Array.isArray(payload.archiveIndexUrls)&&payload.archiveIndexUrls.length<=30&&
+        payload.archiveIndexUrls.every(u=>publicUrl(u)&&new URL(u).origin===new URL(payload.url).origin),'Índices de arquivo devem pertencer à origem da fonte.');
+      if(kind==='source'&&payload.region)check(/^[a-z]{2,3}(?:-[A-Z]{2})?$/.test(payload.region),'Região inválida.');
+      if(kind==='source'&&payload.independenceVerified===true)check(text(payload.independenceGroup,120),'Informe o grupo editorial independente.');
       if(kind==='source')check(publicUrl(payload.url)&&['primary','discovery','secondary','licensed'].includes(payload.kind)&&
         text(payload.name,180)&&(!payload.feedUrl||publicUrl(payload.feedUrl)),'Fonte inválida.');
       if(kind==='settings'&&key.startsWith('rights-')) {
@@ -733,9 +747,23 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
           const [r]=await c.execute('UPDATE gs_newsroom_record SET payload=?,state=?,revision=revision+1 WHERE site_id=? AND kind=? AND slug=? AND revision=?',
             [json(payload),state,siteId,storedKind(kind),storedKey(kind,key),n]);if(r.affectedRows!==1)fail('CONFLICT');
         }
-        await audit(c,actor,'record:'+state,kind+':'+key,{revision:n+1});
+        await audit(c,actor,'record:'+state,kind+':'+key,{revision:n+1,...(kind==='settings'&&key===policyKey?{policy:payload}:{})});
         return {slug:key,revision:n+1,state};
       });
+    },
+    async ensureEditorialPolicy() {
+      return transaction(async c=>{
+        const [r]=await c.execute("INSERT IGNORE INTO gs_newsroom_record(site_id,kind,slug,payload,state) VALUES(?,'settings',?,?,'published')",[siteId,policyKey,json(defaultPolicy())]);
+        if(r.affectedRows)await c.execute('INSERT INTO gs_newsroom_audit(site_id,actor,action,target,detail) VALUES(?,?,?,?,?)',
+          [siteId,'system','record:published','settings:'+policyKey,json({revision:1,policy:defaultPolicy()})]);
+      });
+    },
+    async editorialPolicy(actor) {
+      human(actor);await this.ensureEditorialPolicy();
+      const [rows]=await pool.execute("SELECT payload,revision FROM gs_newsroom_record WHERE site_id=? AND kind='settings' AND slug=? AND state='published'",[siteId,policyKey]);
+      const [history]=await pool.execute("SELECT actor,detail,occurred_at FROM gs_newsroom_audit WHERE site_id=? AND target=? ORDER BY id DESC LIMIT 100",[siteId,'settings:'+policyKey]);
+      return {policy:rows[0]?parse(rows[0].payload):defaultPolicy(),revision:rows[0]?.revision??0,
+        history:history.map(r=>({...r,detail:parse(r.detail)}))};
     },
     async auditLog(actor) {
       human(actor);const [rows]=await pool.execute('SELECT id,actor,action,target,detail,occurred_at FROM gs_newsroom_audit WHERE site_id=? ORDER BY id DESC LIMIT 200',[siteId]);return rows;
@@ -747,6 +775,7 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
     },
     async enqueue(actor,kind,key,payload) {
       actorName(actor);if(actor.role!=='admin'&&actor.role!=='publisher')fail('FORBIDDEN');
+      if(payload?.archive===true)check(kind==='scan'&&validDay(payload.from)&&validDay(payload.to)&&payload.from<=payload.to,'Período inválido.');
       check(['scan','draft','monitor','publish'].includes(kind)&&text(key,160)&&/^[a-z0-9:.-]+$/.test(key)&&payload&&json(payload).length<=8000,'Tarefa inválida.');
       const [r]=await pool.execute('INSERT IGNORE INTO gs_newsroom_task(site_id,task_key,kind,payload) VALUES(?,?,?,?)',[siteId,key,kind,json(payload)]);
       await audit(pool,actor,'enqueue',key,{kind});return {created:r.affectedRows===1};

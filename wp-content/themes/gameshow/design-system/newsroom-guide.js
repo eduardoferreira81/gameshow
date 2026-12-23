@@ -14,6 +14,10 @@
    ['Acompanha a automação e a fila editorial.','Monitors automation and the editorial queue.','Supervisa la automatización y la cola editorial.'],
    ['Confira tarefas e reservas de orçamento. Pause ou retome o processamento quando necessário.','Review tasks and budget reservations. Pause or resume processing as needed.','Revisa tareas y reservas de presupuesto. Pausa o reanuda el procesamiento si hace falta.'],
    ['Pausar afeta o processamento automático. Matérias já publicadas continuam no portal.','Pausing affects automatic processing. Published articles remain online.','Pausar afecta al procesamiento automático. Los artículos publicados siguen en línea.']],
+  'Política editorial do DOT':[
+   ['Mantém o prompt e as regras do DOT.','Stores DOT instructions and rules.','Guarda las instrucciones y reglas de DOT.'],
+   ['Edite a política, consulte versões e solicite a busca do arquivo.','Edit policy, inspect versions and request archive scans.','Edita la política, consulta versiones y solicita búsquedas del archivo.'],
+   ['Salvar cria uma versão ativa. A publicação exige imagem verificada e aprovação humana.','Saving creates an active version. Publication requires verified media and human approval.','Guardar crea una versión activa. Publicar requiere imagen verificada y aprobación humana.']],
   'Matérias':[
    ['Crie e acompanhe notícias, reviews, análises e guias.','Create and track news, reviews, analyses and guides.','Crea y sigue noticias, reseñas, análisis y guías.'],
    ['Abra uma matéria ou crie um rascunho. Envie à revisão e acompanhe as decisões.','Open an article or create a draft. Submit it for review and track decisions.','Abre un artículo o crea un borrador. Envíalo a revisión y sigue las decisiones.'],

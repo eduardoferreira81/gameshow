@@ -120,7 +120,7 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
         }
         const data=op==='press'?await press.dashboard(who):op==='articles'?await newsroom.list(who):op==='article'?await newsroom.get(who,key):
           op==='records'?await newsroom.records(who,kind,Number(url.searchParams.get('offset')??0)):op==='audit'?await newsroom.auditLog(who):
-          op==='discoveries'?await newsroom.discoveries(who):op==='tasks'?await newsroom.tasks(who):
+          op==='editorial-policy'?await newsroom.editorialPolicy(who):op==='discoveries'?await newsroom.discoveries(who):op==='tasks'?await newsroom.tasks(who):
           op==='proposals'?await newsroom.proposals(who):op==='accounts'?await newsroom.accounts(who):
           op==='history'?await newsroom.history(who,key):op==='operations'?await newsroom.operations(who):op==='company-directory'?companyDirectory:null;
         return data===null?send(res,404,{error:'NOT_FOUND'}):send(res,200,data);
