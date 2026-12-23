@@ -264,3 +264,10 @@
 :root[data-gs-concept] .gx-inner .ds-content-card__body nav a:is(:hover,:focus-visible) {
  background:var(--accent);color:var(--on-accent);
 }
+/* The Universe map keeps its dark artwork in both color modes. */
+:root[data-gs-concept] .gx-universe .gx-universe-center :is(.gx-brand,.gx-brand:hover) {color:#fff}
+:root[data-gs-concept] .gx-universe .gx-universe-center :is(.gx-brand i,.gx-brand span) {color:#dcacff}
+:root[data-gs-concept] .gx-universe .gx-universe-center>span {color:#e5d4fa}
+:root[data-gs-concept] .gx-universe .gx-worlds a {color:#fff;border-color:#b68bd0}
+:root[data-gs-concept] .gx-universe .gx-worlds a span {color:#e2baff}
+:root[data-gs-concept] .gx-universe .gx-worlds a:is(:hover,:focus-visible) {color:#fff;background:#563675}
