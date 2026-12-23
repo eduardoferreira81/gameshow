@@ -70,6 +70,28 @@ const {chromium}=require('playwright-core');
   assert.notEqual(shape.primary.face.radius,'0px','rounded corners');
   assert.notEqual(shape.primary.face.fill,shape.primary.edge.fill,'visible raised base');
   assert.ok(parseFloat(shape.primary.face.bottom)>0,'face relief');
+  // The light theme keeps search and theme controls readable on the brand bar.
+  for(const system of [false,true]){
+   await page.emulateMedia({colorScheme:'light'});
+   await page.evaluate(system=>{
+    if(system)document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.dataset.theme='light';
+   },system);
+   const colors=await page.locator('.gs-header-search__panel').evaluate(e=>({
+    background:getComputedStyle(e).backgroundColor,color:getComputedStyle(e).color,
+    left:e.getBoundingClientRect().left,right:e.getBoundingClientRect().right
+   }));
+   assert.equal(colors.background,'rgb(255, 255, 255)');
+   assert.equal(colors.color,'rgb(23, 33, 61)');
+   assert.ok(colors.left>=0&&colors.right<=390,'search fits mobile viewport');
+   const control=await page.locator('.gs-theme-menu > summary').evaluate(e=>({
+    background:getComputedStyle(e).backgroundColor,color:getComputedStyle(e).color
+   }));
+   assert.notEqual(control.background,control.color,'theme icon must contrast with its background');
+  }
+  await page.evaluate(()=>document.documentElement.dataset.theme='dark');
+  assert.notEqual(await page.locator('.gs-header-search__panel').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(255, 255, 255)');
   await page.close();
  }finally{await browser?.close();server.close();}
 })().catch(err=>{console.error(err);process.exitCode=1});
+
