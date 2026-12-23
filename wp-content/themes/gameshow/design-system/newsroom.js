@@ -153,7 +153,7 @@
  }
  const types=[['news','Notícia'],['review','Review'],['analysis','Análise'],['guide','Guia'],['release','Lançamento'],['hardware','Hardware'],['retro','Retro Lab']];
  const facts=[['rumor','Rumor'],['confirmed','Confirmado'],['official','Anúncio oficial'],['leak','Vazamento'],['denied','Desmentido'],['updated','Atualizado'],['investigating','Em apuração']];
- const modules=['Painel','Estatísticas','Comércio editorial','Operação','Política editorial do DOT','Matérias','Correções','Radar','Tarefas','Fontes','Mídia de jogos','Mídia de consoles','Outras mídias','Autorizações de mídia','Assessorias','Eventos','Lançamentos','Consoles','Tags','Jogos','Equipe','Empresas','Curadoria','Traduções','Aparência','Design system','Menus e Navegação','Configurações','Usuários','Auditoria'];
+ const modules=['Painel','Estatísticas','Comércio editorial','Operação','Política editorial do DOT','Matérias','Correções','Radar','Tarefas','Fontes','Mídia de jogos','Mídia de consoles','Outras mídias','Autorizações de mídia','Assessorias','Eventos','Lançamentos','Consoles','Tags','Jogos','Equipe','Empresas','Curadoria','Traduções','Aparência','Design system','Menus e Navegação','Institucional','Configurações','Usuários','Auditoria'];
  const kinds={'Fontes':'source','Mídia de jogos':'media','Mídia de consoles':'media','Outras mídias':'media','Eventos':'event','Lançamentos':'release','Consoles':'console','Jogos':'game','Equipe':'profile','Empresas':'source','Curadoria':'curation','Traduções':'translation','Configurações':'settings'};
  const examples={
   source:{name:'',url:'https://',kind:'primary',feedUrl:'',enabled:false},
@@ -589,7 +589,7 @@
    ['Redação',['Matérias','Correções','Radar','Tarefas','Traduções']],
    ['Biblioteca',['Mídia de jogos','Mídia de consoles','Outras mídias','Autorizações de mídia','Consoles','Tags','Jogos','Equipe','Empresas']],
    ['Programação',['Fontes','Assessorias','Eventos','Lançamentos','Curadoria']],
-   ['Administração',['Aparência','Design system','Menus e Navegação','Configurações','Usuários','Auditoria']]
+   ['Administração',['Aparência','Design system','Menus e Navegação','Institucional','Configurações','Usuários','Auditoria']]
   ];
   const toggle=button('Navegação · '+current,()=>{n.dataset.open=n.dataset.open==='true'?'false':'true';toggle.setAttribute('aria-expanded',n.dataset.open);});
   toggle.className='nr-nav-toggle';toggle.setAttribute('aria-expanded','false');
@@ -598,7 +598,7 @@
   body.append(node('p','Áreas do CMS',{class:'nr-nav-title'}),search);
   for(const [label,items] of groups){
    const group=node('section',null,{class:'nr-nav-group'});group.append(node('h2',label));
-   for(const m of items){if(!modules.includes(m)||m==='Comércio editorial'&&!['admin','publisher','editor'].includes(role)||m==='Usuários'&&role!=='admin'||m==='Política editorial do DOT'&&!['admin','publisher'].includes(role)||['Menus e Navegação','Design system'].includes(m)&&!['admin','publisher'].includes(role))continue;
+   for(const m of items){if(!modules.includes(m)||m==='Comércio editorial'&&!['admin','publisher','editor'].includes(role)||m==='Usuários'&&role!=='admin'||m==='Política editorial do DOT'&&!['admin','publisher'].includes(role)||['Menus e Navegação','Design system','Institucional'].includes(m)&&!['admin','publisher'].includes(role))continue;
     const b=button(m,()=>show(m));if(m===current)b.setAttribute('aria-current','true');group.append(b);}
    body.append(group);
   }
@@ -758,6 +758,7 @@
     if(m==='Radar'&&row.state==='new')box.append(button('Preparar matéria',async()=>{await request('enqueue',{kind:'draft',key:'draft:'+row.fingerprint,payload:{fingerprint:row.fingerprint}});status('Tarefa incluída na fila.');}));
     list.append(box);}return;
   }
+  if(m==='Institucional')return institutionalPage(c);
   if(m==='Tags')return tagsPage(c);
   if(m==='Assessorias')return pressPage(c);
   if(m==='Autorizações de mídia')return rightsPage(c);
@@ -1043,9 +1044,43 @@
    await show('Assessorias');status('Contato cadastrado.');
   });};c.append(f,button('Voltar',()=>show('Assessorias')));
  }
+ async function institutionalPage(c){
+  const pages=[['sobre','Sobre o Gameshow','O Gameshow é um portal editorial dedicado aos videogames, suas plataformas e à cultura dos jogos. A cobertura reúne notícias, análises, guias e história dos games.'],
+   ['politica-editorial','Política editorial','O Gameshow identifica as fontes das matérias, verifica informações e distingue notícias, análises e publicidade. Reviews com nota exigem avaliação documentada. Correções relevantes são informadas ao leitor, com histórico mantido no CMS. Conteúdo patrocinado e links de afiliados devem ser identificados.'],
+   ['privacidade','Política de privacidade','O responsável pelo tratamento dos dados é [identificação do operador e contato].\nDados tratados e finalidades: [descrever dados, bases legais, fornecedores e retenção].\nCookies e publicidade: [descrever tecnologias, escolhas e terceiros utilizados].\nDireitos e solicitações: [informar canal e procedimento].'],
+   ['termos','Termos de uso','Estes termos regulam o acesso ao Gameshow. O conteúdo editorial e as marcas de terceiros pertencem aos respectivos titulares.\nCondições de uso e contato do operador: [completar após revisão].'],
+   ['contato','Contato','Para correções editoriais, questões de direitos e solicitações de privacidade, escreva para [canal oficial monitorado].']];
+  const records=await fetchRecords('settings');
+  c.append(node('p','Revise os dados reais do operador, contato, tratamentos de dados e condições de uso antes de publicar. Apenas páginas publicadas aparecem no rodapé.'));
+  for(const [id,title,body] of pages){
+   const record=records.find(r=>r.slug==='institutional-'+id),row=node('div',null,{class:'nr-item'});
+   row.append(node('strong',record?.payload.title??title),recordInfo(record?.state??'draft',record?.revision??0),
+    button('Editar página',()=>institutionalForm(id,title,body,record)));c.append(row);
+  }
+ }
+ function institutionalForm(id,title,body,record){
+  const c=content('Página institucional'),f=node('form',null),p=record?.payload??{};
+  const name=field(f,'Título','title',p.title??title),copy=field(f,'Texto público','body',p.body??body,'textarea');
+  const verified=field(f,'Conferi o conteúdo e os dados desta página','verified','','checkbox');verified.checked=!!p.humanVerified;
+  const state=field(f,'Estado','state',record?.state??'draft','select',[['draft','Rascunho'],['published','Publicado'],['archived','Arquivado']]);
+  f.append(node('button','Salvar página',{type:'submit'}));
+  f.onsubmit=e=>{e.preventDefault();run(async()=>{
+   await request('record',{kind:'settings',slug:'institutional-'+id,payload:{title:name.value,body:copy.value,humanVerified:verified.checked},state:state.value,revision:record?.revision??0});
+   await show('Institucional');status('Página salva.');
+  });};c.append(f,button('Voltar',()=>show('Institucional')));
+ }
  async function rightsPage(c) {
   c.append(node('p','Registre somente permissões comprovadas para publicação editorial na web, inclusive com anúncios. O escopo limita a origem e o caminho dos arquivos.'));
   c.append(button('Nova autorização',()=>rightsForm()));
+  const refs=node('details',null),list=node('div',null,{class:'nr-grid'});
+  refs.append(node('summary','Referências oficiais por empresa'),node('p','Pesquisa de políticas, consultada em 23/12/2026. Estes links não autorizam automaticamente o uso de imagens no Gameshow. Registre o escopo e a prova após revisão.'),list);
+  for(const [name,url,note] of GSPublisherReference){
+   const row=node('div',null,{class:'nr-item'});
+   row.append(node('strong',name),node('p',note),node('a','Consultar política ou imprensa',{href:url,target:'_blank',rel:'noopener noreferrer'}));
+   list.append(row);
+  }
+  c.append(refs);
+
   for(const r of (await request('records?kind=settings')).filter(r=>r.slug.startsWith('rights-'))){
    const row=node('div',null,{class:'nr-item'});row.append(node('span',r.slug.slice(7)),recordInfo(r.state,r.revision),button('Editar',()=>rightsForm(r)));c.append(row);
   }

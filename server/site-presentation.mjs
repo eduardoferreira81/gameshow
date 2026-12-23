@@ -24,7 +24,7 @@ const flagArt={
 };
 const flagNames={'pt-BR':'Português (Brasil)',en:'English',es:'Español'};
 function flag(l){return '<svg class="gs-language-flag" viewBox="0 0 30 20" aria-hidden="true" focusable="false">'+flagArt[l]+'</svg><span class="gs-language-code">'+({'pt-BR':'PT',en:'EN',es:'ES'}[l])+'</span>';}
-export function presentSite(html,{path,query,theme='next-level',siteMenu=null}){
+export function presentSite(html,{path,query,theme='next-level',siteMenu=null,institutionalLinks=[]}){
  if(path==='/'&&query.get('comparar-layouts')==='1')return gameConceptGallery();
  if(!html.includes('</head>')||/^\/(?:redacao\/admin|api|homologacao)(\/|$)/.test(path))return html;
  const requested=query.get('tema-preview'),chosen=themeIds.includes(requested)?requested:themeIds.includes(theme)?theme:'next-level';
@@ -42,6 +42,11 @@ export function presentSite(html,{path,query,theme='next-level',siteMenu=null}){
  if(previousConceptIds.includes(chosen))html=html.replace('</head>','<script src="/assets/next-level/game-concepts-legacy.js" defer></script></head>');
  if(conceptIds.includes(chosen))html=html.replace('</head>','<script src="/assets/next-level/game-concepts.js" defer></script></head>');
  html=applySiteMenu(localizeInterface(html,lang),siteMenu,path,lang);
+ if(institutionalLinks.length)html=html.replace(/<footer\b[^>]*>[\s\S]*?<\/footer>/i,footer=>{
+   const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+   const links=institutionalLinks.filter(p=>/^[a-z-]+$/.test(p.id)).map(p=>'<a href="/'+p.id+'/">'+esc(p.title)+'</a>').join(' · ');
+   return footer.replace('</footer>','<nav class="gs-institutional-links" aria-label="Institucional">'+links+'</nav></footer>');
+ });
  const localeLinks=locales.map(l=>{
    const q=new URLSearchParams(query);q.set('lang',l);
    return '<a hreflang="'+l+'" lang="'+l+'" aria-label="'+flagNames[l]+'" title="'+flagNames[l]+'" href="'+path+'?'+q.toString().replaceAll('&','&amp;')+'"'+(l===lang?' aria-current="true"':'')+'>'+flag(l)+'</a>';

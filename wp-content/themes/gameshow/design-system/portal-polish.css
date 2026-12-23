@@ -489,3 +489,5 @@ main:has(#directory-grid:checked) .gs-directory-views .gs-directory-row {min-hei
   -webkit-line-clamp:unset;
  }
 }
+.gs-institutional-links{display:flex;flex-wrap:wrap;gap:8px 18px;padding:12px 0;font-size:.875rem}
+.institutional-copy{max-width:75ch;line-height:1.65;white-space:pre-line}

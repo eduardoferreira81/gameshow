@@ -1,9 +1,11 @@
 import {blockReferences} from '../editor/blocks.mjs';
 import {offerKey,videoKey} from './editorial-commerce.mjs';
 import {consoleIdentity} from './console-media.mjs';
-import {profileId,sortProfiles} from './preview-profiles.mjs';
+import {profileId,profilePath,sortProfiles} from './preview-profiles.mjs';
 import {localizeRecord} from './record-locales.mjs';
 import {localizeArticle,localizedArticleMap} from './localized-content.mjs';
+import {institutionalPages,institutionalKey,institutionalPath,validInstitutional} from './institutional.mjs';
+import {safeMediaPath} from '../design-system/article-media.mjs';
 import platformTags from '../wp-content/themes/gameshow/design-system/platform-tags.js';
 import React from 'react';
 import { renderNewsroom } from '../server/presentation.mjs';
@@ -41,6 +43,15 @@ export async function directoryArticles(newsroom,articles) {
 }
 export async function renderNewsroomRoute(newsroom,path,{locale='pt-BR'}={}) {
   if(!newsroom)return null;
+  const institution=institutionalPages.find(p=>institutionalPath(p.id)===path);
+  if(institution){
+    const record=await newsroom.publicRecord('settings',institutionalKey(institution.id));
+    if(!record||!validInstitutional(institution.id,record.payload))return null;
+    const p=record.payload;
+    return renderNewsroom(path,h('main',{id:'conteudo',className:'gs-page-frame'},
+      h('div',{className:'home-shell'},h('header',{className:'ds-page-header'},h('h1',null,p.title)),
+        h('section',{className:'gs-panel institutional-copy'},...p.body.split('\n').filter(Boolean).map((line,i)=>h('p',{key:i},line))))),p.title,{description:p.body.slice(0,160)});
+  }
   if(path==='/') {
     const [articles,curation,events,media,releases]=await Promise.all([newsroom.publicList(),newsroom.publicRecord('curation','home'),newsroom.publicRecords('event'),newsroom.publicRecords('media'),calendarRecords(newsroom)]);
     const assets=new Map(media.filter(m=>m.payload.verified&&m.payload.proof&&m.payload.license).map(m=>[m.slug,m.payload]));
@@ -114,6 +125,8 @@ export async function renderNewsroomRoute(newsroom,path,{locale='pt-BR'}={}) {
     return renderNewsroom(path,newsroomArticle(a,withIllustration(a,null),items,related,commerce),a.metadata.seoTitle||a.title,
       {description:a.metadata.seoDescription||a.summary,structuredData:{'@context':'https://schema.org','@type':'Article',
         headline:a.title,description:a.summary,datePublished:a.published_at,dateModified:a.updated_at,
+        ...(a.profileTitle&&/^[a-z0-9-]+$/.test(a.metadata.profile??'')?{author:{'@type':'Person',name:a.profileTitle,url:profilePath(a.metadata.profile)}}:{}),
+        ...(safeMediaPath(items.find(v=>v.media===a.metadata.media)?.image?.assetPath)?{image:items.find(v=>v.media===a.metadata.media).image.assetPath}:{}),
         publisher:{'@type':'Organization',name:'Gameshow'}}});
   }
   const profile=/^\/equipe\/([a-z0-9-]+)\/$/.exec(path);
