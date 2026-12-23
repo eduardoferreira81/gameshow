@@ -4,6 +4,7 @@ import {consoleIdentity} from './console-media.mjs';
 import {profileId,sortProfiles} from './preview-profiles.mjs';
 import {localizeRecord} from './record-locales.mjs';
 import {localizeArticle,localizedArticleMap} from './localized-content.mjs';
+import platformTags from '../wp-content/themes/gameshow/design-system/platform-tags.js';
 import React from 'react';
 import { renderNewsroom } from '../server/presentation.mjs';
 import { newsroomHome, newsroomSection, newsroomArticle, newsroomRecord, newsroomRecords } from '../server/newsroom-public.mjs';
@@ -23,7 +24,7 @@ export async function calendarRecords(newsroom,locale='pt-BR') {
 }
 // Resolve only published, verified media and published editorial profiles.
 export async function directoryArticles(newsroom,articles) {
-  const [media,profiles,games,consoles]=await Promise.all(['media','profile','game','console'].map(k=>newsroom.publicRecords(k)));
+  const [media,profiles,games,consoles,settings]=await Promise.all(['media','profile','game','console','settings'].map(k=>newsroom.publicRecords(k)));
   const assets=new Map(media.filter(m=>m.payload.verified&&m.payload.proof&&m.payload.license).map(m=>[m.slug,m.payload]));
   const people=new Map(profiles.map(r=>[r.slug,r.payload]));
   const gameMap=new Map(games.map(r=>[r.slug,r.payload])),consoleMap=new Map(consoles.map(r=>[r.slug,r.payload]));
@@ -34,7 +35,7 @@ export async function directoryArticles(newsroom,articles) {
     const console=consoleMap.get(m.console);
     const identity=!m.game&&console?consoleIdentity(m.console,console,assets.get(console.logoMedia)):null;
     const gallery=[...new Set(ids)].map(id=>assets.get(id)).filter(Boolean);
-    return {...a,media:image,galleryImages:gallery,consoleIdentity:identity,profileTitle:profile?.title,profilePortrait:profile?.portrait,
+    return {...a,...platformTags.resolve(m,consoles,settings),media:image,galleryImages:gallery,consoleIdentity:identity,profileTitle:profile?.title,profilePortrait:profile?.portrait,
       thumbnail:null};
   });
 }
@@ -43,7 +44,8 @@ export async function renderNewsroomRoute(newsroom,path,{locale='pt-BR'}={}) {
   if(path==='/') {
     const [articles,curation,events,media,releases]=await Promise.all([newsroom.publicList(),newsroom.publicRecord('curation','home'),newsroom.publicRecords('event'),newsroom.publicRecords('media'),calendarRecords(newsroom)]);
     const assets=new Map(media.filter(m=>m.payload.verified&&m.payload.proof&&m.payload.license).map(m=>[m.slug,m.payload]));
-    return renderNewsroom(path,newsroomHome(articles.map(a=>({...a,media:withIllustration(a,assets.get(a.metadata.media))})),curation,events,{locale,releases:releases.sort((a,b)=>a.payload.date.localeCompare(b.payload.date))}),'Gameshow');
+    const [consoles,settings]=await Promise.all(['console','settings'].map(k=>newsroom.publicRecords(k)));
+    return renderNewsroom(path,newsroomHome(articles.map(a=>({...a,...platformTags.resolve(a.metadata,consoles,settings),media:withIllustration(a,assets.get(a.metadata.media))})),curation,events,{locale,releases:releases.sort((a,b)=>a.payload.date.localeCompare(b.payload.date))}),'Gameshow');
   }
   if(sections[path]) {
     const articles=await newsroom.publicList(sections[path]);
@@ -61,6 +63,8 @@ export async function renderNewsroomRoute(newsroom,path,{locale='pt-BR'}={}) {
       a=localized;
     }
 
+    const [tagConsoles,tagSettings]=await Promise.all(['console','settings'].map(k=>newsroom.publicRecords(k)));
+    Object.assign(a,platformTags.resolve(a.metadata,tagConsoles,tagSettings));
     if(a.metadata.profile&&/^[a-z0-9-]+$/.test(a.metadata.profile)){
       const profile=await newsroom.publicRecord('profile',a.metadata.profile);if(profile){a.profileTitle=profile.payload.title;a.profilePortrait=profile.payload.portrait;}
     }

@@ -1,6 +1,7 @@
 import {blockReferences,videoEmbed} from '../editor/blocks.mjs';
 import {validOffer,activeOffer,validVideoRights,offerKey,videoKey} from './editorial-commerce.mjs';
 import {policyKey,defaultPolicy,validEditorialPolicy,validDay,sourceDecision} from './editorial-policy.mjs';
+import platformTags from '../wp-content/themes/gameshow/design-system/platform-tags.js';
 import componentCatalog from '../wp-content/themes/gameshow/design-system/component-catalog.js';
 import componentSettings from '../wp-content/themes/gameshow/design-system/site-components.js';
 import {mediaTypes} from './console-media.mjs';
@@ -87,6 +88,9 @@ function metadata(input={}) {
   const candidates=input.mediaCandidates??[];
   check(Array.isArray(candidates)&&candidates.length<=24&&candidates.every(v=>v&&publicUrl(v.url)&&publicUrl(v.pageUrl)&&text(v.alt??'',220,true)),'Candidatos de mídia inválidos.');
   const result={...(document?{document}:{}),...(editorialDate?{editorialDate}:{}),sources:normalized,mediaCandidates:candidates.map(v=>({url:v.url,pageUrl:v.pageUrl,alt:v.alt??'',rights:'unverified'})),media,mediaLayout,mediaItems:mediaItems.map(v=>({media:v.media,after:v.after??null,caption:v.caption??'',alt:v.alt??''})),releaseEvents:releaseEvents.map(e=>({key:e.key,title:e.title,date:e.date,status:e.status,platforms:e.platforms??[],sourceUrl:e.sourceUrl??'',gameSlug:e.gameSlug??''})),related:refs,score};
+  for(const key of ['platformSlugs','tagSlugs']) {
+    const a=input[key]??[];check(Array.isArray(a)&&a.length<=30&&a.every(slug)&&new Set(a).size===a.length,'Tags inválidas.');result[key]=a;
+  }
   for(const key of ['platforms','tags']) {
     const a=input[key]??[];
     check(Array.isArray(a)&&a.length<=30&&a.every(v=>text(v,80)),'Lista inválida.');
@@ -651,6 +655,10 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
           check(articles.length===1,'A matéria original precisa estar publicada.');
         }
       }
+      if((kind==='console'||kind==='settings'&&key.startsWith(platformTags.prefix))&&payload.tagStyle!==undefined)
+        check(platformTags.validStyle(payload.tagStyle),'Cores da tag inválidas.');
+      if(kind==='settings'&&key.startsWith(platformTags.prefix))
+        check(slug(key.slice(platformTags.prefix.length))&&text(payload.title,100),'Tag inválida.');
       if(kind==='settings'&&key===policyKey)check(state==='published'&&validEditorialPolicy(payload),'Política editorial inválida.');
       if(kind==='settings'&&key==='console-navigation')check(consoleNavigation.validNavigation(payload),'Regras de navegação inválidas.');
       if(kind==='settings'&&key==='site-menu')check(state==='published'&&siteMenu.valid(payload),'Menu inválido. Confira nomes, links HTTPS ou caminhos públicos e submenus.');

@@ -1,0 +1,39 @@
+(function(root,factory){
+ const api=factory();
+ if(typeof module==='object'&&module.exports)module.exports=api;
+ else root.GSPlatformTags=api;
+})(typeof globalThis!=='undefined'?globalThis:this,function(){
+ const hex=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);
+ const families={
+  playstation:{base:'#2454a2',accent:'#a6c5ff'},
+  xbox:{base:'#237c32',accent:'#91df91'},
+  nintendo:{base:'#b82030',accent:'#ff9aa4'},
+  sega:{base:'#2454a2',accent:'#a6c5ff'},
+  pc:{base:'#4c477b',accent:'#c6b8ff'},
+  default:{base:'#46536d',accent:'#bdccec'}
+ };
+ function colors(slug='',payload={}){
+  const name=(slug+' '+(payload.makerId??'')+' '+(payload.maker??'')).toLowerCase();
+  const family=/playstation|sony|\bps[1-9]/.test(name)?'playstation':/xbox|microsoft/.test(name)?'xbox':/nintendo|switch/.test(name)?'nintendo':/sega/.test(name)?'sega':/\bpc\b|windows/.test(name)?'pc':'default';
+  const custom=payload.tagStyle??{};
+  return {base:hex(custom.base)?custom.base:families[family].base,accent:hex(custom.accent)?custom.accent:families[family].accent};
+ }
+ function validStyle(v){return !!v&&typeof v==='object'&&hex(v.base)&&hex(v.accent);}
+ function ink(base){
+  const rgb=base.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
+  return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]>.179?'#101522':'#ffffff';
+ }
+ function style(slug,payload){const c=colors(slug,payload);return {'--gs-tag-base':c.base,'--gs-tag-accent':c.accent,'--gs-tag-ink':ink(c.base)};}
+ const prefix='editorial-tag-';
+ function tagRecord(r){return r?.state==='published'&&r.slug?.startsWith(prefix);}
+ function resolve(metadata={},consoles=[],settings=[]){
+  const byId=new Map(consoles.map(r=>[r.slug,r]));
+  const names=new Set((metadata.platforms??[]).map(s=>String(s).toLowerCase()));
+  const ids=new Set(metadata.platformSlugs??[]);
+  const platforms=consoles.filter(r=>ids.has(r.slug)||(!ids.size&&(names.has(r.slug.toLowerCase())||names.has(String(r.payload.title).toLowerCase()))));
+  const generic=new Map(settings.filter(tagRecord).map(r=>[r.slug.slice(prefix.length),r]));
+  return {platformTags:platforms.map(r=>({slug:r.slug,title:r.payload.title,style:style(r.slug,r.payload)})),
+   editorialTags:[...new Set(metadata.tagSlugs??[])].map(id=>generic.get(id)).filter(Boolean).map(r=>({slug:r.slug.slice(prefix.length),title:r.payload.title,style:style('',r.payload)}))};
+ }
+ return {colors,validStyle,style,tagRecord,prefix,resolve};
+});

@@ -1,3 +1,5 @@
+import platformTags from '../wp-content/themes/gameshow/design-system/platform-tags.js';
+import {PlatformTag} from '../design-system/platform-tag.mjs';
 import {ArticleGallery} from '../design-system/article-media.mjs';
 import {consoleIdentity} from '../cms/console-media.mjs';
 import {localizeConsole} from '../cms/console-technical-locales.mjs';
@@ -77,6 +79,7 @@ export function cmsConsoleDetail(item,path,articles=[],items=[],query=new URLSea
         h('img',{src:item.identity?.src||'/assets/next-level/media/marks/'+mark.file,alt:item.identity?.name||mark.label}),
         item.identity?.source||mark?.source?link(item.identity?.source||mark.source,'Fonte da marca'):null),
       h('h1',{className:'nl-heading'},item.name),
+      h(PlatformTag,{tag:{title:item.name,style:platformTags.style(item.id,item)}}),
       h('ul',{className:'gs-tags console-generation-tag','aria-label':'Identificação da plataforma'},
         item.generation&&h('li',null,item.generation+'ª geração'),
         h('li',null,item.kind==='hybrid'?'Híbrido':config.families[nav.type])),

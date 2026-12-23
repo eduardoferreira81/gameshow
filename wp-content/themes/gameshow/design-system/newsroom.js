@@ -153,7 +153,7 @@
  }
  const types=[['news','Notícia'],['review','Review'],['analysis','Análise'],['guide','Guia'],['release','Lançamento'],['hardware','Hardware'],['retro','Retro Lab']];
  const facts=[['rumor','Rumor'],['confirmed','Confirmado'],['official','Anúncio oficial'],['leak','Vazamento'],['denied','Desmentido'],['updated','Atualizado'],['investigating','Em apuração']];
- const modules=['Painel','Estatísticas','Comércio editorial','Operação','Política editorial do DOT','Matérias','Correções','Radar','Tarefas','Fontes','Mídia de jogos','Mídia de consoles','Outras mídias','Autorizações de mídia','Assessorias','Eventos','Lançamentos','Consoles','Jogos','Equipe','Empresas','Curadoria','Traduções','Aparência','Design system','Menus e Navegação','Configurações','Usuários','Auditoria'];
+ const modules=['Painel','Estatísticas','Comércio editorial','Operação','Política editorial do DOT','Matérias','Correções','Radar','Tarefas','Fontes','Mídia de jogos','Mídia de consoles','Outras mídias','Autorizações de mídia','Assessorias','Eventos','Lançamentos','Consoles','Tags','Jogos','Equipe','Empresas','Curadoria','Traduções','Aparência','Design system','Menus e Navegação','Configurações','Usuários','Auditoria'];
  const kinds={'Fontes':'source','Mídia de jogos':'media','Mídia de consoles':'media','Outras mídias':'media','Eventos':'event','Lançamentos':'release','Consoles':'console','Jogos':'game','Equipe':'profile','Empresas':'source','Curadoria':'curation','Traduções':'translation','Configurações':'settings'};
  const examples={
   source:{name:'',url:'https://',kind:'primary',feedUrl:'',enabled:false},
@@ -587,7 +587,7 @@
   const groups=[
    ['Visão geral',['Painel','Estatísticas','Comércio editorial','Operação','Política editorial do DOT']],
    ['Redação',['Matérias','Correções','Radar','Tarefas','Traduções']],
-   ['Biblioteca',['Mídia de jogos','Mídia de consoles','Outras mídias','Autorizações de mídia','Consoles','Jogos','Equipe','Empresas']],
+   ['Biblioteca',['Mídia de jogos','Mídia de consoles','Outras mídias','Autorizações de mídia','Consoles','Tags','Jogos','Equipe','Empresas']],
    ['Programação',['Fontes','Assessorias','Eventos','Lançamentos','Curadoria']],
    ['Administração',['Aparência','Design system','Menus e Navegação','Configurações','Usuários','Auditoria']]
   ];
@@ -758,6 +758,7 @@
     if(m==='Radar'&&row.state==='new')box.append(button('Preparar matéria',async()=>{await request('enqueue',{kind:'draft',key:'draft:'+row.fingerprint,payload:{fingerprint:row.fingerprint}});status('Tarefa incluída na fila.');}));
     list.append(box);}return;
   }
+  if(m==='Tags')return tagsPage(c);
   if(m==='Assessorias')return pressPage(c);
   if(m==='Autorizações de mídia')return rightsPage(c);
   const kind=kinds[m];if(!kind)return;
@@ -842,6 +843,73 @@
    await request(a?'account-update':'account-create',a?{id:String(a.id),role:r.value,disabled:disabled.value==='yes'}:{login:login.value,password:password.value,role:r.value});
    await show('Usuários');status('Conta salva.');});};c.append(f,button('Voltar',()=>show('Usuários')));
  }
+ function tagPreview(title,slug,payload){
+  const badge=node('span',title,{class:'gs-platform-tag'});
+  for(const [key,value] of Object.entries(GSPlatformTags.style(slug,payload)))badge.style.setProperty(key,value);
+  return badge;
+ }
+ function tagColors(form,slug,payload){
+  const currentSlug=()=>typeof slug==='function'?slug():slug;
+  const initial=GSPlatformTags.colors(currentSlug(),payload);
+  const base=field(form,'Cor principal da tag','tagBase',initial.base,'color');
+  const accent=field(form,'Cor de destaque no modo escuro','tagAccent',initial.accent,'color');
+  const preview=node('div',null,{class:'gs-platform-tags'});form.append(preview);
+  const read=()=>({base:base.value,accent:accent.value});
+  const draw=()=>preview.replaceChildren(tagPreview(payload.title||currentSlug()||'Prévia',currentSlug(),{tagStyle:read()}));
+  let customized=!!payload.tagStyle;
+  base.oninput=accent.oninput=()=>{customized=true;draw();};
+  if(typeof slug==='function')form.addEventListener('input',e=>{
+   if(e.target===base||e.target===accent)return;
+   if(!customized){const c=GSPlatformTags.colors(currentSlug(),payload);base.value=c.base;accent.value=c.accent;}
+   draw();
+  });
+  draw();return read;
+ }
+ async function tagsPage(c){
+  const [consoles,settings]=await Promise.all([fetchRecords('console'),fetchRecords('settings')]);
+  c.append(node('p','As plataformas usam os mesmos registros e cores das fichas de consoles. Os demais marcadores são cadastrados aqui.'));
+  c.append(button('Cadastrar plataforma',()=>consoleForm()),button('Nova tag editorial',()=>tagForm()));
+  const list=node('div',null,{class:'nr-grid'});c.append(list);
+  for(const r of consoles.filter(r=>r.state!=='archived').sort((a,b)=>a.payload.title.localeCompare(b.payload.title,'pt-BR'))){
+   const row=node('div',null,{class:'nr-item'});row.append(tagPreview(r.payload.title,r.slug,r.payload),node('small','Plataforma · '+r.state),button('Editar plataforma e cores',()=>consoleForm(r)));list.append(row);
+  }
+  for(const r of settings.filter(r=>r.slug.startsWith(GSPlatformTags.prefix)&&r.state!=='archived')){
+   const row=node('div',null,{class:'nr-item'});row.append(tagPreview(r.payload.title,'',r.payload),node('small','Tag editorial · '+r.state),button('Editar tag',()=>tagForm(r)));list.append(row);
+  }
+ }
+ function tagForm(record=null){
+  const c=content(record?'Editar tag':'Nova tag'),f=node('form',null),p=record?.payload??{};
+  const title=field(f,'Nome','title',p.title??'');
+  const key=field(f,'Identificador','slug',record?.slug.slice(GSPlatformTags.prefix.length)??'');if(record)key.readOnly=true;
+  const colors=tagColors(f,()=>key.value,p);
+  const state=field(f,'Estado','state',record?.state??'published','select',[['published','Ativa'],['draft','Rascunho'],['archived','Arquivada']]);
+  f.append(node('button','Salvar tag',{type:'submit'}));
+  f.onsubmit=e=>{e.preventDefault();run(async()=>{
+   await request('record',{kind:'settings',slug:GSPlatformTags.prefix+key.value,payload:{...p,title:title.value,tagStyle:colors()},state:state.value,revision:record?.revision??0});
+   await show('Tags');status('Tag salva.');
+  });};c.append(f,button('Voltar',()=>show('Tags')));
+ }
+ async function articleTags(form,previous){
+  const [consoles,settings]=await Promise.all([fetchRecords('console'),fetchRecords('settings')]);
+  const groups=[['Plataformas',consoles.filter(r=>r.state==='published'),'platformSlugs'],['Tags editoriais',settings.filter(GSPlatformTags.tagRecord),'tagSlugs']];
+  const readers={};
+  for(const [label,records,key] of groups){
+   const box=node('fieldset',null),grid=node('div',null,{class:'nr-tag-options'});box.append(node('legend',label),grid);form.append(box);
+   const options=[];
+   for(const r of records.sort((a,b)=>a.payload.title.localeCompare(b.payload.title,'pt-BR'))){
+    const id=key==='tagSlugs'?r.slug.slice(GSPlatformTags.prefix.length):r.slug;
+    const item=node('label',null),input=node('input',null,{type:'checkbox'});
+    input.checked=(previous[key]??[]).includes(id)||(key==='platformSlugs'&&!(previous[key]?.length)&&(previous.platforms??[]).some(v=>[id.toLowerCase(),r.payload.title.toLowerCase()].includes(v.toLowerCase())));
+    item.append(input,tagPreview(r.payload.title,key==='platformSlugs'?id:'',r.payload));grid.append(item);options.push({id,input,name:r.payload.title});
+   }
+   box.append(button(key==='platformSlugs'?'Cadastrar plataforma':'Cadastrar tag editorial',()=>key==='platformSlugs'?consoleForm():tagForm()));
+   const preserved=(previous[key]??[]).filter(id=>!options.some(o=>o.id===id));
+   readers[key]=()=>[...options.filter(o=>o.input.checked).map(o=>o.id),...preserved];
+   if(preserved.length)box.append(node('p','Vínculos arquivados preservados: '+preserved.join(', ')));
+   if(key==='platformSlugs')readers.names=()=>options.filter(o=>o.input.checked).map(o=>o.name);
+  }
+  return ()=>({platformSlugs:readers.platformSlugs(),tagSlugs:readers.tagSlugs(),platforms:[...new Set([...readers.names(),...(previous.platforms??[]).filter(v=>!consoles.some(r=>[r.slug.toLowerCase(),r.payload.title.toLowerCase()].includes(v.toLowerCase())))])]});
+ }
  async function consoleForm(record=null) {
   const c=content(record?'Editar console':'Novo console'),form=node('form',null),p=record?.payload??{};
   const key=field(form,'Identificador','slug',record?.slug??'');if(record)key.readOnly=true;
@@ -862,6 +930,7 @@
   }
   for(const date of p.releaseDates??[])addDate(date);
   datesBox.append(button('Adicionar região',()=>addDate()));
+  const readTagColors=tagColors(form,()=>key.value,p);
   const mark=field(form,'Logo da plataforma','logoKey',p.logoKey??'','select',
    [['','Sem logo'],...([record?.slug].filter(s=>['sega-saturn','nintendo-64','playstation'].includes(s))).map(s=>[s,'Marca colorida da plataforma'])]);
   const history=field(form,'História (um parágrafo por linha)','history',(p.history??[]).join('\n'),'textarea');
@@ -913,7 +982,7 @@
    const payload={...p};for(const [k,f] of Object.entries(fields))payload[k]=['year','generation'].includes(k)?(k==='year'?Number(f.value):f.value):f.value;
    const localizations={};
    for(const [lang,read] of Object.entries(localeFields)){const value=read();if(Object.keys(value).length)localizations[lang]=value;}
-   payload.localizations=localizations;
+   payload.localizations=localizations;payload.tagStyle=readTagColors();
    payload.history=history.value.split('\n').map(v=>v.trim()).filter(Boolean);
    const pairs=read=>read().filter(r=>r.name||r.value).map(r=>[r.name,r.value]);
    payload.specs=pairs(specs);payload.accessories=pairs(accessories);payload.revisions=pairs(revisions);
@@ -1366,8 +1435,8 @@
    const entry=library.find(r=>r.slug===sourceChoice.value);if(!entry)throw Error('Selecione uma fonte.');
    sourceRows.add({name:entry.payload.name,url:entry.payload.url,kind:entry.payload.kind,evidence:''});
   }));
-  const platforms=field(metaBox,'Plataformas (separadas por vírgula)','platforms',(previous.platforms??[]).join(', '));
-  const tags=field(metaBox,'Marcadores (separados por vírgula)','tags',(previous.tags??[]).join(', '));
+  const readTags=await articleTags(metaBox,previous);
+  const tags=field(metaBox,'Marcadores antigos (compatibilidade)','tags',(previous.tags??[]).join(', '));
   const related=field(metaBox,'Matérias relacionadas (identificadores separados por vírgula)','related',(previous.related??[]).join(', '));
   const score=field(metaBox,'Nota de review (0 a 10, opcional)','score',previous.score??'','number');score.min='0';score.max='10';score.step='0.1';
   const evaluation=field(metaBox,'Justificativa da nota','evaluation',previous.evaluation??'','textarea');
@@ -1377,7 +1446,7 @@
   const correction=field(metaBox,'Nota de correção (opcional)','correction',previous.correction??'','textarea');
   function readMetadata(){
    const split=f=>f.value.split(',').map(v=>v.trim()).filter(Boolean);
-   return {...previous,editorialDate:editorialDate.value,translations:readTranslations(),sources:sourceRows().filter(r=>r.name||r.url),platforms:split(platforms),tags:split(tags),related:split(related),
+   return {...previous,editorialDate:editorialDate.value,translations:readTranslations(),sources:sourceRows().filter(r=>r.name||r.url),...readTags(),tags:split(tags),related:split(related),
     score:score.value===''?null:Number(score.value),evaluation:evaluation.value,seoTitle:seoTitle.value,seoDescription:seoDescription.value,
     correction:correction.value,releaseEvents:releaseRows.map(r=>({key:r.key.value.trim(),title:r.title.value.trim(),date:r.date.value,status:r.state.value,
      platforms:r.platforms.value.split(',').map(v=>v.trim()).filter(Boolean),sourceUrl:r.source.value.trim(),gameSlug:r.gameSlug.value.trim()})),

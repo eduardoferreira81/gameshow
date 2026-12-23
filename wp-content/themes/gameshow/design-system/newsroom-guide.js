@@ -62,6 +62,10 @@
    ['Organize datas exibidas no calendário de lançamentos.','Manage dates shown in the release calendar.','Organiza fechas del calendario de lanzamientos.'],
    ['Selecione a data, vincule o jogo e informe plataformas e confirmação.','Set the date, link the game and enter platforms and confirmation status.','Selecciona la fecha, vincula el juego e indica plataformas y confirmación.'],
    ['Um lançamento publicado alimenta o calendário. Confira rumores e datas antes de publicar.','Published releases feed the calendar. Check rumors and dates before publishing.','Los lanzamientos publicados alimentan el calendario. Revisa rumores y fechas antes de publicar.']],
+  'Tags':[
+   ['Gerencie as cores compartilhadas das plataformas e os marcadores editoriais.','Manage shared platform colors and editorial tags.','Gestiona colores compartidos y etiquetas editoriales.'],
+   ['Cadastre plataformas em Consoles e selecione tags ao editar uma matéria.','Register platforms in Consoles and select tags when editing an article.','Registra plataformas en Consolas y selecciona etiquetas al editar un artículo.'],
+   ['Alterar as cores de uma plataforma atualiza seus usos no portal.','Changing platform colors updates their uses across the portal.','Cambiar los colores de una plataforma actualiza sus usos en el portal.']],
   'Consoles':[
    ['Edite o catálogo e as fichas técnicas dos consoles.','Edit the console catalog and technical profiles.','Edita el catálogo y las fichas técnicas de consolas.'],
    ['Abra uma ficha para revisar história, especificações, imagens e datas por região.','Open a profile to review history, specifications, images and regional dates.','Abre una ficha para revisar historia, especificaciones, imágenes y fechas regionales.'],
