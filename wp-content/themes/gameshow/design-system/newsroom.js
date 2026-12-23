@@ -148,7 +148,7 @@
  }
  const types=[['news','Notícia'],['review','Review'],['analysis','Análise'],['guide','Guia'],['release','Lançamento'],['hardware','Hardware'],['retro','Retro Lab']];
  const facts=[['rumor','Rumor'],['confirmed','Confirmado'],['official','Anúncio oficial'],['leak','Vazamento'],['denied','Desmentido'],['updated','Atualizado'],['investigating','Em apuração']];
- const modules=['Painel','Estatísticas','Operação','Matérias','Correções','Radar','Tarefas','Fontes','Mídia de jogos','Mídia de consoles','Outras mídias','Autorizações de mídia','Assessorias','Eventos','Lançamentos','Consoles','Jogos','Equipe','Empresas','Curadoria','Traduções','Aparência','Design system','Menus e Navegação','Configurações','Usuários','Auditoria'];
+ const modules=['Painel','Estatísticas','Operação','Política editorial do DOT','Matérias','Correções','Radar','Tarefas','Fontes','Mídia de jogos','Mídia de consoles','Outras mídias','Autorizações de mídia','Assessorias','Eventos','Lançamentos','Consoles','Jogos','Equipe','Empresas','Curadoria','Traduções','Aparência','Design system','Menus e Navegação','Configurações','Usuários','Auditoria'];
  const kinds={'Fontes':'source','Mídia de jogos':'media','Mídia de consoles':'media','Outras mídias':'media','Eventos':'event','Lançamentos':'release','Consoles':'console','Jogos':'game','Equipe':'profile','Empresas':'source','Curadoria':'curation','Traduções':'translation','Configurações':'settings'};
  const examples={
   source:{name:'',url:'https://',kind:'primary',feedUrl:'',enabled:false},
@@ -580,7 +580,7 @@
  }
  function nav(){const n=el('nr-nav');n.replaceChildren();
   const groups=[
-   ['Visão geral',['Painel','Estatísticas','Operação']],
+   ['Visão geral',['Painel','Estatísticas','Operação','Política editorial do DOT']],
    ['Redação',['Matérias','Correções','Radar','Tarefas','Traduções']],
    ['Biblioteca',['Mídia de jogos','Mídia de consoles','Outras mídias','Autorizações de mídia','Consoles','Jogos','Equipe','Empresas']],
    ['Programação',['Fontes','Assessorias','Eventos','Lançamentos','Curadoria']],
@@ -593,7 +593,7 @@
   body.append(node('p','Áreas do CMS',{class:'nr-nav-title'}),search);
   for(const [label,items] of groups){
    const group=node('section',null,{class:'nr-nav-group'});group.append(node('h2',label));
-   for(const m of items){if(!modules.includes(m)||m==='Usuários'&&role!=='admin'||['Menus e Navegação','Design system'].includes(m)&&!['admin','publisher'].includes(role))continue;
+   for(const m of items){if(!modules.includes(m)||m==='Usuários'&&role!=='admin'||m==='Política editorial do DOT'&&!['admin','publisher'].includes(role)||['Menus e Navegação','Design system'].includes(m)&&!['admin','publisher'].includes(role))continue;
     const b=button(m,()=>show(m));if(m===current)b.setAttribute('aria-current','true');group.append(b);}
    body.append(group);
   }
@@ -655,6 +655,30 @@
    const list=node('div',null,{class:'nr-list'}),refreshList=listTools(c,list);
    const articles=await request('articles');if(!articles.length)empty(list);
    for(const a of articles){const row=node('div',null,{class:'nr-item'});row.dataset.date=a.updated_at||'';row.append(node('strong',a.title),recordInfo(a.state,a.revision),button('Abrir',()=>articleForm(a.slug)));list.append(row);}refreshList();return;
+  }
+  if(m==='Política editorial do DOT'){
+   const data=await request('editorial-policy'),p=data.policy,f=node('form',null);
+   c.append(node('p','O DOT lê a versão ativa no início de cada pauta. Publicar esta política não ativa a produção automática.'));
+   const prompt=field(f,'Prompt editorial ativo','prompt',p.prompt,'textarea');prompt.className='nr-body';
+   const minimum=field(f,'Mínimo de veículos independentes','minimum',p.minSecondarySources,'number');minimum.min='3';minimum.max='10';
+   const regions=field(f,'Regiões prioritárias (separadas por vírgula)','regions',p.regions.join(', '));
+   const from=field(f,'Início do arquivo','from',p.archiveFrom,'date'),to=field(f,'Fim do arquivo','to',p.archiveTo,'date');
+   f.append(node('button','Salvar nova versão da política',{type:'submit'}));
+   const read=()=>({prompt:prompt.value,minSecondarySources:Number(minimum.value),regions:regions.value.split(',').map(x=>x.trim()).filter(Boolean),archiveFrom:from.value,archiveTo:to.value});
+   f.onsubmit=e=>{e.preventDefault();run(async()=>{
+    if(!await GSDialog.confirm('Salvar esta versão como política editorial ativa?'))return;
+    await request('record',{kind:'settings',slug:'editorial-policy',payload:read(),revision:data.revision,state:'published'});
+    await show(m);status('Política editorial salva.');
+   });};c.append(node('p','Versão ativa · '+data.revision),f);
+   c.append(button('Consultar arquivo no período salvo',async()=>{
+    if(!await GSDialog.confirm('Enfileirar consulta às fontes ativas no período salvo? A produção automática continua sujeita à configuração da operação.'))return;
+    await request('enqueue',{kind:'scan',key:'archive:'+Date.now(),payload:{archive:true,from:p.archiveFrom,to:p.archiveTo}});
+    status('Consulta de arquivo enfileirada. Confira Tarefas e Radar.');
+   }),node('h2','Histórico de versões'));
+   for(const entry of data.history){
+    const details=node('details',null,{class:'nr-editor-section'});details.append(node('summary','Versão '+entry.detail?.revision+' · '+entry.occurred_at+' · '+entry.actor),
+      node('pre',JSON.stringify(entry.detail?.policy??{},null,2)));c.append(details);
+   }return;
   }
   if(m==='Operação'){
    const op=await request('operations');
@@ -972,11 +996,16 @@
   const url=field(f,'Página oficial HTTPS','url',p.url??'','url');
   const feed=field(f,'Feed RSS/Atom opcional','feed',p.feedUrl??'','url');
   const kind=field(f,'Tipo de fonte','kind',p.kind??'primary','select',[['primary','Primária · fabricante ou autor'],['secondary','Secundária · cobertura editorial'],['discovery','Descoberta · pistas para apuração'],['licensed','Licenciada']]);
+  const region=field(f,'Região da edição (ex. ja-JP, en-US, pt-BR)','region',p.region??'');
+  const archive=field(f,'URLs de matérias do arquivo (uma por linha, mesma origem)','archiveUrls',(p.archiveUrls??[]).join('\n'),'textarea');
+  const indexes=field(f,'Páginas de índice do arquivo (uma por linha, mesma origem)','archiveIndexUrls',(p.archiveIndexUrls??[]).join('\n'),'textarea');
+  const group=field(f,'Grupo editorial independente (fontes secundárias)','independenceGroup',p.independenceGroup??'');
+  const independent=field(f,'Conferi a independência deste grupo editorial','independenceVerified','','checkbox');independent.checked=!!p.independenceVerified;
   const enabled=field(f,'Permitir consultas automáticas','enabled','','checkbox');enabled.checked=!!p.enabled;
   const state=field(f,'Estado do cadastro','state',record?.state??'draft','select',[['draft','Rascunho'],['published','Ativo no cadastro'],['archived','Arquivado']]);
   f.append(node('button','Salvar fonte',{type:'submit'}));f.onsubmit=e=>{e.preventDefault();run(async()=>{
    await request('record',{kind:'source',slug:key.value,payload:{...p,name:name.value,url:url.value,feedUrl:feed.value,kind:kind.value,
-    enabled:enabled.checked,category:current==='Empresas'?'company':p.category??'source'},state:state.value,revision:record?.revision??0});
+    region:region.value.trim(),archiveUrls:archive.value.split(/\s+/).filter(Boolean),archiveIndexUrls:indexes.value.split(/\s+/).filter(Boolean),independenceGroup:group.value.trim(),independenceVerified:independent.checked,enabled:enabled.checked,category:current==='Empresas'?'company':p.category??'source'},state:state.value,revision:record?.revision??0});
    await show(current);status('Fonte salva.');
   });};c.append(f,button('Voltar',()=>show(current)));
  }
@@ -1271,10 +1300,11 @@
   const evaluation=field(metaBox,'Justificativa da nota','evaluation',previous.evaluation??'','textarea');
   const seoTitle=field(metaBox,'Título para busca (opcional)','seoTitle',previous.seoTitle??'');
   const seoDescription=field(metaBox,'Descrição para busca (opcional)','seoDescription',previous.seoDescription??'','textarea');
+  const editorialDate=field(metaBox,'Data editorial original da fonte (opcional)','editorialDate',previous.editorialDate??'','date');
   const correction=field(metaBox,'Nota de correção (opcional)','correction',previous.correction??'','textarea');
   function readMetadata(){
    const split=f=>f.value.split(',').map(v=>v.trim()).filter(Boolean);
-   return {...previous,translations:readTranslations(),sources:sourceRows().filter(r=>r.name||r.url),platforms:split(platforms),tags:split(tags),related:split(related),
+   return {...previous,editorialDate:editorialDate.value,translations:readTranslations(),sources:sourceRows().filter(r=>r.name||r.url),platforms:split(platforms),tags:split(tags),related:split(related),
     score:score.value===''?null:Number(score.value),evaluation:evaluation.value,seoTitle:seoTitle.value,seoDescription:seoDescription.value,
     correction:correction.value,releaseEvents:releaseRows.map(r=>({key:r.key.value.trim(),title:r.title.value.trim(),date:r.date.value,status:r.state.value,
      platforms:r.platforms.value.split(',').map(v=>v.trim()).filter(Boolean),sourceUrl:r.source.value.trim(),gameSlug:r.gameSlug.value.trim()})),

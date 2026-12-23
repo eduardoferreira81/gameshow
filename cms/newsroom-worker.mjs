@@ -1,3 +1,4 @@
+import {policyKey,validEditorialPolicy,sourceDecision,eligibleCover,validDay} from './editorial-policy.mjs';
 import { editorialRank } from './editorial-priority.mjs';
 import { htmlToDOM } from 'html-react-parser';
 import https from 'node:https';
@@ -69,6 +70,7 @@ export function extractArticleEvidence(html,url) {
     if(['p','h2','h3','li'].includes(t)){
       const value=content(n).replace(/\s+/g,' ').trim();
       if(value.length>=25)lines.push(value);
+      children(n).forEach(walk);
       return;
     }
     if(t==='img'&&images.length<12){
@@ -82,6 +84,39 @@ export function extractArticleEvidence(html,url) {
   walk(root);
   const text=lines.join('\n').slice(0,12000);
   return text.length>=150?{url,text,images}:null;
+}
+// Discover article links in configured archive indexes, ignoring navigation.
+export function archiveLinks(html,url) {
+  if(typeof html!=='string'||html.length>1048576||!publicUrl(url))return [];
+  const links=new Set(),origin=new URL(url).origin;
+  function walk(n,inArticle=false){
+    const tag=n.name?.toLowerCase();
+    if(['nav','header','footer','script','aside'].includes(tag))return;
+    const article=inArticle||tag==='article';
+    if(tag==='a'&&article&&n.attribs?.href){
+      try{const u=new URL(n.attribs.href,url);u.hash='';
+        if(publicUrl(u.href)&&u.origin===origin&&u.pathname!==new URL(url).pathname)links.add(u.href);
+      }catch{}
+    }
+    for(const c of n.children??[])walk(c,article);
+  }
+  for(const n of htmlToDOM(html))walk(n);
+  return [...links].slice(0,200);
+}
+// Metadata from an official article page, used for explicitly registered archive URLs.
+export function archiveItem(html,url) {
+  if(typeof html!=='string'||html.length>1048576||!publicUrl(url))return null;
+  const nodes=htmlToDOM(html),metas={};let title='';
+  function walk(n){
+    if(n.name==='meta'){const k=n.attribs?.property??n.attribs?.name;if(k)metas[k.toLowerCase()]=n.attribs?.content??'';}
+    if(n.name==='title'&&!title)title=(n.children??[]).map(c=>c.data??'').join('');
+    for(const c of n.children??[])walk(c);
+  }
+  for(const n of nodes)walk(n);
+  title=decode(metas['og:title']||title).slice(0,200);
+  const raw=metas['article:published_time']||metas.datepublished||metas.date||'';
+  const date=raw.slice(0,10);
+  return title&&validDay(date)?{title,url,date,summary:decode(metas['og:description']||metas.description||'').slice(0,1200)}:null;
 }
 const words=s=>new Set(s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').match(/[a-z0-9]{3,}/g)?.filter(w=>!['the','with','para','uma','dos','das','que','novo','nova','game','jogo','games'].includes(w))??[]);
 export function similarTitle(a,b) {
@@ -144,23 +179,59 @@ export function createNewsroomWorker(pool,newsroom,{siteId='gameshow',fetchSourc
     const [sources]=await pool.execute("SELECT slug,payload FROM gs_newsroom_record WHERE site_id=? AND kind='source' AND state='published'",[siteId]);
     const [settingsRows]=await pool.execute("SELECT payload FROM gs_newsroom_record WHERE site_id=? AND kind='settings' AND slug='editorial' AND state='published'",[siteId]);
     const settings=settingsRows[0]?parse(settingsRows[0].payload):{};
+    const policy=await newsroom.publicRecord('settings',policyKey);
+    const regions=policy?.payload?.regions??[];
+    const rank=s=>{const i=regions.indexOf(parse(s.payload).region);return i<0?regions.length:i;};
     const selected=sources.filter(s=>(!payload.source||s.slug===payload.source)&&
       !(settings.blockedSources??[]).includes(s.slug)&&(!(settings.allowedSources??[]).length||(settings.allowedSources??[]).includes(s.slug)));
+    selected.sort((a,b)=>rank(a)-rank(b));
     const published=await newsroom.publicList();
     for(const row of selected) {
       const source=parse(row.payload);
-      if(!source.feedUrl||source.enabled===false)continue;
-      const feed=await fetchSource(source.feedUrl);
-      for(const item of parseFeed(feed)) {
+      if(source.enabled===false)continue;
+      let entries=[];
+      if(source.feedUrl&&!payload.indexUrl){
+        try{entries=parseFeed(await fetchSource(source.feedUrl));}catch(e){if(!payload.archive)throw e;}
+      }
+      if(payload.archive&&!payload.indexUrl)for(const indexUrl of source.archiveIndexUrls??[]){
+        const key='archive-index:'+fingerprint(indexUrl)+':'+payload.from+':'+payload.to;
+        await enqueue('scan',key,{...payload,source:row.slug,indexUrl});
+      }
+      let archiveUrls=[];
+      if(payload.archive&&!payload.indexUrl){
+        const urls=source.archiveUrls??[],offset=Number(payload.offset)||0;
+        archiveUrls=urls.slice(offset,offset+8);
+        if(offset+8<urls.length)await enqueue('scan','archive-urls:'+row.slug+':'+payload.from+':'+payload.to+':'+(offset+8),{...payload,source:row.slug,offset:offset+8});
+      }
+      if(payload.indexUrl){
+        if(!(source.archiveIndexUrls??[]).includes(payload.indexUrl))continue;
+        const links=archiveLinks(await fetchDocument(payload.indexUrl,{document:true}),payload.indexUrl);
+        const offset=Number(payload.offset)||0;
+        archiveUrls=links.slice(offset,offset+8);
+        if(offset+8<links.length)await enqueue('scan','archive-page:'+fingerprint(payload.indexUrl)+':'+payload.from+':'+payload.to+':'+(offset+8),{...payload,offset:offset+8});
+      }
+      if(payload.archive)for(const url of archiveUrls){
+        if(new URL(url).origin!==new URL(source.url).origin)continue;
+        try{const item=archiveItem(await fetchDocument(url,{document:true}),url);if(item)entries.push(item);}catch{}
+      }
+      for(const item of entries) {
+        if(payload.archive){
+          const day=validDay(item.date?.slice(0,10))?item.date.slice(0,10):Number.isFinite(Date.parse(item.date))?new Date(item.date).toISOString().slice(0,10):null;
+          if(!day||day<payload.from||day>payload.to)continue;
+          item.date=day;
+        }else if(!validDay(item.date?.slice(0,10))&&Number.isFinite(Date.parse(item.date)))item.date=new Date(item.date).toISOString().slice(0,10);
         // A primary source can only attest URLs on its configured origin.
         const official=source.kind==='primary'&&new URL(item.url).origin===new URL(source.url).origin;
         const key=fingerprint(item.url);
-        const record={...item,source:source.name,sourceSlug:row.slug,kind:official?'primary':source.kind==='primary'?'discovery':source.kind,
+        const record={...item,source:source.name,sourceSlug:row.slug,region:source.region??'',
+          independenceGroup:source.independenceVerified===true?source.independenceGroup??'':'',
+          independent:source.independenceVerified===true&&!!source.independenceGroup,
+          kind:official?'primary':source.kind==='primary'?'discovery':source.kind,
           checkedAt:new Date().toISOString()};
         await pool.execute('INSERT IGNORE INTO gs_newsroom_discovery(site_id,fingerprint,payload) VALUES(?,?,?)',[siteId,key,JSON.stringify(record)]);
       }
     }
-    if(settings.autoDraft===true&&provider) {
+    if(settings.autoDraft===true&&provider&&validEditorialPolicy(policy?.payload)) {
       const limit=Math.max(0,Math.min(100,Number(settings.maxDailyTopics)||0));
       const [items]=await pool.execute("SELECT fingerprint,payload FROM gs_newsroom_discovery WHERE site_id=? AND state='new' ORDER BY discovered_at DESC LIMIT 500",[siteId]);
       const rankingTime=Date.now();
@@ -168,7 +239,7 @@ export function createNewsroomWorker(pool,newsroom,{siteId='gameshow',fetchSourc
         .sort((a,b)=>editorialRank(b.item,{now:rankingTime,priorities:settings.priorities})-
           editorialRank(a.item,{now:rankingTime,priorities:settings.priorities}));
       for(const {row,item} of ranked) {
-        if(item.kind!=='primary'||(settings.blockedSources??[]).includes(item.sourceSlug)||((settings.allowedSources??[]).length&&!(settings.allowedSources??[]).includes(item.sourceSlug)))continue;
+        if(!['primary','secondary'].includes(item.kind)||(settings.blockedSources??[]).includes(item.sourceSlug)||((settings.allowedSources??[]).length&&!(settings.allowedSources??[]).includes(item.sourceSlug)))continue;
         await tx(async c=>{
           const day='q'+new Date().toISOString().slice(0,10).replaceAll('-','');
           await c.execute('INSERT IGNORE INTO gs_newsroom_budget(site_id,period_key,reserved_microusd) VALUES(?,?,0)',[siteId,day]);
@@ -186,11 +257,14 @@ export function createNewsroomWorker(pool,newsroom,{siteId='gameshow',fetchSourc
     const [rows]=await pool.execute('SELECT payload,state FROM gs_newsroom_discovery WHERE site_id=? AND fingerprint=?',[siteId,payload.fingerprint]);
     if(!rows[0]||rows[0].state==='ignored')throw Error('missing_discovery');
     const item=parse(rows[0].payload);
+    const policyRecord=await newsroom.publicRecord('settings',policyKey),policy=policyRecord?.payload;
+    if(!validEditorialPolicy(policy))throw Error('editorial_policy_required');
     const [recent]=await pool.execute('SELECT payload FROM gs_newsroom_discovery WHERE site_id=? ORDER BY discovered_at DESC LIMIT 500',[siteId]);
-    const related=recent.map(r=>parse(r.payload)).filter(r=>r.url!==item.url&&similarTitle(r.title,item.title)).slice(0,8);
-    const evidence=[item,...related];
+    const related=recent.map(r=>parse(r.payload)).filter(r=>r.url!==item.url&&similarTitle(r.title,item.title)).slice(0,30);
+    const decision=sourceDecision([item,...related],policy.minSecondarySources);
+    if(!decision.accepted)throw Error('corroboration_required');
+    const evidence=decision.evidence;
     const primary=evidence.filter(s=>s.kind==='primary');
-    if(!primary.length)throw Error('primary_evidence_required');
     const match=Array.isArray(item.relatedPublished)?item.relatedPublished[0]:null;
     if(match) {
       const existing=await newsroom.get(writer,match);
@@ -210,12 +284,15 @@ export function createNewsroomWorker(pool,newsroom,{siteId='gameshow',fetchSourc
     }
     // Fetch only verified primary URLs. A failed page remains explicitly a feed excerpt.
     const documents=[];
-    for(const source of primary.slice(0,3)){
+    for(const source of evidence.slice(0,10)){
       try{
         const document=extractArticleEvidence(await fetchDocument(source.url,{document:true}),source.url);
         if(document)documents.push(document);
       }catch{}
     }
+    if(!documents.length)throw Error('source_document_required');
+    const mediaRecords=await newsroom.publicRecords('media');
+    const cover=eligibleCover(documents.flatMap(d=>d.images),mediaRecords);
     const key='pauta-'+payload.fingerprint.slice(0,32);
     let current,article;
     try {
@@ -224,17 +301,21 @@ export function createNewsroomWorker(pool,newsroom,{siteId='gameshow',fetchSourc
       article={slug:key,title:current.title,summary:current.summary,body:current.body,type:current.type,factState:current.factState,metadata:current.metadata};
     } catch(e) {if(e.code!=='NOT_FOUND')throw e;}
     if(!current) {
-      const output=await call('Write a substantive original Brazilian Portuguese news article using the supplied primary documents and feed evidence. '+
+      const output=await call(policy.prompt+'\nVersão da política: '+policyRecord.revision+'. '+
+        'Write a substantive original Brazilian Portuguese news article using the supplied evidence. '+
         'Prioritize relevance to Brazilian gamers, recent developments and recognizable franchises when evidence supports them. Independent and community games can merit coverage. '+
         'Identify the news, explain the relevant details and context, and cover confirmed dates, platforms, editions, characters and features when supported. '+
         'Use short paragraphs separated by newlines. Do not translate, reproduce or closely paraphrase source wording. '+
         'Avoid padding, invented facts and firsthand reviews. When evidence is limited, write a short brief and flag missing context. '+
         'Return title, summary, body, type (news, analysis, guide, release, hardware, retro), factState (confirmed or official). '+
         'Optionally return event {title,startsAt,url} or releases [{title,date}] only when exact dates and official URLs are explicitly present. '+
-        'Images are candidates only; never assert rights or include unverified media.',{sources:primary,documents});
-      if(!output||typeof output.body!=='string'||primary.some(s=>overlap(output.body,s.summary)>3))throw Error('similarity_alert');
-      article={slug:key,title:output.title,summary:output.summary,body:output.body,type:output.type,factState:output.factState,
-        metadata:{mediaCandidates:documents.flatMap(d=>d.images.map(i=>({url:i.url,pageUrl:d.url,alt:i.alt}))).slice(0,24),sources:evidence.map(s=>({url:s.url,name:s.source,kind:s.kind,evidence:s.summary||s.title,checkedAt:s.checkedAt,publishedOn:s.date}))}};
+        'Images are candidates only; never assert rights or include unverified media.',{sources:evidence,documents,official:decision.official});
+      if(!output||typeof output.body!=='string'||evidence.some(s=>overlap(output.body,s.summary??'')>3))throw Error('similarity_alert');
+      article={slug:key,title:output.title,summary:output.summary,body:output.body,type:output.type,factState:decision.official?output.factState:'confirmed',
+        metadata:{media:cover?.slug??null,
+          ...(validDay(item.date?.slice(0,10))&&item.date.slice(0,10)<=new Date().toISOString().slice(0,10)?{editorialDate:item.date.slice(0,10)}:{}),
+          mediaCandidates:documents.flatMap(d=>d.images.map(i=>({url:i.url,pageUrl:d.url,alt:i.alt}))).slice(0,24),sources:evidence.map(s=>({url:s.url,name:s.source,kind:s.kind,evidence:s.summary||s.title,checkedAt:s.checkedAt,
+          independenceGroup:s.independenceGroup||undefined,publishedOn:validDay(s.date?.slice(0,10))?s.date.slice(0,10):''}))}};
       try {current=await newsroom.create(writer,article);}catch(e){
         if(e.code!=='CONFLICT')throw e;
         current=await newsroom.get(writer,key);
@@ -243,21 +324,26 @@ export function createNewsroomWorker(pool,newsroom,{siteId='gameshow',fetchSourc
       }
       const evidenceText=[...primary.map(s=>s.title+' '+s.summary+' '+s.url),...documents.map(d=>d.text)].join(' ');
       const ev=output.event;
-      if(ev&&typeof ev.title==='string'&&ev.title.length<=200&&typeof ev.startsAt==='string'&&
+      if(primary.length&&ev&&typeof ev.title==='string'&&ev.title.length<=200&&typeof ev.startsAt==='string'&&
         /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:\d{2})$/.test(ev.startsAt)&&
         evidenceText.includes(ev.startsAt.slice(0,10))&&primary.some(s=>s.url===ev.url)&&Number.isFinite(Date.parse(ev.startsAt))) {
         await newsroom.proposeRecord(writer,'event','evento-'+fingerprint(ev.url).slice(0,32),{...ev,source:primary[0].url});
       }
-      for(const release of Array.isArray(output.releases)?output.releases.slice(0,10):[]) {
+      for(const release of primary.length&&Array.isArray(output.releases)?output.releases.slice(0,10):[]) {
         if(typeof release.title!=='string'||release.title.length>200||!/^\d{4}-\d{2}-\d{2}$/.test(release.date??'')||
           !evidenceText.includes(release.date)||!Number.isFinite(Date.parse(release.date)))continue;
         await newsroom.proposeRecord(writer,'release','lancamento-'+fingerprint(release.title.toLowerCase()+release.date).slice(0,32),
           {title:release.title,date:release.date,source:primary[0].url});
       }
     }
+    // An image must be explicitly licensed in the CMS before a draft enters review.
+    if(current.state==='draft'&&!current.metadata?.media){
+      await pool.execute("UPDATE gs_newsroom_discovery SET state='queued' WHERE site_id=? AND fingerprint=?",[siteId,payload.fingerprint]);
+      return;
+    }
     if(current.state==='draft')current=await newsroom.action(writer,key,'submit',current.revision);
     if(current.state!=='review')return;
-    const review=await call('Independently review the draft against source evidence. Return passed (boolean) and notes (string). Flag unsupported claims, ambiguity, copied phrasing and missing attribution. Never approve publication.',{article,sources:evidence,documents});
+    const review=await call('Independently review the draft against source evidence and the active editorial policy. Return passed (boolean) and notes (string). Verify coverage of all relevant facts, regional scope and source dates. For secondary sources verify they independently support the same specific claim, not copies of one report. Flag unsupported claims, copied phrasing and missing attribution. Never approve publication. Policy: '+policy.prompt,{article,sources:evidence,documents});
     await newsroom.action(reviewer,key,'review',current.revision,{passed:review.passed===true,notes:String(review.notes??'Revisão automática sem parecer.').slice(0,3000)});
     await pool.execute("UPDATE gs_newsroom_discovery SET state='queued' WHERE site_id=? AND fingerprint=?",[siteId,payload.fingerprint]);
   }
@@ -286,6 +372,7 @@ export function createNewsroomWorker(pool,newsroom,{siteId='gameshow',fetchSourc
       return true;
     },
     async scheduleScans() {
+      await newsroom.ensureEditorialPolicy();
       if(await paused())return;
       const [rows]=await pool.execute("SELECT slug,payload FROM gs_newsroom_record WHERE site_id=? AND kind='source' AND state='published'",[siteId]);
       const bucket=Math.floor(Date.now()/900000);

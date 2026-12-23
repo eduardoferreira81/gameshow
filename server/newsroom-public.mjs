@@ -141,7 +141,9 @@ export function articleDates(a) {
     return {label,iso:d.toISOString(),labelDate:new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'short'}).format(d)};
   }
   const published=date(a.published_at,'Publicado em'),updated=date(a.updated_at,'Atualizado em');
-  return [published,updated&&published&&Date.parse(updated.iso)-Date.parse(published.iso)>1000?updated:null].filter(Boolean);
+  const original=a.metadata?.editorialDate;
+  return [original?{label:'Data original da fonte',iso:original+'T12:00:00Z',labelDate:original.split('-').reverse().join('/')}:null,
+    published,updated&&published&&Date.parse(updated.iso)-Date.parse(published.iso)>1000?updated:null].filter(Boolean);
 }
 export function newsroomArticle(a,media=null,items=[],related=[]) {
   const m=a.metadata??{};
