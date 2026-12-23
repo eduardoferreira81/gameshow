@@ -4,6 +4,6 @@ export function subjectMedia(records,{game='',consoleId='',title='',games=[]}={}
  const heading=' '+normalize(title)+' ';
  const named=games.filter(g=>{const name=normalize(g.payload?.title);return name.length>=4&&heading.includes(' '+name+' ');}).map(g=>g.slug);
  const subjects=new Set([game,...named].filter(Boolean));
- return records.filter(r=>mediaGames(r).some(id=>subjects.has(id))||
+ return records.filter(r=>[...mediaGames(r),...(r.gameSlugs??[])].some(id=>subjects.has(id))||
   Boolean(consoleId)&&r.payload?.consoleSlug===consoleId);
 }

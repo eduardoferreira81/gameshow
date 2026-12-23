@@ -6,6 +6,7 @@ const media=[{slug:'a',payload:{gameSlug:'openttd'}},{slug:'b',payload:{gameSlug
 test('subject scope never defaults to all media',()=>{
  assert.deepEqual(subjectMedia(media),[]);
  assert.deepEqual(subjectMedia(media,{game:'openttd'}).map(r=>r.slug),['a']);
+ assert.equal(subjectMedia([{slug:'d',gameSlugs:['openttd'],payload:{}}],{game:'openttd'}).length,1);
  assert.deepEqual(subjectMedia(media,{title:'OpenTTD recebe atualização',games:[{slug:'openttd',payload:{title:'OpenTTD'}}]}).map(r=>r.slug),['a']);
  assert.deepEqual(subjectMedia(media,{consoleId:'switch'}).map(r=>r.slug),['c']);
 });
