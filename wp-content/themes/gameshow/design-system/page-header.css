@@ -156,3 +156,35 @@
 :root:is([data-gs-theme="next-level"],[data-gs-concept]) main[data-ds-page-kind="section"]:has(.console-library.ds-page-content) {
  padding-block-end:var(--portal-space);
 }
+
+/* Shared vertical rhythm for section landings and reading pages. */
+:root[data-gs-theme="next-level"] {
+ --gs-page-start:clamp(16px,2vw,28px);
+ --gs-page-gap:16px;
+ scrollbar-gutter:stable;
+}
+:root[data-gs-theme="next-level"] main.gs-page-frame {
+ padding-block-start:var(--gs-page-start)!important;
+}
+:root[data-gs-theme="next-level"] main[data-ds-page-kind="section"] .ds-page-header {
+ padding-block-start:0;
+ padding-block-end:var(--gs-page-gap);
+ margin-block:0 var(--gs-page-gap);
+}
+:root[data-gs-theme="next-level"] .gs-page-frame > .gs-page-crumb {
+ padding-block:0 12px;
+}
+:root[data-gs-theme="next-level"] .gs-page-crumb .ds-breadcrumb {
+ min-height:28px;padding:0!important;border:0;background:none;
+}
+:root[data-gs-theme="next-level"] .gs-page-crumb .ds-breadcrumb::before,
+:root[data-gs-theme="next-level"] .gs-page-crumb .ds-breadcrumb::after {
+ display:none;
+}
+:root[data-gs-theme="next-level"] .gs-page-crumb .ds-breadcrumb a {
+ min-height:28px;
+}
+@media(max-width:640px) {
+ :root[data-gs-theme="next-level"] main.gs-page-frame {--gs-page-gap:12px}
+ :root[data-gs-theme="next-level"] .gs-page-frame > .gs-page-crumb {padding-block:0 8px}
+}
