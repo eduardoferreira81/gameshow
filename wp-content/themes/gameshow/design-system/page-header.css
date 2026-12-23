@@ -188,3 +188,34 @@
  :root[data-gs-theme="next-level"] main.gs-page-frame {--gs-page-gap:12px}
  :root[data-gs-theme="next-level"] .gs-page-frame > .gs-page-crumb {padding-block:0 8px}
 }
+
+/* Keep the brand in the masthead and give page titles a quieter hierarchy. */
+:root[data-gs-theme="next-level"] main[data-ds-page-kind="section"] .ds-page-header {
+ --ds-heading-mark-width:clamp(22px,2.1vw,32px);
+}
+:root[data-gs-theme="next-level"] main[data-ds-page-kind="section"] .ds-page-header > h1 {
+ font-size:clamp(1.85rem,2.8vw,2.75rem);
+ letter-spacing:-.035em;gap:9px;
+}
+:root[data-gs-theme="next-level"] main[data-ds-page-kind="section"] .ds-page-header > h1::before {
+ flex-basis:4px;
+}
+:root[data-gs-theme="next-level"] main[data-ds-page-kind="section"] .ds-page-header::after {
+ width:clamp(55px,10%,100px);
+}
+:root[data-gs-theme="next-level"] main.gs-page-frame > .gs-page-crumb .ds-breadcrumb {
+ position:relative;padding-inline-start:12px!important;
+}
+:root[data-gs-theme="next-level"] main.gs-page-frame > .gs-page-crumb .ds-breadcrumb::before {
+ display:block;content:"";position:absolute;left:1px;top:50%;bottom:auto;
+ width:3px;height:13px;transform:translateY(-50%) skewX(-10deg);
+ background:var(--ed-accent,#b9f51c);opacity:.8;pointer-events:none;
+}
+:root[data-gs-theme="next-level"] main.gs-page-frame > .gs-page-crumb .ds-breadcrumb-separator {
+ color:var(--ed-accent,#b9f51c);opacity:.55;
+}
+@media(max-width:640px) {
+ :root[data-gs-theme="next-level"] main[data-ds-page-kind="section"] .ds-page-header > h1 {
+  font-size:clamp(1.8rem,7vw,2.2rem);
+ }
+}
