@@ -679,7 +679,7 @@
 .nr-ds-catalog form{min-width:0}
 
 /* Article list: title, creation date, revision and action share one row. */
-#nr-content .nr-list > .nr-article-row {
+#nr-content .nr-list > .nr-item.nr-article-row:has(> strong):has(> .nr-record-info) {
  display:grid; grid-template-columns:minmax(0,1fr) auto auto max-content;
  align-items:center;
 }
@@ -687,7 +687,7 @@
  justify-self:end; width:auto; inline-size:auto; margin:0;
 }
 @container (max-width:760px) {
- #nr-content .nr-list > .nr-article-row {
+ #nr-content .nr-list > .nr-item.nr-article-row:has(> strong):has(> .nr-record-info) {
   grid-template-columns:minmax(0,1fr) auto;
  }
  #nr-content .nr-article-row > strong { grid-column:1/-1; }
