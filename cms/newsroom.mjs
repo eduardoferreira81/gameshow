@@ -19,6 +19,7 @@ import { consoleSeed, isCatalogImage } from './console-seed.mjs';
 import { createHash } from 'node:crypto';
 import { hashAdminPassword } from './admin-auth.mjs';
 import { validPolicy, coversMedia, activeMedia } from './media-rights.mjs';
+import { validCompanyGuidance, guidanceSeedFor } from './company-media-guidance.mjs';
 import {mediaGames} from './game-media.mjs';
 
 export class NewsroomError extends Error {
@@ -520,6 +521,24 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       if(kind==='media'&&record&&!await activeMedia(pool,siteId,record.payload))return null;
       return record;
     },
+    async importCompanyGuidance(actor) {
+      human(actor);if(actor.role!=='admin')fail('FORBIDDEN');
+      let updated=0,skipped=0;
+      for(let offset=0;;offset+=500){
+        const records=await this.records(actor,'source',offset);
+        for(const r of records){
+          if(r.payload.category!=='company')continue;
+          const seed=guidanceSeedFor(r.payload.name);
+          if(r.payload.mediaGuidance||!seed||r.state==='archived'){skipped++;continue;}
+          try{
+            await this.saveRecord(actor,'source',r.slug,{...r.payload,mediaGuidance:seed.guidance},Number(r.revision),r.state);
+            updated++;
+          }catch(e){if(e.code==='CONFLICT'){skipped++;continue;}throw e;}
+        }
+        if(records.length<500)break;
+      }
+      return {updated,skipped};
+    },
     async importCompanyDirectory(actor) {
       human(actor);if(actor.role!=='admin')fail('FORBIDDEN');
       let created=0,skipped=0;
@@ -671,6 +690,8 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
         payload.archiveIndexUrls.every(u=>publicUrl(u)&&new URL(u).origin===new URL(payload.url).origin),'Índices de arquivo devem pertencer à origem da fonte.');
       if(kind==='source'&&payload.region)check(/^[a-z]{2,3}(?:-[A-Z]{2})?$/.test(payload.region),'Região inválida.');
       if(kind==='source'&&payload.independenceVerified===true)check(text(payload.independenceGroup,120),'Informe o grupo editorial independente.');
+      if(kind==='source'&&payload.mediaGuidance!==undefined&&payload.mediaGuidance!==null)
+        check(payload.category==='company'&&validCompanyGuidance(payload.mediaGuidance),'Condições de mídia da empresa inválidas.');
       if(kind==='source')check(publicUrl(payload.url)&&['primary','discovery','secondary','licensed'].includes(payload.kind)&&
         text(payload.name,180)&&(!payload.feedUrl||publicUrl(payload.feedUrl)),'Fonte inválida.');
       if(kind==='settings'&&key.startsWith('offer-'))check(state!=='published'||validOffer(payload),'Oferta inválida.');
@@ -689,6 +710,7 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
         payload={...payload,license:policy.terms.slice(0,240),proof:policy.evidenceUrl};
       }
       if(kind==='media'&&payload.gameSlug)check(slug(payload.gameSlug),'Jogo da imagem inválido.');
+      if(kind==='media'&&payload.originKind!==undefined)check(['unknown','press-material','own-gameplay','other'].includes(payload.originKind),'Origem de mídia inválida.');
       if(kind==='media'&&payload.assetType)check(mediaTypes.includes(payload.assetType),'Tipo de mídia inválido.');
       if(kind==='media'&&payload.consoleSlug)check(slug(payload.consoleSlug),'Console da imagem inválido.');
       if(kind==='media'&&payload.editionSlug)check(slug(payload.editionSlug),'Edição da imagem inválida.');

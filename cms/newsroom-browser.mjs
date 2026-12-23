@@ -1,3 +1,4 @@
+import { guidanceSeedFor } from './company-media-guidance.mjs';
 import {buildInfo} from '../server/build-info.mjs';
 import {localizeArticle,localizedArticleMap,articleTranslationHash} from './localized-content.mjs';
 import { companyDirectory } from './company-directory.mjs';
@@ -123,6 +124,10 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
       if(req.method==='GET') {
         const url=new URL(req.url,origin);
         const key=url.searchParams.get('key'),kind=url.searchParams.get('kind');
+        if(op==='company-guidance-seed'){
+          const seed=guidanceSeedFor(url.searchParams.get('name'));
+          return send(res,200,seed);
+        }
         if(op==='article-localizations'){
           const article=await newsroom.get(who,key);
           const translations={};
@@ -166,6 +171,7 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
         const state=await worker.startOne(String(b.id),{allowDraft:config.ready});
         result={state};
       }
+      else if(op==='company-guidance-import')result=await newsroom.importCompanyGuidance(who);
       else if(op==='press-contact')result=await press.contact(who,b.key,b.payload,b.revision??0);
       else if(op==='press-draft')result=await press.draft(who,b.contact,b.article);
       else if(op==='press-decision')result=await press.decision(who,b.key,b.decision);

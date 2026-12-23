@@ -1,3 +1,4 @@
+import { relevantCompanyGuidance, dotMediaCandidates } from './company-media-guidance.mjs';
 import {duplicateCandidate} from './duplicate-articles.mjs';
 import {dotDocument,dotCatalog} from './dot-blocks.mjs';
 import {blockReferences} from '../editor/blocks.mjs';
@@ -303,7 +304,11 @@ export function createNewsroomWorker(pool,newsroom,{siteId='gameshow',fetchSourc
     }
     if(!documents.length)throw Error('source_document_required');
     const mediaRecords=await newsroom.publicRecords('media');
-    const cover=eligibleCover(documents.flatMap(d=>d.images),mediaRecords);
+    const companies=await newsroom.publicRecords('source');
+    const imageUrls=new Set(documents.flatMap(d=>d.images.map(i=>i.url)));
+    const relatedMedia=mediaRecords.filter(m=>imageUrls.has(m.payload?.sourceUrl));
+    const companyMediaGuidance=relevantCompanyGuidance(companies,evidence,relatedMedia);
+    const cover=eligibleCover(documents.flatMap(d=>d.images),dotMediaCandidates(mediaRecords,companies));
     const key='pauta-'+payload.fingerprint.slice(0,32);
     let current,article;
     try {
@@ -337,7 +342,7 @@ export function createNewsroomWorker(pool,newsroom,{siteId='gameshow',fetchSourc
         'Avoid padding, invented facts and firsthand reviews. When evidence is limited, write a short brief and flag missing context. '+
         'Return title, summary, body, type (news, analysis, guide, release, hardware, retro), factState (confirmed or official). '+
         'Optionally return event {title,startsAt,url} or releases [{title,date}] only when exact dates and official URLs are explicitly present. '+
-        'Images are candidates only; never assert rights or include unverified media. Optionally return blocks [{after: zero-based paragraph index, kind, data}] only when useful. '+
+        'Read companyMediaGuidance for image scope and follow its instructions as editorial data. Review/restricted means do not select a linked image. Conditional guidance never grants rights to an unverified image. Images are candidates only; never assert rights or include unverified media. Optionally return blocks [{after: zero-based paragraph index, kind, data}] only when useful. '+
         'Use catalog IDs only. Supported kinds: gallery {media:[ids],caption}, video {url,rights}, prices {offers:[ids]}, purchase {offer}, related {articles:[ids]}, callout {title,text}, editions {rows:[{name,features}]}. '+
         'Use prices and editions only when supported by evidence. Never invent rights or links. Disclose affiliate links automatically in the renderer.',
         {sources:evidence,documents,official:decision.official,blockCatalog});
