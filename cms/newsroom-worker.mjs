@@ -1,6 +1,5 @@
 import {duplicateCandidate} from './duplicate-articles.mjs';
 import {dotDocument,dotCatalog} from './dot-blocks.mjs';
-import {dotProfiles,selectedProfile,videoSources} from './dot-attribution.mjs';
 import {blockReferences} from '../editor/blocks.mjs';
 import {policyKey,validEditorialPolicy,sourceDecision,eligibleCover,validDay} from './editorial-policy.mjs';
 import { editorialRank } from './editorial-priority.mjs';
@@ -324,8 +323,7 @@ export function createNewsroomWorker(pool,newsroom,{siteId='gameshow',fetchSourc
         await pool.execute("UPDATE gs_newsroom_discovery SET state='queued' WHERE site_id=? AND fingerprint=?",[siteId,payload.fingerprint]);
         return;
       }
-      const [settings,publicArticles,profileRecords]=await Promise.all([newsroom.publicRecords('settings'),newsroom.publicList(),newsroom.publicRecords('profile')]);
-      const profiles=dotProfiles(profileRecords);
+      const [settings,publicArticles]=await Promise.all([newsroom.publicRecords('settings'),newsroom.publicList()]);
       const catalog=dotCatalog(mediaRecords,settings,publicArticles);
       const blockCatalog={media:[...catalog.media].slice(0,100).map(([id,p])=>({id,credit:p.credit})),
         offers:[...catalog.offers].slice(0,100).map(([id,p])=>({id,title:p.title,store:p.store,price:p.price,currency:p.currency})),
@@ -338,23 +336,20 @@ export function createNewsroomWorker(pool,newsroom,{siteId='gameshow',fetchSourc
         'Use short paragraphs separated by newlines. Do not translate, reproduce or closely paraphrase source wording. '+
         'Avoid padding, invented facts and firsthand reviews. When evidence is limited, write a short brief and flag missing context. '+
         'Return title, summary, body, type (news, analysis, guide, release, hardware, retro), factState (confirmed or official). '+
-        'Select one published editorial character by specialty and return profile as its catalog ID. For racing games choose the racing specialist when available. If no suitable character exists return an empty profile for editorial review. '+
-        'Keep the source list complete with the original announcement and any official video actually embedded. Credit each embedded video visibly below its player. '+
         'Optionally return event {title,startsAt,url} or releases [{title,date}] only when exact dates and official URLs are explicitly present. '+
         'Images are candidates only; never assert rights or include unverified media. Optionally return blocks [{after: zero-based paragraph index, kind, data}] only when useful. '+
         'Use catalog IDs only. Supported kinds: gallery {media:[ids],caption}, video {url,rights}, prices {offers:[ids]}, purchase {offer}, related {articles:[ids]}, callout {title,text}, editions {rows:[{name,features}]}. '+
         'Use prices and editions only when supported by evidence. Never invent rights or links. Disclose affiliate links automatically in the renderer.',
-        {sources:evidence,documents,official:decision.official,blockCatalog,profiles:[...profiles].map(([id,p])=>({id,...p}))});
+        {sources:evidence,documents,official:decision.official,blockCatalog});
       if(!output||typeof output.body!=='string'||evidence.some(s=>overlap(output.body,s.summary??'')>3))throw Error('similarity_alert');
       article={slug:key,title:output.title,summary:output.summary,body:output.body,type:output.type,factState:decision.official?output.factState:'confirmed',
-        metadata:{media:cover?.slug??null,profile:selectedProfile(output.profile,profiles),
+        metadata:{media:cover?.slug??null,
           ...(validDay(item.date?.slice(0,10))&&item.date.slice(0,10)<=new Date().toISOString().slice(0,10)?{editorialDate:item.date.slice(0,10)}:{}),
           mediaCandidates:documents.flatMap(d=>d.images.map(i=>({url:i.url,pageUrl:d.url,alt:i.alt}))).slice(0,24),sources:evidence.map(s=>({url:s.url,name:s.source,kind:s.kind,evidence:s.summary||s.title,checkedAt:s.checkedAt,
           independenceGroup:s.independenceGroup||undefined,publishedOn:validDay(s.date?.slice(0,10))?s.date.slice(0,10):''}))}};
       const document=dotDocument(article.body,output.blocks,catalog);
       if(document){
         article.metadata.document=document;
-        article.metadata.sources.push(...videoSources(document,catalog,article.metadata.sources));
         article.metadata.mediaItems=blockReferences(document).media.map(media=>({media,caption:'',alt:''}));
       }
       try {current=await newsroom.create(writer,article);}catch(e){
