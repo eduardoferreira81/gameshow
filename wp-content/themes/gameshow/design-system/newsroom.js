@@ -739,6 +739,13 @@
     else if(m==='Tarefas')box.append(node('strong',row.kind??''),recordInfo(row.state),node('span','Tentativas: '+(row.attempts??0)),row.last_error?node('p',row.last_error):node('span',''));
     else box.append(node('strong',row.payload?.title??row.fingerprint??''),recordInfo(row.state),node('p',row.payload?.description??''));
     technical(box,row);
+    if(m==='Tarefas'&&['admin','publisher'].includes(role)&&row.state==='pending'&&['scan','monitor','draft'].includes(row.kind))
+      box.append(button('Executar esta tarefa',async()=>{
+        const r=await request('dot-run-task',{id:String(row.id)});
+        await show(m);
+        status(({started:'Tarefa iniciada. Atualize a lista para conferir o resultado.',paused:'Worker pausado nas configurações.',
+          ai_disabled:'IA sem configuração ou limites válidos no servidor.',unavailable:'Tarefa indisponível ou aguardando nova tentativa.'})[r.state]??'Tarefa indisponível.');
+      }));
     if(m==='Tarefas'&&row.state==='failed')box.append(button('Tentar novamente',async()=>{await request('task-retry',{id:String(row.id)});await show(m);}));
     if(m==='Radar'&&row.payload?.relatedPublished)for(const key of row.payload.relatedPublished)
       box.append(button('Conferir matéria: '+key,()=>articleForm(key)));

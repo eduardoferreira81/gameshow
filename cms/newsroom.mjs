@@ -802,6 +802,10 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
         await audit(c,actor,'task-retry',String(id));return {retried:true};
       });
     },
+    async auditTaskRun(actor,id) {
+      human(actor);check(/^[0-9]{1,20}$/.test(String(id)),'Tarefa inválida.');
+      await audit(pool,actor,'task-run-request',String(id));
+    },
     async tasks(actor) {
       human(actor);const [rows]=await pool.execute('SELECT id,task_key,kind,state,attempts,available_at,last_error FROM gs_newsroom_task WHERE site_id=? ORDER BY id DESC LIMIT 200',[siteId]);return rows;
     },

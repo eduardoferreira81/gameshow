@@ -8,6 +8,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import React from 'react';
 import { NewsroomError } from './newsroom.mjs';
 import { createPressDesk } from './press-desk.mjs';
+import { createNewsroomWorker,workerOptionsFromEnv } from './newsroom-worker.mjs';
 import { storeEditorialMedia,storeDatabasePart,readDatabaseParts,storeDatabaseMedia,readDatabaseMedia,probeDatabaseMedia,MEDIA_PART_BYTES } from './media-storage.mjs';
 
 const h=React.createElement;
@@ -129,7 +130,16 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
       if(req.headers.origin!==origin||!validCsrf(req.headers['x-csrf-token'],token))return send(res,403,{error:'CSRF'});
       const b=await jsonBody(req);
       let result;
-      if(op==='press-contact')result=await press.contact(who,b.key,b.payload,b.revision??0);
+      if(op==='dot-run-task'){
+        if(!['admin','publisher'].includes(who.role))throw new NewsroomError('FORBIDDEN');
+        if(!/^[0-9]{1,20}$/.test(String(b.id)))throw new NewsroomError('INVALID');
+        const config=workerOptionsFromEnv();
+        const worker=createNewsroomWorker(pool,newsroom,config.options);
+        await newsroom.auditTaskRun(who,String(b.id));
+        const state=await worker.startOne(String(b.id),{allowDraft:config.ready});
+        result={state};
+      }
+      else if(op==='press-contact')result=await press.contact(who,b.key,b.payload,b.revision??0);
       else if(op==='press-draft')result=await press.draft(who,b.contact,b.article);
       else if(op==='press-decision')result=await press.decision(who,b.key,b.decision);
       else if(op==='press-disable')result=await press.disable(who,b.key);
