@@ -143,6 +143,14 @@ export function createOpenAIProvider({key,model,timeout=45000}) {
     return JSON.parse(value.replace(/^\x60\x60\x60(?:json)?\s*|\s*\x60\x60\x60$/g,''));
   };
 }
+// Never expose credentials or model request data through the CMS.
+export function workerOptionsFromEnv(env=process.env) {
+  const limits={maxCallMicrousd:Number(env.GAMESHOW_AI_MAX_CALL_MICROUSD),
+    dailyMicrousd:Number(env.GAMESHOW_AI_DAILY_MICROUSD),monthlyMicrousd:Number(env.GAMESHOW_AI_MONTHLY_MICROUSD)};
+  const ready=env.GAMESHOW_AI_ENABLED==='yes'&&!!env.OPENAI_API_KEY&&!!env.GAMESHOW_AI_MODEL&&
+    Object.values(limits).every(n=>Number.isSafeInteger(n)&&n>0);
+  return {ready,options:ready?{...limits,provider:createOpenAIProvider({key:env.OPENAI_API_KEY,model:env.GAMESHOW_AI_MODEL})}:{}};
+}
 export function createNewsroomWorker(pool,newsroom,{siteId='gameshow',fetchSource=fetchFeed,fetchDocument=fetchFeed,provider=null,
   maxCallMicrousd=0,dailyMicrousd=0,monthlyMicrousd=0}={}) {
   const writer={role:'agent',id:'writer'},reviewer={role:'agent',id:'reviewer'};
@@ -164,11 +172,11 @@ export function createNewsroomWorker(pool,newsroom,{siteId='gameshow',fetchSourc
   async function enqueue(kind,key,payload) {
     await pool.execute('INSERT IGNORE INTO gs_newsroom_task(site_id,task_key,kind,payload) VALUES(?,?,?,?)',[siteId,key,kind,JSON.stringify(payload)]);
   }
-  async function claim() {
+  async function claim(id=null) {
     return tx(async c=>{
       const [rows]=await c.execute(`SELECT id,kind,payload,attempts FROM gs_newsroom_task WHERE site_id=? AND
         ((state='pending' AND available_at<=UTC_TIMESTAMP(6)) OR (state='running' AND lease_until<UTC_TIMESTAMP(6)))
-        AND attempts<5 ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED`,[siteId]);
+        AND attempts<5 ${id===null?'':'AND id=?'} ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED`,id===null?[siteId]:[siteId,id]);
       if(!rows[0])return null;
       const row=rows[0],token=randomBytes(32).toString('hex');
       await c.execute("UPDATE gs_newsroom_task SET state='running',attempts=attempts+1,lease_token=?,lease_until=TIMESTAMPADD(SECOND,180,UTC_TIMESTAMP(6)) WHERE id=? AND site_id=?",[token,row.id,siteId]);
@@ -351,24 +359,38 @@ export function createNewsroomWorker(pool,newsroom,{siteId='gameshow',fetchSourc
     const settings=await newsroom.publicRecord('settings','editorial');
     return settings?.payload?.paused===true;
   }
+  async function execute(task) {
+    try {
+      if(task.kind==='scan'||task.kind==='monitor')await scan(task.payload);
+      else if(task.kind==='draft')await draft(task.payload);
+      else if(task.kind==='publish')throw Error('use_approved_schedule');
+      await pool.execute("UPDATE gs_newsroom_task SET state='done',lease_token=NULL,lease_until=NULL,last_error=NULL WHERE id=? AND site_id=? AND lease_token=?",
+        [task.id,siteId,task.token]);
+    } catch(e) {
+      const reason=/^[a-z_]{1,80}$/.test(e.message)?e.message:'task_failed';
+      await pool.execute(`UPDATE gs_newsroom_task SET state=IF(attempts>=5,'failed','pending'),available_at=TIMESTAMPADD(SECOND,?,UTC_TIMESTAMP(6)),
+        lease_token=NULL,lease_until=NULL,last_error=? WHERE id=? AND site_id=? AND lease_token=?`,
+        [Math.min(3600,30*2**task.attempts),reason,task.id,siteId,task.token]);
+    }
+  }
   return {
+    async startOne(id,{allowDraft=false}={}) {
+      if(!/^[0-9]{1,20}$/.test(String(id)))throw Error('invalid_task');
+      if(await paused())return 'paused';
+      const [rows]=await pool.execute('SELECT kind FROM gs_newsroom_task WHERE site_id=? AND id=?',[siteId,id]);
+      if(!rows[0]||!['scan','monitor','draft'].includes(rows[0].kind))return 'unavailable';
+      if(rows[0].kind==='draft'&&!allowDraft)return 'ai_disabled';
+      const task=await claim(String(id));if(!task)return 'unavailable';
+      // The lease permits recovery if the hosting process stops during execution.
+      void execute(task).catch(()=>console.error('Editorial task status update failed'));
+      return 'started';
+    },
     async tick() {
       if(await paused())return false;
       // Scheduling is an explicit prior human approval of the exact revision.
       await newsroom.publishDue();
       const task=await claim();if(!task)return false;
-      try {
-        if(task.kind==='scan'||task.kind==='monitor')await scan(task.payload);
-        else if(task.kind==='draft')await draft(task.payload);
-        else if(task.kind==='publish')throw Error('use_approved_schedule');
-        await pool.execute("UPDATE gs_newsroom_task SET state='done',lease_token=NULL,lease_until=NULL,last_error=NULL WHERE id=? AND site_id=? AND lease_token=?",
-          [task.id,siteId,task.token]);
-      } catch(e) {
-        const reason=/^[a-z_]{1,80}$/.test(e.message)?e.message:'task_failed';
-        await pool.execute(`UPDATE gs_newsroom_task SET state=IF(attempts>=5,'failed','pending'),available_at=TIMESTAMPADD(SECOND,?,UTC_TIMESTAMP(6)),
-          lease_token=NULL,lease_until=NULL,last_error=? WHERE id=? AND site_id=? AND lease_token=?`,
-          [Math.min(3600,30*2**task.attempts),reason,task.id,siteId,task.token]);
-      }
+      await execute(task);
       return true;
     },
     async scheduleScans() {

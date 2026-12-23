@@ -131,6 +131,14 @@ test('isolated MySQL newsroom: human approval, corrections, scheduling, roles an
     const worker=createNewsroomWorker(pool,n,{fetchSource:async()=>'<rss><item><title>Rockstar anuncia GTA VI</title><link>https://www.rockstargames.com/news/gta</link><description>Informação oficial verificada.</description></item></rss>'});
     await worker.scheduleScans();assert.equal(await worker.tick(),true);
     assert.equal((await n.discoveries(admin)).length,1);
+    await n.enqueue(admin,'scan','manual-scan-test',{source:'rockstar'});
+    const manual=(await n.tasks(admin)).find(t=>t.task_key==='manual-scan-test');
+    assert.equal(await worker.startOne(String(manual.id)),'started');
+    for(let i=0;i<100;i++){
+      if((await n.tasks(admin)).find(t=>t.id===manual.id)?.state==='done')break;
+      await new Promise(resolve=>setTimeout(resolve,20));
+    }
+    assert.equal((await n.tasks(admin)).find(t=>t.id===manual.id)?.state,'done');
     const [discovery]=await n.discoveries(admin);
     await n.enqueue(admin,'draft','draft:'+discovery.fingerprint,{fingerprint:discovery.fingerprint});
     let calls=0;

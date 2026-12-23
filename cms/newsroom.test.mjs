@@ -1,7 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { publicUrl, fingerprint, createNewsroom } from './newsroom.mjs';
-import { parseFeed, similarTitle, overlap, createOpenAIProvider } from './newsroom-worker.mjs';
+import { parseFeed, similarTitle, overlap, createOpenAIProvider, workerOptionsFromEnv } from './newsroom-worker.mjs';
+test('manual worker requires a configured provider and all budget limits for drafts',()=>{
+ const env={GAMESHOW_AI_ENABLED:'yes',OPENAI_API_KEY:'test',GAMESHOW_AI_MODEL:'test',
+  GAMESHOW_AI_MAX_CALL_MICROUSD:'10',GAMESHOW_AI_DAILY_MICROUSD:'20',GAMESHOW_AI_MONTHLY_MICROUSD:'30'};
+ assert.equal(workerOptionsFromEnv({}).ready,false);
+ assert.equal(workerOptionsFromEnv({...env,GAMESHOW_AI_DAILY_MICROUSD:'0'}).ready,false);
+ assert.equal(workerOptionsFromEnv(env).ready,true);
+});
 
 test('feed parsing handles RSS and Atom without executing external entities',()=>{
   const rss='<rss><item><title><![CDATA[Rockstar anuncia GTA VI]]></title><link>https://www.rockstargames.com/news/gtavi</link><description>Data &amp; plataformas</description></item></rss>';
