@@ -529,6 +529,8 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       for(const a of collectionArticles) {
         let r;
         try {r=await this.create(writerAgent,a);}catch(e){if(e.code==='CONFLICT')continue;throw e;}
+        // Preserve unillustrated legacy entries for editorial review.
+        if(!a.metadata?.media)continue;
         r=await this.action(writerAgent,a.slug,'submit',r.revision);
         r=await this.action(reviewAgent,a.slug,'review',r.revision,{passed:true,notes:'Curadoria documental inicial. Fontes e atribuição registradas; sem teste prático ou nota.'});
         r=await this.action(actor,a.slug,'approve',r.revision);
