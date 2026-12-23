@@ -660,7 +660,7 @@
    c.append(button('Nova matéria',()=>articleForm()));
    const list=node('div',null,{class:'nr-list'}),refreshList=listTools(c,list);
    const articles=await request('articles');if(!articles.length)empty(list);
-   for(const a of articles){const row=node('div',null,{class:'nr-item'});row.dataset.date=a.updated_at||'';row.append(node('strong',a.title),node('small','Criada em '+formatCreated(a.created_at)),recordInfo(a.state,a.revision),button('Abrir',()=>articleForm(a.slug)));list.append(row);}refreshList();return;
+   for(const a of articles){const row=node('div',null,{class:'nr-item nr-article-row'});row.dataset.date=a.updated_at||'';row.append(node('strong',a.title),node('small','Criada em '+formatCreated(a.created_at)),recordInfo(a.state,a.revision),button('Abrir',()=>articleForm(a.slug)));list.append(row);}refreshList();return;
   }
   if(m==='Política editorial do DOT'){
    const data=await request('editorial-policy'),p=data.policy,f=node('form',null);
