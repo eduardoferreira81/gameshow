@@ -1,3 +1,4 @@
+import {commerceDestination} from '../cms/commerce-tracking.mjs';
 import {catalogPreview} from './ds-catalog-preview.mjs';
 import componentCatalog from '../wp-content/themes/gameshow/design-system/component-catalog.js';
 import componentSettings from '../wp-content/themes/gameshow/design-system/site-components.js';
@@ -37,7 +38,7 @@ const redirects = new Map([['/plataformas/','/consoles/'],['/personagens/','/red
 const headers = {'X-Robots-Tag':'noindex, nofollow, noarchive',
   'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin',
   'X-Gameshow-Renderer':'react-ssr',
-  'Content-Security-Policy':"default-src 'self'; font-src 'self' data:; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'"};
+  'Content-Security-Policy':"default-src 'self'; font-src 'self' data:; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'; frame-src https://www.youtube-nocookie.com https://player.vimeo.com"};
 
 export function publicOrigin(value) {
   if(!value)return null;
@@ -50,7 +51,7 @@ export function indexableHtml(page,origin,path) {
   return page.replace(/<meta\b[^>]*name=["']robots["'][^>]*>/gi,'')
     .replace('</head>',`<link rel="canonical" href="${url}"/><meta property="og:url" content="${url}"/></head>`);
 }
-export function createGameshow({fullPreview=false,publicSiteOrigin=null,editorial=null,qaWrites=false,revision=null,admin=null,analytics=null,consoleArticles=null,consoleLibrary=null,newsroom=null}={}) {
+export function createGameshow({fullPreview=false,publicSiteOrigin=null,editorial=null,qaWrites=false,revision=null,admin=null,analytics=null,commerce=null,consoleArticles=null,consoleLibrary=null,newsroom=null}={}) {
   if (revision !== null && !/^[a-f0-9]{40}$/.test(revision)) throw Error('Revisão inválida');
   return createServer(async (req,res)=>{
     let siteTheme='next-level',siteMenu=null,url,locale='pt-BR',reviewing=false,publicPath;
@@ -59,7 +60,7 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
       if(status===200&&fullPreview&&typeof body==='string'&&type.startsWith('text/html')&&url)
         body=engagementMarkup(body,publicPath??url.pathname,locale,{reviewing,tracking:Boolean(analytics)});
       if(reviewing&&typeof body==='string'&&type.startsWith('text/html')){
-        body=body.replace(/\b(href|action)="\/(?!\/|assets(?:\/|")|cms-media(?:\/|")|wp-content(?:\/|")|redacao(?:\/|")|api(?:\/|"))([^"]*)"/g,(_,attr,tail)=>attr+'="/homologacao/'+tail+'"');
+        body=body.replace(/\b(href|action)="\/(?!\/|assets(?:\/|")|comprar(?:\/|")|cms-media(?:\/|")|wp-content(?:\/|")|redacao(?:\/|")|api(?:\/|"))([^"]*)"/g,(_,attr,tail)=>attr+'="/homologacao/'+tail+'"');
         body=body.replace(/(<div class="gs-preview-banner">[\s\S]*?<a href=")\/homologacao\//,'$1/');
         body=body.replace(/<link[^>]+rel="canonical"[^>]*>/g,'').replace(/<meta[^>]+property="og:url"[^>]*>/g,'');
         more={...more,'X-Robots-Tag':'noindex, nofollow'};
@@ -78,6 +79,21 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
         const record=newsroom?await newsroom.publicRecord('settings','site-components'):null;
         const catalog=newsroom?await newsroom.publicRecord('settings','site-component-catalog'):null;
         return send(200,'text/css; charset=utf-8',componentSettings.css(record?.payload)+'\n'+componentCatalog.css(catalog?.payload));
+      }
+      const purchase=/^\/comprar\/([a-z0-9-]+)\/$/.exec(path);
+      if(purchase){
+        if(req.method!=='GET')return send(405,'text/plain','Método não permitido.');
+        const article=url.searchParams.get('materia');
+        const destination=await commerceDestination(newsroom,purchase[1],article);
+        if(!destination)return send(404,'text/plain','Oferta indisponível.');
+        let target=destination.url;
+        try {
+          const id=await commerce?.click(article,purchase[1],destination.offer);
+          if(id&&destination.offer.affiliate&&/^[a-zA-Z][a-zA-Z0-9_]{0,29}$/.test(destination.offer.clickParam??'')){
+            const u=new URL(target);u.searchParams.set(destination.offer.clickParam,id);target=u.href;
+          }
+        }catch{console.error('Commerce click recording unavailable');}
+        return send(302,'text/plain','Redirecionando.',{Location:target,'Cache-Control':'no-store','Referrer-Policy':'no-referrer'});
       }
       if(path==='/api/public/analytics'){
         const headers={'Cache-Control':'no-store','Content-Type':'application/json; charset=utf-8','X-Content-Type-Options':'nosniff'};

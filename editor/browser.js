@@ -1,3 +1,5 @@
+import {subjectMedia} from '../cms/article-media-scope.mjs';
+import {blockLabels,validateBlock,blockReferences} from './blocks.mjs';
 import {Editor,Node} from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import {validateDocument,documentText,safeEditorLink} from './document.mjs';
@@ -11,7 +13,7 @@ const safeAsset=p=>typeof p==='string'&&/^\/(?:cms-media\/[a-f0-9]{64}\.(?:png|j
 const button=(label,fn)=>{const b=el('button',label,{type:'button'});b.onclick=fn;return b;};
 const usable=r=>r.state==='published'&&r.payload?.verified&&r.payload.proof&&r.payload.license&&safeAsset(r.payload.assetPath);
 
-export function mount({body,title,summary,layout,rows,available,mediaBox,initial,type,cover=null,game='',consoleId='',canLink=false,linkMedia=null}){
+export function mount({body,title,summary,layout,rows,available,mediaBox,initial,type,cover=null,game='',consoleId='',canLink=false,linkMedia=null,offers=[],videos=[],articles=[],games=[]}){
  const library=available.filter(usable),byId=new Map(library.map(r=>[r.slug,r.payload]));
  let selectedGame=game,selectedConsole=consoleId;
  const root=el('section',null,{class:'nr-rich'}),toolbar=el('div',null,{class:'nr-rich-toolbar',role:'toolbar','aria-label':'Formatação do texto'});
@@ -21,10 +23,10 @@ export function mount({body,title,summary,layout,rows,available,mediaBox,initial
  const tiles=el('div',null,{class:'nr-rich-tiles'});
  side.append(el('h3','Biblioteca de imagens'),el('p','Selecione uma miniatura para inserir no cursor. Para mover uma imagem, use Arrastar, Subir ou Descer.'),search,tiles);
  const scope=el('select',null,{'aria-label':'Escopo da biblioteca'});
- scope.append(el('option','Toda a biblioteca',{value:'all'}),el('option','Vinculadas ao assunto',{value:'related'}));
+ scope.append(el('option','Vinculadas ao assunto',{value:'related'}),el('option','Toda a biblioteca',{value:'all'}));
  const libraryStatus=el('p','',{role:'status','aria-live':'polite'});
  side.insertBefore(scope,tiles);side.append(libraryStatus);
- const browse=button('Explorar biblioteca',()=>window.GSMediaBrowser?.open({records:available,game:selectedGame,canLink:canLink&&!!linkMedia,onLink:linkMedia,onSelect:id=>insert(id)}));
+ const browse=button('Explorar biblioteca',()=>window.GSMediaBrowser?.open({records:available,game:selectedGame,subjectIds:subjectMedia(library,{game:selectedGame,consoleId:selectedConsole,title:title.value,games}).map(r=>r.slug),canLink:canLink&&!!linkMedia,onLink:linkMedia,onSelect:id=>insert(id)}));
  side.insertBefore(browse,search);
 
  const preview=el('section',null,{class:'nr-rich-preview'}),previewBody=el('div',null,{class:'nr-rich-preview-body'});
@@ -69,6 +71,86 @@ export function mount({body,title,summary,layout,rows,available,mediaBox,initial
    return {dom,stopEvent:e=>!!e.target?.closest?.('button,input,.nr-rich-image-controls'),ignoreMutation:()=>true};
   };}
  });
+ function blockSummary(kind,d){
+  const box=el('div',null,{class:'nr-block-summary'});
+  if(kind==='gallery'){
+   for(const id of d.media??[]){const p=byId.get(id);if(p)box.append(el('img',null,{src:p.assetPath,alt:p.alt||'',width:'120'}));}
+   if(d.caption)box.append(el('p',d.caption));
+  }else if(kind==='callout'){box.append(el('h3',d.title),el('p',d.text));}
+  else if(kind==='editions'){for(const r of d.rows??[])box.append(el('p',r.name+' · '+r.features));}
+  else if(kind==='video')box.append(el('p',videos.find(r=>r.slug===d.rights)?.payload.channel||d.url));
+  else if(kind==='related'){for(const id of d.articles??[])box.append(el('p',articles.find(r=>r.slug===id)?.title||id));}
+  else {for(const id of kind==='prices'?(d.offers??[]):[d.offer]){
+   const p=offers.find(r=>r.slug===id)?.payload;box.append(el('p',p?p.title+' · '+p.store+' · '+p.price+' '+p.currency:id));
+  }}
+  return box;
+ }
+ const blockNode=Node.create({
+  name:'editorialBlock',group:'block',atom:true,draggable:false,
+  addAttributes(){return {kind:{default:''},data:{default:{}}};},
+  renderHTML({node}){return ['section',{'data-editorial-block':node.attrs.kind}];},
+  addNodeView(){return ({node,updateAttributes,getPos})=>{
+   const dom=el('section',null,{class:'nr-rich-block',contenteditable:'false'});
+   function draw(){
+    dom.replaceChildren(el('strong',blockLabels[node.attrs.kind]||'Bloco'));
+    dom.append(blockSummary(node.attrs.kind,node.attrs.data));
+    dom.append(button('Editar bloco',async()=>{
+     const data=await editBlock(node.attrs.kind,node.attrs.data);
+     if(data)updateAttributes({data});
+    }),button('Subir',()=>moveAdjacent(getPos(),-1)),button('Descer',()=>moveAdjacent(getPos(),1)),
+    button('Remover',()=>{const pos=getPos();if(typeof pos==='number')editor.commands.deleteRange({from:pos,to:pos+1});}));
+   }
+   draw();return {dom,update(n){if(n.type!==node.type)return false;node=n;draw();return true;},
+    stopEvent:e=>!!e.target?.closest?.('button'),ignoreMutation:()=>true};
+  };}
+ });
+ async function editBlock(kind,initial={}){
+  return new Promise(resolve=>{
+   const dialog=el('dialog',null,{class:'nr-block-dialog'}),form=el('form',null);
+   form.append(el('h2',blockLabels[kind]));
+   const fields={};
+   function input(key,label,value='',choices=null,multi=false){
+    const labelNode=el('label',label),field=choices?el('select',null,{...(multi?{multiple:'multiple'}:{})}):el('textarea',null,{rows:'2'});
+    if(choices){if(!multi)field.append(el('option','Selecione',{value:''}));
+     for(const [id,name] of choices){const option=el('option',name,{value:id});option.selected=multi?(value??[]).includes(id):value===id;field.append(option);}
+    }else field.value=value;
+    labelNode.append(field);form.append(labelNode);fields[key]=()=>multi?[...field.selectedOptions].map(o=>o.value):field.value.trim();return field;
+   }
+   const choices=(list,label)=>list.map(r=>[r.slug,label(r)]);
+   if(kind==='gallery'){
+    const relevant=subjectMedia(library,{game:selectedGame,consoleId:selectedConsole,title:title.value,games});
+    const selected=new Set(initial.media??[]);
+    const select=input('media','Imagens vinculadas ao assunto (2 a 12)',initial.media??[],
+      choices(library.filter(r=>relevant.includes(r)||selected.has(r.slug)),r=>r.payload.title||r.slug),true);
+    const label=el('label','Mostrar toda a biblioteca '),all=el('input',null,{type:'checkbox'});
+    label.append(all);form.append(label);
+    all.onchange=()=>{
+     const current=new Set([...select.selectedOptions].map(o=>o.value));
+     select.replaceChildren(...library.filter(r=>all.checked||relevant.includes(r)||current.has(r.slug)).map(r=>{
+      const opt=el('option',r.payload.title||r.slug,{value:r.slug});opt.selected=current.has(r.slug);return opt;
+     }));
+    };
+    input('caption','Legenda',initial.caption||'');
+   }
+   if(kind==='video'){input('url','URL original do YouTube ou Vimeo',initial.url||'');input('rights','Permissão verificada',initial.rights||'',choices(videos,r=>r.payload.channel));}
+   if(kind==='prices'||kind==='purchase'){
+    const opts=choices(offers,r=>r.payload.title+' · '+r.payload.store);
+    if(kind==='prices')input('offers','Ofertas',initial.offers??[],opts,true);
+    else input('offer','Oferta',initial.offer||'',opts);
+   }
+   if(kind==='related')input('articles','Matérias publicadas',initial.articles??[],choices(articles,r=>r.title),true);
+   if(kind==='callout'){input('title','Título',initial.title||'');input('text','Texto',initial.text||'');}
+   if(kind==='editions')input('rows','Uma edição por linha, no formato Nome | Recursos',(initial.rows??[]).map(r=>r.name+' | '+r.features).join('\n'));
+   const error=el('p','',{role:'alert'});
+   form.append(error,el('button','Salvar bloco',{type:'submit'}),button('Cancelar',()=>dialog.close()));
+   form.onsubmit=e=>{e.preventDefault();try{
+    const data=Object.fromEntries(Object.entries(fields).map(([k,fn])=>[k,fn()]));
+    if(kind==='editions')data.rows=data.rows.split('\n').filter(Boolean).map(line=>{const [name,...rest]=line.split('|');return {name:name.trim(),features:rest.join('|').trim()};});
+    const valid=validateBlock(kind,data);dialog.remove();resolve(valid);
+   }catch(err){error.textContent=err.message;}};
+   dialog.onclose=()=>{dialog.remove();resolve(null);};dialog.append(form);document.body.append(dialog);dialog.showModal();
+  });
+ }
  // Move complete top-level blocks, keeping all image attributes intact.
  function blocks(){
   const result=[];
@@ -78,7 +160,7 @@ export function mount({body,title,summary,layout,rows,available,mediaBox,initial
  function moveImage(from,target){
   if(typeof from!=='number'||typeof target!=='number'||from===target)return;
   const n=editor.state.doc.nodeAt(from);
-  if(!n||n.type.name!=='editorialImage'||target===from+n.nodeSize)return;
+  if(!n||!['editorialImage','editorialBlock'].includes(n.type.name)||target===from+n.nodeSize)return;
   const tr=editor.state.tr.delete(from,from+n.nodeSize);
   const at=tr.mapping.map(target);
   tr.insert(at,n);editor.view.dispatch(tr);
@@ -168,7 +250,7 @@ export function mount({body,title,summary,layout,rows,available,mediaBox,initial
   heading:{levels:[2,3,4]},code:false,codeBlock:false,hardBreak:true,blockquote:true,
   horizontalRule:false,strike:false,link:{openOnClick:false,autolink:false,protocols:['https'],
    isAllowedUri:url=>!!safeEditorLink(url)},underline:true
- }),imageNode],content,editorProps:{
+ }),imageNode,blockNode],content,editorProps:{
   attributes:{class:'nr-rich-content',role:'textbox','aria-label':'Texto da matéria','aria-multiline':'true'},
   handleDrop:(view,event)=>{
    const id=event.dataTransfer?.getData('application/x-gameshow-media');
@@ -213,14 +295,21 @@ export function mount({body,title,summary,layout,rows,available,mediaBox,initial
  format('Lista','bulletList',()=>editor.chain().focus().toggleBulletList().run());
  format('Lista numerada','orderedList',()=>editor.chain().focus().toggleOrderedList().run());
  format('Citação','blockquote',()=>editor.chain().focus().toggleBlockquote().run());
+ const blockSelect=el('select',null,{'aria-label':'Tipo de bloco'});
+ blockSelect.append(el('option','Inserir bloco',{value:''}));
+ for(const [kind,label] of Object.entries(blockLabels))blockSelect.append(el('option',label,{value:kind}));
+ blockSelect.onchange=async()=>{const kind=blockSelect.value;blockSelect.value='';if(!kind)return;
+  const data=await editBlock(kind);if(data){editor.chain().focus().insertContent({type:'editorialBlock',attrs:{kind,data}}).run();if(layout)layout.value='inline';}
+ };
+ toolbar.append(blockSelect);
  format('Desfazer',null,()=>editor.chain().focus().undo().run());
  format('Refazer',null,()=>editor.chain().focus().redo().run());
  function drawTiles(){
   tiles.replaceChildren();
   const query=search.value.trim().toLocaleLowerCase();
-  const related=r=>selectedGame?mediaMatchesGame(r,selectedGame):
-    selectedConsole?r.payload.consoleSlug===selectedConsole:true;
-  const scoped=scope.value==='all'||(!selectedGame&&!selectedConsole)?library:library.filter(related);
+  const relatedIds=new Set(subjectMedia(library,{game:selectedGame,consoleId:selectedConsole,title:title.value,games}).map(r=>r.slug));
+  const related=r=>relatedIds.has(r.slug);
+  const scoped=scope.value==='all'?library:library.filter(related);
   const matches=scoped.filter(r=>[r.slug,r.payload.title,r.payload.alt,r.payload.credit].join(' ').toLocaleLowerCase().includes(query));
   for(const r of matches){
    const card=el('div',null,{class:'nr-rich-tile'});
@@ -228,7 +317,7 @@ export function mount({body,title,summary,layout,rows,available,mediaBox,initial
    b.append(el('img',null,{src:r.payload.assetPath,alt:r.payload.alt||''}),el('span',r.payload.title||r.payload.alt||r.slug));
    b.ondragstart=e=>{e.dataTransfer.setData('application/x-gameshow-media',r.slug);e.dataTransfer.effectAllowed='copy';};
    card.append(b);
-   if(canLink&&linkMedia&&selectedGame&&!related(r)){
+   if(canLink&&linkMedia&&selectedGame&&!mediaMatchesGame(r,selectedGame)){
     const link=button('Vincular ao jogo',async()=>{
      link.disabled=true;
      try{await linkMedia(r,selectedGame);libraryStatus.textContent='Imagem vinculada ao jogo.';drawTiles();}
@@ -239,7 +328,7 @@ export function mount({body,title,summary,layout,rows,available,mediaBox,initial
   }
   if(!matches.length){
    tiles.append(el('p',query?'Nenhuma imagem corresponde à busca.':
-    'Nenhuma imagem autorizada vinculada ao assunto. Selecione Toda a biblioteca ou cadastre a mídia em Mídia.'));
+    'Nenhuma imagem autorizada vinculada ao assunto ou aos jogos citados no título. Cadastre a mídia ou consulte toda a biblioteca.'));
   }
  }
 
@@ -279,6 +368,7 @@ export function mount({body,title,summary,layout,rows,available,mediaBox,initial
    }
    copy.prepend(frame);
   }
+  copy.querySelectorAll('.nr-rich-block').forEach(n=>n.querySelectorAll('button').forEach(b=>b.remove()));
   copy.querySelectorAll('button,input,small').forEach(n=>n.remove());
   copy.querySelectorAll('[contenteditable],[draggable]').forEach(n=>{n.removeAttribute('contenteditable');n.removeAttribute('draggable');});
   previewBody.append(copy);
@@ -287,7 +377,7 @@ export function mount({body,title,summary,layout,rows,available,mediaBox,initial
   root.dataset.view=view.value;renderPreview();
  }
  view.onchange=changeView;size.onchange=renderPreview;search.oninput=drawTiles;scope.onchange=drawTiles;layout?.addEventListener('change',renderPreview);
- title.addEventListener('input',renderPreview);summary.addEventListener('input',renderPreview);cover?.addEventListener('change',renderPreview);
+ title.addEventListener('input',()=>{drawTiles();renderPreview();});summary.addEventListener('input',renderPreview);cover?.addEventListener('change',renderPreview);
  drawTiles();changeView();update();
  return {
   setGame(value){selectedGame=value||'';drawTiles();},
@@ -305,7 +395,11 @@ export function mount({body,title,summary,layout,rows,available,mediaBox,initial
     if(n.type==='editorialImage')items.push({...n.attrs,after:Math.max(0,paragraphs-1)});
     else paragraphs+=Math.max(1,documentText({type:'doc',content:[n]}).split('\n').filter(Boolean).length);
    }
-   return {document,items:items.map(({media,caption,alt,after})=>({media,caption,alt,after})),images};
+   for(const id of blockReferences(document).media){
+    if(!items.some(i=>i.media===id))items.push({media:id,caption:'',alt:'',after:0});
+   }
+   const allImages=[...new Set([...images,...blockReferences(document).media])];
+   return {document,items:items.map(({media,caption,alt,after})=>({media,caption,alt,after})),images:allImages};
   },
   destroy(){editor.destroy();}
  };

@@ -1,3 +1,6 @@
+import {duplicateCandidate} from './duplicate-articles.mjs';
+import {dotDocument,dotCatalog} from './dot-blocks.mjs';
+import {blockReferences} from '../editor/blocks.mjs';
 import {policyKey,validEditorialPolicy,sourceDecision,eligibleCover,validDay} from './editorial-policy.mjs';
 import { editorialRank } from './editorial-priority.mjs';
 import { htmlToDOM } from 'html-react-parser';
@@ -284,7 +287,7 @@ export function createNewsroomWorker(pool,newsroom,{siteId='gameshow',fetchSourc
         if(change.changed===true) {
           const sources=[...existing.metadata.sources,{url:item.url,name:item.source,kind:'primary',evidence:item.summary||item.title,checkedAt:item.checkedAt}];
           await newsroom.propose(writer,match,{...existing,title:change.title,summary:change.summary,body:change.body,
-            factState:change.factState,metadata:{...existing.metadata,sources,correction:change.correction}},Number(existing.revision),reason);
+            factState:change.factState,metadata:{...existing.metadata,...(change.body!==existing.body?{document:null}:{}),sources,correction:change.correction}},Number(existing.revision),reason);
         }
       }
       await pool.execute("UPDATE gs_newsroom_discovery SET state='queued' WHERE site_id=? AND fingerprint=?",[siteId,payload.fingerprint]);
@@ -309,6 +312,23 @@ export function createNewsroomWorker(pool,newsroom,{siteId='gameshow',fetchSourc
       article={slug:key,title:current.title,summary:current.summary,body:current.body,type:current.type,factState:current.factState,metadata:current.metadata};
     } catch(e) {if(e.code!=='NOT_FOUND')throw e;}
     if(!current) {
+      // Inspect drafts as well as published articles before spending on a new draft.
+      const [existing]=await pool.execute(`SELECT a.slug,a.title,a.state,m.metadata FROM gs_article a
+        JOIN gs_newsroom_article m ON (a.site_id,a.slug)=(m.site_id,m.slug)
+        WHERE a.site_id=? AND a.state<>'archived' ORDER BY a.updated_at DESC LIMIT 1000`,[siteId]);
+      const duplicate=duplicateCandidate({...item,urls:evidence.map(s=>s.url)},existing.map(r=>({...r,metadata:parse(r.metadata)})),key);
+      if(duplicate){
+        await pool.execute('INSERT INTO gs_newsroom_audit(site_id,actor,action,target,detail) VALUES(?,?,?,?,?)',
+          [siteId,'agent:writer','duplicate-detected',duplicate.slug,JSON.stringify({fingerprint:payload.fingerprint})]);
+        await pool.execute("UPDATE gs_newsroom_discovery SET state='queued' WHERE site_id=? AND fingerprint=?",[siteId,payload.fingerprint]);
+        return;
+      }
+      const [settings,publicArticles]=await Promise.all([newsroom.publicRecords('settings'),newsroom.publicList()]);
+      const catalog=dotCatalog(mediaRecords,settings,publicArticles);
+      const blockCatalog={media:[...catalog.media].slice(0,100).map(([id,p])=>({id,credit:p.credit})),
+        offers:[...catalog.offers].slice(0,100).map(([id,p])=>({id,title:p.title,store:p.store,price:p.price,currency:p.currency})),
+        videos:[...catalog.videos].slice(0,100).map(([id,p])=>({id,url:p.url,channel:p.channel})),
+        articles:[...catalog.articles].slice(0,100).map(([id,title])=>({id,title}))};
       const output=await call(policy.prompt+'\nVersão da política: '+policyRecord.revision+'. '+
         'Write a substantive original Brazilian Portuguese news article using the supplied evidence. '+
         'Prioritize relevance to Brazilian gamers, recent developments and recognizable franchises when evidence supports them. Independent and community games can merit coverage. '+
@@ -317,13 +337,21 @@ export function createNewsroomWorker(pool,newsroom,{siteId='gameshow',fetchSourc
         'Avoid padding, invented facts and firsthand reviews. When evidence is limited, write a short brief and flag missing context. '+
         'Return title, summary, body, type (news, analysis, guide, release, hardware, retro), factState (confirmed or official). '+
         'Optionally return event {title,startsAt,url} or releases [{title,date}] only when exact dates and official URLs are explicitly present. '+
-        'Images are candidates only; never assert rights or include unverified media.',{sources:evidence,documents,official:decision.official});
+        'Images are candidates only; never assert rights or include unverified media. Optionally return blocks [{after: zero-based paragraph index, kind, data}] only when useful. '+
+        'Use catalog IDs only. Supported kinds: gallery {media:[ids],caption}, video {url,rights}, prices {offers:[ids]}, purchase {offer}, related {articles:[ids]}, callout {title,text}, editions {rows:[{name,features}]}. '+
+        'Use prices and editions only when supported by evidence. Never invent rights or links. Disclose affiliate links automatically in the renderer.',
+        {sources:evidence,documents,official:decision.official,blockCatalog});
       if(!output||typeof output.body!=='string'||evidence.some(s=>overlap(output.body,s.summary??'')>3))throw Error('similarity_alert');
       article={slug:key,title:output.title,summary:output.summary,body:output.body,type:output.type,factState:decision.official?output.factState:'confirmed',
         metadata:{media:cover?.slug??null,
           ...(validDay(item.date?.slice(0,10))&&item.date.slice(0,10)<=new Date().toISOString().slice(0,10)?{editorialDate:item.date.slice(0,10)}:{}),
           mediaCandidates:documents.flatMap(d=>d.images.map(i=>({url:i.url,pageUrl:d.url,alt:i.alt}))).slice(0,24),sources:evidence.map(s=>({url:s.url,name:s.source,kind:s.kind,evidence:s.summary||s.title,checkedAt:s.checkedAt,
           independenceGroup:s.independenceGroup||undefined,publishedOn:validDay(s.date?.slice(0,10))?s.date.slice(0,10):''}))}};
+      const document=dotDocument(article.body,output.blocks,catalog);
+      if(document){
+        article.metadata.document=document;
+        article.metadata.mediaItems=blockReferences(document).media.map(media=>({media,caption:'',alt:''}));
+      }
       try {current=await newsroom.create(writer,article);}catch(e){
         if(e.code!=='CONFLICT')throw e;
         current=await newsroom.get(writer,key);

@@ -156,10 +156,12 @@ export async function previewPublicShell(html,route){
   if(main.includes('data-image-zoom')||main.includes('data-ds-gallery'))
     additions.push('<link rel="stylesheet" href="/assets/next-level/article-gallery.css">',
       '<script defer src="/assets/next-level/article-gallery.js"></script>');
+  if(main.includes('gs-editorial-block'))additions.push('<link rel="stylesheet" href="/assets/next-level/editorial-blocks.css">',
+    '<script defer src="/assets/next-level/editorial-blocks.js"></script>');
   if(main.includes('gs-directory-views'))additions.push('<link rel="stylesheet" href="/assets/next-level/view-switch.css">','<link rel="stylesheet" href="/assets/next-level/portal-polish.css">');
   result=result.replace('</head>',additions.join('')+'</head>');
   const title=html.match(/<title>([\s\S]*?)<\/title>/)?.[1];
   return title?result.replace('<title>Gameshow</title>','<title>'+title+'</title>'):result;
 }
-export const fullPreviewCsp="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; frame-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'; frame-ancestors 'self'";
+export const fullPreviewCsp="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; frame-src 'self' data: blob: https://www.youtube-nocookie.com https://player.vimeo.com; connect-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'; frame-ancestors 'self'";
 

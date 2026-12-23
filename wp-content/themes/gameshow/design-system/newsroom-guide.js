@@ -6,6 +6,10 @@
    ['Visão geral da redação.','Overview of the newsroom.','Vista general de la redacción.'],
    ['Use os atalhos para criar matérias, abrir a mídia ou comparar temas.','Use shortcuts to create articles, open media or compare themes.','Usa los accesos para crear artículos, abrir medios o comparar temas.'],
    ['Os números resumem cadastros do CMS. Acessos ao site ficam em Estatísticas.','These counts summarize CMS records. Site traffic is in Analytics.','Estas cifras resumen registros del CMS. Las visitas están en Estadísticas.']],
+  'Comércio editorial':[
+   ['Gerencie ofertas, permissões de vídeo e atribuição comercial.','Manage offers, video permissions and commercial attribution.','Gestiona ofertas, permisos de vídeo y atribución comercial.'],
+   ['Cadastre preços verificados e condições de incorporação antes de inserir blocos.','Register verified prices and embedding terms before adding blocks.','Registra precios verificados y condiciones de incorporación antes de añadir bloques.'],
+   ['A receita exige conversão comprovada. A coleta de cliques depende da configuração do servidor.','Revenue requires a verified conversion. Click tracking depends on server configuration.','Los ingresos requieren una conversión comprobada. La medición de clics depende del servidor.']],
   'Estatísticas':[
    ['Mede o uso do portal público.','Measures public site usage.','Mide el uso del portal público.'],
    ['Escolha 7, 30 ou 90 dias e consulte páginas, dispositivos e compartilhamentos.','Choose 7, 30 or 90 days to view pages, devices and shares.','Elige 7, 30 o 90 días para consultar páginas, dispositivos y usos compartidos.'],

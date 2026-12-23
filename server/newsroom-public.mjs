@@ -145,11 +145,11 @@ export function articleDates(a) {
   return [original?{label:'Data original da fonte',iso:original+'T12:00:00Z',labelDate:original.split('-').reverse().join('/')}:null,
     published,updated&&published&&Date.parse(updated.iso)-Date.parse(published.iso)>1000?updated:null].filter(Boolean);
 }
-export function newsroomArticle(a,media=null,items=[],related=[]) {
+export function newsroomArticle(a,media=null,items=[],related=[],commerce={}) {
   const m=a.metadata??{};
   const cover=(m.media?items.find(v=>v.media===m.media)?.image:null)??media??null;
   const images=[...new Map([...(cover?[cover]:[]),...(items.map(v=>v.image))].filter(Boolean).map(i=>[i.assetPath,i])).values()];
-  const layout=mediaLayoutFor(a.content_type,m.mediaLayout,images.length);
+  const layout=m.document?.content?.some(n=>n.type==='editorialBlock')?'inline':mediaLayoutFor(a.content_type,m.mediaLayout,images.length);
   const paragraphs=a.body.split('\n').filter(Boolean);
   const inline=new Map();
   if(layout==='inline'&&!m.document)items.filter(item=>!cover||item.image.assetPath!==cover.assetPath).forEach((item,i)=>{
@@ -168,7 +168,7 @@ export function newsroomArticle(a,media=null,items=[],related=[]) {
       h('span',null,'Equipe editorial · '+(a.profileTitle??profile))));
   const sources=h('footer',null,h('h2',null,'Fontes e créditos'),h('ul',null,...(m.sources??[]).filter(s=>/^https:\/\//.test(s.url)).map(s=>
     h('li',{key:s.url},h('a',{href:s.url,rel:'noopener noreferrer'},s.name)))));
-  const document=m.document?renderEditorialDocument(m.document,new Map(items.filter(v=>v.media&&(!cover||v.image.assetPath!==cover.assetPath)).map(v=>[v.media,v.image])),{omitImages:layout!=='inline'}):null;
+  const document=m.document?renderEditorialDocument(m.document,new Map(items.filter(v=>v.media).map(v=>[v.media,v.image])),{omitImages:layout!=='inline',commerce}):null;
   const article=h('article',{className:'ve-article'},header,
     m.score!==null&&m.score!==undefined&&h(Score,{value:m.score}),
     a.consoleIdentity&&!images.length?h(ConsoleBadge,{identity:a.consoleIdentity}):

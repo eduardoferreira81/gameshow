@@ -1,6 +1,7 @@
+import {validateBlock,blockReferences} from './blocks.mjs';
 // A deliberately small, portable editorial schema. Only these nodes and marks
 // can reach the public renderer.
-const names=new Set(['doc','paragraph','heading','bulletList','orderedList','listItem','blockquote','hardBreak','text','editorialImage']);
+const names=new Set(['doc','paragraph','heading','bulletList','orderedList','listItem','blockquote','hardBreak','text','editorialImage','editorialBlock']);
 const marks=new Set(['bold','italic','underline','link']);
 export function safeEditorLink(value){
  if(typeof value!=='string'||value.length>2048)return null;
@@ -12,7 +13,7 @@ export function validateDocument(doc){
  function visit(n,depth,parent){
   if(!n||typeof n!=='object'||depth>12||++count>6000||!names.has(n.type))throw Error('Documento inválido.');
   const type=n.type;
-  const allowed={root:['doc'],doc:['paragraph','heading','bulletList','orderedList','blockquote','editorialImage'],
+  const allowed={root:['doc'],doc:['paragraph','heading','bulletList','orderedList','blockquote','editorialImage','editorialBlock'],
    paragraph:['text','hardBreak'],heading:['text','hardBreak'],bulletList:['listItem'],orderedList:['listItem'],
    listItem:['paragraph','bulletList','orderedList'],blockquote:['paragraph','bulletList','orderedList']};
   if(!(allowed[parent]??[]).includes(type))throw Error('Estrutura de documento inválida.');
@@ -34,6 +35,8 @@ export function validateDocument(doc){
    const level=n.attrs?.level;if(![2,3,4].includes(level))throw Error('Título inválido.');out.attrs={level};
   }else if(type==='orderedList'){
    const start=n.attrs?.start??1;if(!Number.isSafeInteger(start)||start<1||start>999)throw Error('Lista inválida.');out.attrs={start};
+  }else if(type==='editorialBlock'){
+   out.attrs={kind:n.attrs?.kind,data:validateBlock(n.attrs?.kind,n.attrs?.data)};
   }else if(type==='editorialImage'){
    const {media,caption='',alt=''}=n.attrs??{};
    if(typeof media!=='string'||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(media)||media.length>120||
@@ -48,10 +51,12 @@ export function validateDocument(doc){
   }
   return out;
  }
- return {document:visit(doc,0,'root'),images};
+ const document=visit(doc,0,'root');
+ if(new Set([...images,...blockReferences(document).media]).size>12)throw Error('Limite de 12 imagens excedido.');
+ return {document,images};
 }
 export function documentText(doc){
- const walk=n=>n.type==='text'?n.text:n.type==='hardBreak'?'\n':n.type==='editorialImage'?'':
+ const walk=n=>n.type==='text'?n.text:n.type==='hardBreak'?'\n':n.type==='editorialImage'||n.type==='editorialBlock'?'':
   (n.content??[]).map(walk).join(['doc','bulletList','orderedList','listItem','blockquote'].includes(n.type)?'\n':'');
  return walk(doc).split('\n').filter(s=>s.trim()).join('\n');
 }

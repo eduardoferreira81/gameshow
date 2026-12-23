@@ -1,3 +1,5 @@
+import {blockReferences,videoEmbed} from '../editor/blocks.mjs';
+import {validOffer,activeOffer,validVideoRights,offerKey,videoKey} from './editorial-commerce.mjs';
 import {policyKey,defaultPolicy,validEditorialPolicy,validDay,sourceDecision} from './editorial-policy.mjs';
 import componentCatalog from '../wp-content/themes/gameshow/design-system/component-catalog.js';
 import componentSettings from '../wp-content/themes/gameshow/design-system/site-components.js';
@@ -71,7 +73,7 @@ function metadata(input={}) {
   let document=null;
   if(input.document!=null){
     try{document=validateDocument(input.document).document;}catch(e){fail('INVALID',e.message);}
-    const ids=validateDocument(document).images;
+    const ids=[...validateDocument(document).images,...blockReferences(document).media];
     check(ids.every(id=>mediaItems.some(v=>v.media===id)),'Imagem do documento sem vínculo editorial.');
   }
   const releaseEvents=input.releaseEvents??[];
@@ -146,7 +148,7 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
   }
   async function load(c,key,lock=false) {
     check(slug(key),'Slug inválido.');
-    const [rows]=await c.execute(`SELECT a.*,m.author_id,m.actor_kind,m.content_type,m.fact_state,m.metadata,m.review,m.approved_revision,m.scheduled_at
+    const [rows]=await c.execute(`SELECT a.*,(SELECT MIN(au.occurred_at) FROM gs_newsroom_audit au WHERE au.site_id=a.site_id AND au.target=a.slug AND au.action='create') AS created_at,m.author_id,m.actor_kind,m.content_type,m.fact_state,m.metadata,m.review,m.approved_revision,m.scheduled_at
       FROM gs_article a JOIN gs_newsroom_article m ON (a.site_id,a.slug)=(m.site_id,m.slug)
       WHERE a.site_id=? AND a.slug=?`+(lock?' FOR UPDATE':''),[siteId,key]);
     if(!rows[0])fail('NOT_FOUND');
@@ -166,12 +168,29 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       fail('BLOCKED','Falta fonte primária ou corroboração independente documentada.');
     if(r.type==='review'&&(r.metadata.score===null||!r.metadata.evaluation.trim()))
       fail('BLOCKED','Review exige nota e avaliação documentada.');
-    const mediaIds=[...new Set([r.metadata.media,...(r.metadata.mediaItems??[]).map(v=>v.media)].filter(Boolean))];
+    const mediaIds=[...new Set([r.metadata.media,...(r.metadata.mediaItems??[]).map(v=>v.media),...blockReferences(r.metadata.document).media].filter(Boolean))];
     if(!mediaIds.length)fail('BLOCKED','Toda matéria exige uma imagem com autorização verificada.');
     for(const id of mediaIds) {
       const [rows]=await c.execute("SELECT payload FROM gs_newsroom_record WHERE site_id=? AND kind='media' AND slug=? AND state='published'",[siteId,id]);
       const m=rows[0]&&parse(rows[0].payload);
       if(!await activeMedia(c,siteId,m))fail('BLOCKED','Mídia sem autorização vigente verificada.');
+    }
+    const refs=blockReferences(r.metadata.document);
+    for(const id of refs.offers){
+      const [rows]=await c.execute("SELECT payload FROM gs_newsroom_record WHERE site_id=? AND kind='settings' AND slug=? AND state='published'",[siteId,offerKey(id)]);
+      if(!rows[0]||!activeOffer(parse(rows[0].payload)))fail('BLOCKED','Oferta ausente ou vencida.');
+    }
+    for(const block of r.metadata.document?.content??[]){
+      if(block.type!=='editorialBlock'||block.attrs.kind!=='video')continue;
+      const {rights:id,url}=block.attrs.data;
+      const [rows]=await c.execute("SELECT payload FROM gs_newsroom_record WHERE site_id=? AND kind='settings' AND slug=? AND state='published'",[siteId,videoKey(id)]);
+      const rights=rows[0]&&parse(rows[0].payload);
+      if(!validVideoRights(rights)||videoEmbed(rights.url)!==videoEmbed(url))fail('BLOCKED','Vídeo sem permissão de incorporação correspondente.');
+    }
+    for(const id of refs.articles){
+      if(id===r.slug)fail('BLOCKED','Matéria relacionada não pode apontar para si própria.');
+      const [rows]=await c.execute("SELECT slug FROM gs_article WHERE site_id=? AND slug=? AND state='published'",[siteId,id]);
+      if(!rows[0])fail('BLOCKED','Matéria relacionada ainda não publicada.');
     }
     if(!r.review?.passed)fail('BLOCKED','Revisão ainda não aprovada.');
   }
@@ -435,7 +454,7 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
     async get(actor,key) {actorName(actor);const r=await load(pool,key);if(actor.role==='contributor'&&String(r.author_id)!==actor.id)fail('FORBIDDEN');return r;},
     async list(actor) {
       actorName(actor);
-      const [rows]=await pool.execute(`SELECT a.slug,a.title,a.summary,a.state,a.revision,a.updated_at,m.content_type,m.fact_state,m.author_id,m.actor_kind
+      const [rows]=await pool.execute(`SELECT a.slug,a.title,a.summary,a.state,a.revision,a.updated_at,(SELECT MIN(au.occurred_at) FROM gs_newsroom_audit au WHERE au.site_id=a.site_id AND au.target=a.slug AND au.action='create') AS created_at,m.content_type,m.fact_state,m.author_id,m.actor_kind
         FROM gs_article a JOIN gs_newsroom_article m ON (a.site_id,a.slug)=(m.site_id,m.slug)
         WHERE a.site_id=?`+(actor.role==='contributor'?' AND m.author_id=?':'')+' ORDER BY a.updated_at DESC LIMIT 200',
         actor.role==='contributor'?[siteId,actor.id]:[siteId]);return rows;
@@ -646,6 +665,10 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       if(kind==='source'&&payload.independenceVerified===true)check(text(payload.independenceGroup,120),'Informe o grupo editorial independente.');
       if(kind==='source')check(publicUrl(payload.url)&&['primary','discovery','secondary','licensed'].includes(payload.kind)&&
         text(payload.name,180)&&(!payload.feedUrl||publicUrl(payload.feedUrl)),'Fonte inválida.');
+      if(kind==='settings'&&key.startsWith('offer-'))check(state!=='published'||validOffer(payload),'Oferta inválida.');
+      if(kind==='settings'&&key.startsWith('video-rights-'))check(state!=='published'||validVideoRights(payload),'Permissão de vídeo inválida.');
+      if(kind==='media'&&payload.holder!==undefined)check(text(payload.holder,200),'Titular inválido.');
+      if(kind==='media'&&payload.promotional===true)check(text(payload.usagePolicy,3000)&&text(payload.holder,200)&&publicUrl(payload.sourceUrl),'Material promocional exige titular, origem e política de uso.');
       if(kind==='settings'&&key.startsWith('rights-')) {
         check(state!=='published'||validPolicy(payload),'Política exige titular, escopo, evidência e verificação humana.');
         if(payload.scopeUrl)check(publicUrl(payload.scopeUrl),'Escopo inválido.');

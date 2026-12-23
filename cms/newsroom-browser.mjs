@@ -32,7 +32,7 @@ function adminPage(assets,version) {
     h('head',null,h('meta',{charSet:'utf-8'}),h('meta',{name:'viewport',content:'width=device-width, initial-scale=1'}),
       h('meta',{name:'robots',content:'noindex,nofollow'}),h('title',null,'Redação · Gameshow'),
       h('link',{rel:'stylesheet',href:assets+'tokens.css'}),h('link',{rel:'stylesheet',href:assets+'themes.css'}),h('link',{rel:'stylesheet',href:assets+'editorial-ui.css'}),
-      h('link',{rel:'stylesheet',href:assets+'actions.css'}),h('link',{rel:'stylesheet',href:assets+'select.css'}),h('link',{rel:'stylesheet',href:assets+'newsroom.css'}),h('link',{rel:'stylesheet',href:assets+'view-switch.css'}),
+      h('link',{rel:'stylesheet',href:assets+'actions.css'}),h('link',{rel:'stylesheet',href:assets+'select.css'}),h('link',{rel:'stylesheet',href:assets+'newsroom.css'}),h('link',{rel:'stylesheet',href:assets+'editorial-blocks.css'}),h('link',{rel:'stylesheet',href:assets+'view-switch.css'}),
       h('script',{src:assets+'view-switch.js',defer:true}),h('script',{src:assets+'ui-dialog.js',defer:true}),h('script',{src:assets+'select.js',defer:true}),h('script',{src:assets+'newsroom-guide.js',defer:true}),h('script',{src:assets+'newsroom-i18n.js',defer:true}),h('script',{src:assets+'media-browser.js',defer:true}),h('script',{src:assets+'rich-editor.js',defer:true}),h('script',{src:assets+'component-catalog.js',defer:true}),h('script',{src:assets+'site-components.js',defer:true}),h('script',{src:assets+'site-menu.js',defer:true}),h('script',{src:assets+'newsroom.js',defer:true})),
     h('body',{className:'newsroom'},h('header',{className:'nr-header'},h('strong',null,'Gameshow · Estúdio editorial'),
       h('details',{className:'nr-version-info'},h('summary',null,'CMS '+version.release+' · '+version.fingerprint.slice(0,12)),
@@ -49,7 +49,7 @@ function adminPage(assets,version) {
         h('div',{id:'nr-workspace',hidden:true},h('nav',{id:'nr-nav','aria-label':'Módulos da redação'}),
           h('section',{id:'nr-content'})),h('p',{id:'nr-status',role:'status','aria-live':'polite'})))));
 }
-export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,assets,mediaDir=null,pool,analytics=null}) {
+export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,assets,mediaDir=null,pool,analytics=null,commerce=null}) {
   if(!auth||!newsroom||!authBrowser||new URL(origin).origin!==origin||!origin.startsWith('https://')||
     !Buffer.isBuffer(csrfKey)||csrfKey.length<32)throw Error('Configuração inválida.');
   const version=buildInfo();
@@ -113,6 +113,12 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
           }
           return send(res,200,translations);
         }
+        if(op==='commerce-report'){
+          if(!['admin','publisher','editor'].includes(who.role))return send(res,403,{error:'FORBIDDEN'});
+          const days=Number(url.searchParams.get('days')??30);
+          if(![7,30,90].includes(days))return send(res,400,{error:'INVALID'});
+          return send(res,200,commerce?await commerce.report(days):{totals:[],recent:[],enabled:false});
+        }
         if(op==='analytics'){
           if(!['admin','publisher','editor'].includes(who.role))return send(res,403,{error:'FORBIDDEN'});
           const days=Number(url.searchParams.get('days')??30);
@@ -167,6 +173,10 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
       else if(op==='console-enrich')result=await newsroom.enrichConsoleCatalog(who);
       else if(op==='console-media-import')result=await newsroom.importConsoleMedia(who);
       else if(op==='console-import')result=await newsroom.importConsoleCatalog(who);
+      else if(op==='commerce-conversion'){
+        if(!commerce||!['admin','publisher'].includes(who.role))return send(res,403,{error:'FORBIDDEN'});
+        result=await commerce.conversion(who,b);
+      }
       else if(op==='record')result=await newsroom.saveRecord(who,b.kind,b.slug,b.payload,b.revision??0,b.state??'draft');
       else if(op==='enqueue')result=await newsroom.enqueue(who,b.kind,b.key,b.payload);
       else if(op==='media-storage-test') {

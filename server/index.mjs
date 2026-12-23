@@ -1,3 +1,4 @@
+import {createCommerceTracking} from '../cms/commerce-tracking.mjs';
 import {migrateConsoleMedia} from '../cms/console-media-migration.mjs';
 import {syncPreviewProfiles} from '../cms/preview-profiles.mjs';
 import {createPublicAnalytics} from '../cms/public-analytics.mjs';
@@ -21,7 +22,7 @@ const port=Number(process.env.PORT ?? 3000);
 if (!Number.isInteger(port)||port<1||port>65535) throw Error('PORT inválida');
 const mode = process.env.GAMESHOW_MODE ?? 'preview';
 if (!['preview','editorial'].includes(mode)) throw Error('GAMESHOW_MODE inválido');
-let pool, editorial, consoleArticles, consoleLibrary, newsroom, admin, analytics;
+let pool, editorial, consoleArticles, consoleLibrary, newsroom, admin, analytics, commerce;
 if (mode === 'editorial') {
   pool = createPool({...resolveMysqlConfig(),connectionLimit:4,
     waitForConnections:true,queueLimit:12,connectTimeout:4000,timezone:'Z',dateStrings:true});
@@ -78,14 +79,15 @@ if(process.env.GAMESHOW_CMS_ENABLED==='yes') {
         const connection=await pool.getConnection();
         try {
           const plan=await migrateEditorial(connection);
-          if(plan.pending.length&&plan.pending.every(name=>['007-public-analytics.sql','008-media-storage.sql'].includes(name)))await migrateEditorial(connection,{apply:true});
+          if(plan.pending.length&&plan.pending.every(name=>['007-public-analytics.sql','008-media-storage.sql','009-editorial-commerce.sql'].includes(name)))await migrateEditorial(connection,{apply:true});
           else if(plan.pending.length)throw Error('schema_pending');
           analytics=createPublicAnalytics(pool,{key:csrfKey,origin});
+          commerce=createCommerceTracking(pool,{enabled:process.env.GAMESHOW_COMMERCE_TRACKING==='yes'});
         } finally {connection.release();}
       } catch {console.error('Public analytics disabled: schema migration unavailable');}
       const auth=createAdminAuth(pool,{siteId:'gameshow'});
       const authBrowser=createAdminBrowser({auth,origin,csrfKey});
-      const browser=createNewsroomBrowser({auth,newsroom:candidate,origin,csrfKey,authBrowser,pool,analytics,
+      const browser=createNewsroomBrowser({auth,newsroom:candidate,origin,csrfKey,authBrowser,pool,analytics,commerce,
         assets:'/assets/next-level/',mediaDir:process.env.GAMESHOW_MEDIA_DIR??null});
       newsroom=candidate;
       admin=browser;
@@ -94,7 +96,7 @@ if(process.env.GAMESHOW_CMS_ENABLED==='yes') {
     }
   }
 }
-const server = createGameshow({fullPreview:process.env.GAMESHOW_FULL_PREVIEW!=='no',publicSiteOrigin:process.env.GAMESHOW_PUBLIC_INDEXING==='yes'?process.env.GAMESHOW_PUBLIC_ORIGIN:null,editorial,consoleArticles,consoleLibrary,newsroom,admin,analytics,revision:process.env.GAMESHOW_REVISION ?? null});
+const server = createGameshow({fullPreview:process.env.GAMESHOW_FULL_PREVIEW!=='no',publicSiteOrigin:process.env.GAMESHOW_PUBLIC_INDEXING==='yes'?process.env.GAMESHOW_PUBLIC_ORIGIN:null,editorial,consoleArticles,consoleLibrary,newsroom,admin,analytics,commerce,revision:process.env.GAMESHOW_REVISION ?? null});
 server.listen(port,process.env.HOST ?? (process.env.NODE_ENV==='production'?'0.0.0.0':'127.0.0.1'),
   ()=>console.log('Gameshow SSR ready'));
 for (const signal of ['SIGTERM','SIGINT']) process.once(signal,()=>server.close(()=>pool?.end()));

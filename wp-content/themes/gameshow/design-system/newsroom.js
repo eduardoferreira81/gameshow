@@ -146,9 +146,14 @@
   if(hint)wrap.append(node('small',hint,{class:'nr-field-hint'}));
   form.append(wrap);return input;
  }
+ function formatCreated(value){
+  if(!value)return 'data indisponível';
+  const raw=String(value),d=new Date(/^\d{4}-\d\d-\d\d \d\d:/.test(raw)?raw.replace(' ','T')+'Z':raw);
+  return Number.isFinite(d.getTime())?new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'short'}).format(d):'data indisponível';
+ }
  const types=[['news','Notícia'],['review','Review'],['analysis','Análise'],['guide','Guia'],['release','Lançamento'],['hardware','Hardware'],['retro','Retro Lab']];
  const facts=[['rumor','Rumor'],['confirmed','Confirmado'],['official','Anúncio oficial'],['leak','Vazamento'],['denied','Desmentido'],['updated','Atualizado'],['investigating','Em apuração']];
- const modules=['Painel','Estatísticas','Operação','Política editorial do DOT','Matérias','Correções','Radar','Tarefas','Fontes','Mídia de jogos','Mídia de consoles','Outras mídias','Autorizações de mídia','Assessorias','Eventos','Lançamentos','Consoles','Jogos','Equipe','Empresas','Curadoria','Traduções','Aparência','Design system','Menus e Navegação','Configurações','Usuários','Auditoria'];
+ const modules=['Painel','Estatísticas','Comércio editorial','Operação','Política editorial do DOT','Matérias','Correções','Radar','Tarefas','Fontes','Mídia de jogos','Mídia de consoles','Outras mídias','Autorizações de mídia','Assessorias','Eventos','Lançamentos','Consoles','Jogos','Equipe','Empresas','Curadoria','Traduções','Aparência','Design system','Menus e Navegação','Configurações','Usuários','Auditoria'];
  const kinds={'Fontes':'source','Mídia de jogos':'media','Mídia de consoles':'media','Outras mídias':'media','Eventos':'event','Lançamentos':'release','Consoles':'console','Jogos':'game','Equipe':'profile','Empresas':'source','Curadoria':'curation','Traduções':'translation','Configurações':'settings'};
  const examples={
   source:{name:'',url:'https://',kind:'primary',feedUrl:'',enabled:false},
@@ -580,7 +585,7 @@
  }
  function nav(){const n=el('nr-nav');n.replaceChildren();
   const groups=[
-   ['Visão geral',['Painel','Estatísticas','Operação','Política editorial do DOT']],
+   ['Visão geral',['Painel','Estatísticas','Comércio editorial','Operação','Política editorial do DOT']],
    ['Redação',['Matérias','Correções','Radar','Tarefas','Traduções']],
    ['Biblioteca',['Mídia de jogos','Mídia de consoles','Outras mídias','Autorizações de mídia','Consoles','Jogos','Equipe','Empresas']],
    ['Programação',['Fontes','Assessorias','Eventos','Lançamentos','Curadoria']],
@@ -593,7 +598,7 @@
   body.append(node('p','Áreas do CMS',{class:'nr-nav-title'}),search);
   for(const [label,items] of groups){
    const group=node('section',null,{class:'nr-nav-group'});group.append(node('h2',label));
-   for(const m of items){if(!modules.includes(m)||m==='Usuários'&&role!=='admin'||m==='Política editorial do DOT'&&!['admin','publisher'].includes(role)||['Menus e Navegação','Design system'].includes(m)&&!['admin','publisher'].includes(role))continue;
+   for(const m of items){if(!modules.includes(m)||m==='Comércio editorial'&&!['admin','publisher','editor'].includes(role)||m==='Usuários'&&role!=='admin'||m==='Política editorial do DOT'&&!['admin','publisher'].includes(role)||['Menus e Navegação','Design system'].includes(m)&&!['admin','publisher'].includes(role))continue;
     const b=button(m,()=>show(m));if(m===current)b.setAttribute('aria-current','true');group.append(b);}
    body.append(group);
   }
@@ -633,6 +638,7 @@
   if(m==='Design system'){if(!['admin','publisher'].includes(role))return;await catalogEditor(c);await componentEditor(c);return;}
   if(m==='Menus e Navegação')return menusPage(c);
   if(m==='Estatísticas')return analyticsPage(c);
+  if(m==='Comércio editorial')return commercePage(c);
 
   if(m==='Painel'){
    const [articles,media,sources]=await Promise.all([request('articles'),fetchMedia(),request('records?kind=source')]);
@@ -654,7 +660,7 @@
    c.append(button('Nova matéria',()=>articleForm()));
    const list=node('div',null,{class:'nr-list'}),refreshList=listTools(c,list);
    const articles=await request('articles');if(!articles.length)empty(list);
-   for(const a of articles){const row=node('div',null,{class:'nr-item'});row.dataset.date=a.updated_at||'';row.append(node('strong',a.title),recordInfo(a.state,a.revision),button('Abrir',()=>articleForm(a.slug)));list.append(row);}refreshList();return;
+   for(const a of articles){const row=node('div',null,{class:'nr-item'});row.dataset.date=a.updated_at||'';row.append(node('strong',a.title),node('small','Criada em '+formatCreated(a.created_at)),recordInfo(a.state,a.revision),button('Abrir',()=>articleForm(a.slug)));list.append(row);}refreshList();return;
   }
   if(m==='Política editorial do DOT'){
    const data=await request('editorial-policy'),p=data.policy,f=node('form',null);
@@ -1060,6 +1066,9 @@
   const policies=(await request('records?kind=settings')).filter(r=>r.slug.startsWith('rights-')&&r.state==='published');
   const policy=field(f,'Autorização registrada','policy',p.policyId??'','select',
     [['','Autorização individual'],...policies.map(r=>[r.slug.slice(7),r.payload.holder+' · '+r.slug.slice(7)])]);
+  const holder=field(f,'Titular da imagem','holder',p.holder??'');
+  const promotional=field(f,'Material promocional','promotional','','checkbox');promotional.checked=!!p.promotional;
+  const usagePolicy=field(f,'Política de uso do material promocional','usagePolicy',p.usagePolicy??'','textarea');
   const license=field(f,'Licença individual / condições','license',p.license??'');
   const proof=field(f,'Comprovante individual','proof',p.proof??'');
   const verified=field(f,'Conferi a autorização e as restrições desta imagem','verified','','checkbox');verified.checked=!!p.verified;
@@ -1075,7 +1084,7 @@
    const slugify=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,90).replace(/-$/,'');
    const identifier=id.value.trim()||[game.value,slugify(title.value)||'imagem',crypto.randomUUID().slice(0,8)].filter(Boolean).join('-').slice(0,120).replace(/-$/,'');
    await request('record',{kind:'media',slug:identifier,payload:{...p,title:title.value.trim(),assetType:assetType.value,consoleSlug:consoleRecord.value,editionSlug:edition.value.trim(),gameSlug:game.value,gameSlugs:[...new Set([game.value,...(record?.gameSlugs??[]).filter(g=>g!==selectedGame)].filter(Boolean))],companySlug:company.value,platformSlug:platform.value,assetPath:path.value,sourceUrl:url.value,credit:credit.value,alt:alt.value,
-     policyId:policy.value,license:license.value,proof:proof.value,verified:verified.checked},state:state.value,revision:record?.revision??0});
+     holder:holder.value||undefined,promotional:promotional.checked,usagePolicy:usagePolicy.value,policyId:policy.value,license:license.value,proof:proof.value,verified:verified.checked},state:state.value,revision:record?.revision??0});
    await show('Mídia');status('Imagem salva.');
   });};actions.append(button('Voltar',()=>show('Mídia')));c.append(f);
  }
@@ -1176,9 +1185,62 @@
   form.append(node('button','Salvar',{type:'submit'}));form.onsubmit=e=>{e.preventDefault();run(async()=>{await request('record',{kind,slug:key.value,payload:JSON.parse(data.value),state:state.value,revision:record?.revision??0});await show(current);status('Registro salvo.');});};
   c.append(form,button('Voltar',()=>show(current)));
  }
+ async function commercePage(c){
+  const records=(await fetchRecords('settings')).filter(r=>/^(offer-|video-rights-)/.test(r.slug));
+  const report=await request('commerce-report?days=30');
+  c.append(node('p','Cadastre ofertas e permissões de vídeo antes de inserir blocos. A publicação exige registros verificados.'));
+  const stats=node('section',null);stats.append(node('h2','Cliques e receitas atribuídas · 30 dias'));
+  for(const r of report.totals)stats.append(node('p',r.offer_slug+' · '+r.clicks+' cliques · '+r.conversions+' conversões · '+r.revenue+' '+(r.currency||'')));
+  if(!report.totals.length)stats.append(node('p','Nenhum clique registrado no período.'));
+  if(!report.enabled)stats.append(node('p','Coleta de cliques desativada no servidor.'));
+  if(['admin','publisher'].includes(role)){
+   const recent=node('details',null);recent.append(node('summary','Últimos cliques e IDs para conciliação'));
+   for(const r of report.recent)recent.append(node('p',r.click_id+' · '+r.offer_slug+' · '+(r.converted_at?'Conciliado':'Pendente')));
+   stats.append(recent);
+  }
+  c.append(stats);
+  if(['admin','publisher'].includes(role)){
+   const conversion=node('form',null);conversion.append(node('h2','Registrar conversão comprovada'));
+   const id=field(conversion,'ID do clique','clickId',''),amount=field(conversion,'Comissão','amount','','number'),
+    currency=field(conversion,'Moeda','currency','BRL','select',[['BRL','BRL'],['USD','USD'],['EUR','EUR']]),
+    proof=field(conversion,'Referência do comprovante','evidence','','textarea');
+   conversion.append(node('button','Registrar',{type:'submit'}));
+   conversion.onsubmit=e=>{e.preventDefault();run(async()=>{await request('commerce-conversion',{clickId:id.value,amount:Number(amount.value),currency:currency.value,evidence:proof.value});await show('Comércio editorial');});};
+   c.append(conversion);
+  }
+  function formFor(kind,record=null){
+   const f=node('form',null,{class:'nr-item'}),p=record?.payload??{};
+   f.append(node('h3',kind==='offer'?'Oferta':'Permissão de vídeo'));
+   const key=field(f,'Identificador','key',record?.slug.replace(/^(offer-|video-rights-)/,'')??'');key.readOnly=!!record;
+   const spec=kind==='offer'?[['title','Edição / produto'],['store','Loja'],['url','URL de compra'],['price','Preço','number'],
+    ['currency','Moeda','select',[['BRL','BRL'],['USD','USD'],['EUR','EUR']]],['checkedAt','Data da consulta ISO'],['expiresAt','Validade ISO (opcional)'],
+    ['evidence','Fonte do preço e condições','textarea'],['clickParam','Parâmetro de atribuição (opcional)']]:
+    [['url','URL original'],['channel','Canal'],['holder','Titular'],['evidence','Prova de autorização','textarea'],['conditions','Condições de incorporação','textarea']];
+   const fields={};
+   for(const [k,label,type,opts] of spec)fields[k]=field(f,label,k,p[k]??(k==='currency'?'BRL':''),type||'text',opts);
+   const state=field(f,'Estado do cadastro','state',record?.state??'draft','select',
+    [['draft','Rascunho'],['published','Ativo'],['archived','Arquivado']]);
+   const flags={};
+   for(const k of kind==='offer'?['enabled','affiliate']:['humanVerified','embedAllowed']){
+    const label=node('label',k),v=node('input',null,{type:'checkbox'});v.checked=p[k]===true;label.append(v);f.append(label);flags[k]=v;
+   }
+   f.append(node('button','Salvar cadastro',{type:'submit'}));
+   f.onsubmit=e=>{e.preventDefault();run(async()=>{
+    const slug=(kind==='offer'?'offer-':'video-rights-')+key.value.trim();
+    const payload=Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,k==='price'?Number(v.value):v.value.trim()]));
+    for(const [k,v] of Object.entries(flags))payload[k]=v.checked;
+    await request('record',{kind:'settings',slug,payload,revision:record?.revision??0,state:state.value});await show('Comércio editorial');
+   });};c.append(f);
+  }
+  if(!['admin','publisher'].includes(role))return;
+  for(const r of records){const details=node('details',null);details.append(node('summary',r.payload.title||r.payload.channel||r.slug));c.append(details);
+   const before=c.lastChild;formFor(r.slug.startsWith('offer-')?'offer':'video',r);details.append(c.lastChild);}
+  if(['admin','publisher','editor'].includes(role)){formFor('offer');formFor('video');}
+ }
  async function articleForm(key=null) {
   const a=key?await request('article?key='+encodeURIComponent(key)):null;
   const c=content(a?'Editar matéria':'Nova matéria'),form=node('form',null);
+  if(a)form.append(node('p','Criada em '+formatCreated(a.created_at)));
   const slug=field(form,'Slug','slug',a?.slug??'');if(a)slug.readOnly=true;
   const title=field(form,'Título','title',a?.title??'');
   const summary=field(form,'Resumo','summary',a?.summary??'','textarea');
@@ -1224,7 +1286,8 @@
    mediaBox.append(candidates);
   }
   const rows=[];let studio=null;
-  const [available]=await Promise.all([fetchMedia(),fetchOrganization()]);
+  const [available,,settings,articleList]=await Promise.all([fetchMedia(),fetchOrganization(),fetchRecords('settings'),request('articles')]);
+
   const cover=picker(coverBox,available,a?.metadata?.media??'');cover.setGame(selectedGame);
 
   function addImage(item={}) {
@@ -1246,7 +1309,10 @@
   if(a?.metadata?.media&&!initial.some(v=>v.media===a.metadata.media))addImage({media:a.metadata.media});
   const addMedia=button('Adicionar imagem',async()=>addImage());mediaBox.append(addMedia);
   if(window.GSRichEditor)studio=window.GSRichEditor.mount({body,title,summary,layout,rows,available,mediaBox,game:selectedGame,
-   initial:a?.metadata?.document??null,type,cover,consoleId:consoleLink.value,canLink:['admin','publisher'].includes(role),
+   initial:a?.metadata?.document??null,type,cover,games,
+   offers:settings.filter(r=>r.state==='published'&&r.slug.startsWith('offer-')).map(r=>({...r,slug:r.slug.slice(6)})),
+   videos:settings.filter(r=>r.state==='published'&&r.slug.startsWith('video-rights-')).map(r=>({...r,slug:r.slug.slice(13)})),
+   articles:articleList.filter(r=>r.state==='published'&&r.slug!==key),consoleId:consoleLink.value,canLink:['admin','publisher'].includes(role),
    linkMedia:async(record,game)=>{
     const p=record.payload,links=[...new Set([...imageGames(record),game])];
     await request('record',{kind:'media',slug:record.slug,payload:{...p,gameSlugs:links},revision:record.revision,state:record.state});

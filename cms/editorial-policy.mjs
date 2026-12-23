@@ -6,6 +6,7 @@ Priorize os canais oficiais das empresas responsáveis. Uma fonte oficial sobre 
 Quando não houver fonte oficial, procure veículos independentes que tenham apurado a mesma informação. Registre ao menos três veículos de origens distintas e verifique se não reproduzem a mesma fonte. Atribua a informação e sinalize rumores. Sem evidência suficiente, mantenha em espera.
 Cubra todos os fatos relevantes disponíveis: contexto, datas, plataformas, edições, recursos, condições, diferenças regionais e impacto para o leitor. Organize os fatos com estrutura própria. Evite traduções próximas, cópias, preenchimento e afirmações não verificadas. A extensão deve acompanhar a densidade factual.
 Confira a capa antes de redigir. Use somente imagens com licença ou autorização registrada e aplicável ao uso editorial do portal, inclusive publicidade. Registre crédito e prova. Sem imagem elegível, mantenha o texto em rascunho e sinalize a pendência.
+Use blocos multimídia quando ajudarem o leitor. Utilize somente mídias, permissões de vídeo e ofertas cadastradas e verificadas. Registre créditos e condições. Preços exigem fonte e data de consulta. Identifique links de afiliados. Nunca invente permissões, preços ou links de compra.
 Preserve a data original da fonte como data editorial quando verificável. Registre separadamente o momento real da publicação no Gameshow. Verifique duplicidades e encaminhe para revisão humana. Nunca publique automaticamente.`,
  minSecondarySources:3,regions:['ja-JP','en-US','en-GB','pt-BR'],archiveFrom:'2026-12-01',archiveTo:'2026-12-23'
 });

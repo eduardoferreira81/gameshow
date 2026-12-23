@@ -1,3 +1,5 @@
+import {blockReferences} from '../editor/blocks.mjs';
+import {offerKey,videoKey} from './editorial-commerce.mjs';
 import {consoleIdentity} from './console-media.mjs';
 import {profileId,sortProfiles} from './preview-profiles.mjs';
 import {localizeRecord} from './record-locales.mjs';
@@ -63,10 +65,17 @@ export async function renderNewsroomRoute(newsroom,path,{locale='pt-BR'}={}) {
       const profile=await newsroom.publicRecord('profile',a.metadata.profile);if(profile){a.profileTitle=profile.payload.title;a.profilePortrait=profile.payload.portrait;}
     }
     const valid=r=>r?.payload?.verified===true&&r.payload.proof&&r.payload.license?r.payload:null;
-    const ids=[...new Set([...(a.metadata.mediaItems??[]).map(v=>v.media),a.metadata.media].filter(Boolean))];
+    const refs=blockReferences(a.metadata.document);
+    const ids=[...new Set([...(a.metadata.mediaItems??[]).map(v=>v.media),a.metadata.media,...refs.media].filter(Boolean))];
+    const [offers,videos,articles]=await Promise.all([
+      Promise.all([...new Set(refs.offers)].map(async id=>[id,offerKey(id)?(await newsroom.publicRecord('settings',offerKey(id)))?.payload:null])),
+      Promise.all([...new Set(refs.videos)].map(async id=>[id,videoKey(id)?(await newsroom.publicRecord('settings',videoKey(id)))?.payload:null])),
+      Promise.all([...new Set(refs.articles)].map(async id=>[id,await newsroom.publicGet(id)]))
+    ]);
+    const commerce={article:a.slug,offers:new Map(offers),videos:new Map(videos),articles:new Map(articles)};
     const resolved=await Promise.all(ids.map(async id=>[id,valid(await newsroom.publicRecord('media',id))]));
     const byId=new Map(resolved);
-    const items=(a.metadata.mediaItems??[]).map(v=>({media:v.media,image:byId.has(v.media)?{...byId.get(v.media),caption:v.caption??'',alt:v.alt||byId.get(v.media).alt}:null,after:v.after})).filter(v=>v.image);
+    const items=(a.metadata.mediaItems??[]).map(v=>({media:v.media,image:byId.get(v.media)?{...byId.get(v.media),caption:v.caption??'',alt:v.alt||byId.get(v.media).alt}:null,after:v.after})).filter(v=>v.image);
     if(a.metadata.media&&!items.some(v=>v.media===a.metadata.media)&&byId.get(a.metadata.media))
       items.unshift({media:a.metadata.media,image:byId.get(a.metadata.media),after:0});
     if(!a.metadata.game&&/^[a-z0-9-]+$/.test(a.metadata.console??'')){
@@ -98,7 +107,7 @@ export async function renderNewsroomRoute(newsroom,path,{locale='pt-BR'}={}) {
       }
       return {...r,media,consoleIdentity:identity,thumbnail:null};
     }));
-    return renderNewsroom(path,newsroomArticle(a,withIllustration(a,null),items,related),a.metadata.seoTitle||a.title,
+    return renderNewsroom(path,newsroomArticle(a,withIllustration(a,null),items,related,commerce),a.metadata.seoTitle||a.title,
       {description:a.metadata.seoDescription||a.summary,structuredData:{'@context':'https://schema.org','@type':'Article',
         headline:a.title,description:a.summary,datePublished:a.published_at,dateModified:a.updated_at,
         publisher:{'@type':'Organization',name:'Gameshow'}}});
