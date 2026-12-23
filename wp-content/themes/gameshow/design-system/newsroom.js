@@ -1430,10 +1430,12 @@
    ['evidence','Evidência / trecho de referência','textarea'],['author','Autor'],['publishedOn','Data da fonte'],['checkedAt','Data da consulta']
   ]);
   const library=(await request('records?kind=source')).filter(r=>r.state==='published');
-  const sourceChoice=field(metaBox,'Adicionar fonte do cadastro','sourceChoice','','select',[['','Selecione'],...library.map(r=>[r.slug,r.payload.name])]);
-  metaBox.append(button('Adicionar fonte cadastrada',async()=>{
+  const sourcePicker=node('div',null,{class:'nr-source-picker'});metaBox.append(sourcePicker);
+  const sourceChoice=field(sourcePicker,'Adicionar fonte do cadastro','sourceChoice','','select',[['','Selecione'],...library.map(r=>[r.slug,r.payload.name])]);
+  sourcePicker.append(button('Adicionar fonte cadastrada',async()=>{
    const entry=library.find(r=>r.slug===sourceChoice.value);if(!entry)throw Error('Selecione uma fonte.');
    sourceRows.add({name:entry.payload.name,url:entry.payload.url,kind:entry.payload.kind,evidence:''});
+   sourceChoice.value='';
   }));
   const readTags=await articleTags(metaBox,previous);
   const tags=field(metaBox,'Marcadores antigos (compatibilidade)','tags',(previous.tags??[]).join(', '));
@@ -1469,7 +1471,13 @@
     await request('propose',{article,slug:slug.value,revision:a.revision,reason});status('Correção enviada para decisão.');return;
    }
    const result=await request(a?'edit':'create',{article,slug:slug.value,revision:a?.revision});await articleForm(result.slug);status('Rascunho salvo.');});};
-  c.append(form);
+  const previewBar=node('div',null,{class:'nr-page-preview-bar'});
+  if(a){
+   previewBar.append(node('a','Visualizar página completa',{class:'nr-page-preview-link',
+    href:'/redacao/admin/preview/?slug='+encodeURIComponent(a.slug),target:'_blank',rel:'noopener'}),
+    node('small','Abre em nova aba a última versão salva, com o layout do portal.'));
+  } else previewBar.append(node('small','Salve o rascunho para visualizar a página completa.'));
+  c.append(previewBar,form);
   const footer=node('section',null,{class:'nr-form-footer'}),buttons=node('div',null,{class:'nr-actions'});
   if(a){
    footer.append(recordInfo(a.state,a.revision));

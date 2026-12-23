@@ -693,3 +693,21 @@
  #nr-content .nr-article-row > strong { grid-column:1/-1; }
  #nr-content .nr-article-row > small { grid-column:1/-1; }
 }
+
+/* Keep the source action aligned with the control, including on narrow screens. */
+.newsroom fieldset > .nr-source-picker {
+ display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end;
+ gap:var(--sp-3); flex:1 1 100%; min-inline-size:0;
+}
+#nr-content .nr-source-picker > .ds-action { margin:0; align-self:end; }
+.nr-page-preview-bar {display:flex;align-items:center;flex-wrap:wrap;gap:var(--sp-3);
+ padding:var(--sp-3);margin-block:var(--sp-3);border:1px solid var(--nr-line);border-radius:10px;}
+.nr-page-preview-bar small {color:var(--nr-muted);}
+.nr-page-preview-link {display:inline-flex;align-items:center;min-height:var(--target-min);
+ padding:0 var(--sp-3);border:1px solid var(--nl-field-border);border-radius:8px;
+ color:inherit;font-weight:700;text-decoration:none;}
+.nr-page-preview-link:hover,.nr-page-preview-link:focus-visible {text-decoration:underline;}
+@media(max-width:650px) {
+ .newsroom fieldset > .nr-source-picker {grid-template-columns:minmax(0,1fr);}
+ #nr-content .nr-source-picker > .ds-action {justify-self:start;}
+}
