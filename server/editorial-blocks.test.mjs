@@ -26,8 +26,8 @@ test('document renders safe commercial blocks and keeps text stable',()=>{
  assert.equal(documentText(validateDocument(doc).document),'Texto');
  assert.deepEqual(blockReferences(doc),{media:[],offers:['padrao'],videos:['canal'],articles:[]});
  const html=renderToStaticMarkup(renderEditorialDocument(doc,new Map(),{commerce:{article:'teste',offers:new Map([['padrao',offer]]),videos:new Map([['canal',video]])}}));
- assert.match(html,/\/comprar\/padrao\/\?materia=teste/);assert.match(html,/sponsored/);assert.match(html,/data-video-embed/);
- assert.doesNotMatch(html,/<iframe/);assert.match(html,/Informação/);
+ assert.match(html,/\/comprar\/padrao\/\?materia=teste/);assert.match(html,/sponsored/);assert.match(html,/<iframe[^>]+youtube-nocookie/);
+ assert.match(html,/loading="lazy"/);assert.match(html,/Informação/);
 });
 test('DOT only inserts catalog references',()=>{
  const catalog=dotCatalog([],[{slug:'offer-padrao',payload:offer},{slug:'video-rights-canal',payload:video}],[]);

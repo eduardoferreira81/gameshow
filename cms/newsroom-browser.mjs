@@ -64,7 +64,7 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
       'X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",...extra});
     res.end(typeof body==='string'||Buffer.isBuffer(body)?body:JSON.stringify(body));return true;
   };
-  return async (req,res,path)=>{
+  return async (req,res,path,{decoratePreview=null}={})=>{
     if(path==='/api/cms/auth/login'&&req.method==='POST') {
       if(req.headers.origin!==origin)return send(res,403,{error:'ORIGIN'});
       try {
@@ -81,10 +81,12 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
       try {
         const token=tokenFrom(req),account=token&&await auth.authenticate(token);
         if(!account)return send(res,401,'Entre no CMS para visualizar esta página.','text/plain; charset=utf-8');
-        const slug=new URL(req.url,origin).searchParams.get('slug');
+        const query=new URL(req.url,origin).searchParams,slug=query.get('slug');
+        const locale=['en','es'].includes(query.get('lang'))?query.get('lang'):'pt-BR';
         if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug??'')||slug.length>120)
           return send(res,400,'Identificador inválido.','text/plain; charset=utf-8');
-        const html=await renderPrivateArticlePreview(newsroom,actor(account),slug);
+        let html=await renderPrivateArticlePreview(newsroom,actor(account),slug,{locale});
+        if(decoratePreview)html=await decoratePreview(html,'/materias/'+slug+'/',slug,locale);
         return send(res,200,html,'text/html; charset=utf-8',{
           'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; frame-src https://www.youtube-nocookie.com https://player.vimeo.com; connect-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'; frame-ancestors 'none'",
           'Referrer-Policy':'strict-origin-when-cross-origin'

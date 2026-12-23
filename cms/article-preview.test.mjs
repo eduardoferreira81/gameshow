@@ -55,7 +55,7 @@ test('a página privada usa o renderizador público e inclui o bloco de vídeo v
     kind==='settings'&&key==='video-rights-sega-trailer'?{payload:video}:null};
   const html=await renderPrivateArticlePreview(view,{id:'1',role:'editor'},'teste');
   assert.match(html,/Texto de teste/);
-  assert.match(html,/data-video-embed="https:\/\/www\.youtube-nocookie\.com\/embed\/ylgT-iiYd34"/);
+  assert.match(html,/src="https:\/\/www\.youtube-nocookie\.com\/embed\/ylgT-iiYd34"/);
   assert.match(html,/editorial-blocks\.js/);
   assert.equal(await view.publicGet('teste'),null);
 });

@@ -51,14 +51,23 @@ export function indexableHtml(page,origin,path) {
   return page.replace(/<meta\b[^>]*name=["']robots["'][^>]*>/gi,'')
     .replace('</head>',`<link rel="canonical" href="${url}"/><meta property="og:url" content="${url}"/></head>`);
 }
+// Both public articles and authenticated previews must receive the same site
+// theme, navigation, sharing controls and page framing.
+export function decoratePublicPage(html,{path,query,theme='next-level',siteMenu=null,locale='pt-BR',reviewing=false,tracking=false}) {
+  return engagementMarkup(presentSite(html,{path,query,theme,siteMenu}),path,locale,{reviewing,tracking});
+}
+
 export function createGameshow({fullPreview=false,publicSiteOrigin=null,editorial=null,qaWrites=false,revision=null,admin=null,analytics=null,commerce=null,consoleArticles=null,consoleLibrary=null,newsroom=null}={}) {
   if (revision !== null && !/^[a-f0-9]{40}$/.test(revision)) throw Error('Revisão inválida');
   return createServer(async (req,res)=>{
     let siteTheme='next-level',siteMenu=null,url,locale='pt-BR',reviewing=false,publicPath;
     const send = (status,type,body,more={}) => {
-      if(fullPreview&&typeof body==='string'&&type.startsWith('text/html')&&url)body=presentSite(body,{path:publicPath??url.pathname,query:url.searchParams,theme:siteTheme,siteMenu});
-      if(status===200&&fullPreview&&typeof body==='string'&&type.startsWith('text/html')&&url)
-        body=engagementMarkup(body,publicPath??url.pathname,locale,{reviewing,tracking:Boolean(analytics)});
+      if(fullPreview&&typeof body==='string'&&type.startsWith('text/html')&&url) {
+        const path=publicPath??url.pathname,query=url.searchParams;
+        body=status===200
+          ?decoratePublicPage(body,{path,query,theme:siteTheme,siteMenu,locale,reviewing,tracking:Boolean(analytics)&&!reviewing})
+          :presentSite(body,{path,query,theme:siteTheme,siteMenu});
+      }
       if(reviewing&&typeof body==='string'&&type.startsWith('text/html')){
         body=body.replace(/\b(href|action)="\/(?!\/|assets(?:\/|")|comprar(?:\/|")|cms-media(?:\/|")|wp-content(?:\/|")|redacao(?:\/|")|api(?:\/|"))([^"]*)"/g,(_,attr,tail)=>attr+'="/homologacao/'+tail+'"');
         body=body.replace(/(<div class="gs-preview-banner">[\s\S]*?<a href=")\/homologacao\//,'$1/');
@@ -109,7 +118,23 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
           return reply(ok?200:400,{ok});
         }catch{return reply(400,{error:'INVALID'});}
       }
-      if (!reviewing && admin && await admin(req,res,path)) return;
+      if (!reviewing && admin && await admin(req,res,path,{
+        decoratePreview:async (html,articlePath,slug,previewLocale)=>{
+          const design=newsroom?await newsroom.publicRecord('settings','site-design'):null;
+          const theme=themeIds.includes(design?.payload?.theme)?design.payload.theme:'next-level';
+          const menu=newsroom?(await newsroom.publicRecord('settings','site-menu'))?.payload??null:null;
+          const query=new URLSearchParams({lang:previewLocale});
+          const preview=decoratePublicPage(html,{path:articlePath,query,
+            theme,siteMenu:menu,locale:previewLocale,reviewing:true,tracking:false});
+          // Keep the language selector on the authenticated preview route.
+          return preview.replace(/href="([^"]*)"/g,(match,href)=>{
+            if(!href.startsWith(articlePath+'?'))return match;
+            const query=new URLSearchParams(href.slice(articlePath.length+1).replaceAll('&amp;','&'));
+            const lang=query.get('lang');
+            return lang&&locales.includes(lang)?'href="/redacao/admin/preview/?slug='+encodeURIComponent(slug)+'&amp;lang='+encodeURIComponent(lang)+'"':match;
+          });
+        }
+      })) return;
       if (!reviewing && await handleEditorialRequest(req,res,{pathname:path,editorial,enabled:qaWrites})) return;
       if (req.method!=='GET' && req.method!=='HEAD')
         return send(405,'text/plain; charset=utf-8','Método não permitido.',{Allow:'GET, HEAD'});

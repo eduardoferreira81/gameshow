@@ -10,3 +10,6 @@
 .nr-rich-block{padding:.8rem;border:1px solid #8888;border-radius:.6rem;margin:.8rem 0}
 .nr-rich-block button{margin:.25rem}
 .nr-block-summary img{max-width:120px;height:auto;margin:.25rem}
+
+.gs-editorial-video iframe{display:block;width:100%;height:auto;aspect-ratio:16/9;border:0;border-radius:.5rem;background:#101522}
+.gs-editorial-video figcaption{margin-top:.65rem}
