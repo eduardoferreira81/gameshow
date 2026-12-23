@@ -62,12 +62,19 @@ function withRail(body,related){
  return body.replace('<div class="home-shell">','<div class="home-shell"><div class="reading-layout gs-article-layout"><div class="gs-article-primary">')
   .replace(/<\/div><\/main>/,'</div>'+rail+'</div></div></main>');
 }
-// Every public page uses the same breadcrumb position and page spacing.
+// Section landing pages already identify their location in the navigation and heading.
+const sectionLandings=new Set(['/noticias/','/analises/','/reviews/','/guias/','/especiais/','/lancamentos/','/retro-lab/','/consoles/','/hardware/','/redacao/','/busca/','/creditos/','/design-system/']);
 export function framePublicPage(body,route) {
  if(route==='/'||!/<main\b/.test(body))return body;
  const main=body.match(/<main\b[\s\S]*?<\/main>/)?.[0];if(!main)return body;
  const crumb=main.match(/<nav\b[^>]*class="ds-breadcrumb[^"]*"[^>]*>[\s\S]*?<\/nav>/)?.[0];
  let content=main;
+ if(sectionLandings.has(route)){
+  if(crumb)content=content.replace(crumb,'').replace(/<div class="home-shell gs-crumb-shell"[^>]*>\s*<\/div>/g,'')
+   .replace(/<div class="home-shell gs-page-crumb"[^>]*>\s*<\/div>/g,'');
+  content=content.replace(/<main\b([^>]*)>/,(_,attrs)=>'<main'+(attrs.includes('class="')?attrs.replace('class="','class="gs-page-frame '):attrs+' class="gs-page-frame"')+'>');
+  return body.replace(main,()=>content);
+ }
  if(crumb){
   content=content.replace(crumb,'').replace(/<div class="home-shell gs-crumb-shell"[^>]*>\s*<\/div>/g,'');
  }

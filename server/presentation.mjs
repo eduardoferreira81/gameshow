@@ -43,6 +43,7 @@ function Breadcrumbs({path,title,kind}) {
   const key=sectionOf(path,kind);
   if(!key) return null;
   const top='/'+key+'/';
+  if(path===top)return null;
   const items=[{label:'Início',href:'/'},...(path===top?[]:[{label:sections.get(key),href:top}]),{label:path===top?sections.get(key):title}];
   return h('div',{className:'nl-wrap'},h(Breadcrumb,{items}));
 }
