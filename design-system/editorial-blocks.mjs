@@ -11,7 +11,10 @@ export function EditorialBlock({kind,data,assets=new Map(),commerce={}}){
  if(kind==='video'){
   const r=commerce.videos?.get(data.rights),src=videoEmbed(data.url);
   if(!src||!validVideoRights(r)||videoEmbed(r.url)!==src)return null;
-  return h('figure',{className:'gs-editorial-block'},h('button',{type:'button','data-video-embed':src},'Carregar vídeo de '+r.channel),
+  return h('figure',{className:'gs-editorial-block gs-editorial-video'},
+   h('iframe',{src,title:'Vídeo de '+r.channel,loading:'lazy',allowFullScreen:true,
+    allow:'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share',
+    referrerPolicy:'strict-origin-when-cross-origin'}),
    h('figcaption',null,'Vídeo · ',h('a',{href:r.url,rel:'noopener noreferrer'},r.channel),' · '+r.holder));
  }
  if(kind==='callout')return h('aside',{className:'gs-editorial-block gs-editorial-callout'},h('h2',null,data.title),h('p',null,data.text));
