@@ -1,6 +1,7 @@
 import {blockReferences,videoEmbed} from '../editor/blocks.mjs';
 import {validOffer,activeOffer,validVideoRights,offerKey,videoKey} from './editorial-commerce.mjs';
 import {policyKey,defaultPolicy,validEditorialPolicy,validDay,sourceDecision} from './editorial-policy.mjs';
+import {validInstitutional,institutionalPages} from './institutional.mjs';
 import platformTags from '../wp-content/themes/gameshow/design-system/platform-tags.js';
 import componentCatalog from '../wp-content/themes/gameshow/design-system/component-catalog.js';
 import componentSettings from '../wp-content/themes/gameshow/design-system/site-components.js';
@@ -473,7 +474,8 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
     async sitemapPaths() {
       const [articles]=await pool.execute("SELECT slug FROM gs_article WHERE site_id=? AND state='published' ORDER BY slug LIMIT 45000",[siteId]);
       const [records]=await pool.execute("SELECT kind,slug FROM gs_newsroom_record WHERE site_id=? AND state='published' AND kind IN ('event','console') ORDER BY kind,slug LIMIT 4000",[siteId]);
-      return ['/',...['noticias','reviews','analises','guias','lancamentos','retro-lab','hardware','consoles','eventos'].map(s=>'/'+s+'/'),
+      const [institutional]=await pool.execute("SELECT slug,payload FROM gs_newsroom_record WHERE site_id=? AND kind='settings' AND state='published' AND slug LIKE 'institutional-%'",[siteId]);
+      return ['/',...institutional.filter(r=>validInstitutional(r.slug.slice('institutional-'.length),parse(r.payload))).map(r=>'/'+r.slug.slice('institutional-'.length)+'/'),...['noticias','reviews','analises','guias','lancamentos','retro-lab','hardware','consoles','eventos'].map(s=>'/'+s+'/'),
         ...articles.map(a=>'/materias/'+a.slug+'/'),...records.map(r=>'/'+(r.kind==='event'?'eventos':'consoles')+'/'+r.slug+'/')];
     },
     async publicConsoleArticles(key) {
@@ -659,6 +661,11 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
         check(platformTags.validStyle(payload.tagStyle),'Cores da tag inválidas.');
       if(kind==='settings'&&key.startsWith(platformTags.prefix))
         check(slug(key.slice(platformTags.prefix.length))&&text(payload.title,100),'Tag inválida.');
+      if(kind==='settings'&&key.startsWith('institutional-')){
+        const id=key.slice('institutional-'.length);
+        check(institutionalPages.some(p=>p.id===id),'Página institucional inválida.');
+        if(state==='published')check(validInstitutional(id,payload),'Revise o texto institucional antes de publicar.');
+      }
       if(kind==='settings'&&key===policyKey)check(state==='published'&&validEditorialPolicy(payload),'Política editorial inválida.');
       if(kind==='settings'&&key==='console-navigation')check(consoleNavigation.validNavigation(payload),'Regras de navegação inválidas.');
       if(kind==='settings'&&key==='site-menu')check(state==='published'&&siteMenu.valid(payload),'Menu inválido. Confira nomes, links HTTPS ou caminhos públicos e submenus.');

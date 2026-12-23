@@ -1,3 +1,4 @@
+import {institutionalPages,institutionalKey,validInstitutional} from '../cms/institutional.mjs';
 import {commerceDestination} from '../cms/commerce-tracking.mjs';
 import {catalogPreview} from './ds-catalog-preview.mjs';
 import componentCatalog from '../wp-content/themes/gameshow/design-system/component-catalog.js';
@@ -48,15 +49,25 @@ export function indexableHtml(page,origin,path) {
   const safe=publicOrigin(origin);
   if(!safe||!/^\/[a-z0-9/-]*$/.test(path))return page;
   const url=safe+path;
+  page=page.replace(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/g,(all,start,raw,end)=>{
+    try {
+      const data=JSON.parse(raw);
+      const absolute=value=>typeof value==='string'&&/^\/(?!\/)[a-zA-Z0-9/_\-.]+$/.test(value)?safe+value:value;
+      if(data.image)data.image=absolute(data.image);
+      if(data.author?.url)data.author.url=absolute(data.author.url);
+      if(data['@type']==='Article')data.mainEntityOfPage=url;
+      return start+JSON.stringify(data).replace(/</g,'\\u003c')+end;
+    }catch{return all;}
+  });
   return page.replace(/<meta\b[^>]*name=["']robots["'][^>]*>/gi,'')
     .replace('</head>',`<link rel="canonical" href="${url}"/><meta property="og:url" content="${url}"/></head>`);
 }
 export function createGameshow({fullPreview=false,publicSiteOrigin=null,editorial=null,qaWrites=false,revision=null,admin=null,analytics=null,commerce=null,consoleArticles=null,consoleLibrary=null,newsroom=null}={}) {
   if (revision !== null && !/^[a-f0-9]{40}$/.test(revision)) throw Error('Revisão inválida');
   return createServer(async (req,res)=>{
-    let siteTheme='next-level',siteMenu=null,url,locale='pt-BR',reviewing=false,publicPath;
+    let siteTheme='next-level',siteMenu=null,institutionalLinks=[],url,locale='pt-BR',reviewing=false,publicPath;
     const send = (status,type,body,more={}) => {
-      if(fullPreview&&typeof body==='string'&&type.startsWith('text/html')&&url)body=presentSite(body,{path:publicPath??url.pathname,query:url.searchParams,theme:siteTheme,siteMenu});
+      if(fullPreview&&typeof body==='string'&&type.startsWith('text/html')&&url)body=presentSite(body,{path:publicPath??url.pathname,query:url.searchParams,theme:siteTheme,siteMenu,institutionalLinks});
       if(status===200&&fullPreview&&typeof body==='string'&&type.startsWith('text/html')&&url)
         body=engagementMarkup(body,publicPath??url.pathname,locale,{reviewing,tracking:Boolean(analytics)});
       if(reviewing&&typeof body==='string'&&type.startsWith('text/html')){
@@ -117,6 +128,8 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
         const design=await newsroom.publicRecord('settings','site-design');
         if(themeIds.includes(design?.payload?.theme))siteTheme=design.payload.theme;
         siteMenu=(await newsroom.publicRecord('settings','site-menu'))?.payload??null;
+        const institutions=await Promise.all(institutionalPages.map(async p=>[p,await newsroom.publicRecord('settings',institutionalKey(p.id))]));
+        institutionalLinks=institutions.filter(([p,r])=>r&&validInstitutional(p.id,r.payload)).map(([p,r])=>({id:p.id,title:r.payload.title}));
       }
       // The review branch serves the complete trusted visual bundle.
       if (fullPreview && !newsroom && (path==='/' || path==='/homologacao/')) return send(503,'text/plain; charset=utf-8','CMS temporariamente indisponível.');

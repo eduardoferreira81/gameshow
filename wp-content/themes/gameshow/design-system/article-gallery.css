@@ -235,3 +235,6 @@ html body .ds-gallery__dialog .ds-gallery__controls button:focus-visible {
 @media(prefers-reduced-motion:reduce){
   html body .ds-gallery__controls button{transition:none!important}
 }
+
+.ds-article-image__caption,.ds-article-image__credit{display:block}
+.ds-article-image__credit{font-size:.9em;margin-top:3px;opacity:.85}

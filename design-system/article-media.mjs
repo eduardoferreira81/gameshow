@@ -9,12 +9,22 @@ export function mediaLayoutFor(type,layout,count) {
   if(['cover','gallery'].includes(layout))return layout;
   return 'gallery';
 }
+const httpsLink=value=>{
+  try {const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password?u.href:null;}catch{return null;}
+};
 export function ArticleImage({image,priority=false}) {
   if(!safeMediaPath(image?.assetPath))return null;
+  const caption=String(image.caption||image.alt||'').trim();
+  const credit=String(image.credit||'').trim();
+  const source=httpsLink(image.sourceUrl),license=httpsLink(image.licenseUrl);
   return h('figure',{className:'ds-article-image'},
     h('a',{href:image.assetPath,'data-image-zoom':'','aria-label':'Ampliar imagem: '+(image.alt||'Imagem')},
       h('img',{src:image.assetPath,alt:image.alt??'',loading:priority?'eager':'lazy',decoding:'async'})),
-    (image.caption||image.credit)&&h('figcaption',null,image.caption&&h('span',null,image.caption+' · '),image.sourceUrl&&/^https:\/\//.test(image.sourceUrl)?h('a',{href:image.sourceUrl,rel:'noopener noreferrer'},image.credit):image.credit, image.licenseUrl&&/^https:\/\//.test(image.licenseUrl)&&h('a',{href:image.licenseUrl,rel:'noopener noreferrer'},' · Licença')));
+    (caption||credit)&&h('figcaption',null,
+      caption&&h('span',{className:'ds-article-image__caption'},caption),
+      credit&&h('span',{className:'ds-article-image__credit'},'Crédito ',
+        source?h('a',{href:source,rel:'noopener noreferrer'},credit):credit,
+        license&&h('a',{href:license,rel:'noopener noreferrer'},' · Licença'))));
 }
 export function ArticleGallery({images}) {
   const valid=images.filter(i=>safeMediaPath(i?.assetPath));

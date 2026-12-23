@@ -62,6 +62,10 @@
    ['Organize datas exibidas no calendário de lançamentos.','Manage dates shown in the release calendar.','Organiza fechas del calendario de lanzamientos.'],
    ['Selecione a data, vincule o jogo e informe plataformas e confirmação.','Set the date, link the game and enter platforms and confirmation status.','Selecciona la fecha, vincula el juego e indica plataformas y confirmación.'],
    ['Um lançamento publicado alimenta o calendário. Confira rumores e datas antes de publicar.','Published releases feed the calendar. Check rumors and dates before publishing.','Los lanzamientos publicados alimentan el calendario. Revisa rumores y fechas antes de publicar.']],
+  'Institucional':[
+   ['Gerencie as páginas institucionais do portal.','Manage the site’s institutional pages.','Gestiona las páginas institucionales del portal.'],
+   ['Revise os textos de privacidade, termos e contato com os dados reais do projeto.','Review privacy, terms and contact using the project’s actual details.','Revisa privacidad, términos y contacto con los datos reales del proyecto.'],
+   ['Somente páginas publicadas aparecem no rodapé e no sitemap.','Only published pages appear in the footer and sitemap.','Solo las páginas publicadas aparecen en el pie y el sitemap.']],
   'Tags':[
    ['Gerencie as cores compartilhadas das plataformas e os marcadores editoriais.','Manage shared platform colors and editorial tags.','Gestiona colores compartidos y etiquetas editoriales.'],
    ['Cadastre plataformas em Consoles e selecione tags ao editar uma matéria.','Register platforms in Consoles and select tags when editing an article.','Registra plataformas en Consolas y selecciona etiquetas al editar un artículo.'],
