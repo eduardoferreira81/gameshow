@@ -219,3 +219,25 @@
   font-size:clamp(1.8rem,7vw,2.2rem);
  }
 }
+
+/* Match the masthead's scale and make location links comfortable to read. */
+:root[data-gs-theme="next-level"] main[data-ds-page-kind="section"] .ds-page-header > h1 {
+ font-size:clamp(2rem,2.55vw,2.375rem);
+}
+:root[data-gs-theme="next-level"] main.gs-page-frame > .gs-page-crumb .ds-breadcrumb {
+ font-size:15px;line-height:1.4;font-weight:500;
+}
+:root[data-gs-theme="next-level"] main.gs-page-frame > .gs-page-crumb .ds-breadcrumb a {
+ font-weight:650;
+}
+:root[data-gs-theme="next-level"] main.gs-page-frame > .gs-page-crumb .ds-breadcrumb-current {
+ opacity:.9;
+}
+@media(max-width:640px) {
+ :root[data-gs-theme="next-level"] main[data-ds-page-kind="section"] .ds-page-header > h1 {
+  font-size:clamp(1.75rem,6vw,2rem);
+ }
+ :root[data-gs-theme="next-level"] main.gs-page-frame > .gs-page-crumb .ds-breadcrumb {
+  font-size:14px;
+ }
+}
