@@ -51,7 +51,10 @@
  const readable=s=>String(s||'').replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
  const gameName=s=>gameNames.get(s)||readable(s);
  const imageName=r=>r.payload?.title||r.payload?.alt||readable(r.slug);
- const imageGames=r=>[...new Set([...(r.gameSlugs??[]),r.payload?.gameSlug].filter(Boolean))];
+ const imageGames=r=>[...new Set([
+  ...(r.gameSlugs??[]),...(r.payload?.gameSlugs??[]),r.payload?.gameSlug,
+  ...[...gameCatalog].filter(([,g])=>g.payload?.imageMedia===r.slug||(g.payload?.galleryMedia??[]).includes(r.slug)).map(([slug])=>slug)
+ ].filter(Boolean))];
  const imageCompany=r=>r.payload?.companySlug||gameCatalog.get(imageGames(r)[0])?.payload?.companySlug||'';
  const formatBytes=value=>{const n=Number(value);if(!Number.isFinite(n)||n<0)return 'não registrado';if(n<1024)return n+' bytes';if(n<1024*1024)return (n/1024).toFixed(1)+' KB';return (n/1024/1024).toFixed(2)+' MB';};
  function mediaLibrary(parent,records,scope='all'){
@@ -118,7 +121,13 @@
    for(const [gameKey,groupData] of [...tree.entries()].sort((a,b)=>title(a[0]==='__none'?'':a[0]).localeCompare(title(b[0]==='__none'?'':b[0]),'pt-BR'))){
     const gameSlug=gameKey==='__none'?'':gameKey,folder=node('details',null,{class:'nr-media-group nr-media-game-folder'}),platformFolders=node('div',null,{class:'nr-media-platform-folders'});
     folder.open=showOpen;
-    folder.append(node('summary',title(gameSlug)+' · '+groupData.entries.length+' imagens'),platformFolders);gallery.append(folder);
+    const gameRecord=gameCatalog.get(gameSlug),coverEntry=groupData.entries.find(entry=>entry.r.slug===gameRecord?.payload?.imageMedia)||groupData.entries.find(entry=>!entry.platform)||groupData.entries[0];
+    const summary=node('summary',null,{class:'nr-media-game-summary'});
+    if(coverEntry)thumb(summary,coverEntry.r.payload.assetPath,coverEntry.r.payload.alt||imageName(coverEntry.r));
+    const label=node('span',null,{class:'nr-media-game-summary-label'});
+    label.append(node('strong',title(gameSlug)),node('small',groupData.entries.length+' '+(groupData.entries.length===1?'imagem':'imagens')));
+    summary.append(label);
+    folder.append(summary,platformFolders);gallery.append(folder);
     for(const [platformKey,entries] of [...groupData.platforms.entries()].sort((a,b)=>platformDisplay(a[0]==='__general'?'':a[0],gameSlug).localeCompare(platformDisplay(b[0]==='__general'?'':b[0],gameSlug),'pt-BR'))){
      const platformSlug=platformKey==='__general'?'':platformKey,subfolder=node('details',null,{class:'nr-media-group nr-media-platform-folder'}),cards=node('div',null,{class:'nr-media-folder-grid'});
      subfolder.open=Boolean(q||platform.value);subfolder.append(node('summary',platformDisplay(platformSlug,gameSlug)+' · '+entries.length),cards);platformFolders.append(subfolder);
