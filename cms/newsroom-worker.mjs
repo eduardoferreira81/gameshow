@@ -9,6 +9,7 @@ import https from 'node:https';
 import { lookup } from 'node:dns/promises';
 import { randomBytes } from 'node:crypto';
 import { fingerprint, publicUrl } from './newsroom.mjs';
+import { storeDatabaseMedia } from './media-storage.mjs';
 
 const parse=v=>typeof v==='string'?JSON.parse(v):v;
 const publicV4=ip=>{
@@ -34,6 +35,43 @@ export async function fetchFeed(url,{document=false}={}) {
     });
     req.on('timeout',()=>req.destroy(Error('feed_timeout')));req.on('error',reject);
   });
+}
+async function fetchImage(url) {
+  const safe=publicUrl(url);if(!safe)throw Error('invalid_image_url');
+  const u=new URL(safe),addresses=await lookup(u.hostname,{family:4,all:true});
+  if(!addresses.length||addresses.some(a=>!publicV4(a.address)))throw Error('private_address');
+  return new Promise((resolve,reject)=>{
+    const req=https.get(u,{timeout:12000,headers:{'User-Agent':'GameshowEditorial/1.0','Accept':'image/avif,image/webp,image/png,image/jpeg'} ,
+      lookup:(_host,opts,cb)=>opts?.all?cb(null,[addresses[0]]):cb(null,addresses[0].address,4)},res=>{
+      if(res.statusCode!==200){res.resume();reject(Error('image_status'));return;}
+      const chunks=[];let length=0;
+      res.on('data',chunk=>{length+=chunk.length;if(length>3*1024*1024){req.destroy(Error('image_too_large'));return;}chunks.push(chunk);});
+      res.on('end',()=>{
+        const bytes=Buffer.concat(chunks),type=res.headers['content-type']?.split(';')[0]?.toLowerCase();
+        const ext=bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))?'png':
+          bytes[0]===255&&bytes[1]===216&&bytes[2]===255?'jpg':
+          bytes.toString('ascii',0,4)==='RIFF'&&bytes.toString('ascii',8,12)==='WEBP'?'webp':null;
+        if(!ext||!['image/png','image/jpeg','image/webp'].includes(type)){reject(Error('unsupported_image'));return;}
+        resolve({bytes,ext});
+      });
+      res.on('error',reject);
+    });
+    req.on('timeout',()=>req.destroy(Error('image_timeout')));req.on('error',reject);
+  });
+}
+function imageDimensions(bytes,ext) {
+  if(ext==='png'&&bytes.length>=24)return {width:bytes.readUInt32BE(16),height:bytes.readUInt32BE(20)};
+  if(ext==='webp'&&bytes.length>=30&&bytes.toString('ascii',12,16)==='VP8X')return {
+    width:1+bytes[24]+(bytes[25]<<8)+(bytes[26]<<16),height:1+bytes[27]+(bytes[28]<<8)+(bytes[29]<<16)};
+  if(ext==='jpg')for(let i=2;i+9<bytes.length;){
+    if(bytes[i]!==0xff){i++;continue;}const marker=bytes[i+1];
+    if(marker===0xd8||marker===0xd9||marker===0x01||(marker>=0xd0&&marker<=0xd7)){i+=2;continue;}
+    const length=bytes.readUInt16BE(i+2);if(length<2||i+2+length>bytes.length)break;
+    if([0xc0,0xc1,0xc2,0xc3,0xc5,0xc6,0xc7,0xc9,0xca,0xcb,0xcd,0xce,0xcf].includes(marker))
+      return {height:bytes.readUInt16BE(i+5),width:bytes.readUInt16BE(i+7)};
+    i+=2+length;
+  }
+  return {};
 }
 const decode=s=>s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,'$1').replace(/<[^>]*>/g,' ')
   .replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/\s+/g,' ').trim();
@@ -410,7 +448,10 @@ export function createNewsroomWorker(pool,newsroom,{siteId='gameshow',fetchSourc
     async function processArticle(slug){
       let article;try{article=await newsroom.get(writer,slug);}catch(e){results.push({slug,state:'unavailable',reason:e.code??'unavailable'});return;}
       if(!['draft','published'].includes(article.state)){results.push({slug,state:'skipped',reason:'article_state'});return;}
-      const sources=[...(article.metadata?.sources??[])].sort((a,b)=>(a.kind==='primary'?0:1)-(b.kind==='primary'?0:1)).slice(0,5);
+      const games=await newsroom.records(writer,'game');
+      const game=games.find(r=>r.slug===article.metadata?.game||r.payload?.title===article.metadata?.game);
+      const platformSlugs=article.metadata?.platformSlugs??[];
+      const sources=[...(article.metadata?.sources??[])].sort((a,b)=>(a.kind==='primary'?0:1)-(b.kind==='primary'?0:1));
       const documents=(await Promise.all(sources.map(async source=>{
         try{return extractArticleEvidence(await fetchDocument(source.url,{document:true}),source.url);}catch{return null;}
       }))).filter(Boolean);
@@ -419,9 +460,29 @@ export function createNewsroomWorker(pool,newsroom,{siteId='gameshow',fetchSourc
         const key=image.url+'\n'+doc.url;if(seen.has(key))continue;seen.add(key);
         candidates.push({url:image.url,pageUrl:doc.url,alt:image.alt??'',...(image.width?{width:image.width}:{}),...(image.height?{height:image.height}:{})});
       }
+      candidates.sort((a,b)=>(b.width??0)*(b.height??1)-(a.width??0)*(a.height??1));
+      candidates.splice(24);
+      let registered=0,downloadFailures=0;
+      const mediaRecords=await newsroom.publicRecords('media');
+      const authorizedByUrl=new Map(mediaRecords.filter(r=>r.payload?.sourceUrl&&r.payload?.verified).map(r=>[r.payload.sourceUrl,r]));
+      for(const candidate of candidates){
+        if(authorizedByUrl.has(candidate.url)){candidate.mediaSlug=authorizedByUrl.get(candidate.url).slug;candidate.rights='verified';continue;}
+        try{
+          const {bytes,ext}=await fetchImage(candidate.url),dimensions=imageDimensions(bytes,ext),assetPath=await storeDatabaseMedia(pool,bytes,ext);
+          const mediaSlug='discovered-'+fingerprint(candidate.url).slice(0,40);
+          const image=await newsroom.get(writer,slug);
+          const title=(candidate.alt||image.title+' image').slice(0,180);
+          await newsroom.registerDiscoveredMedia(writer,mediaSlug,{title,assetPath,sourceUrl:candidate.url,
+            credit:'Fonte: '+(new URL(candidate.pageUrl).hostname),alt:(candidate.alt||image.title).slice(0,220),proof:candidate.pageUrl,
+            gameSlug:game?.slug,companySlug:game?.payload?.companySlug,platformSlug:platformSlugs.length===1?platformSlugs[0]:undefined,
+            imageWidth:dimensions.width||candidate.width,imageHeight:dimensions.height||candidate.height,sizeBytes:bytes.length});
+          candidate.mediaSlug=mediaSlug;candidate.assetPath=assetPath;candidate.sizeBytes=bytes.length;
+          candidate.width=dimensions.width||candidate.width;candidate.height=dimensions.height||candidate.height;candidate.rights='unverified';registered++;
+        }catch{downloadFailures++;}
+      }
       const result=await newsroom.refreshMediaCandidates(writer,slug,candidates);
       results.push({slug,state:result.state,revision:result.revision,found:candidates.length,added:result.added,
-        pages:documents.length,proposalId:result.id??null});
+        registered,downloadFailures,pages:documents.length,proposalId:result.id??null});
     }
     for(let offset=0;offset<payload.slugs.length;offset+=5)
       await Promise.all(payload.slugs.slice(offset,offset+5).map(processArticle));
