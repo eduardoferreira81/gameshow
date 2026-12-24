@@ -30,8 +30,17 @@ export async function fullPreviewCss(route='/') {
   const styles=p.sheets.map(s=>b.styles[s]??'').join('\n');
   if(route!=='/')return styles;
   return styles+String.raw`
-/* Keep homepage image framing consistent with the uncropped article cover. */
-:root:is([data-gs-theme="next-level"],[data-gs-concept]) .editorial-home .home-hero__art img,
+/* Let the feature art fill the hero while preserving its native wide framing. */
+:root:is([data-gs-theme="next-level"],[data-gs-concept]) .editorial-home .home-hero__art {
+ inset:0!important;
+}
+:root:is([data-gs-theme="next-level"],[data-gs-concept]) .editorial-home .home-hero__art img {
+ object-fit:cover!important;
+ object-position:center!important;
+}
+:root:is([data-gs-theme="next-level"],[data-gs-concept]) .editorial-home .home-hero__art::after {
+ background:linear-gradient(90deg,#0c102f 0%,#0c102f 36%,#0c102fc9 58%,transparent 82%)!important;
+}
 :root:is([data-gs-theme="next-level"],[data-gs-concept]) .editorial-home .home-news-cards .ds-card__media img {
  object-fit:contain!important;
  object-position:center!important;
