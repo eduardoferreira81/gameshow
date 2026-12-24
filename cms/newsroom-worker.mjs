@@ -475,9 +475,14 @@ export function createNewsroomWorker(pool,newsroom,{siteId='gameshow',fetchSourc
       let registered=0,downloadFailures=0;const failedDownloads=[];
       const mediaRecords=await newsroom.publicRecords('media');
       const authorizedByUrl=new Map(mediaRecords.filter(r=>r.payload?.sourceUrl&&r.payload?.verified).map(r=>[r.payload.sourceUrl,r]));
+      const allMediaRecords=await newsroom.records(writer,'media');
+      const stagedByUrl=new Map(allMediaRecords.filter(r=>r.payload?.sourceUrl&&r.state==='draft').map(r=>[r.payload.sourceUrl,r]));
       for(const candidate of candidates){
         if(authorizedByUrl.has(candidate.url)){candidate.mediaSlug=authorizedByUrl.get(candidate.url).slug;candidate.rights='verified';continue;}
         try{
+          const staged=stagedByUrl.get(candidate.url);
+          if(staged){candidate.mediaSlug=staged.slug;candidate.assetPath=staged.payload.assetPath;candidate.sizeBytes=staged.payload.sizeBytes;
+            candidate.width=staged.payload.imageWidth||candidate.width;candidate.height=staged.payload.imageHeight||candidate.height;candidate.rights='unverified';registered++;continue;}
           const {bytes,ext}=await fetchImage(candidate.url),dimensions=imageDimensions(bytes,ext),assetPath=await storeDatabaseMedia(pool,bytes,ext);
           const mediaSlug='discovered-'+fingerprint(candidate.url).slice(0,40);
           const image=await newsroom.get(writer,slug);
@@ -488,6 +493,7 @@ export function createNewsroomWorker(pool,newsroom,{siteId='gameshow',fetchSourc
             imageWidth:dimensions.width||candidate.width,imageHeight:dimensions.height||candidate.height,sizeBytes:bytes.length});
           candidate.mediaSlug=mediaSlug;candidate.assetPath=assetPath;candidate.sizeBytes=bytes.length;
           candidate.width=dimensions.width||candidate.width;candidate.height=dimensions.height||candidate.height;candidate.rights='unverified';registered++;
+          stagedByUrl.set(candidate.url,{slug:mediaSlug,payload:{assetPath,sizeBytes:bytes.length,imageWidth:candidate.width,imageHeight:candidate.height},state:'draft'});
         }catch(error){downloadFailures++;failedDownloads.push({url:candidate.url,reason:/^[a-z_]{1,80}$/.test(error.message)?error.message:'download_failed'});}
       }
       const result=await newsroom.refreshMediaCandidates(writer,slug,candidates);
