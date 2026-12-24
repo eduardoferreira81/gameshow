@@ -31,6 +31,13 @@ export async function fullPreviewCss(route='/') {
   if(route!=='/')return styles;
   return styles+String.raw`
 /* Let the feature art fill the hero while preserving its native wide framing. */
+/* Keep headline contrast in both color themes. */
+:root:is([data-gs-theme="next-level"],[data-gs-concept]) .editorial-home .home-hero {
+ color:#fff!important;
+}
+:root:is([data-gs-theme="next-level"],[data-gs-concept]) .editorial-home .home-hero :is(h1,p,.ds-badge) {
+ color:#fff!important;
+}
 :root:is([data-gs-theme="next-level"],[data-gs-concept]) .editorial-home .home-hero__art {
  inset:0!important;
 }
