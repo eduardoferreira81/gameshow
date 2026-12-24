@@ -1,8 +1,9 @@
 .gs-platform-tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-block:8px}
-.gs-platform-tag{display:inline-flex;align-items:center;justify-content:center;max-width:100%;padding:4px 9px;border:1px solid color-mix(in srgb,var(--gs-tag-base) 65%,transparent);border-radius:4px;background:linear-gradient(115deg,var(--gs-tag-base),color-mix(in srgb,var(--gs-tag-base) 78%,#101522));color:var(--gs-tag-ink,#fff);font:650 12px/1.35 system-ui,sans-serif;text-decoration:none;white-space:normal}
-:root[data-gs-mode="dark"] .gs-platform-tag,:root[data-theme="dark"] .gs-platform-tag,:root[data-color-mode="dark"] .gs-platform-tag{background:linear-gradient(115deg,color-mix(in srgb,var(--gs-tag-base) 34%,#151c30),#182137);border-color:color-mix(in srgb,var(--gs-tag-accent) 48%,#26304a);color:var(--gs-tag-accent)}
+.gs-platform-tag{display:inline-flex;align-items:center;justify-content:center;max-width:100%;padding:4px 9px;border:1px solid color-mix(in srgb,var(--gs-tag-base) 65%,transparent);border-radius:4px;background:linear-gradient(115deg,var(--gs-tag-base),var(--gs-tag-end));color:var(--gs-tag-ink,#fff);font:650 12px/1.35 system-ui,sans-serif;text-decoration:none;white-space:normal}
+:root[data-gs-mode="dark"] .gs-platform-tag,:root[data-theme="dark"] .gs-platform-tag,:root[data-color-mode="dark"] .gs-platform-tag{background:linear-gradient(115deg,var(--gs-tag-dark-start),#182137);border-color:color-mix(in srgb,var(--gs-tag-accent) 48%,#26304a);color:var(--gs-tag-dark-ink,var(--gs-tag-accent))}
 @media(prefers-color-scheme:dark){
- :root:not([data-gs-mode="light"]):not([data-theme="light"]):not([data-color-mode="light"]) .gs-platform-tag{background:linear-gradient(115deg,color-mix(in srgb,var(--gs-tag-base) 34%,#151c30),#182137);border-color:color-mix(in srgb,var(--gs-tag-accent) 48%,#26304a);color:var(--gs-tag-accent)}
+ :root:not([data-gs-mode="light"]):not([data-theme="light"]):not([data-color-mode="light"]) .gs-platform-tag{background:linear-gradient(115deg,var(--gs-tag-dark-start),#182137);border-color:color-mix(in srgb,var(--gs-tag-accent) 48%,#26304a);color:var(--gs-tag-dark-ink,var(--gs-tag-accent))}
 }
 .nr-tag-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}
 .nr-tag-options label{display:flex;align-items:center;gap:8px}
+
