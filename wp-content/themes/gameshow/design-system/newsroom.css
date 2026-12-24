@@ -747,3 +747,12 @@
 }
 
 #nr-content .nr-company-totals { font-weight:700; margin-block:var(--sp-3); }
+
+.nr-page-preview-bar {display:flex;align-items:center;flex-wrap:wrap;gap:var(--sp-3);padding:0;margin:0;border:0;}
+.nr-page-preview-bar small {color:var(--nr-muted);}
+.nr-page-preview-link {display:inline-flex;align-items:center;min-height:var(--target-min);padding:0 var(--sp-3);border:1px solid var(--nl-field-border);border-radius:8px;color:inherit;font-weight:700;text-decoration:none;}
+.nr-page-preview-link:hover,.nr-page-preview-link:focus-visible {text-decoration:underline;}
+.nr-form-footer {position:sticky;bottom:12px;z-index:5;box-shadow:0 8px 28px #17284820;border-radius:12px;}
+#nr-content .nr-form-footer > .nr-actions {display:flex;align-items:center;flex-wrap:wrap;gap:var(--sp-2);}
+#nr-content .nr-form-footer > .nr-record-info {margin:0;}
+@media(max-width:650px) {.nr-form-footer {bottom:6px;}}
