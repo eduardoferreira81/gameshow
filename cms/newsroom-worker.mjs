@@ -19,7 +19,8 @@ const publicV4=ip=>{
     !(a[0]===169&&a[1]===254)&&!(a[0]===172&&a[1]>=16&&a[1]<=31)&&!(a[0]===192&&[0,168,88].includes(a[1]))&&
     !(a[0]===100&&a[1]>=64&&a[1]<=127)&&!(a[0]===198&&[18,19,51].includes(a[1]))&&!(a[0]===203&&a[1]===0);
 };
-export async function fetchFeed(url,{document=false}={}) {
+export async function fetchFeed(url,{document=false,redirects=0}={}) {
+  if(redirects>4)throw Error('feed_redirect_limit');
   const safe=publicUrl(url);if(!safe)throw Error('invalid_feed');
   const u=new URL(safe);
   const addresses=await lookup(u.hostname,{family:4,all:true});
@@ -27,6 +28,9 @@ export async function fetchFeed(url,{document=false}={}) {
   return new Promise((resolve,reject)=>{
     const req=https.get(u,{timeout:12000,headers:{'User-Agent':'GameshowEditorial/1.0','Accept':document?'text/html, application/xhtml+xml':'application/rss+xml, application/atom+xml, application/xml, text/xml'},
       lookup:(_host,opts,cb)=>opts?.all?cb(null,[addresses[0]]):cb(null,addresses[0].address,4)},res=>{
+      if([301,302,303,307,308].includes(res.statusCode)&&res.headers.location){res.resume();
+        let next;try{next=new URL(res.headers.location,safe).href;}catch{reject(Error('feed_redirect_invalid'));return;}
+        resolve(fetchFeed(next,{document,redirects:redirects+1}));return;}
       if(res.statusCode!==200){res.resume();reject(Error('feed_status'));return;}
       const chunks=[];let length=0;
       res.on('data',chunk=>{length+=chunk.length;if(length>1024*1024){req.destroy(Error('feed_too_large'));return;}chunks.push(chunk);});
@@ -36,13 +40,17 @@ export async function fetchFeed(url,{document=false}={}) {
     req.on('timeout',()=>req.destroy(Error('feed_timeout')));req.on('error',reject);
   });
 }
-async function fetchImage(url) {
+async function fetchImage(url,redirects=0) {
+  if(redirects>4)throw Error('image_redirect_limit');
   const safe=publicUrl(url);if(!safe)throw Error('invalid_image_url');
   const u=new URL(safe),addresses=await lookup(u.hostname,{family:4,all:true});
   if(!addresses.length||addresses.some(a=>!publicV4(a.address)))throw Error('private_address');
   return new Promise((resolve,reject)=>{
     const req=https.get(u,{timeout:12000,headers:{'User-Agent':'GameshowEditorial/1.0','Accept':'image/avif,image/webp,image/png,image/jpeg'} ,
       lookup:(_host,opts,cb)=>opts?.all?cb(null,[addresses[0]]):cb(null,addresses[0].address,4)},res=>{
+      if([301,302,303,307,308].includes(res.statusCode)&&res.headers.location){res.resume();
+        let next;try{next=new URL(res.headers.location,safe).href;}catch{reject(Error('image_redirect_invalid'));return;}
+        resolve(fetchImage(next,redirects+1));return;}
       if(res.statusCode!==200){res.resume();reject(Error('image_status'));return;}
       const chunks=[];let length=0;
       res.on('data',chunk=>{length+=chunk.length;if(length>3*1024*1024){req.destroy(Error('image_too_large'));return;}chunks.push(chunk);});
@@ -51,7 +59,7 @@ async function fetchImage(url) {
         const ext=bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))?'png':
           bytes[0]===255&&bytes[1]===216&&bytes[2]===255?'jpg':
           bytes.toString('ascii',0,4)==='RIFF'&&bytes.toString('ascii',8,12)==='WEBP'?'webp':null;
-        if(!ext||!['image/png','image/jpeg','image/webp'].includes(type)){reject(Error('unsupported_image'));return;}
+        if(!ext||(type&&type!=='application/octet-stream'&&!['image/png','image/jpeg','image/webp'].includes(type))){reject(Error('unsupported_image'));return;}
         resolve({bytes,ext});
       });
       res.on('error',reject);
@@ -452,9 +460,11 @@ export function createNewsroomWorker(pool,newsroom,{siteId='gameshow',fetchSourc
       const game=games.find(r=>r.slug===article.metadata?.game||r.payload?.title===article.metadata?.game);
       const platformSlugs=article.metadata?.platformSlugs??[];
       const sources=[...(article.metadata?.sources??[])].sort((a,b)=>(a.kind==='primary'?0:1)-(b.kind==='primary'?0:1));
-      const documents=(await Promise.all(sources.map(async source=>{
-        try{return extractArticleEvidence(await fetchDocument(source.url,{document:true}),source.url);}catch{return null;}
-      }))).filter(Boolean);
+      const sourceResults=await Promise.all(sources.map(async source=>{
+        try{return {source,document:extractArticleEvidence(await fetchDocument(source.url,{document:true}),source.url)};}
+        catch(error){return {source,error:/^[a-z_]{1,80}$/.test(error.message)?error.message:'source_fetch_failed'};}
+      }));
+      const documents=sourceResults.map(result=>result.document).filter(Boolean);
       const candidates=[],seen=new Set();
       for(const doc of documents)for(const image of doc.images){
         const key=image.url+'\n'+doc.url;if(seen.has(key))continue;seen.add(key);
@@ -462,7 +472,7 @@ export function createNewsroomWorker(pool,newsroom,{siteId='gameshow',fetchSourc
       }
       candidates.sort((a,b)=>(b.width??0)*(b.height??1)-(a.width??0)*(a.height??1));
       candidates.splice(24);
-      let registered=0,downloadFailures=0;
+      let registered=0,downloadFailures=0;const failedDownloads=[];
       const mediaRecords=await newsroom.publicRecords('media');
       const authorizedByUrl=new Map(mediaRecords.filter(r=>r.payload?.sourceUrl&&r.payload?.verified).map(r=>[r.payload.sourceUrl,r]));
       for(const candidate of candidates){
@@ -478,11 +488,12 @@ export function createNewsroomWorker(pool,newsroom,{siteId='gameshow',fetchSourc
             imageWidth:dimensions.width||candidate.width,imageHeight:dimensions.height||candidate.height,sizeBytes:bytes.length});
           candidate.mediaSlug=mediaSlug;candidate.assetPath=assetPath;candidate.sizeBytes=bytes.length;
           candidate.width=dimensions.width||candidate.width;candidate.height=dimensions.height||candidate.height;candidate.rights='unverified';registered++;
-        }catch{downloadFailures++;}
+        }catch(error){downloadFailures++;failedDownloads.push({url:candidate.url,reason:/^[a-z_]{1,80}$/.test(error.message)?error.message:'download_failed'});}
       }
       const result=await newsroom.refreshMediaCandidates(writer,slug,candidates);
       results.push({slug,state:result.state,revision:result.revision,found:candidates.length,added:result.added,
-        registered,downloadFailures,pages:documents.length,proposalId:result.id??null});
+        registered,downloadFailures,failedDownloads,failedSources:sourceResults.filter(result=>result.error||!result.document).map(result=>({url:result.source.url,reason:result.error??'article_content_not_found'})),
+        pages:documents.length,proposalId:result.id??null});
     }
     for(let offset=0;offset<payload.slugs.length;offset+=5)
       await Promise.all(payload.slugs.slice(offset,offset+5).map(processArticle));
