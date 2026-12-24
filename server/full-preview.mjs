@@ -27,9 +27,9 @@ export function previewBundle() {
 }
 export async function fullPreviewCss(route='/') {
   const b=await previewBundle(),p=b.pages[route]??b.pages['/'];
-  const styles=p.sheets.map(s=>b.styles[s]??'').join('\\n');
+  const styles=p.sheets.map(s=>b.styles[s]??'').join('\n');
   if(route!=='/')return styles;
-  return styles+String.raw`\\n
+  return styles+String.raw`
 /* Keep homepage image framing consistent with the uncropped article cover. */
 :root:is([data-gs-theme="next-level"],[data-gs-concept]) .editorial-home .home-hero__art img,
 :root:is([data-gs-theme="next-level"],[data-gs-concept]) .editorial-home .home-news-cards .ds-card__media img {
@@ -48,7 +48,6 @@ export async function fullPreviewCss(route='/') {
  height:auto!important;
  align-self:start;
 }`;
-
 }
 export async function previewAsset(kind,index) {
   const b=await previewBundle();
