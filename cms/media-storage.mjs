@@ -5,7 +5,7 @@ import {isAbsolute,join} from 'node:path';
 // The caller validates the image type and size before storing it.
 export async function storeEditorialMedia(directory,bytes,extension) {
   if(!directory||!isAbsolute(directory))throw Object.assign(Error('Diretório de mídia inválido.'),{code:'INVALID_MEDIA_DIRECTORY'});
-  if(!['png','jpg','webp'].includes(extension))throw Error('Extensão inválida.');
+  if(!['png','jpg','webp','avif'].includes(extension))throw Error('Extensão inválida.');
   const name=createHash('sha256').update(bytes).digest('hex')+'.'+extension;
   await mkdir(directory,{recursive:true,mode:0o700});
   await writeFile(join(directory,name),bytes,{flag:'wx',mode:0o600}).catch(error=>{
@@ -74,13 +74,13 @@ export async function readDatabaseParts(pool,owner,id,count){
   return {bytes,cleanup:()=>pool.query('DELETE FROM gs_media_storage WHERE site_id=? AND object_key IN (?)',[site,keys])};
 }
 export async function storeDatabaseMedia(pool,bytes,extension){
-  if(!['png','jpg','webp'].includes(extension))throw Error('Extensão inválida.');
+  if(!['png','jpg','webp','avif'].includes(extension))throw Error('Extensão inválida.');
   const name=createHash('sha256').update(bytes).digest('hex')+'.'+extension;
   await pool.execute('INSERT INTO gs_media_storage(site_id,object_key,content) VALUES(?,?,?) ON DUPLICATE KEY UPDATE object_key=object_key',[site,'file:'+name,bytes]);
   return '/cms-media/'+name;
 }
 export async function readDatabaseMedia(pool,name){
-  if(!/^[a-f0-9]{64}\.(png|jpg|webp)$/.test(name))return null;
+  if(!/^[a-f0-9]{64}\.(png|jpg|webp|avif)$/.test(name))return null;
   const [rows]=await pool.execute('SELECT content FROM gs_media_storage WHERE site_id=? AND object_key=?',[site,'file:'+name]);
   return rows[0]?.content??null;
 }
