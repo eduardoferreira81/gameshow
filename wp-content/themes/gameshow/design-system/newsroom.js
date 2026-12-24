@@ -101,7 +101,7 @@
   controls.append(viewControl);
   const labeled=(label,control)=>{const l=node('label',label);l.append(control);return l;};
   bar.append(labeled('Buscar',search),labeled('Empresa',company),labeled('Plataforma',platform),labeled('Jogo',game),labeled('Console',consoleFilter),labeled('Tipo',typeFilter));
-  parent.append(bar,node('p','Imagens gerais do jogo aparecem sem versão específica. O filtro de plataforma mostra apenas imagens vinculadas àquela versão.',{class:'nr-media-filter-note'}),controls,count,gallery);
+  parent.append(bar,node('p',scope==='other'?'Organização por empresa e, dentro dela, por plataforma ou console. O filtro de plataforma mostra apenas imagens vinculadas àquela versão.':'Imagens gerais do jogo aparecem sem versão específica. O filtro de plataforma mostra apenas imagens vinculadas àquela versão.',{class:'nr-media-filter-note'}),controls,count,gallery);
   function draw(){
    const q=search.value.trim().toLocaleLowerCase('pt-BR');
    const visible=rows.filter(v=>matches(v,'company',company)&&matches(v,'platform',platform)&&matches(v,'game',game)&&matches(v,'console',consoleFilter)&&matches(v,'type',typeFilter)&&
@@ -111,26 +111,28 @@
    if(!visible.length){empty(gallery,'Nenhuma imagem vinculada aos filtros selecionados.');return;}
    const tree=new Map();
    for(const entry of visible){
-    const gameKey=entry.game||'__none',platformKey=entry.platform||'__general';
-    if(!tree.has(gameKey))tree.set(gameKey,{entries:[],platforms:new Map()});
-    const group=tree.get(gameKey);group.entries.push(entry);
+    const rootKey=(scope==='other'?entry.company:entry.game)||'__none',platformKey=entry.platform||'__general';
+    if(!tree.has(rootKey))tree.set(rootKey,{entries:[],platforms:new Map()});
+    const group=tree.get(rootKey);group.entries.push(entry);
     if(!group.platforms.has(platformKey))group.platforms.set(platformKey,[]);
     group.platforms.get(platformKey).push(entry);
    }
    const showOpen=Boolean(q||game.value||company.value||platform.value||consoleFilter.value||typeFilter.value);
-   for(const [gameKey,groupData] of [...tree.entries()].sort((a,b)=>title(a[0]==='__none'?'':a[0]).localeCompare(title(b[0]==='__none'?'':b[0]),'pt-BR'))){
-    const gameSlug=gameKey==='__none'?'':gameKey,folder=node('details',null,{class:'nr-media-group nr-media-game-folder'}),platformFolders=node('div',null,{class:'nr-media-platform-folders'});
+   const rootName=id=>scope==='other'?companyName(id):title(id);
+   for(const [rootKey,groupData] of [...tree.entries()].sort((a,b)=>rootName(a[0]==='__none'?'':a[0]).localeCompare(rootName(b[0]==='__none'?'':b[0]),'pt-BR'))){
+    const gameSlug=scope==='other'?'':rootKey==='__none'?'':rootKey,rootSlug=rootKey==='__none'?'':rootKey,folder=node('details',null,{class:'nr-media-group '+(scope==='other'?'nr-media-company-folder':'nr-media-game-folder')}),platformFolders=node('div',null,{class:'nr-media-platform-folders'});
     folder.open=showOpen;
-    const gameRecord=gameCatalog.get(gameSlug),coverEntry=groupData.entries.find(entry=>entry.r.slug===gameRecord?.payload?.imageMedia)||groupData.entries.find(entry=>!entry.platform)||groupData.entries[0];
-    const summary=node('summary',null,{class:'nr-media-game-summary'});
+    const gameRecord=scope==='other'?null:gameCatalog.get(gameSlug),coverEntry=groupData.entries.find(entry=>entry.r.slug===gameRecord?.payload?.imageMedia)||groupData.entries.find(entry=>!entry.platform)||groupData.entries[0];
+    const summary=node('summary',null,{class:'nr-media-game-summary '+(scope==='other'?'nr-media-company-summary':'')});
     if(coverEntry)thumb(summary,coverEntry.r.payload.assetPath,coverEntry.r.payload.alt||imageName(coverEntry.r));
     const label=node('span',null,{class:'nr-media-game-summary-label'});
-    label.append(node('strong',title(gameSlug)),node('small',groupData.entries.length+' '+(groupData.entries.length===1?'imagem':'imagens')));
+    label.append(node('strong',rootName(rootSlug)),node('small',groupData.entries.length+' '+(groupData.entries.length===1?'imagem':'imagens')));
     summary.append(label);
     folder.append(summary,platformFolders);gallery.append(folder);
-    for(const [platformKey,entries] of [...groupData.platforms.entries()].sort((a,b)=>platformDisplay(a[0]==='__general'?'':a[0],gameSlug).localeCompare(platformDisplay(b[0]==='__general'?'':b[0],gameSlug),'pt-BR'))){
+    for(const [platformKey,entries] of [...groupData.platforms.entries()].sort((a,b)=>(scope==='other'?platformName(a[0]==='__general'?'':a[0]):platformDisplay(a[0]==='__general'?'':a[0],gameSlug)).localeCompare(scope==='other'?platformName(b[0]==='__general'?'':b[0]):platformDisplay(b[0]==='__general'?'':b[0],gameSlug),'pt-BR'))){
      const platformSlug=platformKey==='__general'?'':platformKey,subfolder=node('details',null,{class:'nr-media-group nr-media-platform-folder'}),cards=node('div',null,{class:'nr-media-folder-grid'});
-     subfolder.open=Boolean(q||platform.value);subfolder.append(node('summary',platformDisplay(platformSlug,gameSlug)+' · '+entries.length),cards);platformFolders.append(subfolder);
+     const subfolderTitle=scope==='other'?(platformSlug?platformName(platformSlug):'Geral · sem plataforma'):platformDisplay(platformSlug,gameSlug);
+     subfolder.open=Boolean(q||platform.value);subfolder.append(node('summary',subfolderTitle+' · '+entries.length),cards);platformFolders.append(subfolder);
      for(const {r,company:c,platform:p,game:g} of entries){
     const card=node('article',null,{class:'nr-media-card'}),visual=node('div',null,{class:'nr-media-visual'}),
      info=node('div',null,{class:'nr-media-card-info'}),links=node('dl',null,{class:'nr-media-links'}),

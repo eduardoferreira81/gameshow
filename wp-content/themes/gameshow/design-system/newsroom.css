@@ -276,7 +276,7 @@
 .nr-media-group{border:1px solid var(--nr-line);border-radius:10px;margin:10px 0;padding:10px 14px;min-width:0}
 .nr-media-group .nr-media-group{margin-left:12px;background:#f8faff}
 .nr-media-group>summary{cursor:pointer;font-weight:700;overflow-wrap:anywhere}
-.nr-media-game-folder>.nr-media-game-summary{display:flex;align-items:center;gap:12px;min-height:68px}
+.nr-media-game-folder>.nr-media-game-summary{display:flex;align-items:center;gap:12px;min-height:68px},.nr-media-company-folder>.nr-media-company-summary
 .nr-media-game-summary .nr-thumb{width:104px;height:58px;object-fit:cover;border-radius:6px;flex:none}
 .nr-media-game-summary-label{display:grid;gap:3px;min-width:0}
 .nr-media-game-summary-label small{font-weight:500;color:var(--nr-muted)}
