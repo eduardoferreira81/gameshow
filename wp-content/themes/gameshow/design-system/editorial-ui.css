@@ -1223,6 +1223,12 @@ a.ds-calendar-list__row:hover{background:#d8e4b3}
 :root:is([data-gs-theme="next-level"],[data-gs-concept]) .editorial-home .home-hero__art {
  inset:0!important;
 }
+:root:is([data-gs-theme="next-level"],[data-gs-concept]) .editorial-home .home-hero {
+ color:#fff!important;
+}
+:root:is([data-gs-theme="next-level"],[data-gs-concept]) .editorial-home .home-hero :is(h1,p,.ds-badge) {
+ color:#fff!important;
+}
 :root:is([data-gs-theme="next-level"],[data-gs-concept]) .editorial-home .home-hero__art img {
  object-fit:cover!important;
  object-position:center!important;
