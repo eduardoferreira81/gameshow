@@ -1,3 +1,6 @@
+Warning: truncated output (original token count: 21955)
+Total output lines: 1263
+
 /* Editorial design system. Semantic tokens are shared by the portal and home. */
 :root[data-direction="next-level"] {
  --ed-bg:#080b28;--ed-surface:#101437;--ed-raised:#171a47;--ed-line:#30356b;
@@ -488,127 +491,7 @@ a.ds-calendar-list__row:hover{background:#d8e4b3}
 :root[data-direction="next-level"]:not([data-theme]) .ds-platform-mark{background:transparent!important;color:#f2f3ff!important}
 :root[data-direction="next-level"]:not([data-theme]) .ds-platform-mark--playstation .ds-icon{color:#a6c5ff}
 :root[data-direction="next-level"]:not([data-theme]) .ds-platform-mark--xbox .ds-icon{color:#91df91}
-:root[data-direction="next-level"]:not([data-theme]) .ds-platform-mark--nintendo .ds-icon{color:#ff9aa4}
-}
-
-/* Shared release logos use the full available column. */
-[data-direction="next-level"] :is(.ds-release-grid .ds-calendar-release,.ds-release-directory .ds-calendar-list__row){
- grid-template-columns:3.5rem 7rem minmax(9rem,1fr) minmax(24rem,1.25fr)!important;
- gap:clamp(10px,1.2vw,22px)!important;
-}
-[data-direction="next-level"] :is(.ds-release-grid .ds-calendar-release__platforms,.ds-release-directory .ds-calendar-list__platforms){
- display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
- width:100%;max-width:none!important;min-width:0;align-items:center;
- gap:clamp(6px,.8vw,16px)!important;overflow:visible!important;
-}
-[data-direction="next-level"] :is(.ds-release-grid .platform-mark,.ds-release-directory .ds-platform-mark){
- display:flex!important;align-items:center;justify-content:center;
- width:100%!important;min-width:0!important;max-width:none!important;
- height:clamp(38px,4vw,58px)!important;padding:0!important;
- background:transparent!important;border:0!important;box-shadow:none!important;
-}
-[data-direction="next-level"] :is(.ds-release-grid .platform-mark img,.ds-release-directory .ds-platform-mark img){
- display:block;width:100%!important;height:100%!important;
- max-width:none!important;max-height:none!important;object-fit:contain;
-}
-[data-direction="next-level"] [data-directory-display="grid"] .ds-release-grid .ds-calendar-release{
- grid-template-columns:3rem 4.5rem minmax(0,1fr)!important;
-}
-[data-direction="next-level"] [data-directory-display="grid"] .ds-release-grid .ds-calendar-release__platforms{
- grid-column:1/-1;grid-auto-columns:minmax(0,1fr);
-}
-@media(max-width:1050px){
- [data-direction="next-level"] :is(.ds-release-grid .ds-calendar-release,.ds-release-directory .ds-calendar-list__row){
-  grid-template-columns:3.2rem 6rem minmax(0,1fr)!important;
- }
- [data-direction="next-level"] :is(.ds-release-grid .ds-calendar-release__platforms,.ds-release-directory .ds-calendar-list__platforms){
-  grid-column:1/-1;
- }
-}
-@media(max-width:480px){
- [data-direction="next-level"] :is(.ds-release-grid .ds-calendar-release__platforms,.ds-release-directory .ds-calendar-list__platforms){
-  grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px!important;
- }
-}
-
-[data-direction="next-level"] .ds-release-directory .ds-platform-mark span{font-size:clamp(.95rem,1.2vw,1.4rem);font-weight:750}
-
-/* Match the logo canvas to the cover thumbnail's full available height. */
-[data-direction="next-level"] :is(.ds-release-grid .ds-calendar-release,.ds-release-directory .ds-calendar-list__row){
- grid-template-columns:3.5rem 7rem minmax(10rem,max-content) minmax(0,1fr)!important;
-}
-[data-direction="next-level"] :is(.ds-release-grid .ds-calendar-release__platforms,.ds-release-directory .ds-calendar-list__platforms){
- align-self:stretch;grid-auto-columns:minmax(0,1fr);gap:clamp(4px,.5vw,10px)!important;
-}
-[data-direction="next-level"] :is(.ds-release-grid .platform-mark,.ds-release-directory .ds-platform-mark){
- height:70px!important;align-self:stretch;
-}
-[data-direction="next-level"] :is(.ds-release-grid .platform-mark img,.ds-release-directory .ds-platform-mark img){
- width:100%!important;height:100%!important;object-fit:contain!important;
-}
-@media(max-width:1100px){
- [data-direction="next-level"] :is(.ds-release-grid .ds-calendar-release,.ds-release-directory .ds-calendar-list__row){
-  grid-template-columns:3.2rem 6rem minmax(0,1fr)!important;
- }
- [data-direction="next-level"] :is(.ds-release-grid .ds-calendar-release__platforms,.ds-release-directory .ds-calendar-list__platforms){grid-column:1/-1}
-}
-[data-direction="next-level"] [data-directory-display="grid"] .ds-release-grid .ds-calendar-release{grid-template-columns:3rem 4.5rem minmax(0,1fr)!important}
-[data-direction="next-level"] [data-directory-display="grid"] .ds-release-grid .ds-calendar-release__platforms{grid-column:1/-1}
-
-[data-direction="next-level"] .ds-release-directory .ds-calendar-list__platforms{grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(min(90px,100%),1fr))}
-:root[data-direction="next-level"][data-theme="dark"] .ds-platform-mark--playstation img{filter:invert(1)}
-:root[data-direction="next-level"][data-theme="dark"] .ds-platform-mark[title="Xbox One"] img{filter:brightness(1.65)}
-@media(prefers-color-scheme:dark){
- :root[data-direction="next-level"]:not([data-theme]) .ds-platform-mark--playstation img{filter:invert(1)}
- :root[data-direction="next-level"]:not([data-theme]) .ds-platform-mark[title="Xbox One"] img{filter:brightness(1.65)}
-}
-
-/* Light theme contrast for shared editorial components. */
-:root[data-direction="next-level"][data-theme="light"] {
- --light-accent-ink:#436500;
- --light-link:#453181;
- --light-muted:#46516a;
- --light-placeholder:#e1e7f3;
-}
-:root[data-direction="next-level"][data-theme="light"] :is(.gs-site-footer,.nl-footer) {
- background:#f8f9fd!important;color:#191a36!important;border-color:#b7bdd3!important;
-}
-:root[data-direction="next-level"][data-theme="light"] :is(.footer-brand p,.footer-bottom,.nl-footer p,.nl-footer small) {
- color:var(--light-muted)!important;opacity:1!important;
-}
-:root[data-direction="next-level"][data-theme="light"] :is(.footer-main nav>b,.footer-main nav>strong,.footer-word span,.nl-footer h3,.nl-footer h4) {
- color:var(--light-accent-ink)!important;
-}
-:root[data-direction="next-level"][data-theme="light"] :is(.footer-bottom,.nl-footer-bottom) {border-color:#b7bdd3!important}
-:root[data-direction="next-level"][data-theme="light"] :is(.footer-bottom a,.footer-main a:not(.footer-word)) {color:var(--light-link)!important}
-:root[data-direction="next-level"][data-theme="light"] :is(.footer-bottom a,.footer-main a):hover {text-decoration:underline;text-underline-offset:3px}
-:root[data-direction="next-level"][data-theme="light"] .home-ad {
- color:#303b57!important;background:#e7ebf5!important;border-color:#aeb8d0!important;
-}
-:root[data-direction="next-level"][data-theme="light"] .home-ad :is(b,small,svg) {color:#35415d!important;opacity:1!important}
-:root[data-direction="next-level"][data-theme="light"] .home-ad::before,:root[data-direction="next-level"][data-theme="light"] .home-ad::after {opacity:.18!important}
-:root[data-direction="next-level"][data-theme="light"] :is(.ds-section-icon,.ds-more-card .ds-icon,.card-arrow,.ds-text-link .ds-icon) {
- color:var(--light-accent-ink)!important;filter:none!important;
-}
-:root[data-direction="next-level"][data-theme="light"] .ds-card__placeholder {
- background:linear-gradient(135deg,#e7ecf7,#d6deee)!important;
- color:#425579!important;
-}
-:root[data-direction="next-level"][data-theme="light"] .ds-card__placeholder .ds-icon {color:#425579!important;filter:none!important}
-:root[data-direction="next-level"][data-theme="light"] .ds-rail-card::before {
- background:linear-gradient(90deg,#f5f7fd 0%,#f5f7fd 42%,#f5f7fdee 60%,#f5f7fd66 78%,transparent 100%)!important;
-}
-:root[data-direction="next-level"][data-theme="light"] .ds-rail-card> .ds-icon {color:#436500!important;filter:none!important}
-:root[data-direction="next-level"][data-theme="light"] .home-hero {background:#f0f3fb!important;color:#191a36!important}
-:root[data-direction="next-level"][data-theme="light"] .home-hero :is(h1,p,.home-hero__subtitle,.home-hero__description) {color:#191a36!important}
-:root[data-direction="next-level"][data-theme="light"] .home-hero__eyebrow {color:#436500!important}
-:root[data-direction="next-level"][data-theme="light"] .home-hero__art::after {
- background:linear-gradient(90deg,#f0f3fb 0%,#f0f3fbfa 42%,#f0f3fbc9 62%,transparent 90%)!important;
-}
-:root[data-direction="next-level"][data-theme="light"] .ds-action[data-variant="outline"] {
- --ds-action-fill:#e4e9f6;--ds-action-ink:#222745;--ds-action-edge:#aab4ce;
-}
-:root[data-direction="next-level"][data-theme="light"] .ds-action[data-variant="secondary"] {
+:root[data-direction="next-level"]:not([data-theme]) .ds-platform-mark--nintendo .ds-icon{color…1955 tokens truncated…data-variant="secondary"] {
  --ds-action-fill:#e0d9f6;--ds-action-ink:#31205f;--ds-action-edge:#b6a7dd;
 }
 :root[data-direction="next-level"][data-theme="light"] :is(a,button,select,input,textarea,summary):focus-visible {
@@ -1251,4 +1134,13 @@ a.ds-calendar-list__row:hover{background:#d8e4b3}
 :root:is([data-gs-theme="next-level"],[data-gs-concept]) .editorial-home .home-news-cards .ds-publication-items .ds-card__link {
  height:auto!important;
  align-self:start;
+}
+
+/* Platform tags are shared design-system components on every portal surface. */
+.gs-platform-tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-block:8px}
+.gs-platform-tag{display:inline-flex;align-items:center;justify-content:center;max-width:100%;padding:4px 9px;border:1px solid color-mix(in srgb,var(--gs-tag-base) 65%,transparent);border-radius:4px;background:linear-gradient(115deg,var(--gs-tag-base),color-mix(in srgb,var(--gs-tag-base) 78%,#101522));color:var(--gs-tag-ink,#fff);font:650 12px/1.35 system-ui,sans-serif;text-decoration:none;white-space:normal;box-sizing:border-box}
+.gs-platform-tag:hover{filter:brightness(1.08)}
+:root[data-gs-mode="dark"] .gs-platform-tag,:root[data-theme="dark"] .gs-platform-tag,:root[data-color-mode="dark"] .gs-platform-tag{background:linear-gradient(115deg,color-mix(in srgb,var(--gs-tag-base) 34%,#151c30),#182137);border-color:color-mix(in srgb,var(--gs-tag-accent) 48%,#26304a);color:var(--gs-tag-accent)}
+@media(prefers-color-scheme:dark){
+ :root:not([data-gs-mode="light"]):not([data-theme="light"]):not([data-color-mode="light"]) .gs-platform-tag{background:linear-gradient(115deg,color-mix(in srgb,var(--gs-tag-base) 34%,#151c30),#182137);border-color:color-mix(in srgb,var(--gs-tag-accent) 48%,#26304a);color:var(--gs-tag-accent)}
 }
