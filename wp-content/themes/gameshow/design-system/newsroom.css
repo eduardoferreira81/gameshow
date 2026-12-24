@@ -771,3 +771,10 @@
 #nr-content .nr-form-footer > .nr-record-info {margin:0;}
 #nr-content .nr-review-guidance {flex:1 1 100%;margin:0;color:var(--nr-muted);font-size:13px;}
 @media(max-width:650px) {.nr-form-footer {bottom:6px;}}
+
+/* Keep media folder summaries compact and readable inside the grid. */
+#nr-content .nr-media-grid{align-items:start}
+#nr-content .nr-media-game-folder,#nr-content .nr-media-company-folder{align-self:start;min-width:0;width:100%;box-sizing:border-box}
+#nr-content .nr-media-game-folder>.nr-media-game-summary,#nr-content .nr-media-company-folder>.nr-media-company-summary{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:12px;min-height:68px;width:100%;box-sizing:border-box}
+#nr-content .nr-media-game-summary .nr-thumb{width:104px;min-width:104px;max-width:104px;height:58px;object-fit:cover}
+#nr-content .nr-media-game-summary-label{min-width:0;word-break:normal;overflow-wrap:anywhere}
