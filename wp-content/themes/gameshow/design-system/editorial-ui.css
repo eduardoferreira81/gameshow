@@ -1220,7 +1220,16 @@ a.ds-calendar-list__row:hover{background:#d8e4b3}
 
 
 /* Keep the original artwork framing consistent across the homepage and article. */
-:root:is([data-gs-theme="next-level"],[data-gs-concept]) .editorial-home .home-hero__art img,
+:root:is([data-gs-theme="next-level"],[data-gs-concept]) .editorial-home .home-hero__art {
+ inset:0!important;
+}
+:root:is([data-gs-theme="next-level"],[data-gs-concept]) .editorial-home .home-hero__art img {
+ object-fit:cover!important;
+ object-position:center!important;
+}
+:root:is([data-gs-theme="next-level"],[data-gs-concept]) .editorial-home .home-hero__art::after {
+ background:linear-gradient(90deg,#0c102f 0%,#0c102f 36%,#0c102fc9 58%,transparent 82%)!important;
+}
 :root:is([data-gs-theme="next-level"],[data-gs-concept]) .editorial-home .ds-card__media img {
  object-fit:contain!important;
  object-position:center!important;
