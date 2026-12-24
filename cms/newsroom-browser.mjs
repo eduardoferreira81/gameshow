@@ -7,6 +7,7 @@ import { join, resolve } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import React from 'react';
 import { NewsroomError } from './newsroom.mjs';
+import { renderPrivateArticlePreview } from './article-preview.mjs';
 import { createPressDesk } from './press-desk.mjs';
 import { createNewsroomWorker,workerOptionsFromEnv } from './newsroom-worker.mjs';
 import { storeEditorialMedia,storeDatabasePart,readDatabaseParts,storeDatabaseMedia,readDatabaseMedia,probeDatabaseMedia,MEDIA_PART_BYTES } from './media-storage.mjs';
@@ -75,13 +76,31 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
       } catch{return send(res,503,{error:'UNAVAILABLE'});}
     }
     if(path.startsWith('/api/cms/auth/'))return authBrowser(req,res,path);
+    if(path==='/redacao/admin/preview/'||path==='/redacao/admin/preview') {
+      if(req.method!=='GET')return send(res,405,{error:'METHOD'});
+      try {
+        const token=tokenFrom(req),account=token&&await auth.authenticate(token);
+        if(!account)return send(res,401,'Entre no CMS para visualizar esta página.','text/plain; charset=utf-8');
+        const slug=new URL(req.url,origin).searchParams.get('slug');
+        if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug??'')||slug.length>120)
+          return send(res,400,'Identificador inválido.','text/plain; charset=utf-8');
+        const html=await renderPrivateArticlePreview(newsroom,actor(account),slug);
+        return send(res,200,html,'text/html; charset=utf-8',{
+          'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; frame-src https://www.youtube-nocookie.com https://player.vimeo.com; connect-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'; frame-ancestors 'none'",
+          'Referrer-Policy':'strict-origin-when-cross-origin'
+        });
+      } catch(error) {
+        const code=error instanceof NewsroomError?error.code:'UNAVAILABLE';
+        return send(res,({NOT_FOUND:404,FORBIDDEN:403})[code]??503,'Prévia indisponível.','text/plain; charset=utf-8');
+      }
+    }
     if(path==='/redacao/admin/'||path==='/redacao/admin') {
       if(req.method!=='GET')return send(res,405,{error:'METHOD'});
       return send(res,200,adminPage(assets,version),'text/html; charset=utf-8');
     }
     const media=/^\/cms-media\/([a-f0-9]{64}\.(?:png|jpg|webp))$/.exec(path);
     if(media) {
-      if(req.method!=='GET'||!mediaDir)return send(res,404,{error:'NOT_FOUND'});
+      if(!['GET','HEAD'].includes(req.method)||!mediaDir)return send(res,404,{error:'NOT_FOUND'});
       const records=await newsroom.publicRecords('media');
       const match=records.some(r=>r.payload.verified===true&&r.payload.assetPath===path&&r.payload.proof&&r.payload.license);
       if(!match)return send(res,404,{error:'NOT_FOUND'});
@@ -90,7 +109,8 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
         let bytes;
         try {bytes=await readDatabaseMedia(pool,media[1]);}catch{}
         if(!bytes)bytes=await readFile(join(resolve(mediaDir),media[1]));
-        return send(res,200,bytes,mime);
+        if(req.method==='HEAD')return send(res,200,Buffer.alloc(0),mime,{'Content-Length':String(bytes.length)});
+        return send(res,200,bytes,mime,{'Content-Length':String(bytes.length)});
       } catch{return send(res,404,{error:'NOT_FOUND'});}
     }
     if(!path.startsWith('/api/cms/workspace/'))return false;

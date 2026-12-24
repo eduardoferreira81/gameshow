@@ -174,10 +174,21 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       fail('BLOCKED','Review exige nota e avaliação documentada.');
     const mediaIds=[...new Set([r.metadata.media,...(r.metadata.mediaItems??[]).map(v=>v.media),...blockReferences(r.metadata.document).media].filter(Boolean))];
     if(!mediaIds.length)fail('BLOCKED','Toda matéria exige uma imagem com autorização verificada.');
+    const articlePlatforms=new Set(r.metadata.platformSlugs??[]);
+    if(!articlePlatforms.size&&slug(r.metadata.console))articlePlatforms.add(r.metadata.console);
+    if(!articlePlatforms.size&&((r.metadata.platforms??[]).length||r.metadata.console)){
+      const names=new Set([...(r.metadata.platforms??[]),r.metadata.console].filter(Boolean).map(v=>String(v).trim().toLocaleLowerCase('pt-BR')));
+      const [platformRows]=await c.execute("SELECT slug,payload FROM gs_newsroom_record WHERE site_id=? AND kind='console' AND state='published'",[siteId]);
+      for(const row of platformRows){const platformPayload=parse(row.payload);if(names.has(row.slug.toLocaleLowerCase('pt-BR'))||names.has(String(platformPayload.title??'').trim().toLocaleLowerCase('pt-BR')))articlePlatforms.add(row.slug);}
+    }
     for(const id of mediaIds) {
       const [rows]=await c.execute("SELECT payload FROM gs_newsroom_record WHERE site_id=? AND kind='media' AND slug=? AND state='published'",[siteId,id]);
       const m=rows[0]&&parse(rows[0].payload);
       if(!await activeMedia(c,siteId,m))fail('BLOCKED','Mídia sem autorização vigente verificada.');
+      if(m?.platformSlug&&!articlePlatforms.size)
+        fail('BLOCKED','Marque a plataforma da matéria ou use uma imagem geral sem versão específica.');
+      if(m?.platformSlug&&articlePlatforms.size&&!articlePlatforms.has(m.platformSlug))
+        fail('BLOCKED','Imagem de plataforma incompatível com as plataformas marcadas na matéria.');
     }
     const refs=blockReferences(r.metadata.document);
     for(const id of refs.offers){

@@ -8,7 +8,7 @@
   playstation:{base:'#2454a2',accent:'#a6c5ff'},
   xbox:{base:'#237c32',accent:'#91df91'},
   nintendo:{base:'#b82030',accent:'#ff9aa4'},
-  sega:{base:'#2454a2',accent:'#a6c5ff'},
+  sega:{base:'#0077b6',accent:'#81d4fa'},
   pc:{base:'#4c477b',accent:'#c6b8ff'},
   default:{base:'#46536d',accent:'#bdccec'}
  };
@@ -16,6 +16,9 @@
   const name=(slug+' '+(payload.makerId??'')+' '+(payload.maker??'')).toLowerCase();
   const family=/playstation|sony|\bps[1-9]/.test(name)?'playstation':/xbox|microsoft/.test(name)?'xbox':/nintendo|switch/.test(name)?'nintendo':/sega/.test(name)?'sega':/\bpc\b|windows/.test(name)?'pc':'default';
   const custom=payload.tagStyle??{};
+  // Older SEGA console records copied the PlayStation default into tagStyle.
+  const legacySegaBlue=family==='sega'&&custom.base===families.playstation.base&&custom.accent===families.playstation.accent;
+  if(legacySegaBlue)return {...families.sega};
   return {base:hex(custom.base)?custom.base:families[family].base,accent:hex(custom.accent)?custom.accent:families[family].accent};
  }
  function validStyle(v){return !!v&&typeof v==='object'&&hex(v.base)&&hex(v.accent);}
