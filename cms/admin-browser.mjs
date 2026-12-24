@@ -67,7 +67,8 @@ export function createAdminBrowser({ auth, origin, csrfKey, now = () => performa
       const token = session(req);
       const account = token && await auth.authenticate(token);
       if (!account) return send(401,{error:'unauthenticated'});
-      if (action === 'session') return send(200,{role:account.role,csrf:csrf(token)});
+      if (action === 'session') return send(200,{role:account.role,csrf:csrf(token)},
+        {'Set-Cookie':cookieValue(token,auth.ttlSeconds??1800)});
       const supplied = req.headers['x-csrf-token'];
       if (typeof supplied !== 'string' || !tokenShape.test(supplied) ||
           !timingSafeEqual(Buffer.from(supplied,'hex'),Buffer.from(csrf(token),'hex')))

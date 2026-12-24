@@ -9,12 +9,14 @@ test('explicit local admin wiring: cookie properties, method, origin, role, CSRF
   const origin = 'https://qa.gameshow.invalid';
   const token = randomBytes(32).toString('hex');
   let active = false;
+  const ttlSeconds = 120;
   let clock = 0;
   const auth = {
+    ttlSeconds,
     async login(username) {
       if (username !== 'demo.editor') return null;
       active = true;
-      return {token, ttlSeconds:120};
+      return {token, ttlSeconds};
     },
     async authenticate(value) { return active && value === token ? {role:'editor'} : null; },
     async logout() { active = false; },
@@ -42,6 +44,7 @@ test('explicit local admin wiring: cookie properties, method, origin, role, CSRF
   const identity=await current.json();
   assert.equal(identity.role,'editor');
   assert.match(identity.csrf,/^[0-9a-f]{64}$/);
+  assert.match(current.headers.get('set-cookie'),new RegExp('^__Host-gs-admin='+token+'; Path=\\/; Max-Age='+ttlSeconds+'; Secure; HttpOnly; SameSite=Strict$'));
   assert.equal((await post('logout',{},{cookie})).status,403);
   assert.equal((await get('session',{headers:{cookie:cookie+'; '+cookie}})).status,401);
   const logout=await post('logout',{},{cookie,'x-csrf-token':identity.csrf});

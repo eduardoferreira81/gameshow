@@ -103,7 +103,7 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
     }
     const media=/^\/cms-media\/([a-f0-9]{64}\.(?:png|jpg|webp))$/.exec(path);
     if(media) {
-      if(req.method!=='GET'||!mediaDir)return send(res,404,{error:'NOT_FOUND'});
+      if(!['GET','HEAD'].includes(req.method)||!mediaDir)return send(res,404,{error:'NOT_FOUND'});
       const records=await newsroom.publicRecords('media');
       const match=records.some(r=>r.payload.verified===true&&r.payload.assetPath===path&&r.payload.proof&&r.payload.license);
       if(!match)return send(res,404,{error:'NOT_FOUND'});
@@ -112,7 +112,8 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
         let bytes;
         try {bytes=await readDatabaseMedia(pool,media[1]);}catch{}
         if(!bytes)bytes=await readFile(join(resolve(mediaDir),media[1]));
-        return send(res,200,bytes,mime);
+        if(req.method==='HEAD')return send(res,200,Buffer.alloc(0),mime,{'Content-Length':String(bytes.length)});
+        return send(res,200,bytes,mime,{'Content-Length':String(bytes.length)});
       } catch{return send(res,404,{error:'NOT_FOUND'});}
     }
     if(!path.startsWith('/api/cms/workspace/'))return false;
