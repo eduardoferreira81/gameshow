@@ -196,21 +196,52 @@
   details.append(node('summary','Detalhes técnicos'),node('pre',JSON.stringify(data,null,2)));parent.append(details);
  }
  function empty(parent,message='Nenhum registro nesta área.'){parent.append(node('p',message,{class:'nr-empty'}));}
- function listTools(parent,list){
+ function companyPermission(g){
+  let evidence=false;
+  try{const url=new URL(g?.evidenceUrl);evidence=url.protocol==='https:'&&!url.username&&!url.password;}catch{}
+  const valid=g&&typeof g.scope==='string'&&g.scope.trim().length>0&&g.scope.length<=1000&&
+   typeof g.instructions==='string'&&g.instructions.trim().length>0&&g.instructions.length<=5000&&
+   ['press-material','own-gameplay','any-verified'].includes(g.origin)&&
+   ['public','press','registered','invited','unknown'].includes(g.access)&&typeof g.accessConfirmed==='boolean';
+  if(valid&&g.decision==='conditional'&&evidence&&Number.isFinite(Date.parse(g.checkedAt))&&
+    g.access!=='unknown'&&(g.access==='public'||g.accessConfirmed))
+   return {key:'yes',label:'Sim · com condições'};
+  if(g?.decision==='restricted')return {key:'no',label:'Não · licença incompatível'};
+  return {key:'unverified',label:'Não · sem permissão comprovada'};
+ }
+ function listTools(parent,list,companies=false){
   const bar=node('div',null,{class:'nr-toolbar'}),search=node('input',null,{type:'search',placeholder:'Buscar nesta lista','aria-label':'Buscar nesta lista'});
   const state=node('select',null,{'aria-label':'Todos os estados'});
   state.append(node('option','Todos os estados',{value:''}));
   for(const id of ['draft','review','approved','published','archived'])state.append(node('option',stateText(id),{value:id}));
   const sort=node('select',null,{'aria-label':'Ordenar lista'});
-  for(const [id,label] of [['new','Atualização mais recente'],['old','Atualização mais antiga'],['week','Agrupar por semana'],['title','Título A–Z']])sort.append(node('option',label,{value:id}));
+  const sorts=companies
+   ?[['title','Empresa A–Z'],['title-desc','Empresa Z–A'],['permission-yes','Permissão · Sim primeiro'],['permission-no','Permissão · Não primeiro'],['new','Atualização mais recente'],['old','Atualização mais antiga']]
+   :[['new','Atualização mais recente'],['old','Atualização mais antiga'],['week','Agrupar por semana'],['title','Título A–Z']];
+  for(const [id,label] of sorts)sort.append(node('option',label,{value:id}));
+  if(companies)sort.value='title';
+  const permission=companies?node('select',null,{'aria-label':'Filtrar por permissão'}):null;
+  if(permission)for(const [value,label] of [['','Todas as permissões'],['yes','Sim · com condições'],['no','Não · licença incompatível'],['unverified','Não · sem permissão comprovada']])
+   permission.append(node('option',label,{value}));
   const none=node('p','Nenhum resultado para os filtros.',{class:'nr-empty',hidden:''});
+  const totals=companies?node('p','',{class:'nr-company-totals','aria-live':'polite'}):null;
   function filter(){
    const q=search.value.trim().toLocaleLowerCase(),rows=[...list.querySelectorAll('.nr-item')];let shown=0;
    list.querySelectorAll('.nr-week-heading').forEach(n=>n.remove());
-   rows.sort((a,b)=>sort.value==='title'?a.textContent.localeCompare(b.textContent,'pt-BR'):((b.dataset.date||'').localeCompare(a.dataset.date||'')*(sort.value==='old'?-1:1)));
+   const alphabetical=(a,b)=>(a.dataset.name||a.textContent).localeCompare(b.dataset.name||b.textContent,'pt-BR',{sensitivity:'base',numeric:true});
+   const rank={yes:0,no:1,unverified:2};
+   rows.sort((a,b)=>{
+    if(sort.value==='title'||sort.value==='title-desc')return alphabetical(a,b)*(sort.value==='title-desc'?-1:1);
+    if(sort.value.startsWith('permission-')){
+     const difference=rank[a.dataset.permission]-rank[b.dataset.permission];
+     if(difference)return sort.value==='permission-no'?-difference:difference;
+     return alphabetical(a,b);
+    }
+    return (b.dataset.date||'').localeCompare(a.dataset.date||'')*(sort.value==='old'?-1:1);
+   });
    let last='';
    for(const row of rows){
-    const match=(!q||row.textContent.toLocaleLowerCase().includes(q))&&(!state.value||row.querySelector('[data-state]')?.dataset.state===state.value);
+    const match=(!q||row.textContent.toLocaleLowerCase().includes(q))&&(!state.value||(row.dataset.state||row.querySelector('[data-state]')?.dataset.state)===state.value)&&(!permission?.value||row.dataset.permission===permission.value);
     row.hidden=!match;list.append(row);if(!match)continue;shown++;
     if(sort.value==='week'){
      const raw=row.dataset.date,day=raw?new Date(raw.replace(' ','T')+(raw.includes('T')?'':'Z')):null;
@@ -224,8 +255,13 @@
     }
    }
    none.hidden=shown>0||!rows.length;
+   if(totals){
+    const count=key=>rows.filter(r=>r.dataset.permission===key).length;
+    totals.textContent=rows.length+' empresas · '+count('yes')+' com permissão condicionada · '+count('no')+' incompatíveis · '+count('unverified')+' sem permissão comprovada'+(shown!==rows.length?' · '+shown+' exibidas':'');
+   }
   }
-  search.oninput=filter;state.onchange=filter;sort.onchange=filter;bar.append(search,state,sort);parent.append(bar,none,list);
+  search.oninput=filter;state.onchange=filter;sort.onchange=filter;if(permission)permission.onchange=filter;
+  bar.append(search,state,sort);if(permission)bar.append(permission);if(totals)parent.append(totals);parent.append(bar,none,list);
   return filter;
  }
  function thumb(parent,path,alt='Prévia da imagem'){
@@ -833,10 +869,30 @@
    const [records]=await Promise.all([fetchMedia(),fetchGames(),fetchOrganization()]);
    mediaLibrary(c,records,mediaScope);return;
   }
-  const list=node('div',null,{class:kind==='media'?'nr-gallery nr-media-library':'nr-list'}),refreshList=listTools(c,list);
+  const list=node('div',null,{class:kind==='media'?'nr-gallery nr-media-library':'nr-list'}),refreshList=listTools(c,list,m==='Empresas');
   const records=(await request('records?kind='+kind)).filter(r=>(kind!=='settings'||r.slug==='editorial')&&(kind!=='source'||(m==='Empresas'?r.payload.category==='company':r.payload.category!=='company')));
   if(!records.length)empty(list);
-  for(const r of records){const row=node('div',null,{class:'nr-item'});row.dataset.date=r.updated_at||'';if(kind==='media')thumb(row,r.payload.assetPath,r.payload.alt);row.append(node('strong',r.payload.title||r.payload.name||r.slug),recordInfo(r.state,r.revision),button('Editar',()=>recordForm(kind,r)));list.append(row);}refreshList();
+  if(m==='Empresas'){
+   list.classList.add('nr-company-list');
+   const header=node('div',null,{class:'nr-company-list-head','aria-hidden':'true'});
+   header.append(node('span','Empresa'),node('span','Direito de publicar imagens'),node('span','Ação'));
+   c.insertBefore(header,list);
+   c.insertBefore(node('p','Sim indica uso condicionado às regras registradas e à verificação da imagem. Não indica licença incompatível ou ausência de permissão comprovada.',{class:'nr-field-hint'}),header);
+  }
+  for(const r of records){
+   const row=node('div',null,{class:'nr-item'});row.dataset.date=r.updated_at||'';
+   if(m==='Empresas'){
+    const name=r.payload.name||r.slug,g=r.payload.mediaGuidance,permission=companyPermission(g);
+    row.classList.add('nr-company-row');row.dataset.name=name;row.dataset.permission=permission.key;row.dataset.state=r.state;
+    const badge=node('span',permission.label,{class:'nr-permission-badge','data-permission':permission.key});
+    if(g?.scope)badge.title=g.scope;
+    row.append(node('strong',name),badge,button('Editar',()=>recordForm(kind,r)));
+   }else{
+    if(kind==='media')thumb(row,r.payload.assetPath,r.payload.alt);
+    row.append(node('strong',r.payload.title||r.payload.name||r.slug),recordInfo(r.state,r.revision),button('Editar',()=>recordForm(kind,r)));
+   }
+   list.append(row);
+  }refreshList();
  }
  function accountForm(a=null) {
   const c=content(a?'Alterar acesso':'Criar usuário'),f=node('form',null);
