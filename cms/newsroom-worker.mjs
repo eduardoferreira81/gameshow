@@ -97,7 +97,7 @@ export function parseFeed(xml) {
   });
 }
 // Read the editorial body without scripts, navigation or embedded instructions.
-export function extractArticleEvidence(html,url) {
+export function extractArticleEvidence(html,url,{mediaOnly=false}={}) {
   if(typeof html!=='string'||html.length>1048576||!publicUrl(url))return null;
   const nodes=htmlToDOM(html);
   const children=n=>n.children??[];
@@ -106,7 +106,7 @@ export function extractArticleEvidence(html,url) {
     for(const n of list){if(names.includes(tag(n)))return n;const hit=find(children(n),names);if(hit)return hit;}
     return null;
   }
-  const root=find(nodes,['article'])??find(nodes,['main']);
+  const root=find(nodes,['article'])??find(nodes,['main'])??(mediaOnly?{children:nodes}:null);
   if(!root)return null;
   const ignored=new Set(['script','style','nav','aside','footer','header','form','noscript','iframe','svg']);
   const lines=[],images=[],seenImages=new Set();
@@ -147,7 +147,7 @@ export function extractArticleEvidence(html,url) {
   }
   walk(root);
   const text=lines.join('\n').slice(0,12000);
-  return text.length>=150?{url,text,images}:null;
+  return text.length>=150||mediaOnly&&images.length?{url,text,images}:null;
 }
 // Discover article links in configured archive indexes, ignoring navigation.
 export function archiveLinks(html,url) {
@@ -460,13 +460,32 @@ export function createNewsroomWorker(pool,newsroom,{siteId='gameshow',fetchSourc
       const game=games.find(r=>r.slug===article.metadata?.game||r.payload?.title===article.metadata?.game);
       const platformSlugs=article.metadata?.platformSlugs??[];
       const sources=[...(article.metadata?.sources??[])].sort((a,b)=>(a.kind==='primary'?0:1)-(b.kind==='primary'?0:1));
+      const fallbackMediaPages={
+        'afterzero-old-grizzly-trailer-gameplay':['https://store.steampowered.com/app/3196610/'],
+        'story-of-seasons-grand-bazaar-um-milhao':['https://www.storyofseasons.com/grandbazaar/','https://store.steampowered.com/app/2508780/'],
+        'holy-horror-mansion-evento-adiado':['https://www.holy-horror.jp/en/'],
+        'inazuma-eleven-re-adiado-2027':['https://www.inazuma.jp/re/en/'],
+        'haruka-beyond-stars-adiado-crowdfunding':['https://playism.com/en/game/haruka-beyond-the-stars/','https://store.steampowered.com/app/2425200/'],
+        'serial-world-adiado-2027':['https://store.steampowered.com/app/2979500/'],
+        'aria-blue-natsuoto-adiado-fevereiro-2027':['https://store.steampowered.com/app/5206840/'],
+        'stellar-warfare-versao-1-0-maio-2027':['https://www.stellarwarfare.com/','https://store.steampowered.com/app/1113030/'],
+        'sonic-racing-crossworlds-evangelion-pack-janeiro':['https://sonicracing.sega.com/en/details/000187o2jlhwmt.html']
+      }[slug]??[];
       const sourceResults=await Promise.all(sources.map(async source=>{
-        try{return {source,document:extractArticleEvidence(await fetchDocument(source.url,{document:true}),source.url)};}
+        try{return {source,document:extractArticleEvidence(await fetchDocument(source.url,{document:true}),source.url,{mediaOnly:true})};}
         catch(error){return {source,error:/^[a-z_]{1,80}$/.test(error.message)?error.message:'source_fetch_failed'};}
       }));
-      const documents=sourceResults.map(result=>result.document).filter(Boolean);
+      const sourceUrlSet=new Set(sources.map(source=>source.url));
+      const mediaFallbackResults=await Promise.all(fallbackMediaPages.filter(url=>!sourceUrlSet.has(url)).map(async url=>{
+        const source={url,name:'Official game page',kind:'primary'};
+        try{return {source,document:extractArticleEvidence(await fetchDocument(url,{document:true}),url,{mediaOnly:true})};}
+        catch(error){return {source,error:/^[a-z_]{1,80}$/.test(error.message)?error.message:'source_fetch_failed'};}
+      }));
+      const allSourceResults=[...sourceResults,...mediaFallbackResults];
+      const documents=allSourceResults.map(result=>result.document).filter(Boolean);
       const candidates=[],seen=new Set();
       for(const doc of documents)for(const image of doc.images){
+        if(/\.svg(?:$|[?#])/i.test(image.url))continue;
         const key=image.url+'\n'+doc.url;if(seen.has(key))continue;seen.add(key);
         candidates.push({url:image.url,pageUrl:doc.url,alt:image.alt??'',...(image.width?{width:image.width}:{}),...(image.height?{height:image.height}:{})});
       }
@@ -483,7 +502,9 @@ export function createNewsroomWorker(pool,newsroom,{siteId='gameshow',fetchSourc
           const staged=stagedByUrl.get(candidate.url);
           if(staged){candidate.mediaSlug=staged.slug;candidate.assetPath=staged.payload.assetPath;candidate.sizeBytes=staged.payload.sizeBytes;
             candidate.width=staged.payload.imageWidth||candidate.width;candidate.height=staged.payload.imageHeight||candidate.height;candidate.rights='unverified';registered++;continue;}
-          const {bytes,ext}=await fetchImage(candidate.url),dimensions=imageDimensions(bytes,ext),assetPath=await storeDatabaseMedia(pool,bytes,ext);
+          const {bytes,ext}=await fetchImage(candidate.url),dimensions=imageDimensions(bytes,ext);
+          if(dimensions.width&&dimensions.height&&(dimensions.width<600||dimensions.height<300))continue;
+          const assetPath=await storeDatabaseMedia(pool,bytes,ext);
           const mediaSlug='discovered-'+fingerprint(candidate.url).slice(0,40);
           const image=await newsroom.get(writer,slug);
           const title=(candidate.alt||image.title+' image').slice(0,180);
@@ -498,7 +519,7 @@ export function createNewsroomWorker(pool,newsroom,{siteId='gameshow',fetchSourc
       }
       const result=await newsroom.refreshMediaCandidates(writer,slug,candidates);
       results.push({slug,state:result.state,revision:result.revision,found:candidates.length,added:result.added,
-        registered,downloadFailures,failedDownloads,failedSources:sourceResults.filter(result=>result.error||!result.document).map(result=>({url:result.source.url,reason:result.error??'article_content_not_found'})),
+        registered,downloadFailures,failedDownloads,failedSources:allSourceResults.filter(result=>result.error||!result.document).map(result=>({url:result.source.url,reason:result.error??'article_content_not_found'})),
         pages:documents.length,proposalId:result.id??null});
     }
     for(let offset=0;offset<payload.slugs.length;offset+=5)
