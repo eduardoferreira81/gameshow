@@ -63,7 +63,7 @@ export function extractArticleEvidence(html,url) {
   const root=find(nodes,['article'])??find(nodes,['main']);
   if(!root)return null;
   const ignored=new Set(['script','style','nav','aside','footer','header','form','noscript','iframe','svg']);
-  const lines=[],images=[];
+  const lines=[],images=[],seenImages=new Set();
   function content(n){
     if(ignored.has(tag(n)))return '';
     if(n.type==='text')return n.data??'';
@@ -77,11 +77,25 @@ export function extractArticleEvidence(html,url) {
       children(n).forEach(walk);
       return;
     }
-    if(t==='img'&&images.length<12){
-      try{
-        const asset=new URL(n.attribs?.src??'',url);
-        if(n.attribs?.src&&publicUrl(asset.href))images.push({url:asset.href,alt:String(n.attribs?.alt??'').slice(0,220),rights:'unverified'});
-      }catch{}
+    if((t==='img'||t==='source')&&images.length<100){
+      const attrs=n.attribs??{},choices=[];
+      if(attrs.src)choices.push({raw:attrs.src,width:Number(attrs.width)||undefined});
+      if(attrs['data-src'])choices.push({raw:attrs['data-src'],width:Number(attrs.width)||undefined});
+      for(const entry of String(attrs.srcset??'').split(',')){
+        const match=/^\s*(\S+)\s+(\d+)w\s*$/.exec(entry);
+        if(match)choices.push({raw:match[1],width:Number(match[2])});
+      }
+      choices.sort((a,b)=>(b.width??0)-(a.width??0));
+      const choice=choices.find(item=>{try{return !!publicUrl(new URL(item.raw,url).href);}catch{return false;}});
+      if(choice){
+        try{
+          const asset=new URL(choice.raw,url),canonical=asset.href;
+          if(publicUrl(canonical)&&!seenImages.has(canonical)){
+            seenImages.add(canonical);images.push({url:canonical,alt:String(attrs.alt??'').slice(0,220),
+              ...(choice.width?{width:choice.width}:{}),...(Number(attrs.height)?{height:Number(attrs.height)}:{}),rights:'unverified'});
+          }
+        }catch{}
+      }
     }
     children(n).forEach(walk);
   }
@@ -388,17 +402,44 @@ export function createNewsroomWorker(pool,newsroom,{siteId='gameshow',fetchSourc
     await newsroom.action(reviewer,key,'review',current.revision,{passed:review.passed===true,notes:String(review.notes??'Revisão automática sem parecer.').slice(0,3000)});
     await pool.execute("UPDATE gs_newsroom_discovery SET state='queued' WHERE site_id=? AND fingerprint=?",[siteId,payload.fingerprint]);
   }
+  async function refreshArticleImages(payload) {
+    if(payload.mode!=='article-image-refresh'||!Array.isArray(payload.slugs)||payload.slugs.length<1||payload.slugs.length>20||
+      payload.slugs.some(s=>typeof s!=='string'||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s))||new Set(payload.slugs).size!==payload.slugs.length)
+      throw Error('invalid_refresh_scope');
+    const results=[];
+    async function processArticle(slug){
+      let article;try{article=await newsroom.get(writer,slug);}catch(e){results.push({slug,state:'unavailable',reason:e.code??'unavailable'});return;}
+      if(!['draft','published'].includes(article.state)){results.push({slug,state:'skipped',reason:'article_state'});return;}
+      const sources=[...(article.metadata?.sources??[])].sort((a,b)=>(a.kind==='primary'?0:1)-(b.kind==='primary'?0:1)).slice(0,5);
+      const documents=(await Promise.all(sources.map(async source=>{
+        try{return extractArticleEvidence(await fetchDocument(source.url,{document:true}),source.url);}catch{return null;}
+      }))).filter(Boolean);
+      const candidates=[],seen=new Set();
+      for(const doc of documents)for(const image of doc.images){
+        const key=image.url+'\n'+doc.url;if(seen.has(key))continue;seen.add(key);
+        candidates.push({url:image.url,pageUrl:doc.url,alt:image.alt??'',...(image.width?{width:image.width}:{}),...(image.height?{height:image.height}:{})});
+      }
+      const result=await newsroom.refreshMediaCandidates(writer,slug,candidates);
+      results.push({slug,state:result.state,revision:result.revision,found:candidates.length,added:result.added,
+        pages:documents.length,proposalId:result.id??null});
+    }
+    for(let offset=0;offset<payload.slugs.length;offset+=5)
+      await Promise.all(payload.slugs.slice(offset,offset+5).map(processArticle));
+    return {processed:results.length,results};
+  }
   async function paused() {
     const settings=await newsroom.publicRecord('settings','editorial');
     return settings?.payload?.paused===true;
   }
   async function execute(task) {
     try {
-      if(task.kind==='scan'||task.kind==='monitor')await scan(task.payload);
+      let result;
+      if(task.kind==='scan'||task.kind==='monitor'&&task.payload?.mode!=='article-image-refresh')await scan(task.payload);
+      else if(task.kind==='monitor'&&task.payload?.mode==='article-image-refresh')result=await refreshArticleImages(task.payload);
       else if(task.kind==='draft')await draft(task.payload);
       else if(task.kind==='publish')throw Error('use_approved_schedule');
-      await pool.execute("UPDATE gs_newsroom_task SET state='done',lease_token=NULL,lease_until=NULL,last_error=NULL WHERE id=? AND site_id=? AND lease_token=?",
-        [task.id,siteId,task.token]);
+      await pool.execute("UPDATE gs_newsroom_task SET state='done',payload=IF(? IS NULL,payload,?),lease_token=NULL,lease_until=NULL,last_error=NULL WHERE id=? AND site_id=? AND lease_token=?",
+        [result?1:null,result?JSON.stringify({...task.payload,result}):null,task.id,siteId,task.token]);
     } catch(e) {
       const reason=/^[a-z_]{1,80}$/.test(e.message)?e.message:'task_failed';
       await pool.execute(`UPDATE gs_newsroom_task SET state=IF(attempts>=5,'failed','pending'),available_at=TIMESTAMPADD(SECOND,?,UTC_TIMESTAMP(6)),

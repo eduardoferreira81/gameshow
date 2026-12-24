@@ -87,8 +87,9 @@ function metadata(input={}) {
   const score=input.score??null;
   check(score===null||typeof score==='number'&&Number.isFinite(score)&&score>=0&&score<=10,'Nota inválida.');
   const candidates=input.mediaCandidates??[];
-  check(Array.isArray(candidates)&&candidates.length<=24&&candidates.every(v=>v&&publicUrl(v.url)&&publicUrl(v.pageUrl)&&text(v.alt??'',220,true)),'Candidatos de mídia inválidos.');
-  const result={...(document?{document}:{}),...(editorialDate?{editorialDate}:{}),sources:normalized,mediaCandidates:candidates.map(v=>({url:v.url,pageUrl:v.pageUrl,alt:v.alt??'',rights:'unverified'})),media,mediaLayout,mediaItems:mediaItems.map(v=>({media:v.media,after:v.after??null,caption:v.caption??'',alt:v.alt??''})),releaseEvents:releaseEvents.map(e=>({key:e.key,title:e.title,date:e.date,status:e.status,platforms:e.platforms??[],sourceUrl:e.sourceUrl??'',gameSlug:e.gameSlug??''})),related:refs,score};
+  check(Array.isArray(candidates)&&candidates.length<=24&&candidates.every(v=>v&&publicUrl(v.url)&&publicUrl(v.pageUrl)&&text(v.alt??'',220,true)&&
+    (v.width===undefined||Number.isInteger(v.width)&&v.width>0&&v.width<=100000)&&(v.height===undefined||Number.isInteger(v.height)&&v.height>0&&v.height<=100000)),'Candidatos de mídia inválidos.');
+  const result={...(document?{document}:{}),...(editorialDate?{editorialDate}:{}),sources:normalized,mediaCandidates:candidates.map(v=>({url:v.url,pageUrl:v.pageUrl,alt:v.alt??'',...(v.width?{width:v.width}:{}),...(v.height?{height:v.height}:{}),rights:'unverified'})),media,mediaLayout,mediaItems:mediaItems.map(v=>({media:v.media,after:v.after??null,caption:v.caption??'',alt:v.alt??''})),releaseEvents:releaseEvents.map(e=>({key:e.key,title:e.title,date:e.date,status:e.status,platforms:e.platforms??[],sourceUrl:e.sourceUrl??'',gameSlug:e.gameSlug??''})),related:refs,score};
   for(const key of ['platformSlugs','tagSlugs']) {
     const a=input[key]??[];check(Array.isArray(a)&&a.length<=30&&a.every(slug)&&new Set(a).size===a.length,'Tags inválidas.');result[key]=a;
   }
@@ -468,6 +469,33 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       });
     },
     async get(actor,key) {actorName(actor);const r=await load(pool,key);if(actor.role==='contributor'&&String(r.author_id)!==actor.id)fail('FORBIDDEN');return r;},
+    async refreshMediaCandidates(actor,key,candidates) {
+      writer(actor);check(slug(key)&&Array.isArray(candidates)&&candidates.length<=24,'Candidatos de mídia inválidos.');
+      const current=await this.get(actor,key);
+      const existing=current.metadata?.mediaCandidates??[],seen=new Set(existing.map(v=>v.url+'\n'+v.pageUrl));
+      const added=candidates.filter(v=>v&&publicUrl(v.url)&&publicUrl(v.pageUrl)&&text(v.alt??'',220,true)&&
+        (v.width===undefined||Number.isInteger(v.width)&&v.width>0&&v.width<=100000)&&
+        (v.height===undefined||Number.isInteger(v.height)&&v.height>0&&v.height<=100000)&&!seen.has(v.url+'\n'+v.pageUrl))
+        .map(v=>({url:publicUrl(v.url),pageUrl:publicUrl(v.pageUrl),alt:v.alt??'',...(v.width?{width:v.width}:{}),...(v.height?{height:v.height}:{}),rights:'unverified'}))
+        .slice(0,Math.max(0,24-existing.length));
+      if(!added.length)return {slug:key,added:0,state:current.state,revision:current.revision};
+      const next={...current,metadata:{...current.metadata,mediaCandidates:[...existing,...added]}};
+      if(current.state==='published') {
+        const result=await this.propose(actor,key,next,current.revision,'Novas imagens candidatas encontradas nas fontes registradas; direitos ainda pendentes.');
+        return {...result,slug:key,added:added.length};
+      }
+      if(current.state!=='draft')fail('CONFLICT','A matéria precisa estar em rascunho ou publicada para receber candidatos de mídia.');
+      const article=articleInput({...next,slug:key});
+      return transaction(async c=>{
+        const r=await load(c,key,true);sameRevision(r,current.revision);
+        if(r.state!=='draft')fail('CONFLICT');
+        await c.execute('UPDATE gs_newsroom_article SET metadata=? WHERE site_id=? AND slug=?',[json(article.metadata),siteId,key]);
+        await c.execute('UPDATE gs_article SET revision=revision+1 WHERE site_id=? AND slug=?',[siteId,key]);
+        await snapshot(c,key,Number(r.revision)+1,{...article,state:'draft',action:'media-refresh',actor:actorName(actor)});
+        await audit(c,actor,'media-candidates-refreshed',key,{added:added.length,total:article.metadata.mediaCandidates.length});
+        return {slug:key,added:added.length,state:'draft',revision:Number(r.revision)+1};
+      });
+    },
     async list(actor) {
       actorName(actor);
       const [rows]=await pool.execute(`SELECT a.slug,a.title,a.summary,a.state,a.revision,a.updated_at,(SELECT MIN(au.occurred_at) FROM gs_newsroom_audit au WHERE au.site_id=a.site_id AND au.target=a.slug AND au.action='create') AS created_at,m.content_type,m.fact_state,m.author_id,m.actor_kind
@@ -871,7 +899,8 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       await audit(pool,actor,'task-run-request',String(id));
     },
     async tasks(actor) {
-      human(actor);const [rows]=await pool.execute('SELECT id,task_key,kind,state,attempts,available_at,last_error FROM gs_newsroom_task WHERE site_id=? ORDER BY id DESC LIMIT 200',[siteId]);return rows;
+      human(actor);const [rows]=await pool.execute('SELECT id,task_key,kind,state,payload,attempts,available_at,last_error FROM gs_newsroom_task WHERE site_id=? ORDER BY id DESC LIMIT 200',[siteId]);
+      return rows.map(row=>({...row,payload:parse(row.payload)}));
     },
   };
 }

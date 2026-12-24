@@ -812,13 +812,41 @@
    }return;
   }
   if(m==='Radar'||m==='Tarefas'||m==='Auditoria'){
-   if(m==='Tarefas')c.append(button('Consultar fontes agora',async()=>{await request('enqueue',{kind:'scan',key:'scan:'+Date.now(),payload:{}});await show(m);}));
+   if(m==='Tarefas'){
+    c.append(button('Consultar fontes agora',async()=>{await request('enqueue',{kind:'scan',key:'scan:'+Date.now(),payload:{}});await show(m);}));
+    c.append(button('Atualizar imagens nas matérias existentes',async()=>{
+     const articles=(await request('articles')).filter(a=>['draft','published'].includes(a.state));
+     if(!articles.length){status('Não há matérias em rascunho ou publicadas para atualizar.');return;}
+     const d=document.createElement('dialog'),f=document.createElement('form');d.className='gs-ui-dialog';d.setAttribute('aria-label','Atualizar imagens nas matérias existentes');
+     const h=document.createElement('h2');h.textContent='Atualizar imagens nas matérias existentes';
+     const intro=document.createElement('p');intro.textContent='A rodada percorre as fontes registradas de cada matéria e adiciona novos candidatos à revisão. Candidatos não ganham autorização automaticamente. Matérias publicadas recebem uma proposta; rascunhos recebem os candidatos no próprio cadastro.';
+     const selectAllLabel=document.createElement('label'),selectAll=document.createElement('input');selectAll.type='checkbox';selectAll.checked=true;
+     selectAllLabel.append(selectAll,document.createTextNode(' Selecionar até 20 matérias nesta rodada'));f.append(h,intro,selectAllLabel);
+     const list=document.createElement('div');list.className='nr-refresh-article-list';const checks=[];
+     for(const [index,article] of articles.entries()){const label=document.createElement('label'),check=document.createElement('input');check.type='checkbox';check.checked=index<20;check.value=article.slug;
+      check.onchange=()=>{if(check.checked&&checks.filter(item=>item.checked).length>20){check.checked=false;status('O limite é 20 matérias por rodada.');}};
+      label.append(check,document.createTextNode(' '+article.title+' · '+(article.state==='published'?'publicada':'rascunho')));list.append(label);checks.push(check);}
+     selectAll.onchange=()=>checks.forEach((check,index)=>check.checked=selectAll.checked&&index<20);
+     const actions=document.createElement('div');actions.className='nr-actions';const cancel=document.createElement('button'),runRefresh=document.createElement('button');
+     cancel.type='button';cancel.textContent='Cancelar';cancel.onclick=()=>d.close();runRefresh.type='submit';runRefresh.textContent='Iniciar rodada';actions.append(cancel,runRefresh);f.append(list,actions);d.append(f);document.body.append(d);
+     let selection=null;const selected=await new Promise(resolve=>{f.onsubmit=e=>{e.preventDefault();selection=checks.filter(check=>check.checked).map(check=>check.value);d.close();};d.addEventListener('close',()=>{d.remove();resolve(selection);},{once:true});d.showModal();});
+     if(!selected?.length){if(selected)status('Selecione pelo menos uma matéria.');return;}
+     const key='image-refresh:'+Date.now();await request('enqueue',{kind:'monitor',key,payload:{mode:'article-image-refresh',slugs:selected}});
+     const task=(await request('tasks')).find(row=>row.task_key===key);if(!task)throw Error('A tarefa foi enfileirada, mas não apareceu na lista.');
+     const result=await request('dot-run-task',{id:String(task.id)});await show(m);
+     status(result.state==='started'?'Rodada iniciada para '+selected.length+' matérias. Atualize a lista para conferir os resultados.':
+      result.state==='paused'?'O worker está pausado nas configurações. A tarefa continua na fila.':'Tarefa enfileirada; estado: '+result.state+'.');
+    }));
+   }
    const rows=await request(m==='Radar'?'discoveries':m==='Tarefas'?'tasks':'audit');
    const list=node('div',null,{class:'nr-list'});c.append(list);
    if(!rows.length)empty(list);
    for(const row of rows){const box=node('div',null,{class:'nr-item'});
     if(m==='Auditoria')box.append(node('strong',row.action??''),node('span','Responsável'),node('span',row.actor??''),node('span','Destino'),node('span',row.target??''),node('span','Data'),node('span',row.occurred_at??''));
-    else if(m==='Tarefas')box.append(node('strong',row.kind??''),recordInfo(row.state),node('span','Tentativas: '+(row.attempts??0)),row.last_error?node('p',row.last_error):node('span',''));
+    else if(m==='Tarefas'){
+     box.append(node('strong',row.payload?.mode==='article-image-refresh'?'Atualização de imagens':row.kind??''),recordInfo(row.state),node('span','Tentativas: '+(row.attempts??0)),row.last_error?node('p',row.last_error):node('span',''));
+     if(row.payload?.result?.results){const result=row.payload.result.results;box.append(node('p',result.length+' matérias processadas · '+result.reduce((sum,item)=>sum+(item.found??0),0)+' imagens encontradas · '+result.reduce((sum,item)=>sum+(item.added??0),0)+' candidatos novos.'));}
+    }
     else box.append(node('strong',row.payload?.title??row.fingerprint??''),recordInfo(row.state),node('p',row.payload?.description??''));
     technical(box,row);
     if(m==='Tarefas'&&['admin','publisher'].includes(role)&&row.state==='pending'&&['scan','monitor','draft'].includes(row.kind))
@@ -1485,7 +1513,8 @@
   mediaBox.append(mediaList);form.append(mediaBox);
   if(a?.metadata?.mediaCandidates?.length){
    const candidates=node('div',null);candidates.append(node('p','Imagens encontradas · direitos pendentes. Cadastre a autorização e envie o arquivo pela biblioteca de mídia.'));
-   for(const item of a.metadata.mediaCandidates){const link=node('a',item.alt||item.url,{href:item.url,target:'_blank',rel:'noopener noreferrer'});candidates.append(link);}
+   for(const item of a.metadata.mediaCandidates){const resolution=item.width&&item.height?' · '+item.width+' × '+item.height+' px':' · resolução não informada';
+    const link=node('a',(item.alt||item.url)+resolution+' · direitos pendentes',{href:item.url,target:'_blank',rel:'noopener noreferrer'});candidates.append(link);}
    mediaBox.append(candidates);
   }
   const rows=[];let studio=null,readTags=()=>({platformSlugs:[]}),articlePlatformIds=()=>{const ids=readTags().platformSlugs;return ids.length?ids:(consoleLink.value?[consoleLink.value]:[]);};
