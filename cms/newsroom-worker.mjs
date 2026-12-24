@@ -58,8 +58,9 @@ async function fetchImage(url,redirects=0) {
         const bytes=Buffer.concat(chunks),type=res.headers['content-type']?.split(';')[0]?.toLowerCase();
         const ext=bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))?'png':
           bytes[0]===255&&bytes[1]===216&&bytes[2]===255?'jpg':
-          bytes.toString('ascii',0,4)==='RIFF'&&bytes.toString('ascii',8,12)==='WEBP'?'webp':null;
-        if(!ext||(type&&type!=='application/octet-stream'&&!['image/png','image/jpeg','image/webp'].includes(type))){reject(Error('unsupported_image'));return;}
+          bytes.toString('ascii',0,4)==='RIFF'&&bytes.toString('ascii',8,12)==='WEBP'?'webp':
+          bytes.toString('ascii',4,12).includes('ftypavif')||bytes.toString('ascii',4,12).includes('ftypavis')?'avif':null;
+        if(!ext||(type&&type!=='application/octet-stream'&&!['image/png','image/jpeg','image/webp','image/avif'].includes(type))){reject(Error('unsupported_image'));return;}
         resolve({bytes,ext});
       });
       res.on('error',reject);
@@ -69,6 +70,8 @@ async function fetchImage(url,redirects=0) {
 }
 function imageDimensions(bytes,ext) {
   if(ext==='png'&&bytes.length>=24)return {width:bytes.readUInt32BE(16),height:bytes.readUInt32BE(20)};
+  if(ext==='avif')for(let i=4;i+16<=bytes.length;i++)if(bytes.toString('ascii',i,i+4)==='ispe')
+    return {width:bytes.readUInt32BE(i+8),height:bytes.readUInt32BE(i+12)};
   if(ext==='webp'&&bytes.length>=30&&bytes.toString('ascii',12,16)==='VP8X')return {
     width:1+bytes[24]+(bytes[25]<<8)+(bytes[26]<<16),height:1+bytes[27]+(bytes[28]<<8)+(bytes[29]<<16)};
   if(ext==='jpg')for(let i=2;i+9<bytes.length;){
@@ -485,7 +488,7 @@ export function createNewsroomWorker(pool,newsroom,{siteId='gameshow',fetchSourc
       const documents=allSourceResults.map(result=>result.document).filter(Boolean);
       const candidates=[],seen=new Set();
       for(const doc of documents)for(const image of doc.images){
-        if(/\.svg(?:$|[?#])/i.test(image.url))continue;
+        if(/\.(?:svg|gif|mp4|webm|mov)(?:$|[?#])/i.test(image.url)||/\/ico_[^/?#]+|\/icon(?:[-._/]|$)/i.test(new URL(image.url).pathname))continue;
         const key=image.url+'\n'+doc.url;if(seen.has(key))continue;seen.add(key);
         candidates.push({url:image.url,pageUrl:doc.url,alt:image.alt??'',...(image.width?{width:image.width}:{}),...(image.height?{height:image.height}:{})});
       }
