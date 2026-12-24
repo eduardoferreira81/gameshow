@@ -1564,10 +1564,11 @@
     href:'/redacao/admin/preview/?slug='+encodeURIComponent(a.slug),target:'_blank',rel:'noopener'}),
     node('small','Abre em nova aba a última versão salva, com o layout do portal.'));
   } else previewBar.append(node('small','Salve o rascunho para visualizar a página completa.'));
-  c.append(previewBar,form);
   const footer=node('section',null,{class:'nr-form-footer'}),buttons=node('div',null,{class:'nr-actions'});
+  footer.append(previewBar);
   if(a){
    footer.append(recordInfo(a.state,a.revision));
+   if(a.state==='review')footer.append(node('p','Para aprovar: clique em Registrar parecer e registre um parecer positivo. Se o parecer for negativo, use Devolver.',{class:'nr-review-guidance'}));
    buttons.append(button('Histórico',async()=>{const hist=await request('history?key='+encodeURIComponent(a.slug));for(const v of hist){const row=node('div',null,{class:'nr-item'});row.append(recordInfo(v.snapshot?.state,v.revision));technical(row,v);c.append(row);}}));
    const actions=node('div',null,{class:'nr-actions'});
    const available={draft:[['submit','Enviar à revisão']],review:[['review','Registrar parecer'],['return','Devolver'],['approve','Aprovar']],approved:[['publish','Publicar'],['schedule','Agendar'],['return','Devolver']],published:[['archive','Despublicar']],archived:[['restore','Restaurar como rascunho']]}[a.state]??[];
@@ -1592,7 +1593,7 @@
    if(await GSDialog.input('Exclusão permanente da matéria e do histórico. Digite o identificador '+a.slug+' para confirmar.')!==a.slug)return;
    await request('delete-article',{slug:a.slug,revision:a.revision,confirm:a.slug});await show('Matérias');status('Matéria excluída definitivamente.');
   }));
-  buttons.prepend(save);buttons.append(button('Voltar',()=>show('Matérias')));footer.append(buttons);c.append(footer);
+  buttons.prepend(save);buttons.append(button('Voltar',()=>show('Matérias')));footer.append(buttons);c.append(form,footer);
  }
  async function session(){const r=await fetch('/api/cms/auth/session');if(!r.ok)return;const data=await r.json();csrf=data.csrf;role=data.role;
   el('nr-login').hidden=true;el('nr-workspace').hidden=false;await show('Painel');}
@@ -1602,5 +1603,4 @@
  });};
  run(session);
 })();
-
 

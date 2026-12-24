@@ -49,3 +49,5 @@ test('both gradient endpoints and interior retain AA contrast',()=>{
  }
  assert.equal(n,10100);
 });
+
+test('Sega and Sony remain distinct including historical defaults',()=>{assert.notDeepEqual(tags.colors('sega-saturn'),tags.colors('playstation-5'));assert.deepEqual(tags.colors('sega-saturn',{tagStyle:tags.colors('playstation-5')}),tags.colors('sega-saturn'));});

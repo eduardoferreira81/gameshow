@@ -197,7 +197,7 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       const [rows]=await c.execute("SELECT slug FROM gs_article WHERE site_id=? AND slug=? AND state='published'",[siteId,id]);
       if(!rows[0])fail('BLOCKED','Matéria relacionada ainda não publicada.');
     }
-    if(!r.review?.passed)fail('BLOCKED','Revisão ainda não aprovada.');
+    if(!r.review?.passed)fail('BLOCKED','Antes de aprovar, registre um parecer positivo em “Registrar parecer”.');
   }
   // Human account IDs remain stable when their role changes.
   const identity=actor=>actor.role==='agent'?'agent:'+actor.id:'human:'+actor.id;
