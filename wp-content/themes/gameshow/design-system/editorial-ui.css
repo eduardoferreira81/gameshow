@@ -1218,3 +1218,22 @@ a.ds-calendar-list__row:hover{background:#d8e4b3}
 @media(max-width:700px){.ds-team-directory{grid-template-columns:repeat(2,minmax(0,1fr))}.ds-team-directory .ds-team-card a div{padding:8px}}
 
 
+
+/* Keep the original artwork framing consistent across the homepage and article. */
+:root:is([data-gs-theme="next-level"],[data-gs-concept]) .editorial-home .home-hero__art img,
+:root:is([data-gs-theme="next-level"],[data-gs-concept]) .editorial-home .ds-card__media img {
+ object-fit:contain!important;
+ object-position:center!important;
+}
+:root:is([data-gs-theme="next-level"],[data-gs-concept]) .editorial-home .home-news-cards .ds-card__media {
+ aspect-ratio:2.14 / 1!important;
+ background:var(--ed-raised,#202841);
+}
+:root:is([data-gs-theme="next-level"],[data-gs-concept]) .editorial-home .home-news-cards .ds-publication-items {
+ grid-auto-rows:max-content!important;
+ align-content:start!important;
+}
+:root:is([data-gs-theme="next-level"],[data-gs-concept]) .editorial-home .home-news-cards .ds-publication-items .ds-card__link {
+ height:auto!important;
+ align-self:start;
+}
