@@ -1568,6 +1568,7 @@
   footer.append(previewBar);
   if(a){
    footer.append(recordInfo(a.state,a.revision));
+   if(a.state==='review')footer.append(node('p','Para aprovar: clique em Registrar parecer e registre um parecer positivo. Se o parecer for negativo, use Devolver.',{class:'nr-review-guidance'}));
    buttons.append(button('Histórico',async()=>{const hist=await request('history?key='+encodeURIComponent(a.slug));for(const v of hist){const row=node('div',null,{class:'nr-item'});row.append(recordInfo(v.snapshot?.state,v.revision));technical(row,v);c.append(row);}}));
    const actions=node('div',null,{class:'nr-actions'});
    const available={draft:[['submit','Enviar à revisão']],review:[['review','Registrar parecer'],['return','Devolver'],['approve','Aprovar']],approved:[['publish','Publicar'],['schedule','Agendar'],['return','Devolver']],published:[['archive','Despublicar']],archived:[['restore','Restaurar como rascunho']]}[a.state]??[];

@@ -755,4 +755,5 @@
 .nr-form-footer {position:sticky;bottom:12px;z-index:5;box-shadow:0 8px 28px #17284820;border-radius:12px;}
 #nr-content .nr-form-footer > .nr-actions {display:flex;align-items:center;flex-wrap:wrap;gap:var(--sp-2);}
 #nr-content .nr-form-footer > .nr-record-info {margin:0;}
+#nr-content .nr-review-guidance {flex:1 1 100%;margin:0;color:var(--nr-muted);font-size:13px;}
 @media(max-width:650px) {.nr-form-footer {bottom:6px;}}
