@@ -89,7 +89,7 @@ function metadata(input={}) {
   const candidates=input.mediaCandidates??[];
   check(Array.isArray(candidates)&&candidates.length<=24&&candidates.every(v=>v&&publicUrl(v.url)&&publicUrl(v.pageUrl)&&text(v.alt??'',220,true)&&
     (v.width===undefined||Number.isInteger(v.width)&&v.width>0&&v.width<=100000)&&(v.height===undefined||Number.isInteger(v.height)&&v.height>0&&v.height<=100000)),'Candidatos de mídia inválidos.');
-  const result={...(document?{document}:{}),...(editorialDate?{editorialDate}:{}),sources:normalized,mediaCandidates:candidates.map(v=>({url:v.url,pageUrl:v.pageUrl,alt:v.alt??'',...(v.width?{width:v.width}:{}),...(v.height?{height:v.height}:{}),rights:'unverified'})),media,mediaLayout,mediaItems:mediaItems.map(v=>({media:v.media,after:v.after??null,caption:v.caption??'',alt:v.alt??''})),releaseEvents:releaseEvents.map(e=>({key:e.key,title:e.title,date:e.date,status:e.status,platforms:e.platforms??[],sourceUrl:e.sourceUrl??'',gameSlug:e.gameSlug??''})),related:refs,score};
+  const result={...(document?{document}:{}),...(editorialDate?{editorialDate}:{}),sources:normalized,mediaCandidates:candidates.map(v=>({url:v.url,pageUrl:v.pageUrl,alt:v.alt??'',...(v.width?{width:v.width}:{}),...(v.height?{height:v.height}:{}),...(slug(v.mediaSlug)?{mediaSlug:v.mediaSlug}:{}),...(typeof v.assetPath==='string'&&v.assetPath.startsWith('/cms-media/')?{assetPath:v.assetPath}:{}),...(Number.isSafeInteger(v.sizeBytes)&&v.sizeBytes>0?{sizeBytes:v.sizeBytes}:{}),rights:v.rights==='verified'?'verified':'unverified'})),media,mediaLayout,mediaItems:mediaItems.map(v=>({media:v.media,after:v.after??null,caption:v.caption??'',alt:v.alt??''})),releaseEvents:releaseEvents.map(e=>({key:e.key,title:e.title,date:e.date,status:e.status,platforms:e.platforms??[],sourceUrl:e.sourceUrl??'',gameSlug:e.gameSlug??''})),related:refs,score};
   for(const key of ['platformSlugs','tagSlugs']) {
     const a=input[key]??[];check(Array.isArray(a)&&a.length<=30&&a.every(slug)&&new Set(a).size===a.length,'Tags inválidas.');result[key]=a;
   }
@@ -469,20 +469,52 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       });
     },
     async get(actor,key) {actorName(actor);const r=await load(pool,key);if(actor.role==='contributor'&&String(r.author_id)!==actor.id)fail('FORBIDDEN');return r;},
+    async registerDiscoveredMedia(actor,key,payload) {
+      writer(actor);check(slug(key)&&payload&&typeof payload==='object'&&publicUrl(payload.sourceUrl)&&publicUrl(payload.proof)&&
+        /^\/cms-media\/[a-f0-9]{64}\.(png|jpg|webp)$/.test(payload.assetPath)&&text(payload.title,180)&&
+        text(payload.credit,240)&&text(payload.alt,220,true),'Mídia descoberta inválida.');
+      const record={title:payload.title,assetType:'game-art',originKind:'unknown',assetPath:payload.assetPath,
+        sourceUrl:payload.sourceUrl,credit:payload.credit,alt:payload.alt,license:'Pendente de verificação',proof:payload.proof,
+        verified:false,...(Number.isSafeInteger(payload.imageWidth)&&payload.imageWidth>0?{imageWidth:payload.imageWidth}:{}),
+        ...(Number.isSafeInteger(payload.imageHeight)&&payload.imageHeight>0?{imageHeight:payload.imageHeight}:{}),
+        ...(slug(payload.gameSlug)?{gameSlug:payload.gameSlug,gameSlugs:[payload.gameSlug]}:{}),
+        ...(slug(payload.companySlug)?{companySlug:payload.companySlug}:{}),
+        ...(slug(payload.platformSlug)?{platformSlug:payload.platformSlug}:{}),
+        ...(Number.isSafeInteger(payload.sizeBytes)&&payload.sizeBytes>0?{sizeBytes:payload.sizeBytes}:{})};
+      return transaction(async c=>{
+        const [existing]=await c.execute("SELECT slug,payload,state,revision FROM gs_newsroom_record WHERE site_id=? AND kind='media' AND slug=?",[siteId,key]);
+        if(existing[0])return {slug:key,created:false,state:existing[0].state};
+        await c.execute("INSERT INTO gs_newsroom_record(site_id,kind,slug,payload,state) VALUES(?,'media',?,?,'draft')",[siteId,key,json(record)]);
+        await audit(c,actor,'record:draft','media:'+key,{revision:1,sourceUrl:record.sourceUrl});
+        return {slug:key,created:true,state:'draft'};
+      });
+    },
     async refreshMediaCandidates(actor,key,candidates) {
       writer(actor);check(slug(key)&&Array.isArray(candidates)&&candidates.length<=24,'Candidatos de mídia inválidos.');
       const current=await this.get(actor,key);
-      const existing=current.metadata?.mediaCandidates??[],seen=new Set(existing.map(v=>v.url+'\n'+v.pageUrl));
+      const existing=current.metadata?.mediaCandidates??[],byKey=new Map(existing.map(v=>[v.url+'\n'+v.pageUrl,v]));
       const added=candidates.filter(v=>v&&publicUrl(v.url)&&publicUrl(v.pageUrl)&&text(v.alt??'',220,true)&&
         (v.width===undefined||Number.isInteger(v.width)&&v.width>0&&v.width<=100000)&&
-        (v.height===undefined||Number.isInteger(v.height)&&v.height>0&&v.height<=100000)&&!seen.has(v.url+'\n'+v.pageUrl))
-        .map(v=>({url:publicUrl(v.url),pageUrl:publicUrl(v.pageUrl),alt:v.alt??'',...(v.width?{width:v.width}:{}),...(v.height?{height:v.height}:{}),rights:'unverified'}))
-        .slice(0,Math.max(0,24-existing.length));
-      if(!added.length)return {slug:key,added:0,state:current.state,revision:current.revision};
-      const next={...current,metadata:{...current.metadata,mediaCandidates:[...existing,...added]}};
+        (v.height===undefined||Number.isInteger(v.height)&&v.height>0&&v.height<=100000))
+        .map(v=>({url:publicUrl(v.url),pageUrl:publicUrl(v.pageUrl),alt:v.alt??'',...(v.width?{width:v.width}:{}),...(v.height?{height:v.height}:{}),...(slug(v.mediaSlug)?{mediaSlug:v.mediaSlug}:{}),...(typeof v.assetPath==='string'&&/^\/cms-media\/[a-f0-9]{64}\.(png|jpg|webp)$/.test(v.assetPath)?{assetPath:v.assetPath}:{}),...(Number.isSafeInteger(v.sizeBytes)&&v.sizeBytes>0?{sizeBytes:v.sizeBytes}:{}),rights:v.rights==='verified'?'verified':'unverified'}));
+      let addedCount=0;
+      for(const item of added){const k=item.url+'\n'+item.pageUrl;if(byKey.has(k))byKey.set(k,{...byKey.get(k),...item});else if(byKey.size<24){byKey.set(k,item);addedCount++;}}
+      const merged=[...byKey.values()];
+      const authorized=await this.publicRecords('media');
+      const authorizedById=new Map(authorized.filter(r=>r.payload?.verified).map(r=>[r.slug,r.payload]));
+      const mediaItems=[...(current.metadata?.mediaItems??[])];
+      const articlePlatforms=new Set(current.metadata?.platformSlugs??[]);
+      const attached=merged.map(v=>v.mediaSlug).filter(id=>{
+        const image=authorizedById.get(id);return image&&(!image.platformSlug||!articlePlatforms.size||articlePlatforms.has(image.platformSlug));
+      });
+      for(const id of attached)if(!mediaItems.some(item=>item.media===id)&&mediaItems.length<12)mediaItems.push({media:id,after:null,caption:'',alt:''});
+      const needsAttachment=attached.some(id=>!(current.metadata?.mediaItems??[]).some(item=>item.media===id))||(!current.metadata?.media&&attached.length>0);
+      if(!addedCount&&JSON.stringify(merged)===JSON.stringify(existing)&&!needsAttachment)return {slug:key,added:0,state:current.state,revision:current.revision};
+      const next={...current,metadata:{...current.metadata,mediaCandidates:merged,
+        ...(current.metadata?.media||!attached.length?{}:{media:attached[0]}),mediaItems}};
       if(current.state==='published') {
         const result=await this.propose(actor,key,next,current.revision,'Novas imagens candidatas encontradas nas fontes registradas; direitos ainda pendentes.');
-        return {...result,slug:key,added:added.length};
+        return {...result,slug:key,added:addedCount};
       }
       if(current.state!=='draft')fail('CONFLICT','A matéria precisa estar em rascunho ou publicada para receber candidatos de mídia.');
       const article=articleInput({...next,slug:key});
@@ -492,8 +524,8 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
         await c.execute('UPDATE gs_newsroom_article SET metadata=? WHERE site_id=? AND slug=?',[json(article.metadata),siteId,key]);
         await c.execute('UPDATE gs_article SET revision=revision+1 WHERE site_id=? AND slug=?',[siteId,key]);
         await snapshot(c,key,Number(r.revision)+1,{...article,state:'draft',action:'media-refresh',actor:actorName(actor)});
-        await audit(c,actor,'media-candidates-refreshed',key,{added:added.length,total:article.metadata.mediaCandidates.length});
-        return {slug:key,added:added.length,state:'draft',revision:Number(r.revision)+1};
+        await audit(c,actor,'media-candidates-refreshed',key,{added:addedCount,total:article.metadata.mediaCandidates.length,registered:added.filter(v=>v.mediaSlug).length});
+        return {slug:key,added:addedCount,registered:added.filter(v=>v.mediaSlug).length,state:'draft',revision:Number(r.revision)+1};
       });
     },
     async list(actor) {
