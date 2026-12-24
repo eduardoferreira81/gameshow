@@ -1,5 +1,5 @@
-Warning: truncated output (original token count: 21955)
-Total output lines: 1263
+Warning: truncated output (original token count: 21628)
+Total output lines: 1254
 
 /* Editorial design system. Semantic tokens are shared by the portal and home. */
 :root[data-direction="next-level"] {
@@ -491,7 +491,24 @@ a.ds-calendar-list__row:hover{background:#d8e4b3}
 :root[data-direction="next-level"]:not([data-theme]) .ds-platform-mark{background:transparent!important;color:#f2f3ff!important}
 :root[data-direction="next-level"]:not([data-theme]) .ds-platform-mark--playstation .ds-icon{color:#a6c5ff}
 :root[data-direction="next-level"]:not([data-theme]) .ds-platform-mark--xbox .ds-icon{color:#91df91}
-:root[data-direction="next-level"]:not([data-theme]) .ds-platform-mark--nintendo .ds-icon{color…1955 tokens truncated…data-variant="secondary"] {
+:root[data-direction="next-level"]:not([data-theme]) .ds-platform-mark--nintendo .ds-icon{color…1628 tokens truncated…135deg,#e7ecf7,#d6deee)!important;
+ color:#425579!important;
+}
+:root[data-direction="next-level"][data-theme="light"] .ds-card__placeholder .ds-icon {color:#425579!important;filter:none!important}
+:root[data-direction="next-level"][data-theme="light"] .ds-rail-card::before {
+ background:linear-gradient(90deg,#f5f7fd 0%,#f5f7fd 42%,#f5f7fdee 60%,#f5f7fd66 78%,transparent 100%)!important;
+}
+:root[data-direction="next-level"][data-theme="light"] .ds-rail-card> .ds-icon {color:#436500!important;filter:none!important}
+:root[data-direction="next-level"][data-theme="light"] .home-hero {background:#f0f3fb!important;color:#191a36!important}
+:root[data-direction="next-level"][data-theme="light"] .home-hero :is(h1,p,.home-hero__subtitle,.home-hero__description) {color:#191a36!important}
+:root[data-direction="next-level"][data-theme="light"] .home-hero__eyebrow {color:#436500!important}
+:root[data-direction="next-level"][data-theme="light"] .home-hero__art::after {
+ background:linear-gradient(90deg,#f0f3fb 0%,#f0f3fbfa 42%,#f0f3fbc9 62%,transparent 90%)!important;
+}
+:root[data-direction="next-level"][data-theme="light"] .ds-action[data-variant="outline"] {
+ --ds-action-fill:#e4e9f6;--ds-action-ink:#222745;--ds-action-edge:#aab4ce;
+}
+:root[data-direction="next-level"][data-theme="light"] .ds-action[data-variant="secondary"] {
  --ds-action-fill:#e0d9f6;--ds-action-ink:#31205f;--ds-action-edge:#b6a7dd;
 }
 :root[data-direction="next-level"][data-theme="light"] :is(a,button,select,input,textarea,summary):focus-visible {
@@ -1134,13 +1151,4 @@ a.ds-calendar-list__row:hover{background:#d8e4b3}
 :root:is([data-gs-theme="next-level"],[data-gs-concept]) .editorial-home .home-news-cards .ds-publication-items .ds-card__link {
  height:auto!important;
  align-self:start;
-}
-
-/* Platform tags are shared design-system components on every portal surface. */
-.gs-platform-tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-block:8px}
-.gs-platform-tag{display:inline-flex;align-items:center;justify-content:center;max-width:100%;padding:4px 9px;border:1px solid color-mix(in srgb,var(--gs-tag-base) 65%,transparent);border-radius:4px;background:linear-gradient(115deg,var(--gs-tag-base),color-mix(in srgb,var(--gs-tag-base) 78%,#101522));color:var(--gs-tag-ink,#fff);font:650 12px/1.35 system-ui,sans-serif;text-decoration:none;white-space:normal;box-sizing:border-box}
-.gs-platform-tag:hover{filter:brightness(1.08)}
-:root[data-gs-mode="dark"] .gs-platform-tag,:root[data-theme="dark"] .gs-platform-tag,:root[data-color-mode="dark"] .gs-platform-tag{background:linear-gradient(115deg,color-mix(in srgb,var(--gs-tag-base) 34%,#151c30),#182137);border-color:color-mix(in srgb,var(--gs-tag-accent) 48%,#26304a);color:var(--gs-tag-accent)}
-@media(prefers-color-scheme:dark){
- :root:not([data-gs-mode="light"]):not([data-theme="light"]):not([data-color-mode="light"]) .gs-platform-tag{background:linear-gradient(115deg,color-mix(in srgb,var(--gs-tag-base) 34%,#151c30),#182137);border-color:color-mix(in srgb,var(--gs-tag-accent) 48%,#26304a);color:var(--gs-tag-accent)}
 }
