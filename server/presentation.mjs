@@ -236,7 +236,6 @@ function SecureDocument({ raw, main, title, description, path = '/', kind = null
         h('link',{rel:'stylesheet',href:nextLevelAssets+'select.css'}),
         h('link',{rel:'stylesheet',href:nextLevelAssets+'actions.css'}),
         h('link',{rel:'stylesheet',href:nextLevelAssets+'editorial-ui.css'}),
-        h('link',{rel:'stylesheet',href:nextLevelAssets+'platform-tags.css'}),
         h('link',{rel:'stylesheet',href:nextLevelAssets+'article-gallery.css'}),h('link',{rel:'stylesheet',href:nextLevelAssets+'view-switch.css'}),
         h('link',{rel:'stylesheet',href:nextLevelAssets+'editorial-refinement.css'}),
         path.startsWith('/consoles/')&&h('link',{rel:'stylesheet',href:nextLevelAssets+'console-timeline.css'}),
