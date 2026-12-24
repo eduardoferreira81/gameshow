@@ -57,6 +57,16 @@
 .nr-media-library{max-height:none;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
 .nr-media-library .nr-item{display:grid;align-content:start}
 .nr-media-library .nr-thumb{width:100%;max-width:none;height:130px}
+.nr-media-game-folder{background:#f8faff}
+.nr-media-platform-folders{display:grid;gap:8px;margin-top:10px}
+.nr-media-platform-folder{background:#fff}
+.nr-media-folder-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr));gap:var(--sp-3);margin-top:10px}
+.nr-media-technical{display:block;color:var(--nr-muted);font-variant-numeric:tabular-nums}
+.nr-media-filter-note{margin:0 0 var(--sp-3);color:var(--nr-muted)}
+.nr-media-list .nr-media-folder-grid{grid-template-columns:1fr}
+.nr-media-list .nr-media-card{grid-template-columns:100px minmax(0,1fr) auto;align-items:center}
+.gs-media-compatibility-note{grid-column:1/-1;margin:0;padding:10px 12px;border-radius:8px;background:#eef2ff;color:#263359;line-height:1.45}
+.gs-media-compatibility-error,.nr-media-compatibility-error{display:block;color:#9d2b28;font-weight:700}
 
 /* CMS previews reflect the different page compositions. */
 .nr-theme-sample{padding:10px;overflow:hidden}

@@ -16,6 +16,7 @@
   const name=(slug+' '+(payload.makerId??'')+' '+(payload.maker??'')).toLowerCase();
   const family=/playstation|sony|\bps[1-9]/.test(name)?'playstation':/xbox|microsoft/.test(name)?'xbox':/nintendo|switch/.test(name)?'nintendo':/sega/.test(name)?'sega':/\bpc\b|windows/.test(name)?'pc':'default';
   const custom=payload.tagStyle??{};
+  // Older SEGA console records copied the PlayStation default into tagStyle.
   const legacySegaBlue=family==='sega'&&custom.base===families.playstation.base&&custom.accent===families.playstation.accent;
   if(legacySegaBlue)return {...families.sega};
   return {base:hex(custom.base)?custom.base:families[family].base,accent:hex(custom.accent)?custom.accent:families[family].accent};
