@@ -36,6 +36,12 @@ test('SQL admin credentials and opaque sessions', {
     const [stored] = await pool.query('SELECT token_hash FROM gs_admin_session');
     assert.equal(stored[0].token_hash.toString('hex'), createHash('sha256').update(session.token).digest('hex'));
     assert.equal((await auth.authenticate(session.token)).role, 'editor');
+    await pool.execute('UPDATE gs_admin_session SET expires_at = UTC_TIMESTAMP(6) + INTERVAL 1 SECOND WHERE token_hash = ?',
+      [createHash('sha256').update(session.token).digest()]);
+    assert.equal((await auth.authenticate(session.token)).role, 'editor');
+    const [[renewed]] = await pool.execute('SELECT expires_at > UTC_TIMESTAMP(6) + INTERVAL 100 SECOND AS renewed FROM gs_admin_session WHERE token_hash = ?',
+      [createHash('sha256').update(session.token).digest()]);
+    assert.equal(Number(renewed.renewed), 1);
     assert.equal(await anotherSite.authenticate(session.token), null);
     await anotherSite.logout(session.token);
     assert.ok(await auth.authenticate(session.token));

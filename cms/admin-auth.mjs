@@ -52,6 +52,7 @@ export function createAdminAuth(pool, { siteId, ttlSeconds = 1800 } = {}) {
 
   return {
     siteId,
+    ttlSeconds,
     async recover(username, password) {
       if (typeof username !== 'string' || !loginShape.test(username)) return false;
       const replacement = await hashAdminPassword(password);
@@ -93,6 +94,14 @@ export function createAdminAuth(pool, { siteId, ttlSeconds = 1800 } = {}) {
     },
     async authenticate(token) {
       if (typeof token !== 'string' || !sessionShape.test(token)) return null;
+      await pool.execute(
+        `UPDATE gs_admin_session AS s
+         INNER JOIN gs_admin_account AS a ON a.id = s.account_id
+         SET s.expires_at = TIMESTAMPADD(SECOND, ?, UTC_TIMESTAMP(6))
+         WHERE s.token_hash = ? AND s.expires_at > UTC_TIMESTAMP(6)
+           AND a.site_id = ? AND a.disabled_at IS NULL`,
+        [ttlSeconds, digest(token), siteId],
+      );
       const [rows] = await pool.execute(
         'SELECT a.id, a.login_name, a.role FROM gs_admin_session AS s INNER JOIN gs_admin_account AS a ON a.id = s.account_id WHERE s.token_hash = ? AND s.expires_at > UTC_TIMESTAMP(6) AND a.site_id = ? AND a.disabled_at IS NULL',
         [digest(token), siteId],

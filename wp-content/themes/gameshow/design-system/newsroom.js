@@ -117,22 +117,24 @@
     if(!group.platforms.has(platformKey))group.platforms.set(platformKey,[]);
     group.platforms.get(platformKey).push(entry);
    }
-   const showOpen=Boolean(q||game.value||company.value||platform.value||consoleFilter.value||typeFilter.value);
    const rootName=id=>scope==='other'?companyName(id):title(id);
    for(const [rootKey,groupData] of [...tree.entries()].sort((a,b)=>rootName(a[0]==='__none'?'':a[0]).localeCompare(rootName(b[0]==='__none'?'':b[0]),'pt-BR'))){
-    const gameSlug=scope==='other'?'':rootKey==='__none'?'':rootKey,rootSlug=rootKey==='__none'?'':rootKey,folder=node('details',null,{class:'nr-media-group '+(scope==='other'?'nr-media-company-folder':'nr-media-game-folder')}),platformFolders=node('div',null,{class:'nr-media-platform-folders'});
-    folder.open=showOpen;
+    const gameSlug=scope==='other'?'':rootKey==='__none'?'':rootKey,rootSlug=rootKey==='__none'?'':rootKey,
+     folder=node('details',null,{class:'nr-media-group '+(scope==='other'?'nr-media-company-folder':'nr-media-game-folder')}),
+     rootCards=node('div',null,{class:'nr-media-folder-grid'}),platformFolders=node('div',null,{class:'nr-media-platform-folders'});
+    folder.open=Boolean(scope==='other'?company.value&&normalize(company.value)===rootSlug:game.value&&normalize(game.value)===rootSlug);
     const gameRecord=scope==='other'?null:gameCatalog.get(gameSlug),coverEntry=groupData.entries.find(entry=>entry.r.slug===gameRecord?.payload?.imageMedia)||groupData.entries.find(entry=>!entry.platform)||groupData.entries[0];
     const summary=node('summary',null,{class:'nr-media-game-summary '+(scope==='other'?'nr-media-company-summary':'')});
     if(coverEntry)thumb(summary,coverEntry.r.payload.assetPath,coverEntry.r.payload.alt||imageName(coverEntry.r));
     const label=node('span',null,{class:'nr-media-game-summary-label'});
     label.append(node('strong',rootName(rootSlug)),node('small',groupData.entries.length+' '+(groupData.entries.length===1?'imagem':'imagens')));
     summary.append(label);
-    folder.append(summary,platformFolders);gallery.append(folder);
+    folder.append(summary,rootCards,platformFolders);gallery.append(folder);
     for(const [platformKey,entries] of [...groupData.platforms.entries()].sort((a,b)=>(scope==='other'?platformName(a[0]==='__general'?'':a[0]):platformDisplay(a[0]==='__general'?'':a[0],gameSlug)).localeCompare(scope==='other'?platformName(b[0]==='__general'?'':b[0]):platformDisplay(b[0]==='__general'?'':b[0],gameSlug),'pt-BR'))){
-     const platformSlug=platformKey==='__general'?'':platformKey,subfolder=node('details',null,{class:'nr-media-group nr-media-platform-folder'}),cards=node('div',null,{class:'nr-media-folder-grid'});
+     const platformSlug=platformKey==='__general'?'':platformKey,generalGameImages=scope!=='other'&&platformKey==='__general',
+      subfolder=generalGameImages?null:node('details',null,{class:'nr-media-group nr-media-platform-folder'}),cards=generalGameImages?rootCards:node('div',null,{class:'nr-media-folder-grid'});
      const subfolderTitle=scope==='other'?(platformSlug?platformName(platformSlug):'Geral · sem plataforma'):platformDisplay(platformSlug,gameSlug);
-     subfolder.open=Boolean(q||platform.value);subfolder.append(node('summary',subfolderTitle+' · '+entries.length),cards);platformFolders.append(subfolder);
+     if(subfolder){subfolder.open=Boolean(platform.value&&normalize(platform.value)===platformSlug);subfolder.append(node('summary',subfolderTitle+' · '+entries.length),cards);platformFolders.append(subfolder);}
      for(const {r,company:c,platform:p,game:g} of entries){
     const card=node('article',null,{class:'nr-media-card'}),visual=node('div',null,{class:'nr-media-visual'}),
      info=node('div',null,{class:'nr-media-card-info'}),links=node('dl',null,{class:'nr-media-links'}),
