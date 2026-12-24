@@ -784,3 +784,4 @@
 #nr-content .nr-media-game-folder>.nr-media-game-summary,#nr-content .nr-media-company-folder>.nr-media-company-summary{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:12px;min-height:68px;width:100%;box-sizing:border-box}
 #nr-content .nr-media-game-summary .nr-thumb{width:104px;min-width:104px;max-width:104px;height:58px;object-fit:cover}
 #nr-content .nr-media-game-summary-label{min-width:0;word-break:normal;overflow-wrap:anywhere}
+.nr-refresh-candidates{display:grid;gap:10px;margin-top:14px}.nr-refresh-candidate{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--nr-line);border-radius:10px}.nr-refresh-candidate img{width:132px;height:76px;object-fit:cover;border-radius:6px}.nr-refresh-candidate a{overflow-wrap:anywhere}
