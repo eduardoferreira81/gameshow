@@ -211,3 +211,7 @@
  :root[data-gs-theme="next-level"] .home-premium-extra :is(.ds-review-card__link,.ds-feature-card,.home-news-cards .ds-card__link) {grid-template-columns:minmax(90px,37%) minmax(0,1fr);gap:10px}
  :root[data-gs-theme="next-level"] .editorial-home .ds-console-showcase .ds-console-showcase-card>img {height:120px!important}
 }
+@media(min-width:901px){
+ :root[data-gs-theme="next-level"] .home-rail .ds-rail-card img {height:96px!important;aspect-ratio:auto;object-fit:cover}
+ :root[data-gs-theme="next-level"] .home-rail .ds-rail-card img[data-console-photo="true"] {object-fit:contain!important}
+}
