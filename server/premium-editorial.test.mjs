@@ -43,3 +43,12 @@ test('platform labels are complete and exact; no inferred Xbox or PC labels',()=
  const result=tags.resolve({platformSlugs:['playstation-5'],platforms:['PS5','PC','Xbox Series S','pc']},records);
  assert.deepEqual(result.platformTags.map(t=>t.title),['PlayStation 5','PC','Xbox Series S']);
 });
+test('review and analysis reappear independently with no copied score',async()=>{
+ const b=await previewBundle();
+ const articles=[...Array.from({length:8},(_,i)=>article(i)),{...article(20,'review'),metadata:{score:8.2}},article(21,'analysis')];
+ const root=main(approvedHome(b.pages['/'].body,{articles,now}));
+ const cards=all(root,n=>cls(n,'ds-review-card'));
+ assert.equal(cards.length,2);
+ assert.equal(all(cards[0],n=>cls(n,'ds-score')).length,1);
+ assert.equal(all(cards[1],n=>cls(n,'ds-score')).length,0);
+});

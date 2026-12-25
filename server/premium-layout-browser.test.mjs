@@ -60,9 +60,9 @@ test('premium live-CMS renderer: 15 items, responsive covers, nav, rail, article
      assert.equal(await page.locator('[data-ad-slot]:visible').count(),0);
      if([390,1366].includes(width)&&path!='/consoles/nintendo-switch-2/ficha/'){
       await page.addScriptTag({content:axe.source});
-      const violations=await page.evaluate(async()=> (await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>({id:v.id,impact:v.impact,count:v.nodes.length})));
+      const violations=await page.evaluate(async()=> (await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>({id:v.id,impact:v.impact,count:v.nodes.length,targets:v.nodes.map(n=>n.target)})));
       t.diagnostic(JSON.stringify({width,colorScheme,path,violations}));
-      assert.ok(!violations.some(v=>v.impact==='critical'),JSON.stringify(violations));
+      assert.deepEqual(violations,[],JSON.stringify({width,colorScheme,path,violations}));
       await page.screenshot({path:capture+'/'+width+'-'+colorScheme+'-'+(path==='/'?'home':path.split('/')[1])+'.png',fullPage:true});
      }
     }

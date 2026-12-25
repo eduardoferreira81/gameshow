@@ -1,3 +1,4 @@
+import platformTags from '../wp-content/themes/gameshow/design-system/platform-tags.js';
 import {calendarDate} from '../design-system/calendar.mjs';
 
 // Calendar dates are editorial civil dates, not timestamps. Use the Brazilian
@@ -19,7 +20,8 @@ export function homeHighlights(ranked){
 const values=(a,key)=>Array.isArray(a?.metadata?.[key])?a.metadata[key]:[];
 const normal=v=>String(v??'').normalize('NFKC').trim().toLowerCase();
 const overlap=(a,b)=>a.some(x=>b.includes(x));
-const platforms=a=>[...values(a,'platformSlugs'),...values(a,'platforms'),a.metadata?.console].map(normal).filter(Boolean);
+const platformKey=v=>{const name=normal(v);return platformTags.aliases[name]??name.replace(/\s+/g,'-');};
+const platforms=a=>[...values(a,'platformSlugs'),...values(a,'platforms'),a.metadata?.console].map(platformKey).filter(Boolean);
 export function relatedStories(article,candidates,gameRecords=[],limit=4){
  const gameCompany=new Map(gameRecords.map(r=>[r.slug,r.payload.companySlug??r.payload.company??r.payload.publisherSlug??'']));
  const m=article.metadata??{},preferred=values(article,'related');

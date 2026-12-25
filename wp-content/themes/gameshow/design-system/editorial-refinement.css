@@ -415,3 +415,8 @@
 }
 .ds-profile-intro{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
 .ds-profile-intro img{width:min(180px,100%);aspect-ratio:1;object-fit:cover;border-radius:12px}
+
+/* Also protect the standalone SSR preview, which has no site theme attribute. */
+:root[data-direction="next-level"] .editorial-home .home-news-cards .ds-card:has(.ds-card__media) {
+ padding:0!important;overflow:hidden!important;
+}

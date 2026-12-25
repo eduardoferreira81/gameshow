@@ -52,7 +52,7 @@ function image(n,a,originalHref){
 function bindArticle(n,a,kind){
   const link=n.name==='a'?n:tag(n,'a'),original=link?.attribs?.href;
   attr(link,'href',articleHref(a));
-  if(link?.attribs?.['aria-label'])attr(link,'aria-label','Ler matéria: '+a.title);
+  if(link?.attribs?.['aria-label'])attr(link,'aria-label',kind==='hero'?null:'Ler matéria: '+a.title);
   const title=tag(n,'h1')??tag(n,'h3')??tag(n,'b');set(title,a.title);
   const p=tag(n,'p');if(p)set(p,a.summary);
   const label=by(n,'ds-tag');if(label){set(label,labels[a.content_type]??'Matéria');attr(label,'data-content-type',a.content_type)}
@@ -124,9 +124,9 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
  cards(by(news??{},'home-news-cards'),'ds-card',publicationGroups(remaining.filter(a=>a.content_type==='news')).flatMap(g=>g.articles).slice(0,8),(n,a)=>bindArticle(n,a,'card'),{chronological:true,locale});
  const scored=remaining.filter(a=>a.content_type==='review');
  const reviewItems=(scored.length?scored:remaining.filter(a=>a.content_type==='analysis')).slice(0,2);
- cards(by(reviews??{},'home-reviews'),'ds-review-card',reviewItems,(n,a)=>bindArticle(n,a,'review'));
  const analysisItems=remaining.filter(a=>a.content_type==='analysis').slice(0,2);
  const analysisPanel=scored.length&&analysisItems.length&&reviews?copy(reviews):null;
+ cards(by(reviews??{},'home-reviews'),'ds-review-card',reviewItems,(n,a)=>bindArticle(n,a,'review'));
  if(analysisPanel)cards(by(analysisPanel,'home-reviews'),'ds-review-card',analysisItems,(n,a)=>bindArticle(n,a,'review'));
  if(scored.length){set(tag(reviews,'h2'),'Reviews em Destaque');attr(by(reviews,'ds-text-link'),'href','/reviews/')}
  cards(by(guides??{},'home-news-cards'),'ds-card',remaining.filter(a=>a.content_type==='guide').slice(0,3),(n,a)=>bindArticle(n,a,'card'));
