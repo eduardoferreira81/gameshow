@@ -52,8 +52,9 @@ function image(n,a,originalHref){
 function bindArticle(n,a,kind){
   const link=n.name==='a'?n:tag(n,'a'),original=link?.attribs?.href;
   attr(link,'href',articleHref(a));
-  if(link?.attribs?.['aria-label'])attr(link,'aria-label',kind==='hero'?null:'Ler matéria: '+a.title);
-  const title=tag(n,'h1')??tag(n,'h3')??tag(n,'b');set(title,displayHeadline(a));attr(link,'title',a.title);attr(link,'aria-label',a.title);
+  // The visible card text supplies its accessible name; never override it with a different headline.
+  attr(link,'aria-label',null);
+  const title=tag(n,'h1')??tag(n,'h3')??tag(n,'b');set(title,displayHeadline(a));attr(link,'title',a.title);
   const p=tag(n,'p');if(p)set(p,a.summary);
   const label=by(n,'ds-tag');if(label){set(label,labels[a.content_type]??'Matéria');attr(label,'data-content-type',a.content_type)}
   if(kind==='hero'){
