@@ -7,7 +7,12 @@ test('CMS home and articles render published data with the editorial design syst
     fact_state:'official',metadata:{platforms:['PC'],score:9.5,sources:[{url:'https://example.com/',name:'Fonte'}]}};
   const newsroom={publicList:async()=>[article],publicRecord:async()=>null,publicRecords:async()=>[],publicGet:async()=>article};
   const home=await renderNewsroomRoute(newsroom,'/');
-  assert.match(home,/home-lead/);assert.match(home,/Reviews em Destaque/);assert.match(home,/9,5/);
+  assert.match(home,/home-lead/);
+  assert.doesNotMatch(home,/Reviews em Destaque/,'a single highlighted story must not repeat');
+  const stories=Array.from({length:4},(_,i)=>({...article,slug:'news-'+i,title:'Notícia '+i,content_type:'news',metadata:{...article.metadata,score:null}}));
+  const populated=await renderNewsroomRoute({...newsroom,publicList:async()=>[...stories,article]},'/');
+  assert.match(populated,/Reviews em Destaque/);assert.match(populated,/9,5/);
+  assert.equal((populated.match(/href="\/materias\/teste\/"/g)||[]).length,1);
   const page=await renderNewsroomRoute(newsroom,'/materias/teste/');
   assert.match(page,/Texto original/);assert.match(page,/Fontes e créditos/);
 });

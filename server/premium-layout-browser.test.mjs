@@ -24,10 +24,12 @@ test('premium live-CMS renderer: 15 items, responsive covers, nav, rail, article
  const capture='/tmp/gameshow-react-captures/premium';await mkdir(capture,{recursive:true});
  for(const width of [320,390,768,1366,1920])for(const colorScheme of ['dark','light']){
    const page=await browser.newPage({viewport:{width,height:900},colorScheme,bypassCSP:true});
+   await page.addInitScript(theme=>localStorage.setItem('gs-theme',theme),colorScheme);
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
    try{
     for(const path of ['/','/noticias/','/lancamentos/','/materias/fixture-0/','/consoles/nintendo-switch-2/ficha/']){
      const res=await page.goto(base+path);assert.equal(res.status(),200,path);
+     assert.equal(await page.locator('html').getAttribute('data-theme'),colorScheme,'actual selected theme');
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),width+' '+path+' overflow');
      const header=page.locator('.nl-head-row');
      assert.ok(await header.isVisible());
