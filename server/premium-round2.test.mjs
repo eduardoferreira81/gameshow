@@ -31,7 +31,7 @@ test('mixed home keeps valid full title and curated calling title, plus side sec
  assert.equal(displayHeadline(a),'Chamada curta');assert.equal(coverFocus(a),'left');
  const list=[a,...Array.from({length:10},(_,i)=>article('news-'+i)),article('hardware','hardware'),article('retro','retro'),article('analysis','analysis'),article('guide','guide')];
  const b=await previewBundle(),html=approvedHome(b.pages['/'].body,{articles:list});
- assert.match(html,/Chamada curta/);assert.match(html,/title="Jogo hero"/);assert.match(html,/home-premium-side/);
+ assert.match(html,/Chamada curta/);assert.match(html,/title="Jogo hero"/);assert.match(html,/home-premium-extra/);
  for(const slug of ['hardware','retro','analysis','guide'])assert.match(html,new RegExp('/materias/'+slug+'/'));
 });
 test('specials and search include only published structured matches',async()=>{
