@@ -2,7 +2,14 @@ import menu from '../wp-content/themes/gameshow/design-system/site-menu.js';
 const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 const internalPath=href=>href.startsWith('/')?new URL(href,'https://gameshow.invalid').pathname:null;
 export function applySiteMenu(html,settings,path,locale='pt-BR'){
- const data=menu.valid(settings)?settings:menu.defaults();
+ const stored=menu.valid(settings)?settings:menu.defaults();
+ const hardware=stored.footer.find(i=>i.enabled&&internalPath(i.href)==='/hardware/');
+ const header=[...stored.header];
+ if(hardware&&!header.some(i=>internalPath(i.href)==='/hardware/'||i.id===hardware.id)){
+   const index=header.findIndex(i=>internalPath(i.href)==='/retro-lab/'||internalPath(i.href)==='/redacao/');
+   header.splice(index<0?header.length:index,0,{...hardware,children:[]});
+ }
+ const data={...stored,header};
  const section=path.startsWith('/materias/')?html.match(/<nav\b[^>]*class="ds-breadcrumb[^"]*"[^>]*>[\s\S]*?<\/nav>/)?.[0].match(/href="\/(noticias|reviews|analises|guias|hardware|retro-lab)\/"/)?.[1]:null;
  const activeParent=section?'/'+section+'/':path.startsWith('/consoles/')&&path!=='/consoles/'?'/consoles/':null;
  const label=i=>esc(i.labels[locale]??i.labels['pt-BR']);

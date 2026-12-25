@@ -26,10 +26,10 @@ test('only registered verified matching images qualify',()=>{
  assert.equal(eligibleCover(images,media).slug,'a');
  assert.equal(eligibleCover(images,[{...media[0],payload:{...media[0].payload,verified:false}}]),null);
 });
-test('archive metadata and editorial grouping preserve source dates',()=>{
+test('archive metadata preserves source dates while feed groups publication dates',()=>{
  assert.equal(archiveItem('<meta property="article:published_time" content="2026-12-15T14:00:00Z"><meta property="og:title" content="News">','https://example.org/a').date,'2026-12-15');
  assert.equal(archiveItem('<title>Undated</title>','https://example.org/a'),null);
  const groups=publicationGroups([{slug:'old',published_at:'2026-12-23T12:00:00Z',metadata:{editorialDate:'2026-12-15'}},
  {slug:'new',published_at:'2026-12-22T12:00:00Z'}]);
- assert.equal(groups[1].day,'2026-12-15');assert.equal(groups[1].articles[0].slug,'old');
+ assert.equal(groups[0].day,'2026-12-23');assert.equal(groups[0].articles[0].slug,'old');assert.equal(groups[0].articles[0].metadata.editorialDate,'2026-12-15');
 });

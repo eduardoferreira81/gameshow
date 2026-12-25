@@ -16,7 +16,7 @@ export function publicationDay(value){
  return part('year')+'-'+part('month')+'-'+part('day');
 }
 export function publicationGroups(articles){
- const editorialDay=a=>/^\d{4}-\d{2}-\d{2}$/.test(a.metadata?.editorialDate??'')?a.metadata.editorialDate:publicationDay(a.published_at);
+ const editorialDay=a=>publicationDay(a.published_at);
  const sorted=[...articles].sort((a,b)=>(editorialDay(b)??'').localeCompare(editorialDay(a)??'')||
    (publicationInstant(b.published_at)?.getTime()??-Infinity)-(publicationInstant(a.published_at)?.getTime()??-Infinity));
  const groups=[];
