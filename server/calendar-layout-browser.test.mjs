@@ -11,7 +11,7 @@ test('published calendar and news covers fit mobile and desktop in both themes',
  const media={slug:'test-cover',payload:{assetPath:'/assets/next-level/media/game-0ad.webp',alt:'Capa de teste',verified:true,proof:'https://example.test/license',license:'test'}};
  const articles=[{slug:'noticia-teste',title:'Notícia de teste',summary:'Resumo da matéria.',body:'Texto.',content_type:'news',fact_state:'confirmed',published_at:'2026-12-25T12:00:00Z',metadata:{media:media.slug,platforms:[],sources:[],score:null}}];
  const releases=[{slug:'jogo-teste',payload:{title:'Jogo de teste com título longo',date:'2027-01-23',articleSlug:articles[0].slug,imageMedia:media.slug,platforms:['PLATAFORMA DE TESTE']}},
-  {slug:'sem-imagem',payload:{title:'Jogo sem imagem',date:'2027-02-24',articleSlug:articles[0].slug,platforms:['PLATAFORMA DE TESTE'],status:'rumor'}}];
+  {slug:'sem-imagem',payload:{title:'Jogo sem imagem',date:'2027-02-24',platforms:['PLATAFORMA DE TESTE'],status:'rumor'}}];
  const newsroom={publicList:async type=>type?articles.filter(a=>a.content_type===type):articles,
   publicRecord:async()=>null,publicRecords:async kind=>kind==='media'?[media]:[],publicCalendar:async()=>releases,publicGet:async slug=>articles.find(a=>a.slug===slug)};
  const server=createGameshow({fullPreview:true,newsroom}).listen(0,'127.0.0.1');
