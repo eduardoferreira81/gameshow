@@ -101,7 +101,7 @@ function pcPanel(p,style=''){
 function home(main,theme){
  const {hero,rail,panels}=panelData(main);
  const pick=(...terms)=>panels.find(p=>terms.some(t=>p.title.toLowerCase().includes(t)));
- const news=pick('notícias'),analysis=pick('análises','reviews'),guides=pick('guias'),calendar=pick('calendário'),platforms=pick('plataformas'),retro=pick('retro lab');
+ const news=pick('notícias'),analysis=pick('análises','reviews'),guides=pick('guias'),calendar=pick('calendário','lançamentos'),platforms=pick('plataformas'),retro=pick('retro lab');
  const rest=panels.filter(p=>![news,analysis,guides,calendar,platforms,retro].includes(p));
  const lead=pcCard(hero,'pc-lead'), secondary=pcCards(rail,'pc-secondary');
  let content='';

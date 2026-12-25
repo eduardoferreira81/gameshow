@@ -3,10 +3,12 @@ const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').re
 const internalPath=href=>href.startsWith('/')?new URL(href,'https://gameshow.invalid').pathname:null;
 export function applySiteMenu(html,settings,path,locale='pt-BR'){
  const data=menu.valid(settings)?settings:menu.defaults();
+ const section=path.startsWith('/materias/')?html.match(/<nav\b[^>]*class="ds-breadcrumb[^"]*"[^>]*>[\s\S]*?<\/nav>/)?.[0].match(/href="\/(noticias|reviews|analises|guias|hardware|retro-lab)\/"/)?.[1]:null;
+ const activeParent=section?'/'+section+'/':path.startsWith('/consoles/')&&path!=='/consoles/'?'/consoles/':null;
  const label=i=>esc(i.labels[locale]??i.labels['pt-BR']);
  const top=menu.visible(data.header);
  if(top.length>10||top.reduce((n,i)=>n+(i.labels[locale]??i.labels['pt-BR']).length,0)>100)html=html.replace(/<html\b/,'<html data-gs-menu-dense="true"');
- const link=(item,cls='')=>'<a'+(cls?' class="'+cls+'"':'')+' data-gs-menu-item="'+esc(item.id)+'" href="'+esc(item.href)+'"'+(internalPath(item.href)===path?' aria-current="page"':'')+'>'+label(item)+'</a>';
+ const link=(item,cls='')=>'<a'+(cls?' class="'+cls+'"':'')+' data-gs-menu-item="'+esc(item.id)+'" href="'+esc(item.href)+'"'+(internalPath(item.href)===path?' aria-current="page"':internalPath(item.href)===activeParent?' aria-current="location"':'')+'>'+label(item)+'</a>';
  const links=(items,cls='',nested=true)=>menu.visible(items).map(i=>i.children.length&&nested?
   '<details class="gs-menu-group" data-gs-menu-group="'+esc(i.id)+'"><summary class="'+(cls||'gs-menu-summary')+'">'+label(i)+' <span aria-hidden="true">⌄</span></summary><div class="gs-menu-submenu">'+link(i,cls)+i.children.map(c=>link(c,cls)).join('')+'</div></details>':link(i,cls)).join('');
  // Keep each theme's existing footer shell, group headings and brand, replacing only its navigational links.

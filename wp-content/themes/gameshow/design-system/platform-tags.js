@@ -29,14 +29,23 @@
  function style(slug,payload){const c=colors(slug,payload);return {'--gs-tag-base':c.base,'--gs-tag-accent':c.accent,'--gs-tag-ink':ink(c.base)};}
  const prefix='editorial-tag-';
  function tagRecord(r){return r?.state==='published'&&r.slug?.startsWith(prefix);}
+ const aliases={'ps5':'playstation-5','ps4':'playstation-4','ps3':'playstation-3','switch 2':'nintendo-switch-2','switch':'nintendo-switch'};
  function resolve(metadata={},consoles=[],settings=[]){
-  const byId=new Map(consoles.map(r=>[r.slug,r]));
-  const names=new Set((metadata.platforms??[]).map(s=>String(s).toLowerCase()));
-  const ids=new Set(metadata.platformSlugs??[]);
-  const platforms=consoles.filter(r=>ids.has(r.slug)||(!ids.size&&(names.has(r.slug.toLowerCase())||names.has(String(r.payload.title).toLowerCase()))));
+  const normalize=v=>String(v??'').normalize('NFKC').trim().toLowerCase();
+  const names=[...new Set((metadata.platforms??[]).map(v=>String(v).trim()).filter(Boolean))];
+  const ids=new Set([...(metadata.platformSlugs??[]),metadata.console].filter(Boolean));
+  const matches=(r,name)=>[normalize(r.slug),normalize(r.payload.title)].includes(normalize(name))||aliases[normalize(name)]===r.slug;
+  const platforms=consoles.filter(r=>ids.has(r.slug)||names.some(name=>matches(r,name)));
+  const known=platforms.map(r=>({slug:r.slug,title:r.payload.title,style:style(r.slug,r.payload)}));
+  // Retain explicitly recorded labels without a console record (e.g. PC or
+  // Xbox Series S). Do not infer extra platforms from title, article or game.
+  const seen=new Set();
+  const custom=names.filter(name=>!platforms.some(r=>matches(r,name))).filter(name=>{
+    const k=normalize(name);if(seen.has(k))return false;seen.add(k);return true;
+  }).map(title=>({slug:normalize(title),title,style:style(normalize(title))}));
   const generic=new Map(settings.filter(tagRecord).map(r=>[r.slug.slice(prefix.length),r]));
-  return {platformTags:platforms.map(r=>({slug:r.slug,title:r.payload.title,style:style(r.slug,r.payload)})),
+  return {platformTags:[...known,...custom],
    editorialTags:[...new Set(metadata.tagSlugs??[])].map(id=>generic.get(id)).filter(Boolean).map(r=>({slug:r.slug.slice(prefix.length),title:r.payload.title,style:style('',r.payload)}))};
  }
- return {colors,validStyle,style,tagRecord,prefix,resolve};
+ return {colors,validStyle,style,tagRecord,prefix,resolve,aliases};
 });

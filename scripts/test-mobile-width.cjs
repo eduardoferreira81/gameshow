@@ -29,8 +29,8 @@ const {chromium}=require('playwright-core');
     assert.ok(sizes.scroll<=width+1,JSON.stringify({width,path,sizes}));
     for(const e of sizes.header)assert.ok(e.left>=-1&&e.right<=width+1,JSON.stringify({width,path,e}));
     if(path==='/?lang=pt-BR'){
-     assert.equal(await page.locator('.home-news-cards .ds-publication-day').count(),2);
-     assert.equal(await page.locator('.home-news-cards .ds-publication-items .ds-card').count(),2);
+     assert.equal(await page.locator('.home-news-cards .ds-publication-day').count(),1);
+     assert.equal(await page.locator('.home-news-cards .ds-publication-items .ds-card').count(),1);
     }
     if(path==='/noticias/'){
      assert.equal(await page.locator('.nl-head-row .gs-language:not(.gs-menu-language .gs-language)').isVisible(),false,'header flags hidden on phones');
@@ -85,7 +85,7 @@ const {chromium}=require('playwright-core');
      assert.ok(head.y+head.height<=box.y+1,path+' heading must precede both columns');
      if(width===1280){
       const first=await columns.locator(':scope > :first-child').boundingBox();
-      const side=await columns.locator('.gs-article-rail > :first-child').boundingBox();
+      const side=await columns.locator('.gs-article-rail > :visible').first().boundingBox();
       const firstCard=columns.locator('.gs-directory-row').first();
       const aligned=await firstCard.count()?await firstCard.boundingBox():first;
       assert.ok(Math.abs(aligned.y-side.y)<=3,JSON.stringify({path,first,aligned,side}));

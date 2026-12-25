@@ -565,9 +565,17 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
     },
     async publicConsoleArticles(key) {
       check(slug(key),'Console inválido.');
+      const aliases=Object.keys(platformTags.aliases).filter(name=>platformTags.aliases[name]===key);
       const [rows]=await pool.execute(`SELECT a.slug,a.title FROM gs_article a JOIN gs_newsroom_article m
         ON (a.site_id,a.slug)=(m.site_id,m.slug) WHERE a.site_id=? AND a.state='published'
-        AND JSON_UNQUOTE(JSON_EXTRACT(m.metadata,'$.console'))=? ORDER BY a.published_at DESC LIMIT 100`,[siteId,key]);
+        AND (JSON_UNQUOTE(JSON_EXTRACT(m.metadata,'$.console'))=?
+          OR JSON_CONTAINS(JSON_EXTRACT(m.metadata,'$.platformSlugs'),JSON_QUOTE(?))
+          OR EXISTS (SELECT 1 FROM gs_newsroom_record c
+            JOIN JSON_TABLE(COALESCE(JSON_EXTRACT(m.metadata,'$.platforms'),JSON_ARRAY()), '$[*]'
+              COLUMNS (platform_name VARCHAR(200) PATH '$')) p
+            ON LOWER(TRIM(p.platform_name)) IN (LOWER(c.slug),LOWER(JSON_UNQUOTE(JSON_EXTRACT(c.payload,'$.title')))${aliases.map(()=>',?').join('')})
+            WHERE c.site_id=a.site_id AND c.kind='console' AND c.state='published' AND c.slug=?))
+          ORDER BY a.published_at DESC LIMIT 100`,[siteId,key,key,...aliases,key]);
       return rows;
     },
     async publicCalendar() {

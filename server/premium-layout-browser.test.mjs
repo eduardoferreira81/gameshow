@@ -1,0 +1,72 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {once} from 'node:events';
+import {access,mkdir} from 'node:fs/promises';
+import {chromium} from 'playwright-core';
+import axe from 'axe-core';
+import {createGameshow} from './app.mjs';
+import {consoleSeed} from '../cms/console-seed.mjs';
+let executablePath=process.env.CHROMIUM_PATH||chromium.executablePath();
+try{await access(executablePath);}catch{executablePath='';}
+const media={slug:'fixture-cover',payload:{assetPath:'/assets/next-level/media/game-0ad.webp',alt:'Capa da matéria de teste',verified:true,proof:'https://example.test/license',license:'test',credit:'Crédito de teste',sourceUrl:'https://example.test/source'}};
+const articles=Array.from({length:15},(_,i)=>({slug:'fixture-'+i,title:'Matéria de demonstração '+i+' com título editorial de comprimento variável',summary:'Resumo editorial com informações pertinentes para testar a hierarquia e a distribuição de texto na interface.',body:'Texto de demonstração. '.repeat(20),content_type:'news',fact_state:'official',published_at:'2026-12-25T12:00:00Z',metadata:{media:media.slug,game:i<2?'game-a':'',platforms:['Nintendo Switch 2','PC'],sources:[{url:'https://example.test/source',name:'Fonte de teste'}],score:null}}));
+const releases=Array.from({length:6},(_,i)=>({slug:'release-'+i,payload:{title:'Jogo '+i,date:'2099-0'+(i+1)+'-12',articleSlug:articles[i].slug,imageMedia:media.slug,platforms:['PC'],status:'confirmed'}}));
+test('premium live-CMS renderer: 15 items, responsive covers, nav, rail, article and accessibility',{skip:!executablePath,timeout:180000},async t=>{
+ const records=consoleSeed();
+ const newsroom={publicList:async type=>type?articles.filter(a=>a.content_type===type):articles,
+ publicRecord:async(kind,key)=>kind==='media'&&key===media.slug?media:kind==='console'?records.find(r=>r.slug===key):null,
+ publicRecords:async kind=>kind==='media'?[media]:kind==='console'?records:[],
+ publicCalendar:async()=>releases,publicGet:async slug=>articles.find(a=>a.slug===slug),
+ publicConsoleArticles:async key=>key==='nintendo-switch-2'?articles.map(({slug,title})=>({slug,title})):[]};
+ const server=createGameshow({fullPreview:true,newsroom}).listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>server.close());
+ const base='http://127.0.0.1:'+server.address().port;
+ const browser=await chromium.launch({executablePath,args:['--no-sandbox']});t.after(()=>browser.close());
+ const capture='/tmp/gameshow-react-captures/premium';await mkdir(capture,{recursive:true});
+ for(const width of [320,390,768,1366,1920])for(const colorScheme of ['dark','light']){
+   const page=await browser.newPage({viewport:{width,height:900},colorScheme,bypassCSP:true});
+   const errors=[];page.on('pageerror',e=>errors.push(e.message));
+   try{
+    for(const path of ['/','/noticias/','/lancamentos/','/materias/fixture-0/','/consoles/nintendo-switch-2/ficha/']){
+     const res=await page.goto(base+path);assert.equal(res.status(),200,path);
+     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),width+' '+path+' overflow');
+     const header=page.locator('.nl-head-row');
+     assert.ok(await header.isVisible());
+     if(width>=1024)assert.ok(await page.locator('.nl-desktop-nav').isVisible(),width+' desktop sections');
+     if(width<=760)assert.ok(await page.locator('.gs-mobile-menu>summary').isVisible(),width+' mobile navigation');
+     if(path==='/'){
+      assert.equal(await page.locator('.home-hero__link').count(),1);
+      assert.equal(await page.locator('.home-rail .ds-rail-card').count(),3);
+      assert.equal(await page.locator('.home-news-cards .ds-card__link').count(),8);
+      const links=await page.locator('.home-hero__link,.home-rail .ds-rail-card,.home-news-cards .ds-card__link').evaluateAll(es=>es.map(e=>e.getAttribute('href')));
+      assert.equal(new Set(links).size,12);
+      assert.equal(await page.locator('.home-reviews,.home-guides,.ds-more-grid').count(),0);
+      assert.equal(await page.locator('.ds-calendar-list .ds-home-release-compact').count(),4);
+      const cover=page.locator('.home-news-cards .ds-card__media').first();
+      const box=await cover.boundingBox();assert.ok(Math.abs(box.width/box.height-16/9)<.05,JSON.stringify({width,box}));
+      if(width<=760){const title=await page.locator('.home-news-cards .ds-card__body').first().boundingBox();assert.ok(title.x>=box.x+box.width-1,'compact horizontal news card');}
+     }
+     if(path==='/noticias/'){
+      assert.equal(await page.locator('.gs-directory-row').count(),15);
+      const box=await page.locator('.gs-directory-art').first().boundingBox();assert.ok(Math.abs(box.width/box.height-16/9)<.05,JSON.stringify({width,box}));
+     }
+     if(path==='/lancamentos/')assert.equal(await page.locator('.gs-release-month').count(),6);
+     if(path.startsWith('/materias/')){
+      assert.equal(await page.locator('.gs-rail-story').count(),4);
+      assert.ok(await page.locator('.gs-article-meta').isVisible());
+      assert.ok(await page.getByText('Fonte de teste',{exact:true}).isVisible());
+      assert.equal(await page.locator('.gs-article-rail').evaluate(e=>getComputedStyle(e).overflowY),'visible');
+     }
+     if(path.includes('/ficha/'))assert.ok(await page.locator('section[aria-labelledby="console-related"] a').count()>0);
+     assert.equal(await page.locator('[data-ad-slot]:visible').count(),0);
+     if([390,1366].includes(width)&&path!='/consoles/nintendo-switch-2/ficha/'){
+      await page.addScriptTag({content:axe.source});
+      const violations=await page.evaluate(async()=> (await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>({id:v.id,impact:v.impact,count:v.nodes.length})));
+      t.diagnostic(JSON.stringify({width,colorScheme,path,violations}));
+      assert.ok(!violations.some(v=>v.impact==='critical'),JSON.stringify(violations));
+      await page.screenshot({path:capture+'/'+width+'-'+colorScheme+'-'+(path==='/'?'home':path.split('/')[1])+'.png',fullPage:true});
+     }
+    }
+    assert.deepEqual(errors,[]);
+   }finally{await page.close();}
+ }
+});

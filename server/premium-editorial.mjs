@@ -1,0 +1,37 @@
+import {calendarDate} from '../design-system/calendar.mjs';
+
+// Calendar dates are editorial civil dates, not timestamps. Use the Brazilian
+// portal's day boundary and never infer a missing or approximate date.
+export function releaseGroups(records,now=new Date()){
+ const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
+ const valid=records.filter(r=>calendarDate(r.payload?.date));
+ const future=valid.filter(r=>r.payload.date>=today).sort((a,b)=>a.payload.date.localeCompare(b.payload.date));
+ const past=valid.filter(r=>r.payload.date<today).sort((a,b)=>b.payload.date.localeCompare(a.payload.date));
+ return {future,past};
+}
+
+export function homeHighlights(ranked){
+ // Reserve space for the feed when editorial inventory is small.
+ const distinct=[...new Map(ranked.map(a=>[a.slug,a])).values()];
+ return distinct.slice(0,Math.min(4,Math.max(1,distinct.length-3)));
+}
+
+const values=(a,key)=>Array.isArray(a?.metadata?.[key])?a.metadata[key]:[];
+const normal=v=>String(v??'').normalize('NFKC').trim().toLowerCase();
+const overlap=(a,b)=>a.some(x=>b.includes(x));
+const platforms=a=>[...values(a,'platformSlugs'),...values(a,'platforms'),a.metadata?.console].map(normal).filter(Boolean);
+export function relatedStories(article,candidates,gameRecords=[],limit=4){
+ const gameCompany=new Map(gameRecords.map(r=>[r.slug,r.payload.companySlug??r.payload.company??r.payload.publisherSlug??'']));
+ const m=article.metadata??{},preferred=values(article,'related');
+ const company=a=>normal(a.metadata?.company??gameCompany.get(a.metadata?.game));
+ const score=a=>{
+  if(preferred.includes(a.slug))return 1000-preferred.indexOf(a.slug);
+  let n=0;
+  if(m.game&&m.game===a.metadata?.game)n+=100;
+  if(overlap(platforms(article),platforms(a)))n+=25;
+  if(company(article)&&company(article)===company(a))n+=15;
+  if(overlap(values(article,'tagSlugs'),values(a,'tagSlugs')))n+=5;
+  return n;
+ };
+ return candidates.filter(a=>a.slug!==article.slug).sort((a,b)=>score(b)-score(a)||String(b.published_at??'').localeCompare(String(a.published_at??''))).slice(0,limit);
+}
