@@ -1,8 +1,13 @@
 .gs-platform-tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-block:8px}
-.gs-platform-tag{display:inline-flex;align-items:center;justify-content:center;max-width:100%;padding:4px 9px;border:1px solid color-mix(in srgb,var(--gs-tag-base) 65%,transparent);border-radius:4px;background:linear-gradient(115deg,var(--gs-tag-base),color-mix(in srgb,var(--gs-tag-base) 78%,#101522));color:var(--gs-tag-ink,#fff);font:650 12px/1.35 system-ui,sans-serif;text-decoration:none;white-space:normal}
-:root[data-gs-mode="dark"] .gs-platform-tag,:root[data-theme="dark"] .gs-platform-tag,:root[data-color-mode="dark"] .gs-platform-tag{background:linear-gradient(115deg,color-mix(in srgb,var(--gs-tag-base) 34%,#151c30),#182137)!important;border-color:color-mix(in srgb,var(--gs-tag-accent) 48%,#26304a)!important;color:var(--gs-tag-accent)!important}
+.gs-platform-tag{display:inline-flex;align-items:center;justify-content:center;max-width:100%;padding:4px 9px;border:1px solid #56617d;border-radius:4px;background:linear-gradient(115deg,#46536d,#30394f);color:#fff;font:650 12px/1.35 system-ui,sans-serif;text-decoration:none;white-space:normal;box-sizing:border-box}
+.gs-platform-tag--nintendo{--gs-tag-base:#b82030;--gs-tag-accent:#ff9aa4;background:linear-gradient(115deg,#b82030,#861b2a);border-color:#b82030}
+.gs-platform-tag--playstation{--gs-tag-base:#2454a2;--gs-tag-accent:#a6c5ff;background:linear-gradient(115deg,#2454a2,#19366c);border-color:#2454a2}
+.gs-platform-tag--xbox{--gs-tag-base:#237c32;--gs-tag-accent:#91df91;background:linear-gradient(115deg,#237c32,#195524);border-color:#237c32}
+.gs-platform-tag--sega{--gs-tag-base:#0077b6;--gs-tag-accent:#81d4fa;background:linear-gradient(115deg,#0077b6,#07537e);border-color:#0077b6}
+.gs-platform-tag--pc{--gs-tag-base:#4c477b;--gs-tag-accent:#c6b8ff;background:linear-gradient(115deg,#4c477b,#302e55);border-color:#4c477b}
+:root[data-theme="dark"] .gs-platform-tag,:root[data-gs-mode="dark"] .gs-platform-tag,:root[data-color-mode="dark"] .gs-platform-tag{background:linear-gradient(115deg,color-mix(in srgb,var(--gs-tag-base,#46536d) 34%,#151c30),#182137)!important;border-color:color-mix(in srgb,var(--gs-tag-accent,#bdccec) 48%,#26304a)!important;color:var(--gs-tag-accent,#bdccec)!important}
 @media(prefers-color-scheme:dark){
- :root:not([data-gs-mode="light"]):not([data-theme="light"]):not([data-color-mode="light"]) .gs-platform-tag{background:linear-gradient(115deg,color-mix(in srgb,var(--gs-tag-base) 34%,#151c30),#182137)!important;border-color:color-mix(in srgb,var(--gs-tag-accent) 48%,#26304a)!important;color:var(--gs-tag-accent)!important}
+ :root:not([data-gs-mode="light"]):not([data-theme="light"]):not([data-color-mode="light"]) .gs-platform-tag{background:linear-gradient(115deg,color-mix(in srgb,var(--gs-tag-base,#46536d) 34%,#151c30),#182137)!important;border-color:color-mix(in srgb,var(--gs-tag-accent,#bdccec) 48%,#26304a)!important;color:var(--gs-tag-accent,#bdccec)!important}
 }
 .nr-tag-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}
 .nr-tag-options label{display:flex;align-items:center;gap:8px}
