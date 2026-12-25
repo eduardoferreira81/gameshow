@@ -4,10 +4,12 @@ const internalPath=href=>href.startsWith('/')?new URL(href,'https://gameshow.inv
 export function applySiteMenu(html,settings,path,locale='pt-BR'){
  const stored=menu.valid(settings)?settings:menu.defaults();
  const hardware=stored.footer.find(i=>i.enabled&&internalPath(i.href)==='/hardware/');
- const header=[...stored.header];
- if(hardware&&!header.some(i=>internalPath(i.href)==='/hardware/'||i.id===hardware.id)){
+ const header=stored.header.map(i=>({...i}));
+ const existing=header.find(i=>internalPath(i.href)==='/hardware/');
+ if(existing){existing.enabled=true;existing.parent='';}
+ else if(hardware&&!header.some(i=>i.id===hardware.id)){
    const index=header.findIndex(i=>internalPath(i.href)==='/retro-lab/'||internalPath(i.href)==='/redacao/');
-   header.splice(index<0?header.length:index,0,{...hardware,children:[]});
+   header.splice(index<0?header.length:index,0,{...hardware,enabled:true,parent:''});
  }
  const data={...stored,header};
  const section=path.startsWith('/materias/')?html.match(/<nav\b[^>]*class="ds-breadcrumb[^"]*"[^>]*>[\s\S]*?<\/nav>/)?.[0].match(/href="\/(noticias|reviews|analises|guias|hardware|retro-lab)\/"/)?.[1]:null;

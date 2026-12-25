@@ -14,13 +14,16 @@ const h=React.createElement;
 const withIllustration=(_a,media)=>media??null;
 const sections={'/noticias/':'news','/reviews/':'review','/analises/':'analysis','/guias/':'guide','/hardware/':'hardware','/retro-lab/':'retro'};
 export async function calendarRecords(newsroom,locale='pt-BR') {
-  const [manual,games,media,articles]=await Promise.all([newsroom.publicRecords('release'),
-    newsroom.publicRecords('game'),newsroom.publicRecords('media'),newsroom.publicCalendar?.()??[]]);
+  const [manual,games,media,articles,allArticles,translations]=await Promise.all([newsroom.publicRecords('release'),
+    newsroom.publicRecords('game'),newsroom.publicRecords('media'),newsroom.publicCalendar?.()??[],
+    ['en','es'].includes(locale)?newsroom.publicList():[],localizedArticleMap(newsroom,locale)]);
+  const articleMap=new Map(allArticles.map(a=>[a.slug,a]));
   const gameMap=new Map(games.map(r=>[r.slug,localizeRecord('game',r,locale).payload])),assets=new Map(media.filter(r=>r.payload.verified&&r.payload.proof&&r.payload.license).map(r=>[r.slug,r.payload]));
   return mergeReleaseRecords([...manual,...articles]).map(r=>{
     const game=gameMap.get(r.payload.gameSlug),image=assets.get(r.payload.imageMedia)??assets.get(game?.imageMedia);
-    const localized=localizeRecord('release',r,locale);
-    return {...localized,payload:{...localized.payload,gameSlug:game?r.payload.gameSlug:null,gameTitle:game?.title??null,coverPath:image?.assetPath??null}};
+    const localized=localizeRecord('release',r,locale),article=articleMap.get(r.payload.articleSlug);
+    const translationMissing=Boolean(['en','es'].includes(locale)&&!game&&article&&!localizeArticle(article,locale,translations));
+    return {...localized,payload:{...localized.payload,gameSlug:game?r.payload.gameSlug:null,gameTitle:game?.title??null,coverPath:image?.assetPath??null,translationMissing}};
   }).sort((a,b)=>a.payload.date.localeCompare(b.payload.date));
 }
 // Resolve only published, verified media and published editorial profiles.
@@ -58,8 +61,10 @@ export async function renderNewsroomRoute(newsroom,path,{locale='pt-BR'}={}) {
     let a=await newsroom.publicGet(article[1]);if(!a)return null;
     if(['en','es'].includes(locale)){
       const localized=localizeArticle(a,locale,await localizedArticleMap(newsroom,locale));
-      if(!localized)return renderNewsroom(path,h('main',{id:'conteudo'},h('h1',null,locale==='en'?'Translation currently unavailable.':'Traducción no disponible por el momento.'),
-        h('a',{href:path+'?lang=pt-BR'},locale==='en'?'Read the Portuguese original':'Leer el original en portugués')),'Gameshow');
+      if(!localized)return renderNewsroom(path,h('main',{id:'conteudo',className:'editorial-home','data-no-share':'true'},h('div',{className:'home-shell'},h('section',{className:'ds-panel gs-translation-missing'},
+        h('h1',null,locale==='en'?'Translation currently unavailable.':'Traducción no disponible por el momento.'),
+        h('p',null,locale==='en'?'This story is available in Portuguese.':'Esta noticia está disponible en portugués.'),
+        h('a',{className:'gs-translation-original',href:path+'?lang=pt-BR'},locale==='en'?'Read the Portuguese original':'Leer el original en portugués')))),'Gameshow');
       a=localized;
     }
 

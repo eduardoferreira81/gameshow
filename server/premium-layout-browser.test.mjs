@@ -101,3 +101,30 @@ test('mixed editorial inventory: sidebar, search, specials and transparent conso
   }finally{await page.close();}
  }
 });
+
+test('console photos and unavailable translation stay usable on narrow and wide screens',{skip:!executablePath,timeout:60000},async t=>{
+ const consoleCover={slug:'console-cover',payload:{assetPath:'/assets/next-level/media/console-preview-playstation-5.webp',alt:'PlayStation 5',verified:true,proof:'https://example.test/proof',license:'test',credit:'Teste'}};
+ const hardware={...articles[0],content_type:'hardware',metadata:{...articles[0].metadata,game:'',console:'playstation-5',media:consoleCover.slug}};
+ const newsroom={publicList:async type=>type?[hardware].filter(a=>a.content_type===type):[hardware],publicRecord:async(kind,key)=>kind==='media'&&key===consoleCover.slug?consoleCover:null,
+ publicRecords:async kind=>kind==='media'?[consoleCover]:kind==='console'?consoleSeed():[],publicCalendar:async()=>[],publicGet:async slug=>slug===hardware.slug?hardware:null};
+ const server=createGameshow({fullPreview:true,newsroom}).listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>server.close());
+ const browser=await chromium.launch({executablePath,args:['--no-sandbox']});t.after(()=>browser.close());
+ const base='http://127.0.0.1:'+server.address().port;
+ for(const width of [360,390,1366])for(const colorScheme of ['dark','light']){
+  const page=await browser.newPage({viewport:{width,height:900},colorScheme});
+  await page.addInitScript(theme=>localStorage.setItem('gs-theme',theme),colorScheme);
+  try{
+   await page.goto(base+'/materias/'+hardware.slug+'/');
+   const img=page.locator('.ds-article-image--console img');assert.equal(await img.count(),1);
+   const rect=await img.boundingBox();assert.ok(rect.height<=541);assert.equal(await img.evaluate(i=>getComputedStyle(i).objectFit),'contain');
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   await page.goto(base+'/hardware/');
+   const thumb=page.locator('.gs-directory-art img[data-console-photo]');assert.equal(await thumb.count(),1);
+   assert.equal(await thumb.evaluate(i=>getComputedStyle(i).objectFit),'contain');
+   await page.goto(base+'/materias/'+hardware.slug+'/?lang=en');
+   assert.ok(await page.locator('.gs-translation-missing').isVisible());
+   assert.equal(await page.locator('[data-share]').count(),0);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  }finally{await page.close();}
+ }
+});

@@ -1,3 +1,4 @@
+import {isCatalogImage} from '../cms/console-seed.mjs';
 import {homeHighlights,releaseGroups,coverFocus} from './premium-editorial.mjs';
 import {ArticleTaxonomy} from '../design-system/platform-tag.mjs';
 import {ContentCard} from '../design-system/content-card.mjs';
@@ -72,7 +73,7 @@ export function newsroomHome(articles,curation,events,{releases=[],locale='pt-BR
   const guides=remaining.filter(a=>a.content_type==='guide').slice(0,3);
   const primary=[
     news.length?panel('bolt','Últimas Notícias','/noticias/',h('div',{className:'home-news-cards ds-publication-feed'},h(PublicationGroups,{articles:news,locale,renderArticle:a=>h(Card,{key:a.slug,article:a})}))):null,
-    releaseRows.length?h(CalendarPanel,{releases:releaseRows,title:future.length?'Próximos lançamentos':'Lançamentos recentes',limit:4}):null].filter(Boolean);
+    releaseRows.length?h(CalendarPanel,{releases:releaseRows,title:future.length?'Próximos lançamentos':'Lançamentos recentes',limit:4,locale}):null].filter(Boolean);
   const extra=[reviewPanel('review','Reviews em Destaque','/reviews/'),reviewPanel('analysis','Análises em Destaque','/analises/'),
     feature('retro','lab','Retro Lab','/retro-lab/'),feature('hardware','chip','Hardware & Tecnologia','/hardware/'),
     guides.length?panel('book','Guias em destaque','/guias/',h('div',{className:'home-news-cards'},...guides.map(a=>h(Card,{key:a.slug,article:a})))):null].filter(Boolean);
@@ -106,7 +107,7 @@ function DirectoryMedia({article:a}) {
   const href='/materias/'+a.slug+'/';
   const src=mediaPath(a.media?.assetPath),thumb=!src?a.thumbnail:null;
   return h('a',{className:'gs-directory-art'+(thumb?' gs-reference-art':''),href,'aria-label':'Ler '+a.title},
-    src?h('img',{src,alt:a.media.alt??'',loading:'lazy',decoding:'async','data-cover-focus':coverFocus(a)}):
+    src?h('img',{src,alt:a.media.alt??'',loading:'lazy',decoding:'async','data-cover-focus':coverFocus(a),'data-console-photo':isCatalogImage(src)?'true':undefined}):
     a.consoleIdentity?h(ConsoleBadge,{identity:a.consoleIdentity}):
     thumb?h('img',{src:thumb.path,alt:'',loading:'lazy',title:thumb.credit+' · '+thumb.license}):
     h('span',{className:'gs-directory-no-art'},h(Icon,{name:'book'}),h('small',null,'Sem capa')));

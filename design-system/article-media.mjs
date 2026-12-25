@@ -11,7 +11,7 @@ export function mediaLayoutFor(type,layout,count) {
 }
 export function ArticleImage({image,priority=false}) {
   if(!safeMediaPath(image?.assetPath))return null;
-  return h('figure',{className:'ds-article-image'},
+  return h('figure',{className:'ds-article-image'+(isCatalogImage(image.assetPath)?' ds-article-image--console':'')},
     h('a',{href:image.assetPath,'data-image-zoom':'','aria-label':'Ampliar imagem: '+(image.alt||'Imagem')},
       h('img',{src:image.assetPath,alt:image.alt??'',loading:priority?'eager':'lazy',decoding:'async'})),
     (image.caption||image.credit)&&h('figcaption',null,image.caption&&h('span',null,image.caption+' · '),image.sourceUrl&&/^https:\/\//.test(image.sourceUrl)?h('a',{href:image.sourceUrl,rel:'noopener noreferrer'},image.credit):image.credit, image.licenseUrl&&/^https:\/\//.test(image.licenseUrl)&&h('a',{href:image.licenseUrl,rel:'noopener noreferrer'},' · Licença')));
