@@ -5,6 +5,7 @@ import consoleNavigation from '../catalog/console-navigation.cjs';
 import { htmlToDOM } from 'html-react-parser';
 import render from 'dom-serializer';
 import { Icon } from '../design-system/editorial-ui.mjs';
+import { releaseDisplayTitle, releaseDetails } from '../design-system/release-title.mjs';
 import { safeMediaPath } from '../design-system/article-media.mjs';
 import { isCatalogImage } from '../cms/console-seed.mjs';
 const consoleImage=value=>safeMediaPath(value)??(isCatalogImage(value)?value:null);
@@ -91,9 +92,6 @@ function cards(container,selector,items,bind,{chronological=false,locale='pt-BR'
     }));
   }else replaceChildren(container,valid.map(card));
 }
-function releaseTitle(p){
- return [p.title,p.region,p.status==='rumor'?'Rumor':''].filter(Boolean).join(' · ');
-}
 export function approvedHome(body,{articles=[],curation=null,releases=[],consoles=[],locale='pt-BR'}={}){
  const root=parse(body).find(n=>n.name==='main');
  if(!root)throw Error('Prévia sem conteúdo principal.');
@@ -123,7 +121,7 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
    if(sample)replaceChildren(calendar,releases.filter(r=>/^\d{4}-\d\d-\d\d$/.test(r.payload?.date??'')).slice(0,3).map(r=>{
      const n=copy(sample),p=r.payload,d=new Date(p.date+'T12:00:00Z'),a=tag(n,'a'),t=tag(n,'time');
      attr(t,'datetime',p.date);set(tag(t,'b'),p.date.slice(8));set(tag(t,'small'),new Intl.DateTimeFormat(locale,{month:'short',timeZone:'UTC'}).format(d).replace('.','').toUpperCase()+' '+p.date.slice(0,4));
-     const c=by(n,'home-release-copy');set(tag(c,'b'),releaseTitle(p));
+     const c=by(n,'home-release-copy');set(tag(c,'b'),releaseDisplayTitle(p));
      c.children=c.children.filter(x=>x.name!=='small');
      if(a){
        a.children=a.children.filter(x=>!cls(x,'card-arrow')&&!cls(x,'home-release-art'));
@@ -133,6 +131,7 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
        const index=a.children.indexOf(c);a.children.splice(index<0?a.children.length:index,0,art);
      }
      attr(a,'href',validSlug(p.gameSlug)?'/jogos/'+p.gameSlug+'/':validSlug(p.articleSlug)?'/materias/'+p.articleSlug+'/':'/lancamentos/');
+     attr(a,'title',releaseDetails(p));
      return n;
    }));
 
@@ -171,9 +170,10 @@ export function approvedCalendar(body,releases,locale='pt-BR') {
  replaceChildren(list,releases.filter(r=>/^\d{4}-\d\d-\d\d$/.test(r.payload?.date??'')).map(r=>{
    const n=copy(sample),p=r.payload,a=tag(n,'a'),t=tag(n,'time'),d=new Date(p.date+'T12:00:00Z');
    attr(a,'href',validSlug(p.gameSlug)?'/jogos/'+p.gameSlug+'/':validSlug(p.articleSlug)?'/materias/'+p.articleSlug+'/':'/lancamentos/');
+     attr(a,'title',releaseDetails(p));
    attr(t,'datetime',p.date);set(tag(t,'b'),p.date.slice(8));
    set(tag(t,'small'),new Intl.DateTimeFormat(locale,{month:'short',timeZone:'UTC'}).format(d).replace('.','').toUpperCase()+' '+p.date.slice(0,4));
-   set(tag(by(n,'ds-calendar-release__copy'),'b'),releaseTitle(p));
+   set(tag(by(n,'ds-calendar-release__copy'),'b'),releaseDisplayTitle(p));
    const art=by(n,'ds-calendar-release__art'),src=consoleImage(p.coverPath);
    if(art){
      replaceChildren(art,src?parse('<img alt="" loading="lazy" decoding="async">'):parse(renderToStaticMarkup(React.createElement(Icon,{name:'gamepad'}))));

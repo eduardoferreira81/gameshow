@@ -15,11 +15,11 @@ const sections={'/noticias/':'news','/reviews/':'review','/analises/':'analysis'
 export async function calendarRecords(newsroom,locale='pt-BR') {
   const [manual,games,media,articles]=await Promise.all([newsroom.publicRecords('release'),
     newsroom.publicRecords('game'),newsroom.publicRecords('media'),newsroom.publicCalendar?.()??[]]);
-  const gameMap=new Map(games.map(r=>[r.slug,r.payload])),assets=new Map(media.filter(r=>r.payload.verified&&r.payload.proof&&r.payload.license).map(r=>[r.slug,r.payload]));
+  const gameMap=new Map(games.map(r=>[r.slug,localizeRecord('game',r,locale).payload])),assets=new Map(media.filter(r=>r.payload.verified&&r.payload.proof&&r.payload.license).map(r=>[r.slug,r.payload]));
   return mergeReleaseRecords([...manual,...articles]).map(r=>{
     const game=gameMap.get(r.payload.gameSlug),image=assets.get(r.payload.imageMedia)??assets.get(game?.imageMedia);
     const localized=localizeRecord('release',r,locale);
-    return {...localized,payload:{...localized.payload,gameSlug:game?r.payload.gameSlug:null,coverPath:image?.assetPath??null}};
+    return {...localized,payload:{...localized.payload,gameSlug:game?r.payload.gameSlug:null,gameTitle:game?.title??null,coverPath:image?.assetPath??null}};
   }).sort((a,b)=>a.payload.date.localeCompare(b.payload.date));
 }
 // Resolve only published, verified media and published editorial profiles.
