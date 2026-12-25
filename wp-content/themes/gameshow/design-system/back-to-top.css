@@ -7,3 +7,4 @@
 :root[data-theme="light"] .gs-back-to-top{background:linear-gradient(145deg,#fff,#e7e9ff);color:#4b3289;border-color:#7ba90c;box-shadow:0 4px 0 #c9c4e8,0 8px 24px #17213d30,inset 0 0 0 2px #7650dc18}
 @media(prefers-reduced-motion:reduce){.gs-back-to-top{transition:none}}
 @media(max-width:600px){.gs-back-to-top{inset-inline-end:max(14px,env(safe-area-inset-right));inset-block-end:max(14px,env(safe-area-inset-bottom));width:46px;height:46px}}
+.footer-bottom a[href="#topo"],.gx-footer-end a[href="#topo"]{display:none!important}
