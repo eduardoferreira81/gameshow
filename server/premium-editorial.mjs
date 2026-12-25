@@ -36,6 +36,7 @@ export function relatedStories(article,candidates,gameRecords=[],limit=4){
   if(overlap(platforms(article),platforms(a)))n+=25;
   if(company(article)&&company(article)===company(a))n+=15;
   if(overlap(values(article,'tagSlugs'),values(a,'tagSlugs')))n+=5;
+  if(article.content_type&&article.content_type===a.content_type)n+=10;
   return n;
  };
  return candidates.filter(a=>a.slug!==article.slug).sort((a,b)=>score(b)-score(a)||String(b.published_at??'').localeCompare(String(a.published_at??''))).slice(0,limit);

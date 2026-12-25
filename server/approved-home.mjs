@@ -5,7 +5,7 @@ import consoleNavigation from '../catalog/console-navigation.cjs';
 import { htmlToDOM } from 'html-react-parser';
 import render from 'dom-serializer';
 import { Icon, Score } from '../design-system/editorial-ui.mjs';
-import { releaseDisplayTitle, releaseDetails } from '../design-system/release-title.mjs';
+import { releaseDisplayTitle, releaseDetails, releaseNotes } from '../design-system/release-title.mjs';
 import { safeMediaPath } from '../design-system/article-media.mjs';
 import { homeHighlights, releaseGroups,displayHeadline,coverFocus } from './premium-editorial.mjs';
 import { isCatalogImage } from '../cms/console-seed.mjs';
@@ -78,7 +78,7 @@ function bindArticle(n,a,kind){
   image(n,a,original);
   const cover=tag(n,'img');
   if(media(a)&&cover){
-    attr(cover,'data-cover-focus',coverFocus(a));attr(cover,'loading',kind==='hero'||kind==='rail'?'eager':'lazy');attr(cover,'decoding','async');
+    attr(cover,'data-cover-focus',coverFocus(a));if(isCatalogImage(a.media?.assetPath))attr(cover,'data-console-photo','true');else attr(cover,'data-console-photo',null);attr(cover,'loading',kind==='hero'||kind==='rail'?'eager':'lazy');attr(cover,'decoding','async');
     if(kind==='hero')attr(cover,'fetchpriority','high');
     if(Number.isInteger(a.media.width)&&Number.isInteger(a.media.height)){
       attr(cover,'width',a.media.width);attr(cover,'height',a.media.height);
@@ -151,6 +151,7 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
      attr(t,'datetime',p.date);set(tag(t,'b'),p.date.slice(8));set(tag(t,'small'),new Intl.DateTimeFormat(locale,{month:'short',timeZone:'UTC'}).format(d).replace('.','').toUpperCase()+' '+p.date.slice(0,4));
      const c=by(n,'home-release-copy');set(tag(c,'b'),releaseDisplayTitle(p));
      c.children=c.children.filter(x=>x.name!=='small');
+     for(const note of releaseNotes(p,locale))c.children.push(...parse(renderToStaticMarkup(React.createElement('small',{className:'gs-release-note'},note))));
      if(a){
        a.children=a.children.filter(x=>!cls(x,'card-arrow')&&!cls(x,'home-release-art'));
        const src=consoleImage(p.coverPath);
@@ -219,7 +220,8 @@ export function approvedCalendar(body,releases,locale='pt-BR',now=new Date()) {
      attr(a,'title',releaseDetails(p));
    attr(t,'datetime',p.date);set(tag(t,'b'),p.date.slice(8));
    set(tag(t,'small'),new Intl.DateTimeFormat(locale,{month:'short',timeZone:'UTC'}).format(d).replace('.','').toUpperCase()+' '+p.date.slice(0,4));
-   set(tag(by(n,'ds-calendar-release__copy'),'b'),releaseDisplayTitle(p));
+   const caption=by(n,'ds-calendar-release__copy');set(tag(caption,'b'),releaseDisplayTitle(p));
+   if(caption){caption.children=caption.children.filter(x=>x.name!=='small');for(const note of releaseNotes(p,locale))caption.children.push(...parse(renderToStaticMarkup(React.createElement('small',{className:'gs-release-note'},note))));}
    const art=by(n,'ds-calendar-release__art'),src=consoleImage(p.coverPath);
    if(art){
      replaceChildren(art,src?parse('<img alt="" loading="lazy" decoding="async">'):parse(renderToStaticMarkup(React.createElement(Icon,{name:'gamepad'}))));

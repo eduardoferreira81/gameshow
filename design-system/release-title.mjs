@@ -23,6 +23,13 @@ export function releaseDisplayTitle(payload){
  const name=releaseGameTitle(payload);
  return payload.status==='rumor'?name+' · Rumor':name;
 }
+// Preserve explicit event names only; never guess a DLC or region from a title.
+export function releaseNotes(payload,locale='pt-BR'){
+ const key=clean(payload.title).normalize('NFKC').toLowerCase();
+ const event=key==='evangelion pack — sonic racing: crossworlds'?'EVANGELION Pack':'';
+ const unavailable=payload.translationMissing?({en:'Article in Portuguese',es:'Artículo en portugués'}[locale]??''):'';
+ return [event,unavailable].filter(Boolean);
+}
 // Keep event-specific context available outside the compact visible title.
 export function releaseDetails(payload){
  const original=clean(payload.title),region=clean(payload.region);

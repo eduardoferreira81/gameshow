@@ -12,7 +12,7 @@ export function engagementMarkup(html,path,locale='pt-BR',{reviewing=false,track
  const l=labels[locale]??labels['pt-BR'];
  const detail=/^\/(?:materias|noticias|jogos|eventos|equipe)\/[a-z0-9-]+\/$/.test(path)||
    /^\/consoles\/[a-z0-9-]+\/(?:ficha\/)?$/.test(path);
- if(detail&&html.includes('</main>')){
+ if(detail&&html.includes('</main>')&&!html.includes('data-no-share="true"')){
   const box=renderToStaticMarkup(React.createElement(SharePanel,{labels:l}));
   const article=html.search(/<article\b[^>]*class="[^"]*\bve-article\b/);
   const end=article>=0?html.indexOf('</header>',article):-1;
