@@ -101,3 +101,9 @@
 @media(max-width:760px){
  :root[data-gs-theme="next-level"] .gs-back-to-top {width:44px;height:44px;inset-inline-end:max(8px,env(safe-area-inset-right));inset-block-end:max(8px,env(safe-area-inset-bottom))}
 }
+
+/* The hero is intentionally dark over imagery even in the light scheme.
+   Use a solid backing so its editorial marker remains readable on every cover. */
+:root[data-gs-theme="next-level"][data-direction="next-level"] .home-hero__eyebrow {
+ color:#c9fa52!important;background:#121b35!important;padding:3px 6px;border-radius:3px;
+}

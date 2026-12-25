@@ -22,6 +22,7 @@ test('premium live-CMS renderer: 15 items, responsive covers, nav, rail, article
  const base='http://127.0.0.1:'+server.address().port;
  const browser=await chromium.launch({executablePath,args:['--no-sandbox']});t.after(()=>browser.close());
  const capture='/tmp/gameshow-react-captures/premium';await mkdir(capture,{recursive:true});
+ const accessibility=[];
  for(const width of [320,390,768,1366,1920])for(const colorScheme of ['dark','light']){
    const page=await browser.newPage({viewport:{width,height:900},colorScheme,bypassCSP:true});
    await page.addInitScript(theme=>localStorage.setItem('gs-theme',theme),colorScheme);
@@ -64,11 +65,12 @@ test('premium live-CMS renderer: 15 items, responsive covers, nav, rail, article
       await page.addScriptTag({content:axe.source});
       const violations=await page.evaluate(async()=> (await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>({id:v.id,impact:v.impact,count:v.nodes.length,targets:v.nodes.map(n=>n.target)})));
       t.diagnostic(JSON.stringify({width,colorScheme,path,violations}));
-      assert.deepEqual(violations,[],JSON.stringify({width,colorScheme,path,violations}));
+      if(violations.length)accessibility.push({width,colorScheme,path,violations});
       await page.screenshot({path:capture+'/'+width+'-'+colorScheme+'-'+(path==='/'?'home':path.split('/')[1])+'.png',fullPage:true});
      }
     }
     assert.deepEqual(errors,[]);
    }finally{await page.close();}
  }
+ assert.deepEqual(accessibility,[],JSON.stringify(accessibility));
 });
