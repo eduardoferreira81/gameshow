@@ -23,7 +23,7 @@ const rows=[
  ['Mapa de Freeciv em 3D','3D map in Freeciv','Mapa en 3D de Freeciv'],
  ['Tela de abertura de OpenTTD','OpenTTD title screen','Pantalla de inicio de OpenTTD'],
  ['Pular para o conteúdo','Skip to content','Saltar al contenido'],
- ['Início','Home','Inicio'],['Notícias','News','Noticias'],['Reviews','Reviews','Reseñas'],
+ ['Projeto editorial','Editorial project','Proyecto editorial'],['Início','Home','Inicio'],['Notícias','News','Noticias'],['Reviews','Reviews','Reseñas'],
  ['Análises','Analysis','Análisis'],['Guias','Guides','Guías'],['Lançamentos','Releases','Lanzamientos'],
  ['Retro Lab','Retro Lab','Retro Lab'],['Especiais','Features','Especiales'],['Hardware','Hardware','Hardware'],
  ['Plataformas','Platforms','Plataformas'],['Redação','Newsroom','Redacción'],['Créditos','Credits','Créditos'],
@@ -102,6 +102,10 @@ export function localizeInterface(html,locale){
  const translate=s=>{
   s=decodeHTML(s);
   if(dict.has(s))return dict.get(s);
+  const marketFallback=s.match(/^Estreia: (\d{4}) · mercados em apuração\.$/);
+  if(marketFallback)return locale==='en'?`Debut: ${marketFallback[1]} · regional launches are being researched.`:`Estreno: ${marketFallback[1]} · lanzamientos por mercado en investigación.`;
+  const brandedTitle=s.match(/^(.*) \| Projeto editorial$/);
+  if(brandedTitle)return translate(brandedTitle[1])+' | '+dict.get('Projeto editorial');
   if(s.startsWith('· '))return '· '+translate(s.slice(2));
   const capture=s.match(/^Captura oficial de Factorio (\d+)$/);
   if(capture)return (locale==='en'?'Official Factorio screenshot ':'Captura oficial de Factorio ')+capture[1];
