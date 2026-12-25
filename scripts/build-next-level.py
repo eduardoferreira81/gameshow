@@ -22,6 +22,12 @@ ICONS = {'game':'<path d="M6 7h12c2 0 3 2 4 6l1 4c0 2-2 3-4 1l-3-3H8l-3 3c-2 2-4
          'menu':'<path d="M4 6h16M4 12h16M4 18h16"/>',
          'sun':'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
          'moon':'<path d="M20.5 15.3A8.8 8.8 0 0 1 8.7 3.5a9 9 0 1 0 11.8 11.8Z"/>',
+         'spark':'<path d="m13 2-9 12h7l-1 8 10-12h-7l1-8Z"/>',
+         'star':'<path d="m12 3 2.8 5.7 6.3.9-4.5 4.4 1 6.3-5.6-3-5.6 3 1-6.3-4.5-4.4 6.3-.9Z"/>',
+         'calendar':'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2"/>',
+         'chip':'<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/>',
+         'layers':'<path d="m12 3 9 4.5-9 4.5-9-4.5Zm-9 9 9 4.5 9-4.5m-18 5 9 4.5 9-4.5"/>',
+         'team':'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2"/><path d="M3 20c0-4 2-6 6-6s6 2 6 6m1-5c3 0 5 2 5 5"/>',
          'system':'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/>'}
 
 def e(s): return escape(str(s),quote=True)
@@ -46,6 +52,12 @@ def themes():
         f'<details class="gs-theme-menu"><summary class="gs-icon-button" aria-label="Tema">{icon("sun")}{icon("moon")}</summary>'
         f'<div class="gs-control-popover" role="group" aria-label="Preferência de tema">{choices(True)}</div></details>')
 def button(name,url,secondary=False): return link(name,url,'nl-button'+(' nl-button--outline' if secondary else ''))
+def hero_actions(primary_url):
+    play = '<svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path fill="currentColor" d="M3 1.6a.55.55 0 0 1 .83-.47l10.2 6a.55.55 0 0 1 0 .95l-10.2 6a.55.55 0 0 1-.83-.47z"/></svg>'
+    arrow = '<svg aria-hidden="true" focusable="false" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M1.7 8h11.9m-4.5-4.6L13.7 8l-4.6 4.6"/></svg>'
+    return (f'<div class="gs-actions gs-hero-actions"><a class="nl-button gs-hero-action" href="{e(primary_url)}">'
+            f'{play}<span>Ler análise</span>{arrow}</a>'
+            '<a class="nl-button nl-button--outline gs-hero-action" href="/analises/">Mais análises</a></div>')
 def tags(r): return '<ul class="gs-tags">'+''.join(f'<li>{e(tag)}</li>' for tag in r['tags'])+'</ul>'
 def art(r, lead=False, attach_credit=False):
     key=r['image']
@@ -90,8 +102,9 @@ def document(title, body, extra=''):
 </head><body class="gs-v2 gs-v3"><a class="skip" href="#conteudo">Pular para o conteúdo</a>{mast()}
 <main id="conteudo"><div class="gs-preview-notice"><span class="nl-wrap">Homologação · Conteúdo demonstrativo</span></div>{body}</main>{footer()}</body></html>
 '''
-def section_header(title,url=None):
-    return f'<div class="gs-section-header"><h2 class="nl-section-title">{e(title)}</h2>{link("Ver mais →",url,"gs-more") if url else ""}</div>'
+def section_header(title,url=None,*,mark=None,heading_id=None):
+    heading_attr=f' id="{e(heading_id)}"' if heading_id else ''
+    return f'<div class="gs-section-header"><h2 class="nl-section-title"{heading_attr}>{icon(mark) if mark else ""}{e(title)}</h2>{link("Ver mais →",url,"gs-more") if url else ""}</div>'
 def review_score(r):
     score=r['score']
     assert isinstance(score,int) and 0<=score<=100
@@ -116,8 +129,15 @@ def dates():
     return '<ol class="gs-releases">'+''.join(rows)+'</ol>'
 def editorial_profile_card(r):
     return f'<article class="gs-persona">{art(r)}<div><h3>{editorial_link(r)}</h3><p>{e(r["summary"])}</p><small>Identidade provisória · demonstração</small></div></article>'
-def retro():
+def retro(compact=False):
     links=[('ROM Hacks','rom-hacks'),('Homebrews','homebrews'),('Traduções','traducoes'),('Projetos em andamento','em-andamento')]
+    if compact:
+        return f'''<section class="nl-retro gs-retro gs-retro-panel" aria-labelledby="retro-titulo">
+        {section_header("Retro Lab",mark="game",heading_id="retro-titulo")}
+        <div class="gs-retro-stage">{tile(ROWS["arquivo-pixel"])}
+        <div class="gs-retro-copy"><p>ROM hacks, homebrews e traduções.</p>
+        {button("Explorar →","/retro-lab/")}</div></div>
+        <ul class="nl-retro-links">{''.join(f'<li>{link(n,"/retro-lab/#"+slug)}</li>' for n,slug in links)}</ul></section>'''
     return f'''<section class="nl-retro gs-retro" aria-labelledby="retro-titulo">{tile(ROWS["arquivo-pixel"])}
         <div class="gs-retro-copy"><h2 class="nl-minor-title" id="retro-titulo">{icon("game")} Retro Lab</h2>
         <p>ROM hacks, homebrews, traduções e projetos da comunidade retrô.</p>{button("Explorar Retro Lab →","/retro-lab/")}</div>
@@ -127,11 +147,11 @@ def hardware(r):
 def content_hub():
     cards=[
       ('<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21V5.5Z"/><path d="M4 6h12M8 9h8m-8 3h8"/>','Guias e detonados','/guias/'),
-      ('<path d="M4 3h16v18H4z"/><path d="M8 7h8m-8 4h8m-8 4h5"/>','AnÃ¡lises tÃ©cnicas','/analises/'),
+      ('<path d="M4 3h16v18H4z"/><path d="M8 7h8m-8 4h8m-8 4h5"/>','Análises técnicas','/analises/'),
       ('<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2"/><path d="M3 20c0-4 2-6 6-6s6 2 6 6m1-5c3 0 5 2 5 5"/>','Comunidade','/noticias/'),
-      ('<path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1 3-6Z"/>','Especiais e coleÃ§Ãµes','/retro-lab/')]
-    links=''.join(f'<a class="gs-content-card" href="{target}"><svg viewBox="0 0 24 24" aria-hidden="true" class="nl-icon">{paths}</svg><span>{label}</span></a>' for paths,label,target in cards)
-    return f'<section class="gs-content-hub" aria-labelledby="mais-conteudos">{section_header("Mais conteÃºdos") }<div class="gs-content-grid">{links}</div></section>'
+      ('<path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1 3-6Z"/>','Especiais e coleções','/retro-lab/')]
+    links=''.join(f'<a class="gs-content-card" href="{target}"><svg viewBox="0 0 24 24" aria-hidden="true" class="nl-icon" focusable="false">{paths}</svg><span>{label}</span></a>' for paths,label,target in cards)
+    return f'<section class="gs-content-hub" aria-labelledby="mais-conteudos">{section_header("Mais conteúdos",mark="layers",heading_id="mais-conteudos")}<div class="gs-content-grid">{links}</div></section>'
 def newsletter():
     return f'''<section class="nl-brand-zone gs-newsletter" aria-label="Newsletter">
         <h2>{icon("mail")} Newsletter Gameshow</h2><p>Notícias, reviews e lançamentos em uma edição por e-mail.</p>
@@ -153,22 +173,22 @@ def home():
         <div class="gs-hero-heading"><span class="nl-label">Análise</span>
         <h1 id="capa-titulo" class="nl-heading">{e(hero["title"])}</h1></div></div>
       <div class="gs-hero-tail"><p>{e(hero["summary"])}</p>
-      <div class="gs-actions">{button("Ler análise →",item_url(hero))}{button("Mais análises","/analises/",True)}</div></div></section>
+      {hero_actions(item_url(hero))}</div></section>
       <section class="nl-feature-rail" aria-label="Mais destaques">{''.join(rail_story(r) for r in rail)}</section>
     </div></div>
     <div class="nl-wrap nl-home-sections">
       {ad_slot(True)}
       <div class="nl-split">
-        <section class="nl-stories" id="ultimas">{section_header("Últimas notícias","/noticias/")}<div class="nl-news-grid">{''.join(news_card(r) for r in news)}</div></section>
-        <section class="nl-reviews">{section_header("Reviews em destaque","/reviews/")}<div class="nl-review-list">{''.join(review_card(r) for r in reviews)}</div></section>
+        <section class="nl-stories" id="ultimas">{section_header("Últimas notícias","/noticias/",mark="spark")}<div class="nl-news-grid">{''.join(news_card(r) for r in news)}</div></section>
+        <section class="nl-reviews">{section_header("Reviews em destaque","/reviews/",mark="star")}<div class="nl-review-list">{''.join(review_card(r) for r in reviews)}</div></section>
       </div>
       <div class="gs-edition-grid">
-        <section class="gs-calendar">{section_header("Calendário de lançamentos","/lancamentos/")}{dates()}</section>
-        {retro()}
-        <section class="gs-hardware-section">{section_header("Hardware e tecnologia","/hardware/")}{hardware(ROWS["o-que-observar-num-controle"])}</section>
+        <section class="gs-calendar">{section_header("Calendário de lançamentos","/lancamentos/",mark="calendar")}{dates()}</section>
+        {retro(compact=True)}
+        <section class="gs-hardware-section">{section_header("Hardware e tecnologia","/hardware/",mark="chip")}{hardware(ROWS["o-que-observar-num-controle"])}</section>
       </div>
       <div class="gs-extra-hub">
-      <section class="gs-people">{section_header("Nossa redação","/redacao/")}<div class="gs-persona-grid">{''.join(editorial_profile_card(r) for r in DATA if "profile" in r)}</div></section>
+      <section class="gs-people">{section_header("Nossa redação","/redacao/",mark="team")}<div class="gs-persona-grid">{''.join(editorial_profile_card(r) for r in DATA if "profile" in r)}</div></section>
       {content_hub()}
       </div>
       {newsletter()}

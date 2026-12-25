@@ -287,7 +287,8 @@
  .gs-v3 .gs-hero .nl-heading{font-size:var(--v3-hero-wide-title)}
  .gs-v3 .gs-hero .nl-hero-art img{object-position:var(--v3-hero-focus-wide) center}
  .gs-v3 .gs-hero .nl-hero-art::after{
-  background:linear-gradient(to right,var(--v3-veil-strong),var(--v3-veil-mid) var(--v3-hero-stop-wide),var(--v3-veil-weak));
+  background:linear-gradient(to right,var(--v3-veil-strong),var(--v3-veil-mid) var(--nl-cover-veil-mid),transparent var(--nl-cover-veil-end)),
+   linear-gradient(to top,var(--v3-veil-strong),transparent var(--nl-cover-veil-foot));
  }
  .gs-v3 .gs-hero-tail p{font-size:var(--v3-body-wide)}
  .gs-v3 .nl-button{font-size:var(--v3-btn-text-wide)}
@@ -381,3 +382,44 @@
 .ve-foundations .ve-bench .nl-button--outline::before{border-color:var(--alt)}
 .ve-foundations .ve-bench .nl-button--outline:hover::before{background:var(--nl-hover)}
 .ve-foundations .ve-bench .nl-button--outline:hover{color:var(--on-action)}
+
+/* Branded cover variant; general buttons and their themes are unchanged. */
+[data-direction="next-level"] .gs-hero-actions .gs-hero-action.nl-button{
+ justify-content:center;min-inline-size:var(--nl-cover-action-principal);
+ gap:var(--nl-cover-action-gap);min-block-size:var(--target-min);
+ font:770 var(--nl-cover-action-type)/1.25 var(--nl-font-body);
+ letter-spacing:var(--nl-cover-action-tracking);color:var(--on-action);
+}
+[data-direction="next-level"] .gs-hero-actions .gs-hero-action.nl-button--outline{
+ min-inline-size:var(--nl-cover-action-secondary);color:var(--nl-white);
+ font-weight:var(--weight-bold);letter-spacing:normal;
+}
+:root[data-theme] .gs-hero-actions .gs-hero-action.nl-button:not(.nl-button--outline)::before,
+[data-direction="next-level"] .gs-hero-actions .gs-hero-action.nl-button:not(.nl-button--outline)::before{
+ inset-block:var(--nl-cover-action-inset);transform:none;border:0;
+ background:var(--nl-cover-action-primary-art) center/100% 100% no-repeat;
+}
+:root[data-theme] .gs-hero-actions .gs-hero-action.nl-button--outline::before,
+:root:not([data-theme]) .gs-hero-actions .gs-hero-action.nl-button--outline::before{
+ inset-block:var(--nl-cover-action-inset);transform:none;border:0;
+ background:var(--nl-cover-action-secondary-art) center/100% 100% no-repeat;
+}
+[data-direction="next-level"] .gs-hero-actions .gs-hero-action.nl-button:hover{filter:var(--nl-cover-action-mask);color:var(--on-action)}
+[data-direction="next-level"] .gs-hero-actions .gs-hero-action.nl-button--outline:hover{color:var(--nl-white)}
+[data-direction="next-level"] .gs-hero-actions .gs-hero-action.nl-button:active{filter:var(--nl-cover-action-pressed)}
+.gs-hero-action svg{display:block;flex:none;inline-size:var(--nl-cover-action-play);block-size:var(--nl-cover-action-play)}
+.gs-hero-action svg:last-child{inline-size:var(--nl-cover-action-arrow);block-size:var(--nl-cover-action-arrow)}
+
+/* Section accents are real vectors, not badges baked into images. */
+.gs-v3 .gs-section-header h2:has(.nl-icon){
+ display:flex;align-items:center;gap:var(--sp-2);min-inline-size:0;
+}
+.gs-v3 .gs-section-header h2:has(.nl-icon)::before{display:none}
+.gs-v3 .gs-section-header h2>.nl-icon{
+ display:block;inline-size:var(--nl-cover-section-icon);block-size:var(--nl-cover-section-icon);
+ flex:none;color:var(--nl-cover-section-ink);
+}
+
+@media(min-width:1024px){
+ .gs-v3 .nl-cover-grid .nl-feature-copy h3{font-size:var(--nl-cover-rail-title);line-height:var(--nl-cover-rail-leading)}
+}
