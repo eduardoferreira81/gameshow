@@ -30,22 +30,28 @@
  const prefix='editorial-tag-';
  function tagRecord(r){return r?.state==='published'&&r.slug?.startsWith(prefix);}
  const aliases={'ps5':'playstation-5','ps4':'playstation-4','ps3':'playstation-3','switch 2':'nintendo-switch-2','switch':'nintendo-switch'};
+ const normalize=v=>String(v??'').normalize('NFKC').trim().toLowerCase();
+ const compact=v=>normalize(v).replace(/[^a-z0-9]+/g,'');
+ function expandPlatforms(names=[]){
+  return names.flatMap(name=>['xboxseriesxs','xboxseriesxseriess','xboxseriesxands','xboxseriesxandseriess'].includes(compact(name))?['Xbox Series X','Xbox Series S']:[name]);
+ }
+ function matchesPlatform(record,name){
+  return expandPlatforms([name]).some(v=>[compact(record.slug),compact(record.payload?.title)].includes(compact(aliases[normalize(v)]??v)));
+ }
  function resolve(metadata={},consoles=[],settings=[]){
-  const normalize=v=>String(v??'').normalize('NFKC').trim().toLowerCase();
-  const names=[...new Set((metadata.platforms??[]).map(v=>String(v).trim()).filter(Boolean))];
+  const names=[...new Set(expandPlatforms(metadata.platforms??[]).map(v=>String(v).trim()).filter(Boolean))];
   const ids=new Set([...(metadata.platformSlugs??[]),metadata.console].filter(Boolean));
-  const matches=(r,name)=>[normalize(r.slug),normalize(r.payload.title)].includes(normalize(name))||aliases[normalize(name)]===r.slug;
-  const platforms=consoles.filter(r=>ids.has(r.slug)||names.some(name=>matches(r,name)));
+  const platforms=consoles.filter(r=>ids.has(r.slug)||names.some(name=>matchesPlatform(r,name)));
   const known=platforms.map(r=>({slug:r.slug,title:r.payload.title,style:style(r.slug,r.payload)}));
   // Retain explicitly recorded labels without a console record (e.g. PC or
   // Xbox Series S). Do not infer extra platforms from title, article or game.
   const seen=new Set();
-  const custom=names.filter(name=>!platforms.some(r=>matches(r,name))).filter(name=>{
+  const custom=names.filter(name=>!platforms.some(r=>matchesPlatform(r,name))).filter(name=>{
     const k=normalize(name);if(seen.has(k))return false;seen.add(k);return true;
   }).map(title=>({slug:normalize(title),title,style:style(normalize(title))}));
   const generic=new Map(settings.filter(tagRecord).map(r=>[r.slug.slice(prefix.length),r]));
   return {platformTags:[...known,...custom],
    editorialTags:[...new Set(metadata.tagSlugs??[])].map(id=>generic.get(id)).filter(Boolean).map(r=>({slug:r.slug.slice(prefix.length),title:r.payload.title,style:style('',r.payload)}))};
  }
- return {colors,validStyle,style,tagRecord,prefix,resolve,aliases};
+ return {colors,validStyle,style,tagRecord,prefix,resolve,aliases,matchesPlatform,expandPlatforms};
 });

@@ -1029,7 +1029,7 @@
    for(const r of records.sort((a,b)=>a.payload.title.localeCompare(b.payload.title,'pt-BR'))){
     const id=key==='tagSlugs'?r.slug.slice(GSPlatformTags.prefix.length):r.slug;
     const item=node('label',null),input=node('input',null,{type:'checkbox'});
-    input.checked=(previous[key]??[]).includes(id)||(key==='platformSlugs'&&!(previous[key]?.length)&&(previous.platforms??[]).some(v=>[id.toLowerCase(),r.payload.title.toLowerCase()].includes(v.toLowerCase())));
+    input.checked=(previous[key]??[]).includes(id)||(key==='platformSlugs'&&(previous.platforms??[]).some(v=>GSPlatformTags.matchesPlatform(r,v)));
     item.append(input,tagPreview(r.payload.title,key==='platformSlugs'?id:'',r.payload));grid.append(item);options.push({id,input,name:r.payload.title});
    }
    box.append(button(key==='platformSlugs'?'Cadastrar plataforma':'Cadastrar tag editorial',()=>key==='platformSlugs'?consoleForm():tagForm()));
@@ -1038,7 +1038,7 @@
    if(preserved.length)box.append(node('p','Vínculos arquivados preservados: '+preserved.join(', ')));
    if(key==='platformSlugs')readers.names=()=>options.filter(o=>o.input.checked).map(o=>o.name);
   }
-  return ()=>({platformSlugs:readers.platformSlugs(),tagSlugs:readers.tagSlugs(),platforms:[...new Set([...readers.names(),...(previous.platforms??[]).filter(v=>!consoles.some(r=>[r.slug.toLowerCase(),r.payload.title.toLowerCase()].includes(v.toLowerCase())))])]});
+  return ()=>({platformSlugs:readers.platformSlugs(),tagSlugs:readers.tagSlugs(),platforms:[...new Set([...readers.names(),...GSPlatformTags.expandPlatforms(previous.platforms??[]).filter(v=>!consoles.some(r=>r.state==='published'&&GSPlatformTags.matchesPlatform(r,v)))])]});
  }
  async function consoleForm(record=null) {
   const c=content(record?'Editar console':'Novo console'),form=node('form',null),p=record?.payload??{};
