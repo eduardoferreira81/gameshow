@@ -239,6 +239,7 @@ function SecureDocument({ raw, main, title, description, path = '/', kind = null
         h('link',{rel:'stylesheet',href:nextLevelAssets+'platform-tags.css'}),
         h('link',{rel:'stylesheet',href:nextLevelAssets+'article-gallery.css'}),h('link',{rel:'stylesheet',href:nextLevelAssets+'view-switch.css'}),
         h('link',{rel:'stylesheet',href:nextLevelAssets+'editorial-refinement.css'}),
+        h('link',{rel:'stylesheet',href:nextLevelAssets+'mobile-width.css'}),
         path.startsWith('/consoles/')&&h('link',{rel:'stylesheet',href:nextLevelAssets+'console-timeline.css'}),
         sectionMeta(path)&&h('link',{rel:'stylesheet',href:nextLevelAssets+'editorial-section.css'}),
         isEditorialArticle&&h('link',{rel:'stylesheet',href:nextLevelAssets+'editorial-article.css'}),

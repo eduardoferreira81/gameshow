@@ -167,6 +167,14 @@ test('isolated MySQL newsroom: human approval, corrections, scheduling, roles an
     assert.equal(counts.profiles,6);
     assert.equal(counts.companies,10);
     assert.equal(counts.articles,6);
+    const linkMeta={...((await n.publicGet(a.slug)).metadata),console:'playstation-5',
+      platformSlugs:['nintendo-switch-2'],platforms:['Xbox Series X']};
+    await pool.execute("UPDATE gs_newsroom_article SET metadata=? WHERE site_id='gameshow' AND slug=?",[JSON.stringify(linkMeta),a.slug]);
+    for(const key of ['playstation-5','nintendo-switch-2','xbox-series-x'])
+      assert.ok((await n.publicConsoleArticles(key)).some(row=>row.slug===a.slug),key);
+    assert.ok(!(await n.publicConsoleArticles('nintendo-switch')).some(row=>row.slug===a.slug));
+    const hidden=await n.create(admin,{...a,slug:'platform-draft',metadata:linkMeta});
+    assert.ok(!(await n.publicConsoleArticles('nintendo-switch-2')).some(row=>row.slug===hidden.slug));
     const legacy=previewProfiles[0];
     await pool.execute("UPDATE gs_newsroom_record SET payload=? WHERE site_id='gameshow' AND kind='profile' AND slug=?",[JSON.stringify({...legacy.old,specialties:[legacy.old.specialty]}),legacy.id]);
     assert.equal(await syncPreviewProfiles(pool),1);

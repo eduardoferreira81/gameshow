@@ -1,3 +1,4 @@
+import {homeHighlights,releaseGroups} from './premium-editorial.mjs';
 import {ArticleTaxonomy} from '../design-system/platform-tag.mjs';
 import {ContentCard} from '../design-system/content-card.mjs';
 import {PublicationGroups, PublicationTime, publicationGroups} from '../design-system/publication-day.mjs';
@@ -49,41 +50,45 @@ export function newsroomHome(articles,curation,events,{releases=[],locale='pt-BR
   const ranked=[...articles].sort((a,b)=>(order.includes(a.slug)?order.indexOf(a.slug):10000)-(order.includes(b.slug)?order.indexOf(b.slug):10000));
   if(!order.length)ranked.sort((a,b)=>Number(Boolean(artFor(b)))-Number(Boolean(artFor(a))));
   function artFor(a){return mediaPath(a?.media?.assetPath);}
-  const [hero,...rest]=ranked;
-  const art=a=>mediaPath(a?.media?.assetPath);
-  const href=a=>'/materias/'+a.slug+'/';
+  const highlights=homeHighlights(ranked),[hero,...rest]=highlights;
+  const used=new Set(highlights.map(a=>a.slug)),remaining=ranked.filter(a=>!used.has(a.slug));
+  const art=a=>mediaPath(a?.media?.assetPath),href=a=>'/materias/'+a.slug+'/';
   const panel=(icon,title,link,...children)=>h(Panel,null,h(SectionHeading,{icon,title,href:link,linkText:'Ver todas'}),...children);
-  const news=publicationGroups(articles.filter(a=>a.content_type==='news')).flatMap(g=>g.articles).slice(0,3);
-  const scored=ranked.filter(a=>a.content_type==='review').slice(0,2);
-  const reviews=scored.length?scored:ranked.filter(a=>a.content_type==='analysis').slice(0,2);
-  const retro=ranked.find(a=>a.content_type==='retro'),hardware=ranked.find(a=>a.content_type==='hardware');
-  const feature=(a,icon,title,link)=>panel(icon,title,link,a?h(Surface,{className:'ds-feature-card'},
-    art(a)&&h('img',{src:art(a),alt:a.media.alt??''}),h('div',null,h('h3',null,h('a',{className:'ds-feature-card__link',href:href(a)},a.title)),h('p',null,a.summary))):h('p',null,'Em breve.'));
+  const news=publicationGroups(remaining.filter(a=>a.content_type==='news')).flatMap(g=>g.articles).slice(0,8);
+  const {future,past}=releaseGroups(releases);
+  const releaseRows=future.length?future:past;
+  const reviewPanel=(type,title,url)=>{
+    const list=remaining.filter(a=>a.content_type===type).slice(0,2);
+    return list.length?panel('star',title,url,h('div',{className:'home-reviews'},...list.map(a=>
+      h(Surface,{className:'ds-review-card',key:a.slug},h('a',{className:'ds-review-card__link',href:href(a)},
+        art(a)&&h('img',{src:art(a),alt:'',loading:'lazy'}),h('div',null,h('h3',null,a.title),h('small',null,(a.metadata?.platforms??[]).join(' · '))),
+        Number.isFinite(a.metadata?.score)&&h(Score,{value:a.metadata.score})))))):null;
+  };
+  const feature=(type,icon,title,link)=>{
+    const a=remaining.find(a=>a.content_type===type);
+    return a?panel(icon,title,link,h(Surface,{className:'ds-feature-card'},art(a)&&h('img',{src:art(a),alt:a.media.alt??'',loading:'lazy'}),
+      h('div',null,h('h3',null,h('a',{className:'ds-feature-card__link',href:href(a)},a.title)),h('p',null,a.summary)))):null;
+  };
+  const guides=remaining.filter(a=>a.content_type==='guide').slice(0,3);
+  const primary=[
+    news.length?panel('bolt','Últimas Notícias','/noticias/',h('div',{className:'home-news-cards ds-publication-feed'},h(PublicationGroups,{articles:news,locale,renderArticle:a=>h(Card,{key:a.slug,article:a})}))):null,
+    releaseRows.length?h(CalendarPanel,{releases:releaseRows,title:future.length?'Próximos lançamentos':'Lançamentos recentes',limit:4}):null].filter(Boolean);
+  const extra=[reviewPanel('review','Reviews em Destaque','/reviews/'),reviewPanel('analysis','Análises em Destaque','/analises/'),
+    feature('retro','lab','Retro Lab','/retro-lab/'),feature('hardware','chip','Hardware & Tecnologia','/hardware/'),
+    guides.length?panel('book','Guias em destaque','/guias/',h('div',{className:'home-news-cards'},...guides.map(a=>h(Card,{key:a.slug,article:a})))):null].filter(Boolean);
   return shell(
-    hero&&h('section',{className:'home-lead','aria-label':'Destaques editoriais'},
-      h('article',{className:'home-hero'},h('a',{className:'home-hero__link',href:href(hero)},art(hero)&&h('div',{className:'home-hero__art'},h('img',{src:art(hero),alt:''})),
-        h('div',{className:'home-hero__copy'},h(Tag,null,labels[hero.content_type]),h('h1',null,hero.title),
-          h('p',{className:'home-hero__subtitle'},hero.summary)))),
-      h('aside',{className:'home-rail'},...rest.slice(0,3).map(a=>h(Surface,{as:'a',className:'ds-rail-card',key:a.slug,href:href(a)},
-        art(a)&&h('img',{src:art(a),alt:''}),h('div',null,h(Tag,null,labels[a.content_type]),h('b',null,a.title)),h(Icon,{name:'arrow'}))))),
+    hero&&h('section',{className:'home-lead'+(rest.length?'':' home-grid--single'),'aria-label':'Destaques editoriais'},
+      h('article',{className:'home-hero'},h('a',{className:'home-hero__link',href:href(hero)},art(hero)&&h('div',{className:'home-hero__art'},h('img',{src:art(hero),alt:'',fetchPriority:'high',decoding:'async'})),
+        h('div',{className:'home-hero__copy'},h(Tag,null,labels[hero.content_type]),h('h1',null,hero.title),h('p',{className:'home-hero__subtitle'},hero.summary)))),
+      rest.length>0&&h('aside',{className:'home-rail'},...rest.map(a=>h(Surface,{as:'a',className:'ds-rail-card',key:a.slug,href:href(a)},
+        art(a)&&h('img',{src:art(a),alt:'',loading:'lazy'}),h('div',null,h(Tag,null,labels[a.content_type]),h('b',null,a.title)),h(Icon,{name:'arrow'}))))),
     !hero&&h(Panel,null,h('h1',null,'Gameshow'),h('p',null,'Nenhuma matéria publicada.')),
-    h('aside',{className:'home-ad','aria-label':'Espaço publicitário reservado'},h(Icon,{name:'gamepad'}),
-      h('div',null,h('b',null,'Espaço publicitário'),h('small',null,'728 × 90 · Anuncie no portal'))),
-    h('div',{className:'home-news-grid'},
-      panel('bolt','Últimas Notícias','/noticias/',h('div',{className:'home-news-cards ds-publication-feed'},h(PublicationGroups,{articles:news,locale,renderArticle:a=>h(Card,{key:a.slug,article:a})}))),
-      panel('star',scored.length?'Reviews em Destaque':'Análises em Destaque',scored.length?'/reviews/':'/analises/',h('div',{className:'home-reviews'},...reviews.map(a=>
-        h(Surface,{className:'ds-review-card',key:a.slug},h('a',{className:'ds-review-card__link',href:href(a)},
-          art(a)&&h('img',{src:art(a),alt:''}),h('div',null,h('h3',null,a.title),h('small',null,a.metadata.platforms.join(' · '))),
-          a.metadata.score!==null&&h(Score,{value:a.metadata.score}))))))),
-    h('div',{className:'home-feature-grid'},
-      h(CalendarPanel,{releases}),
-      feature(retro,'lab','Retro Lab','/retro-lab/'),feature(hardware,'chip','Hardware & Tecnologia','/hardware/')),
-    h('div',{className:'home-bottom-grid'},
-      panel('layers','Mais Conteúdos','/guias/',h('div',{className:'ds-more-grid'},...[
-        ['gamepad','Guias e Detonados','/guias/'],['book','Análises Técnicas','/analises/'],['team','Retro Lab','/retro-lab/'],['grid','Consoles','/consoles/']
-      ].map(([icon,title,url])=>h(Surface,{as:'a',className:'ds-more-card',href:url,key:title},h(Icon,{name:icon}),h('span',null,title)))))),
+    primary.length>0&&h('div',{className:'home-news-grid home-premium-primary'+(primary.length===1?' home-grid--single':'')},...primary),
+    h('aside',{className:'home-ad',hidden:true,'data-ad-slot':'home-banner','aria-label':'Espaço publicitário reservado'},h('b',null,'Espaço publicitário')),
+    extra.length>0&&h('div',{className:'home-feature-grid home-premium-extra'+(extra.length===1?' home-grid--single':'')},...extra),
     events.length>0&&panel('calendar','Eventos','/eventos/',h('ul',null,...events.map(e=>h('li',{key:e.slug},h('a',{href:'/eventos/'+e.slug+'/'},e.payload.title))))));
 }
+
 export function ConsoleBadge({identity}) {
   if(!identity?.src)return null;
   return h('span',{className:'gs-console-identity',title:identity.credit||identity.name},
@@ -102,7 +107,7 @@ function DirectoryMedia({article:a}) {
   const src=mediaPath(a.media?.assetPath),thumb=!src?a.thumbnail:null;
   return h('a',{className:'gs-directory-art'+(thumb?' gs-reference-art':''),href,'aria-label':'Ler '+a.title},
     a.consoleIdentity?h(ConsoleBadge,{identity:a.consoleIdentity}):
-    src?h('img',{src,alt:a.media.alt??'',loading:'lazy'}):
+    src?h('img',{src,alt:a.media.alt??'',loading:'lazy',decoding:'async'}):
     thumb?h('img',{src:thumb.path,alt:'',loading:'lazy',title:thumb.credit+' · '+thumb.license}):
     h('span',{className:'gs-directory-no-art'},h(Icon,{name:'book'}),h('small',null,'Sem capa')));
 }
@@ -115,7 +120,7 @@ function DirectoryRow({article:a,locale}) {
       h('div',{className:'gs-directory-meta'},h(DirectoryAuthor,{article:a}),
         h(PublicationTime,{value:a.published_at,locale})),
       h(ArticleTaxonomy,{article:a}),
-      h('p',null,a.summary,' ',h('a',{className:'gs-directory-read',href:'/materias/'+a.slug+'/'},'Leia mais ›')),
+      h('p',null,a.summary),
       thumb?.source?.startsWith('https://')&&h('small',{className:'gs-directory-credit'},'Imagem de referência · ',h('a',{href:thumb.source,rel:'noopener noreferrer'},thumb.credit),' · ',thumb.license)));
 }
 export function newsroomSection(path,articles,locale='pt-BR') {
@@ -132,7 +137,7 @@ export function newsroomSection(path,articles,locale='pt-BR') {
         h('aside',{className:'gs-article-rail gs-directory-rail','aria-label':'Conteúdo complementar'},
           h(ContentCard,{title:'Explore por assunto'},
             h('nav',{'aria-label':'Assuntos'},...Object.entries(sectionTypes).map(([href,type])=>h('a',{key:href,href},labels[type])))),
-          h('section',{className:'gs-rail-ad','aria-label':'Espaço publicitário reservado'},h('span',null,'Publicidade'),h('strong',null,'Espaço publicitário'),h('small',null,'Anuncie no portal'))))));
+          h('section',{className:'gs-rail-ad',hidden:true,'data-ad-slot':'sidebar','aria-label':'Espaço publicitário reservado'},h('span',null,'Publicidade'),h('strong',null,'Espaço publicitário'),h('small',null,'Anuncie no portal'))))));
 }
 export function articleDates(a) {
   function date(value,label) {
@@ -162,13 +167,13 @@ export function newsroomArticle(a,media=null,items=[],related=[],commerce={}) {
   const profile=typeof m.profile==='string'&&/^[a-z0-9-]+$/.test(m.profile)?m.profile:null;
   const header=h('header',{className:'ds-article-head'},
     h('div',{className:'ds-article-kickers'},h(Tag,{'data-content-type':a.content_type},labels[a.content_type]),h(Tag,null,factLabels[a.fact_state])),
-    h(ArticleTaxonomy,{article:a}),
     h('h1',null,a.title),a.languageFallback&&h('p',{role:'note'},'Original em português · Translation unavailable / Traducción no disponible'),h('p',{className:'gs-lede'},a.summary),
-    h('div',{className:'ds-article-dates'},...articleDates(a).map(d=>h('span',{key:d.label},d.label+' ',h('time',{dateTime:d.iso},d.labelDate)))),
+    h('div',{className:'gs-article-meta'},h('div',{className:'ds-article-dates'},...articleDates(a).map(d=>h('span',{key:d.label},d.label+' ',h('time',{dateTime:d.iso},d.labelDate)))),
     profile&&h('a',{className:'ds-article-author gs-author-card',href:profilePath(profile)},
       validPortrait(a.profilePortrait)?h('img',{src:a.profilePortrait,alt:'',width:40,height:40,loading:'lazy'}):
         h('span',{className:'gs-author-initial','aria-hidden':true},(a.profileTitle??profile).slice(0,1).toUpperCase()),
-      h('span',null,'Equipe editorial · '+(a.profileTitle??profile))));
+      h('span',null,'Equipe editorial · '+(a.profileTitle??profile)))),
+    h(ArticleTaxonomy,{article:a}));
   const sources=h('footer',null,h('h2',null,'Fontes e créditos'),h('ul',null,...(m.sources??[]).filter(s=>/^https:\/\//.test(s.url)).map(s=>
     h('li',{key:s.url},h('a',{href:s.url,rel:'noopener noreferrer'},s.name)))));
   const document=m.document?renderEditorialDocument(m.document,new Map(items.filter(v=>v.media).map(v=>[v.media,v.image])),{omitImages:layout!=='inline',commerce}):null;
@@ -188,7 +193,7 @@ export function newsroomArticle(a,media=null,items=[],related=[],commerce={}) {
 }
 export function EditorialRail({related=[]}){
   return h('aside',{className:'gs-article-rail','aria-label':'Conteúdo complementar'},
-    h('section',{className:'gs-rail-ad','aria-label':'Espaço publicitário reservado'},
+    h('section',{className:'gs-rail-ad',hidden:true,'data-ad-slot':'sidebar','aria-label':'Espaço publicitário reservado'},
       h('span',null,'Publicidade'),h('strong',null,'Espaço publicitário'),h('small',null,'Anuncie no portal')),
     related.length>0&&h(ContentCard,{title:'Leia também'},
       ...related.map(r=>h('a',{key:r.slug,href:'/materias/'+r.slug+'/',className:'gs-rail-story'},

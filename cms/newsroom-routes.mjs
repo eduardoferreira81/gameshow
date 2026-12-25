@@ -1,3 +1,4 @@
+import {relatedStories} from '../server/premium-editorial.mjs';
 import {mergeReleaseRecords} from './release-calendar.mjs';
 import {blockReferences} from '../editor/blocks.mjs';
 import {offerKey,videoKey} from './editorial-commerce.mjs';
@@ -89,28 +90,10 @@ export async function renderNewsroomRoute(newsroom,path,{locale='pt-BR'}={}) {
         a.consoleIdentity=consoleIdentity(console.slug,console.payload,valid(logo));
       }
     }
-    const candidates=(await newsroom.publicList()).filter(r=>r.slug!==a.slug);
-    const preferred=a.metadata.related??[];
-    candidates.sort((x,y)=>{
-      const rank=r=>preferred.includes(r.slug)?preferred.indexOf(r.slug):100+(r.content_type===a.content_type?0:1);
-      return rank(x)-rank(y);
-    });
+    const candidates=await newsroom.publicList();
     const translations=await localizedArticleMap(newsroom,locale);
-    const localized=candidates.map(r=>localizeArticle(r,locale,translations)).filter(Boolean).slice(0,6);
-    const related=await Promise.all(localized.map(async r=>{
-      let id=r.metadata?.media??r.metadata?.mediaItems?.[0]?.media;
-      if(!id&&/^[a-z0-9-]+$/.test(r.metadata?.game??'')){
-        const game=await newsroom.publicRecord('game',r.metadata.game);id=game?.payload?.imageMedia;
-      }
-      const media=id?valid(await newsroom.publicRecord('media',id)):null;
-      let identity=null;
-      if(!r.metadata?.game&&/^[a-z0-9-]+$/.test(r.metadata?.console??'')){
-        const c=await newsroom.publicRecord('console',r.metadata.console);
-        const logo=c?.payload.logoMedia?await newsroom.publicRecord('media',c.payload.logoMedia):null;
-        if(c)identity=consoleIdentity(c.slug,c.payload,valid(logo));
-      }
-      return {...r,media,consoleIdentity:identity,thumbnail:null};
-    }));
+    const localized=candidates.map(r=>localizeArticle(r,locale,translations)).filter(Boolean);
+    const related=await directoryArticles(newsroom,relatedStories(a,localized,await newsroom.publicRecords('game')));
     return renderNewsroom(path,newsroomArticle(a,withIllustration(a,null),items,related,commerce),a.metadata.seoTitle||a.title,
       {description:a.metadata.seoDescription||a.summary,structuredData:{'@context':'https://schema.org','@type':'Article',
         headline:a.title,description:a.summary,datePublished:a.published_at,dateModified:a.updated_at,

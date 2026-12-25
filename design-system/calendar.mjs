@@ -17,10 +17,10 @@ export function ReleaseRow({record:r}) {
         h('span',{key:'copy',className:'ds-calendar-list__copy'},h('b',null,releaseGameTitle(p)),p.status==='rumor'&&h('small',null,'Rumor'))];
   return href?h('a',{href,title:releaseDetails(p),className:'ds-calendar-list__row'},...body):h('div',{className:'ds-calendar-list__row'},...body);
 }
-export function CalendarPanel({releases=[]}) {
-  const rows=releases.slice(0,3).filter(r=>calendarDate(r.payload.date));
+export function CalendarPanel({releases=[],title='Calendário de Lançamentos',limit=3}) {
+  const rows=releases.slice(0,limit).filter(r=>calendarDate(r.payload.date));
   return h(Panel,{className:'ds-calendar-panel'},
-    h(SectionHeading,{icon:'calendar',title:'Calendário de Lançamentos',href:'/lancamentos/',linkText:'Ver completo',stretch:true}),
+    h(SectionHeading,{icon:'calendar',title,href:'/lancamentos/',linkText:'Ver completo',stretch:true}),
     rows.length?h('ol',{className:'ds-calendar-list'},...rows.map(r=>{
       const p=r.payload,d=calendarDate(p.date),href=/^[a-z0-9-]+$/.test(p.gameSlug??'')?'/jogos/'+p.gameSlug+'/':p.articleSlug?'/materias/'+p.articleSlug+'/':null;
       const content=[h('time',{key:'date',dateTime:p.date},h('b',null,d.day),h('small',null,d.month+' '+p.date.slice(0,4))),
