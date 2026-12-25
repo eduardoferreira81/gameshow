@@ -42,6 +42,8 @@ export function presentSite(html,{path,query,theme='next-level',siteMenu=null}){
  if(previousConceptIds.includes(chosen))html=html.replace('</head>','<script src="/assets/next-level/game-concepts-legacy.js" defer></script></head>');
  if(conceptIds.includes(chosen))html=html.replace('</head>','<script src="/assets/next-level/game-concepts.js" defer></script></head>');
  html=applySiteMenu(localizeInterface(html,lang),siteMenu,path,lang);
+ const year=new Date().getFullYear();
+ html=html.replace(/© Gameshow · (?:Portal editorial de games|Video game editorial portal|Portal editorial de videojuegos)/g,label=>label.replace('© Gameshow ·','© '+year+' Gameshow ·'));
  const localeLinks=locales.map(l=>{
    const q=new URLSearchParams(query);q.set('lang',l);
    return '<a hreflang="'+l+'" lang="'+l+'" aria-label="'+flagNames[l]+'" title="'+flagNames[l]+'" href="'+path+'?'+q.toString().replaceAll('&','&amp;')+'"'+(l===lang?' aria-current="true"':'')+'>'+flag(l)+'</a>';
