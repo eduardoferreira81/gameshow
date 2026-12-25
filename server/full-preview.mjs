@@ -28,8 +28,10 @@ export function previewBundle() {
 export async function fullPreviewCss(route='/') {
   const b=await previewBundle(),p=b.pages[route]??b.pages['/'];
   const styles=p.sheets.map(s=>b.styles[s]??'').join('\n');
-  if(route!=='/')return styles;
-  return styles+String.raw`
+  const platformTags=await readFile(new URL('../wp-content/themes/gameshow/design-system/platform-tags.css',import.meta.url),'utf8');
+  const sharedStyles=styles+'\n'+platformTags;
+  if(route!=='/')return sharedStyles;
+  return sharedStyles+String.raw`
 /* Let the feature art fill the hero while preserving its native wide framing. */
 /* Keep headline contrast in both color themes. */
 :root:is([data-gs-theme="next-level"],[data-gs-concept]) .editorial-home .home-hero {
@@ -49,11 +51,11 @@ export async function fullPreviewCss(route='/') {
  background:linear-gradient(90deg,#0c102f 0%,#0c102f 36%,#0c102fc9 58%,transparent 82%)!important;
 }
 :root:is([data-gs-theme="next-level"],[data-gs-concept]) .editorial-home .home-news-cards .ds-card__media img {
- object-fit:contain!important;
+ object-fit:cover!important;
  object-position:center!important;
 }
 :root:is([data-gs-theme="next-level"],[data-gs-concept]) .editorial-home .home-news-cards .ds-card__media {
- aspect-ratio:2.14 / 1!important;
+ aspect-ratio:16 / 9!important;
  background:var(--ed-raised,#202841);
 }
 :root:is([data-gs-theme="next-level"],[data-gs-concept]) .editorial-home .home-news-cards .ds-publication-items {

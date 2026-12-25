@@ -29,18 +29,25 @@ test('isolated MySQL newsroom: human approval, corrections, scheduling, roles an
     const admin={role:'admin',id:'1'},writer={role:'agent',id:'writer'},reviewer={role:'agent',id:'reviewer'};
     await n.saveRecord(admin,'media','test-cover',editorialMedia[0].payload,0,'published');
     const a={slug:'gta-news',title:'Anúncio GTA',summary:'Resumo',body:'Texto original.',type:'news',factState:'official',
-      metadata:{media:'test-cover',translations:{en:{title:'GTA announcement',summary:'Summary',body:'English text.',state:'ready'},es:{title:'Anuncio',summary:'Resumen',body:'Texto español.',state:'draft'}},sources:[{name:'Rockstar',url:'https://www.rockstargames.com/news',kind:'primary',evidence:'Anúncio oficial verificado.'}]}};
+      metadata:{media:'test-cover',releaseEvents:[{key:'test-release',title:'Lançamento de teste',date:'2027-01-02',status:'confirmed',platforms:['PC'],sourceUrl:'https://www.rockstargames.com/news'}],translations:{en:{title:'GTA announcement',summary:'Summary',body:'English text.',state:'ready'},es:{title:'Anuncio',summary:'Resumen',body:'Texto español.',state:'draft'}},sources:[{name:'Rockstar',url:'https://www.rockstargames.com/news',kind:'primary',evidence:'Anúncio oficial verificado.'}]}};
     let r=await n.create(writer,a);
     assert.equal(await n.publicGet(a.slug),null);
+    assert.deepEqual(await n.publicCalendar(),[]);
+    assert.deepEqual((await n.workspaceArticle(admin,a.slug)).workflow.actions,['save','submit','delete']);
     await assert.rejects(n.action(writer,a.slug,'publish',r.revision),{code:'FORBIDDEN'});
     r=await n.action(writer,a.slug,'submit',r.revision);
+    assert.deepEqual((await n.workspaceArticle(admin,a.slug)).workflow.actions,['review','return']);
     await assert.rejects(n.action(writer,a.slug,'review',r.revision,{passed:true,notes:'x'}),{code:'FORBIDDEN'});
     await n.action(reviewer,a.slug,'review',r.revision,{passed:true,notes:'Conferido.'});
     r=await n.get(admin,a.slug);
+    assert.deepEqual((await n.workspaceArticle(admin,a.slug)).workflow.actions,['approve','return']);
     await assert.rejects(n.action(admin,a.slug,'approve',1),{code:'CONFLICT'});
     r=await n.action(admin,a.slug,'approve',r.revision);
+    assert.deepEqual((await n.workspaceArticle(admin,a.slug)).workflow.actions,['publish','schedule','return']);
     r=await n.action(admin,a.slug,'publish',r.revision);
     assert.equal((await n.publicGet(a.slug)).title,a.title);
+    const releases=await n.publicCalendar();
+    assert.equal(releases.length,1);assert.equal(releases[0].payload.articleSlug,a.slug);assert.equal(releases[0].payload.date,'2027-01-02');
     await assert.rejects(n.deleteArticle(admin,a.slug,r.revision,a.slug),{code:'CONFLICT'});
     let disposable=await n.create(admin,{...a,slug:'disposable'});
     await assert.rejects(n.deleteArticle(writer,disposable.slug,disposable.revision,disposable.slug),{code:'FORBIDDEN'});
@@ -51,6 +58,7 @@ test('isolated MySQL newsroom: human approval, corrections, scheduling, roles an
     assert.equal(localizeArticle(published,'es'),null);
     let archived=await n.action(admin,a.slug,'archive',r.revision,{reason:'Revisão editorial.'});
     assert.equal(await n.publicGet(a.slug),null);
+    assert.deepEqual(await n.publicCalendar(),[]);
     archived=await n.action(admin,a.slug,'restore',archived.revision);
     assert.equal(archived.state,'draft');
     // Use a separate published article below for the remaining workflow.
@@ -159,6 +167,14 @@ test('isolated MySQL newsroom: human approval, corrections, scheduling, roles an
     assert.equal(counts.profiles,6);
     assert.equal(counts.companies,10);
     assert.equal(counts.articles,6);
+    const linkMeta={...((await n.publicGet(a.slug)).metadata),console:'playstation-5',
+      platformSlugs:['nintendo-switch-2'],platforms:['Xbox Series X']};
+    await pool.execute("UPDATE gs_newsroom_article SET metadata=? WHERE site_id='gameshow' AND slug=?",[JSON.stringify(linkMeta),a.slug]);
+    for(const key of ['playstation-5','nintendo-switch-2','xbox-series-x'])
+      assert.ok((await n.publicConsoleArticles(key)).some(row=>row.slug===a.slug),key);
+    assert.ok(!(await n.publicConsoleArticles('nintendo-switch')).some(row=>row.slug===a.slug));
+    const hidden=await n.create(admin,{...a,slug:'platform-draft',metadata:linkMeta});
+    assert.ok(!(await n.publicConsoleArticles('nintendo-switch-2')).some(row=>row.slug===hidden.slug));
     const legacy=previewProfiles[0];
     await pool.execute("UPDATE gs_newsroom_record SET payload=? WHERE site_id='gameshow' AND kind='profile' AND slug=?",[JSON.stringify({...legacy.old,specialties:[legacy.old.specialty]}),legacy.id]);
     assert.equal(await syncPreviewProfiles(pool),1);

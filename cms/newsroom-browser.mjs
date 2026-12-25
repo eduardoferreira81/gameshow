@@ -101,14 +101,14 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
       if(req.method!=='GET')return send(res,405,{error:'METHOD'});
       return send(res,200,adminPage(assets,version),'text/html; charset=utf-8');
     }
-    const media=/^\/cms-media\/([a-f0-9]{64}\.(?:png|jpg|webp))$/.exec(path);
+    const media=/^\/cms-media\/([a-f0-9]{64}\.(?:png|jpg|webp|avif))$/.exec(path);
     if(media) {
       if(!['GET','HEAD'].includes(req.method)||!mediaDir)return send(res,404,{error:'NOT_FOUND'});
       const records=await newsroom.publicRecords('media');
       const match=records.some(r=>r.payload.verified===true&&r.payload.assetPath===path&&r.payload.proof&&r.payload.license);
       if(!match)return send(res,404,{error:'NOT_FOUND'});
       try {
-        const ext=media[1].split('.').pop(),mime={png:'image/png',jpg:'image/jpeg',webp:'image/webp'}[ext];
+        const ext=media[1].split('.').pop(),mime={png:'image/png',jpg:'image/jpeg',webp:'image/webp',avif:'image/avif'}[ext];
         let bytes;
         try {bytes=await readDatabaseMedia(pool,media[1]);}catch{}
         if(!bytes)bytes=await readFile(join(resolve(mediaDir),media[1]));
@@ -152,7 +152,7 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
           if(![7,30,90].includes(days))return send(res,400,{error:'INVALID'});
           return send(res,200,analytics?{enabled:true,...await analytics.report(days)}:{enabled:false});
         }
-        const data=op==='press'?await press.dashboard(who):op==='articles'?await newsroom.list(who):op==='article'?await newsroom.get(who,key):
+        const data=op==='press'?await press.dashboard(who):op==='articles'?await newsroom.list(who):op==='article'?await newsroom.workspaceArticle(who,key):
           op==='records'?await newsroom.records(who,kind,Number(url.searchParams.get('offset')??0)):op==='audit'?await newsroom.auditLog(who):
           op==='editorial-policy'?await newsroom.editorialPolicy(who):op==='discoveries'?await newsroom.discoveries(who):op==='tasks'?await newsroom.tasks(who):
           op==='proposals'?await newsroom.proposals(who):op==='accounts'?await newsroom.accounts(who):

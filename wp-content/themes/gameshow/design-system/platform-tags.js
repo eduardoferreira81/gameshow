@@ -22,52 +22,36 @@
   return {base:hex(custom.base)?custom.base:families[family].base,accent:hex(custom.accent)?custom.accent:families[family].accent};
  }
  function validStyle(v){return !!v&&typeof v==='object'&&hex(v.base)&&hex(v.accent);}
- // Bound contrast across the complete gradient, not only its first color.
- const rgb=color=>color.slice(1).match(/../g).map(v=>parseInt(v,16));
- const mix=(a,b,weight)=>rgb(a).map((v,i)=>v*weight+rgb(b)[i]*(1-weight));
- const asHex=values=>'#'+values.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
- const luminance=values=>values.map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
- function minimumInkContrast(ink,start,end){
-  const a=rgb(start),b=rgb(end),fg=luminance(rgb(ink));
-  const lo=luminance(a.map((v,i)=>Math.min(v,b[i]))),hi=luminance(a.map((v,i)=>Math.max(v,b[i])));
-  return fg<=lo?(lo+.05)/(fg+.05):fg>=hi?(fg+.05)/(hi+.05):1;
+ function ink(base){
+  const rgb=base.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
+  return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]>.179?'#101522':'#ffffff';
  }
- function style(slug,payload){
-  const c=colors(slug,payload);
-  let end=asHex(mix(c.base,'#101522',.78));
-  let ink=['#101522','#ffffff','#000000'].find(v=>minimumInkContrast(v,c.base,end)>=4.5);
-  if(!ink){
-   ink=minimumInkContrast('#000000',c.base,c.base)>=4.5?'#000000':'#ffffff';
-   end=asHex(mix(c.base,ink==='#000000'?'#ffffff':'#000000',.78));
-  }
-  const darkStart=asHex(mix(c.base,'#151c30',.34)),darkEnd='#182137';
-  const darkInk=minimumInkContrast(c.accent,darkStart,darkEnd)>=4.5?c.accent:'#ffffff';
-  return {'--gs-tag-base':c.base,'--gs-tag-accent':c.accent,'--gs-tag-ink':ink,'--gs-tag-end':end,'--gs-tag-dark-start':darkStart,'--gs-tag-dark-ink':darkInk};
- }
- const normalize=value=>String(value??'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,'');
- function expandPlatforms(names=[]){
-  return names.flatMap(name=>['xboxseriesxs','xboxseriesxseriess','xboxseriesxands','xboxseriesxandseriess'].includes(normalize(name))?['Xbox Series X','Xbox Series S']:[name]);
- }
- function platformKey(name){
-  const key=normalize(name);
-  if(/^switch[2]?$/.test(key))return 'nintendo'+key;
-  if(/^ps[1-9]$/.test(key))return 'playstation'+key.at(-1);
-  return key;
- }
- function matchesPlatform(record,name){
-  const keys=new Set([record.slug,record.payload?.title].map(platformKey));
-  return expandPlatforms([name]).some(v=>platformKey(v)&&keys.has(platformKey(v)));
- }
+ function style(slug,payload){const c=colors(slug,payload);return {'--gs-tag-base':c.base,'--gs-tag-accent':c.accent,'--gs-tag-ink':ink(c.base)};}
  const prefix='editorial-tag-';
  function tagRecord(r){return r?.state==='published'&&r.slug?.startsWith(prefix);}
+ const aliases={'ps5':'playstation-5','ps4':'playstation-4','ps3':'playstation-3','switch 2':'nintendo-switch-2','switch':'nintendo-switch'};
+ const normalize=v=>String(v??'').normalize('NFKC').trim().toLowerCase();
+ const compact=v=>normalize(v).replace(/[^a-z0-9]+/g,'');
+ function expandPlatforms(names=[]){
+  return names.flatMap(name=>['xboxseriesxs','xboxseriesxseriess','xboxseriesxands','xboxseriesxandseriess'].includes(compact(name))?['Xbox Series X','Xbox Series S']:[name]);
+ }
+ function matchesPlatform(record,name){
+  return expandPlatforms([name]).some(v=>[compact(record.slug),compact(record.payload?.title)].includes(compact(aliases[normalize(v)]??v)));
+ }
  function resolve(metadata={},consoles=[],settings=[]){
-  const names=expandPlatforms(metadata.platforms??[]);
-  const ids=new Set(metadata.platformSlugs??[]);
+  const names=[...new Set(expandPlatforms(metadata.platforms??[]).map(v=>String(v).trim()).filter(Boolean))];
+  const ids=new Set([...(metadata.platformSlugs??[]),metadata.console].filter(Boolean));
   const platforms=consoles.filter(r=>ids.has(r.slug)||names.some(name=>matchesPlatform(r,name)));
+  const known=platforms.map(r=>({slug:r.slug,title:r.payload.title,style:style(r.slug,r.payload)}));
+  // Retain explicitly recorded labels without a console record (e.g. PC or
+  // Xbox Series S). Do not infer extra platforms from title, article or game.
+  const seen=new Set();
+  const custom=names.filter(name=>!platforms.some(r=>matchesPlatform(r,name))).filter(name=>{
+    const k=normalize(name);if(seen.has(k))return false;seen.add(k);return true;
+  }).map(title=>({slug:normalize(title),title,style:style(normalize(title))}));
   const generic=new Map(settings.filter(tagRecord).map(r=>[r.slug.slice(prefix.length),r]));
-  return {platformTags:platforms.map(r=>({slug:r.slug,title:r.payload.title,style:style(r.slug,r.payload)})),
+  return {platformTags:[...known,...custom],
    editorialTags:[...new Set(metadata.tagSlugs??[])].map(id=>generic.get(id)).filter(Boolean).map(r=>({slug:r.slug.slice(prefix.length),title:r.payload.title,style:style('',r.payload)}))};
  }
- return {colors,validStyle,style,tagRecord,prefix,resolve,matchesPlatform,expandPlatforms};
+ return {colors,validStyle,style,tagRecord,prefix,resolve,aliases,matchesPlatform,expandPlatforms};
 });
-

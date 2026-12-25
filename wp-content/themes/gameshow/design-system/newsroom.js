@@ -812,13 +812,41 @@
    }return;
   }
   if(m==='Radar'||m==='Tarefas'||m==='Auditoria'){
-   if(m==='Tarefas')c.append(button('Consultar fontes agora',async()=>{await request('enqueue',{kind:'scan',key:'scan:'+Date.now(),payload:{}});await show(m);}));
+   if(m==='Tarefas'){
+    c.append(button('Consultar fontes agora',async()=>{await request('enqueue',{kind:'scan',key:'scan:'+Date.now(),payload:{}});await show(m);}));
+    c.append(button('Atualizar imagens nas matérias existentes',async()=>{
+     const articles=(await request('articles')).filter(a=>['draft','published'].includes(a.state));
+     if(!articles.length){status('Não há matérias em rascunho ou publicadas para atualizar.');return;}
+     const d=document.createElement('dialog'),f=document.createElement('form');d.className='gs-ui-dialog';d.setAttribute('aria-label','Atualizar imagens nas matérias existentes');
+     const h=document.createElement('h2');h.textContent='Atualizar imagens nas matérias existentes';
+     const intro=document.createElement('p');intro.textContent='A rodada percorre as fontes registradas de cada matéria e adiciona novos candidatos à revisão. Candidatos não ganham autorização automaticamente. Matérias publicadas recebem uma proposta; rascunhos recebem os candidatos no próprio cadastro.';
+     const selectAllLabel=document.createElement('label'),selectAll=document.createElement('input');selectAll.type='checkbox';selectAll.checked=true;
+     selectAllLabel.append(selectAll,document.createTextNode(' Selecionar até 20 matérias nesta rodada'));f.append(h,intro,selectAllLabel);
+     const list=document.createElement('div');list.className='nr-refresh-article-list';const checks=[];
+     for(const [index,article] of articles.entries()){const label=document.createElement('label'),check=document.createElement('input');check.type='checkbox';check.checked=index<20;check.value=article.slug;
+      check.onchange=()=>{if(check.checked&&checks.filter(item=>item.checked).length>20){check.checked=false;status('O limite é 20 matérias por rodada.');}};
+      label.append(check,document.createTextNode(' '+article.title+' · '+(article.state==='published'?'publicada':'rascunho')));list.append(label);checks.push(check);}
+     selectAll.onchange=()=>checks.forEach((check,index)=>check.checked=selectAll.checked&&index<20);
+     const actions=document.createElement('div');actions.className='nr-actions';const cancel=document.createElement('button'),runRefresh=document.createElement('button');
+     cancel.type='button';cancel.textContent='Cancelar';cancel.onclick=()=>d.close();runRefresh.type='submit';runRefresh.textContent='Iniciar rodada';actions.append(cancel,runRefresh);f.append(list,actions);d.append(f);document.body.append(d);
+     let selection=null;const selected=await new Promise(resolve=>{f.onsubmit=e=>{e.preventDefault();selection=checks.filter(check=>check.checked).map(check=>check.value);d.close();};d.addEventListener('close',()=>{d.remove();resolve(selection);},{once:true});d.showModal();});
+     if(!selected?.length){if(selected)status('Selecione pelo menos uma matéria.');return;}
+     const key='image-refresh:'+Date.now();await request('enqueue',{kind:'monitor',key,payload:{mode:'article-image-refresh',slugs:selected}});
+     const task=(await request('tasks')).find(row=>row.task_key===key);if(!task)throw Error('A tarefa foi enfileirada, mas não apareceu na lista.');
+     const result=await request('dot-run-task',{id:String(task.id)});await show(m);
+     status(result.state==='started'?'Rodada iniciada para '+selected.length+' matérias. Atualize a lista para conferir os resultados.':
+      result.state==='paused'?'O worker está pausado nas configurações. A tarefa continua na fila.':'Tarefa enfileirada; estado: '+result.state+'.');
+    }));
+   }
    const rows=await request(m==='Radar'?'discoveries':m==='Tarefas'?'tasks':'audit');
    const list=node('div',null,{class:'nr-list'});c.append(list);
    if(!rows.length)empty(list);
    for(const row of rows){const box=node('div',null,{class:'nr-item'});
     if(m==='Auditoria')box.append(node('strong',row.action??''),node('span','Responsável'),node('span',row.actor??''),node('span','Destino'),node('span',row.target??''),node('span','Data'),node('span',row.occurred_at??''));
-    else if(m==='Tarefas')box.append(node('strong',row.kind??''),recordInfo(row.state),node('span','Tentativas: '+(row.attempts??0)),row.last_error?node('p',row.last_error):node('span',''));
+    else if(m==='Tarefas'){
+     box.append(node('strong',row.payload?.mode==='article-image-refresh'?'Atualização de imagens':row.kind??''),recordInfo(row.state),node('span','Tentativas: '+(row.attempts??0)),row.last_error?node('p',row.last_error):node('span',''));
+     if(row.payload?.result?.results){const result=row.payload.result.results;box.append(node('p',result.length+' matérias processadas · '+result.reduce((sum,item)=>sum+(item.found??0),0)+' imagens encontradas · '+result.reduce((sum,item)=>sum+(item.registered??0),0)+' arquivos salvos na biblioteca · '+result.reduce((sum,item)=>sum+(item.downloadFailures??0),0)+' falhas ao baixar.'));}
+    }
     else box.append(node('strong',row.payload?.title??row.fingerprint??''),recordInfo(row.state),node('p',row.payload?.description??''));
     technical(box,row);
     if(m==='Tarefas'&&['admin','publisher'].includes(role)&&row.state==='pending'&&['scan','monitor','draft'].includes(row.kind))
@@ -1484,8 +1512,11 @@
    [['auto','Automática por tipo'],['cover','Somente capa'],['gallery','Carrossel'],['inline','Ao longo do texto']]);
   mediaBox.append(mediaList);form.append(mediaBox);
   if(a?.metadata?.mediaCandidates?.length){
-   const candidates=node('div',null);candidates.append(node('p','Imagens encontradas · direitos pendentes. Cadastre a autorização e envie o arquivo pela biblioteca de mídia.'));
-   for(const item of a.metadata.mediaCandidates){const link=node('a',item.alt||item.url,{href:item.url,target:'_blank',rel:'noopener noreferrer'});candidates.append(link);}
+   const candidates=node('div',null,{class:'nr-refresh-candidates'});candidates.append(node('p','Imagens encontradas e salvas na biblioteca. Direitos pendentes ficam em rascunho e não entram na matéria publicada.'));
+   for(const item of a.metadata.mediaCandidates){const resolution=item.width&&item.height?' · '+item.width+' × '+item.height+' px':' · resolução não informada';
+    const row=node('div',null,{class:'nr-refresh-candidate'});
+    if(item.assetPath){const preview=node('img',null,{src:item.assetPath,alt:item.alt||'',loading:'lazy'});row.append(preview);}
+    const link=node('a',(item.alt||item.url)+resolution+' · '+(item.rights==='verified'?'autorização verificada':'direitos pendentes'),{href:item.url,target:'_blank',rel:'noopener noreferrer'});row.append(link);candidates.append(row);}
    mediaBox.append(candidates);
   }
   const rows=[];let studio=null,readTags=()=>({platformSlugs:[]}),articlePlatformIds=()=>{const ids=readTags().platformSlugs;return ids.length?ids:(consoleLink.value?[consoleLink.value]:[]);};
@@ -1539,15 +1570,18 @@
    const key=field(grid,'Identificador do jogo / edição','releaseKey',item.key??'');
    const title=field(grid,'Nome do lançamento','releaseTitle',item.title??'');
    const date=field(grid,'Data de lançamento','releaseDate',item.date??'','date');
+    const region=field(grid,'Região (opcional)','releaseRegion',item.region??'');
    const state=field(grid,'Estado','releaseStatus',item.status??'confirmed','select',[['confirmed','Confirmado'],['rumor','Rumor']]);
    const platforms=field(grid,'Plataformas (separadas por vírgula)','releasePlatforms',(item.platforms??[]).join(', '));
    const source=field(grid,'Fonte oficial ou evidência (HTTPS)','releaseSource',item.sourceUrl??'','url');
    const gameSlug=field(grid,'Identificador do jogo no catálogo (opcional)','releaseGame',item.gameSlug??'');
-   const row={key,title,date,state,platforms,source,gameSlug};releaseRows.push(row);
+   const row={key,title,date,region,state,platforms,source,gameSlug};releaseRows.push(row);
    title.addEventListener('input',()=>{head.querySelector('h3').textContent=title.value||'Novo lançamento';});
    head.append(button('Remover lançamento',async()=>{releaseRows.splice(releaseRows.indexOf(row),1);box.remove();}));
   }
-  for(const item of a?.metadata?.releaseEvents??[])addRelease(item);
+  const savedReleases=a?.metadata?.releaseEvents??[];
+  if(!savedReleases.length&&a?.recoveredReleaseEvents?.length)calendarBox.append(node('p','Datas recuperadas da matéria publicada e suas fontes. Confira os vínculos antes de propor uma correção.'));
+  for(const item of savedReleases.length?savedReleases:a?.recoveredReleaseEvents??[])addRelease(item);
   calendarBox.append(button('Vincular lançamento',async()=>addRelease()));
   const profiles=await request('records?kind=profile');
   const profileLink=field(form,'Integrante da equipe','profileLink',a?.metadata?.profile??'','select',
@@ -1587,7 +1621,7 @@
    const split=f=>f.value.split(',').map(v=>v.trim()).filter(Boolean);
    return {...previous,editorialDate:editorialDate.value,translations:readTranslations(),sources:sourceRows().filter(r=>r.name||r.url),...readTags(),tags:split(tags),related:split(related),
     score:score.value===''?null:Number(score.value),evaluation:evaluation.value,seoTitle:seoTitle.value,seoDescription:seoDescription.value,
-    correction:correction.value,releaseEvents:releaseRows.map(r=>({key:r.key.value.trim(),title:r.title.value.trim(),date:r.date.value,status:r.state.value,
+    correction:correction.value,releaseRecoveryDismissed:previous.releaseRecoveryDismissed===true||(!releaseRows.length&&!!a?.recoveredReleaseEvents?.length),releaseEvents:releaseRows.map(r=>({key:r.key.value.trim(),title:r.title.value.trim(),date:r.date.value,region:r.region.value.trim(),status:r.state.value,
      platforms:r.platforms.value.split(',').map(v=>v.trim()).filter(Boolean),sourceUrl:r.source.value.trim(),gameSlug:r.gameSlug.value.trim()})),
     console:consoleLink.value,profile:profileLink.value,game:gameLink.value,media:cover.value||null,mediaLayout:layout.value,
     ...(studio?{document:studio.read().document}:{}),
@@ -1600,9 +1634,18 @@
   collapse(translationBox,'Traduções em inglês e espanhol');
   collapse(calendarBox,'Vincular lançamentos ao calendário');
   collapse(metaBox,'Fontes, SEO e informações editoriais');
-  const save=node('button','Salvar rascunho',{type:'submit',form:'nr-article-form'});form.id='nr-article-form';save.dataset.variant='accent';if(a&&a.state!=='draft'&&a.state!=='published')save.disabled=true;
+  const save=node('button','Salvar rascunho',{type:'submit',form:'nr-article-form'});form.id='nr-article-form';save.dataset.variant='accent';
+  const workflowActions=a?.workflow?.actions??[];
+  const canSave=!a||workflowActions.includes('save')||workflowActions.includes('propose');
+  if(!canSave){
+   for(const field of form.querySelectorAll('input,textarea,select,button')){
+    if(field.matches('textarea,input:not([type="checkbox"]):not([type="radio"])'))field.readOnly=true;
+    else field.disabled=true;
+   }
+   for(const editor of form.querySelectorAll('[contenteditable="true"]'))editor.setAttribute('contenteditable','false');
+  }
   if(a?.state==='published')save.querySelector('.ds-action__content').textContent='Propor correção';
-  form.onsubmit=e=>{e.preventDefault();run(async()=>{studio?.validate();const article={slug:slug.value,title:title.value,summary:summary.value,body:body.value,type:type.value,factState:fact.value,metadata:readMetadata()};
+  form.onsubmit=e=>{e.preventDefault();if(!canSave)return;run(async()=>{studio?.validate();const article={slug:slug.value,title:title.value,summary:summary.value,body:body.value,type:type.value,factState:fact.value,metadata:readMetadata()};
    if(a?.state==='published'){
     const reason=await GSDialog.input('Motivo da correção');if(!reason)return;
     await request('propose',{article,slug:slug.value,revision:a.revision,reason});status('Correção enviada para decisão.');return;
@@ -1618,11 +1661,15 @@
   footer.append(previewBar);
   if(a){
    footer.append(recordInfo(a.state,a.revision));
-   if(a.state==='review')footer.append(node('p','Para aprovar: clique em Registrar parecer e registre um parecer positivo. Se o parecer for negativo, use Devolver.',{class:'nr-review-guidance'}));
+   if(a.workflow?.guidance)footer.append(node('p',a.workflow.guidance,{class:'nr-review-guidance'}));
+   if(a.review?.notes)footer.append(node('p','Parecer registrado: '+a.review.notes,{class:'nr-review-guidance'}));
    buttons.append(button('Histórico',async()=>{const hist=await request('history?key='+encodeURIComponent(a.slug));for(const v of hist){const row=node('div',null,{class:'nr-item'});row.append(recordInfo(v.snapshot?.state,v.revision));technical(row,v);c.append(row);}}));
    const actions=node('div',null,{class:'nr-actions'});
-   const available={draft:[['submit','Enviar à revisão']],review:[['review','Registrar parecer'],['return','Devolver'],['approve','Aprovar']],approved:[['publish','Publicar'],['schedule','Agendar'],['return','Devolver']],published:[['archive','Despublicar']],archived:[['restore','Restaurar como rascunho']]}[a.state]??[];
-   for(const [action,label] of available)actions.append(button(label,async()=>{
+   const labels={submit:'Enviar à revisão',review:'Registrar parecer',return:'Devolver',approve:'Aprovar',publish:'Publicar',
+    schedule:a.scheduled_at?'Reagendar':'Agendar',archive:'Despublicar',restore:'Restaurar como rascunho'};
+   for(const action of workflowActions.filter(action=>labels[action])){
+    const label=labels[action];
+    actions.append(button(label,async()=>{
     let detail={};
     if(action==='review'){const notes=await GSDialog.input('Parecer editorial');if(!notes)return;detail={passed:await GSDialog.confirm('O conteúdo passou na revisão?'),notes};}
     if(action==='return'||action==='archive'){const reason=await GSDialog.input('Motivo');if(!reason)return;detail={reason};}
@@ -1637,13 +1684,15 @@
      await request('action',{...payload,detail:{...detail,overrideReason:reason.trim()}});
     }
     await articleForm(a.slug);status('Ação registrada.');
-   }));buttons.append(...actions.children);
+    }));
+   }
+   buttons.append(...actions.children);
   }
-  if(a&&['admin','publisher'].includes(role)&&['draft','archived'].includes(a.state))buttons.append(button('Excluir definitivamente',async()=>{
+  if(a&&workflowActions.includes('delete'))buttons.append(button('Excluir definitivamente',async()=>{
    if(await GSDialog.input('Exclusão permanente da matéria e do histórico. Digite o identificador '+a.slug+' para confirmar.')!==a.slug)return;
    await request('delete-article',{slug:a.slug,revision:a.revision,confirm:a.slug});await show('Matérias');status('Matéria excluída definitivamente.');
   }));
-  buttons.prepend(save);buttons.append(button('Voltar',()=>show('Matérias')));footer.append(buttons);c.append(form,footer);
+  if(canSave)buttons.prepend(save);buttons.append(button('Voltar',()=>show('Matérias')));footer.append(buttons);c.append(form,footer);
  }
  async function session(){const r=await fetch('/api/cms/auth/session');if(!r.ok)return;const data=await r.json();csrf=data.csrf;role=data.role;
   el('nr-login').hidden=true;el('nr-workspace').hidden=false;await show('Painel');}

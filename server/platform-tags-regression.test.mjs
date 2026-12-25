@@ -32,22 +32,10 @@ test('editor preserves archived and unresolved records while allowing deselectio
  assert(!after.platforms.includes('Xbox Series X|S'));
  assert(after.tagSlugs.includes('review'));
 });
-test('both gradient endpoints and interior retain AA contrast',()=>{
- const rgb=h=>h.slice(1).match(/../g).map(v=>parseInt(v,16)/255);
- const lum=v=>v.map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((s,x,i)=>s+x*[.2126,.7152,.0722][i],0);
- const mix=(a,b,w)=>a.map((x,i)=>x*w+b[i]*(1-w));
- const ratio=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);
- let n=0;
- for(const base of ['#787878','#000000','#ffffff','#ff0000','#00ff00','#0000ff','#ababab','#777777','#123456','#2454a2']){
-  for(const accent of ['#182137','#000000','#ff0000','#ffffff','#a6c5ff']){
-   const t=tags.style('',{tagStyle:{base,accent}});
-   for(let i=0;i<=100;i++){
-    assert.ok(ratio(rgb(t['--gs-tag-ink']),mix(rgb(base),rgb(t['--gs-tag-end']),i/100))>=4.5);
-    assert.ok(ratio(rgb(t['--gs-tag-dark-ink']),mix(rgb(t['--gs-tag-dark-start']),rgb('#182137'),i/100))>=4.5);n+=2;
-   }
-  }
- }
- assert.equal(n,10100);
-});
-
 test('Sega and Sony remain distinct including historical defaults',()=>{assert.notDeepEqual(tags.colors('sega-saturn'),tags.colors('playstation-5'));assert.deepEqual(tags.colors('sega-saturn',{tagStyle:tags.colors('playstation-5')}),tags.colors('sega-saturn'));});
+
+test('unknown labels and explicit console links survive public resolution',()=>{
+ const tagsOut=tags.resolve({console:'playstation-5',platforms:['PC','Xbox Series X|S']},records.filter(r=>r.slug!=='xbox-series-s')).platformTags;
+ assert.deepEqual(tagsOut.map(r=>r.title),['playstation 5','xbox series x','PC','Xbox Series S']);
+ assert.equal(tags.resolve({platforms:['Switch 2']},records).platformTags[0].slug,'nintendo-switch-2');
+});

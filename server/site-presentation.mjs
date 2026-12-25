@@ -42,6 +42,8 @@ export function presentSite(html,{path,query,theme='next-level',siteMenu=null}){
  if(previousConceptIds.includes(chosen))html=html.replace('</head>','<script src="/assets/next-level/game-concepts-legacy.js" defer></script></head>');
  if(conceptIds.includes(chosen))html=html.replace('</head>','<script src="/assets/next-level/game-concepts.js" defer></script></head>');
  html=applySiteMenu(localizeInterface(html,lang),siteMenu,path,lang);
+ const year=new Date().getFullYear();
+ html=html.replace(/© Gameshow · (?:Portal editorial de games|Video game editorial portal|Portal editorial de videojuegos)/g,label=>label.replace('© Gameshow ·','© '+year+' Gameshow ·'));
  const localeLinks=locales.map(l=>{
    const q=new URLSearchParams(query);q.set('lang',l);
    return '<a hreflang="'+l+'" lang="'+l+'" aria-label="'+flagNames[l]+'" title="'+flagNames[l]+'" href="'+path+'?'+q.toString().replaceAll('&','&amp;')+'"'+(l===lang?' aria-current="true"':'')+'>'+flag(l)+'</a>';
@@ -88,9 +90,12 @@ export function presentSite(html,{path,query,theme='next-level',siteMenu=null}){
    html=html.replace('</head>','<link rel="stylesheet" href="/assets/next-level/action-controls.css"><link rel="stylesheet" href="/assets/next-level/page-header.css">'+(chosen==='next-level'?'<link rel="stylesheet" href="/assets/next-level/light-presence.css">':'<link rel="stylesheet" href="/assets/next-level/concept-parity.css">')+'</head>');
  }
  html=html.replace('</head>','<link rel="stylesheet" href="/assets/next-level/site-menu.css"><link rel="stylesheet" href="/assets/next-level/platform-tags.css"></head>');
+ html=html.replace(/<a\b(?=[^>]*href="#topo")[^>]*>[\s\S]*?<\/a>/g,'');
+ html=html.replace('</head>','<link rel="stylesheet" href="/assets/next-level/back-to-top.css"><script defer src="/assets/next-level/back-to-top.js"></script></head>');
  if(chosen==='next-level')html=html.replace('</head>','<link rel="stylesheet" href="/assets/next-level/component-unification.css"></head>');
  html=html.replace('</head>','<link rel="stylesheet" href="/assets/next-level/content-card.css"></head>');
  if(chosen==='next-level'||conceptIds.includes(chosen))html=html.replace('</head>','<link rel="stylesheet" href="/assets/site-components-config.css"></head>');
+ if(chosen==='next-level')html=html.replace('</head>','<link rel="stylesheet" href="/assets/next-level/premium-refinement.css"></head>');
  if(path==='/'&&chosen==='next-level')html=frameHomeCards(html);
  return html;
 }

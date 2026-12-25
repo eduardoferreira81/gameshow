@@ -9,6 +9,7 @@ import https from 'node:https';
 import { lookup } from 'node:dns/promises';
 import { randomBytes } from 'node:crypto';
 import { fingerprint, publicUrl } from './newsroom.mjs';
+import { storeDatabaseMedia } from './media-storage.mjs';
 
 const parse=v=>typeof v==='string'?JSON.parse(v):v;
 const publicV4=ip=>{
@@ -18,7 +19,8 @@ const publicV4=ip=>{
     !(a[0]===169&&a[1]===254)&&!(a[0]===172&&a[1]>=16&&a[1]<=31)&&!(a[0]===192&&[0,168,88].includes(a[1]))&&
     !(a[0]===100&&a[1]>=64&&a[1]<=127)&&!(a[0]===198&&[18,19,51].includes(a[1]))&&!(a[0]===203&&a[1]===0);
 };
-export async function fetchFeed(url,{document=false}={}) {
+export async function fetchFeed(url,{document=false,redirects=0}={}) {
+  if(redirects>4)throw Error('feed_redirect_limit');
   const safe=publicUrl(url);if(!safe)throw Error('invalid_feed');
   const u=new URL(safe);
   const addresses=await lookup(u.hostname,{family:4,all:true});
@@ -26,6 +28,9 @@ export async function fetchFeed(url,{document=false}={}) {
   return new Promise((resolve,reject)=>{
     const req=https.get(u,{timeout:12000,headers:{'User-Agent':'GameshowEditorial/1.0','Accept':document?'text/html, application/xhtml+xml':'application/rss+xml, application/atom+xml, application/xml, text/xml'},
       lookup:(_host,opts,cb)=>opts?.all?cb(null,[addresses[0]]):cb(null,addresses[0].address,4)},res=>{
+      if([301,302,303,307,308].includes(res.statusCode)&&res.headers.location){res.resume();
+        let next;try{next=new URL(res.headers.location,safe).href;}catch{reject(Error('feed_redirect_invalid'));return;}
+        resolve(fetchFeed(next,{document,redirects:redirects+1}));return;}
       if(res.statusCode!==200){res.resume();reject(Error('feed_status'));return;}
       const chunks=[];let length=0;
       res.on('data',chunk=>{length+=chunk.length;if(length>1024*1024){req.destroy(Error('feed_too_large'));return;}chunks.push(chunk);});
@@ -34,6 +39,50 @@ export async function fetchFeed(url,{document=false}={}) {
     });
     req.on('timeout',()=>req.destroy(Error('feed_timeout')));req.on('error',reject);
   });
+}
+async function fetchImage(url,redirects=0) {
+  if(redirects>4)throw Error('image_redirect_limit');
+  const safe=publicUrl(url);if(!safe)throw Error('invalid_image_url');
+  const u=new URL(safe),addresses=await lookup(u.hostname,{family:4,all:true});
+  if(!addresses.length||addresses.some(a=>!publicV4(a.address)))throw Error('private_address');
+  return new Promise((resolve,reject)=>{
+    const req=https.get(u,{timeout:12000,headers:{'User-Agent':'GameshowEditorial/1.0','Accept':'image/avif,image/webp,image/png,image/jpeg'} ,
+      lookup:(_host,opts,cb)=>opts?.all?cb(null,[addresses[0]]):cb(null,addresses[0].address,4)},res=>{
+      if([301,302,303,307,308].includes(res.statusCode)&&res.headers.location){res.resume();
+        let next;try{next=new URL(res.headers.location,safe).href;}catch{reject(Error('image_redirect_invalid'));return;}
+        resolve(fetchImage(next,redirects+1));return;}
+      if(res.statusCode!==200){res.resume();reject(Error('image_status'));return;}
+      const chunks=[];let length=0;
+      res.on('data',chunk=>{length+=chunk.length;if(length>3*1024*1024){req.destroy(Error('image_too_large'));return;}chunks.push(chunk);});
+      res.on('end',()=>{
+        const bytes=Buffer.concat(chunks),type=res.headers['content-type']?.split(';')[0]?.toLowerCase();
+        const ext=bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))?'png':
+          bytes[0]===255&&bytes[1]===216&&bytes[2]===255?'jpg':
+          bytes.toString('ascii',0,4)==='RIFF'&&bytes.toString('ascii',8,12)==='WEBP'?'webp':
+          bytes.toString('ascii',4,12).includes('ftypavif')||bytes.toString('ascii',4,12).includes('ftypavis')?'avif':null;
+        if(!ext||(type&&type!=='application/octet-stream'&&!['image/png','image/jpeg','image/webp','image/avif'].includes(type))){reject(Error('unsupported_image'));return;}
+        resolve({bytes,ext});
+      });
+      res.on('error',reject);
+    });
+    req.on('timeout',()=>req.destroy(Error('image_timeout')));req.on('error',reject);
+  });
+}
+function imageDimensions(bytes,ext) {
+  if(ext==='png'&&bytes.length>=24)return {width:bytes.readUInt32BE(16),height:bytes.readUInt32BE(20)};
+  if(ext==='avif')for(let i=4;i+16<=bytes.length;i++)if(bytes.toString('ascii',i,i+4)==='ispe')
+    return {width:bytes.readUInt32BE(i+8),height:bytes.readUInt32BE(i+12)};
+  if(ext==='webp'&&bytes.length>=30&&bytes.toString('ascii',12,16)==='VP8X')return {
+    width:1+bytes[24]+(bytes[25]<<8)+(bytes[26]<<16),height:1+bytes[27]+(bytes[28]<<8)+(bytes[29]<<16)};
+  if(ext==='jpg')for(let i=2;i+9<bytes.length;){
+    if(bytes[i]!==0xff){i++;continue;}const marker=bytes[i+1];
+    if(marker===0xd8||marker===0xd9||marker===0x01||(marker>=0xd0&&marker<=0xd7)){i+=2;continue;}
+    const length=bytes.readUInt16BE(i+2);if(length<2||i+2+length>bytes.length)break;
+    if([0xc0,0xc1,0xc2,0xc3,0xc5,0xc6,0xc7,0xc9,0xca,0xcb,0xcd,0xce,0xcf].includes(marker))
+      return {height:bytes.readUInt16BE(i+5),width:bytes.readUInt16BE(i+7)};
+    i+=2+length;
+  }
+  return {};
 }
 const decode=s=>s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,'$1').replace(/<[^>]*>/g,' ')
   .replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/\s+/g,' ').trim();
@@ -51,7 +100,7 @@ export function parseFeed(xml) {
   });
 }
 // Read the editorial body without scripts, navigation or embedded instructions.
-export function extractArticleEvidence(html,url) {
+export function extractArticleEvidence(html,url,{mediaOnly=false}={}) {
   if(typeof html!=='string'||html.length>1048576||!publicUrl(url))return null;
   const nodes=htmlToDOM(html);
   const children=n=>n.children??[];
@@ -60,10 +109,10 @@ export function extractArticleEvidence(html,url) {
     for(const n of list){if(names.includes(tag(n)))return n;const hit=find(children(n),names);if(hit)return hit;}
     return null;
   }
-  const root=find(nodes,['article'])??find(nodes,['main']);
+  const root=find(nodes,['article'])??find(nodes,['main'])??(mediaOnly?{children:nodes}:null);
   if(!root)return null;
   const ignored=new Set(['script','style','nav','aside','footer','header','form','noscript','iframe','svg']);
-  const lines=[],images=[];
+  const lines=[],images=[],seenImages=new Set();
   function content(n){
     if(ignored.has(tag(n)))return '';
     if(n.type==='text')return n.data??'';
@@ -77,17 +126,31 @@ export function extractArticleEvidence(html,url) {
       children(n).forEach(walk);
       return;
     }
-    if(t==='img'&&images.length<12){
-      try{
-        const asset=new URL(n.attribs?.src??'',url);
-        if(n.attribs?.src&&publicUrl(asset.href))images.push({url:asset.href,alt:String(n.attribs?.alt??'').slice(0,220),rights:'unverified'});
-      }catch{}
+    if((t==='img'||t==='source')&&images.length<100){
+      const attrs=n.attribs??{},choices=[];
+      if(attrs.src)choices.push({raw:attrs.src,width:Number(attrs.width)||undefined});
+      if(attrs['data-src'])choices.push({raw:attrs['data-src'],width:Number(attrs.width)||undefined});
+      for(const entry of String(attrs.srcset??'').split(',')){
+        const match=/^\s*(\S+)\s+(\d+)w\s*$/.exec(entry);
+        if(match)choices.push({raw:match[1],width:Number(match[2])});
+      }
+      choices.sort((a,b)=>(b.width??0)-(a.width??0));
+      const choice=choices.find(item=>{try{return !!publicUrl(new URL(item.raw,url).href);}catch{return false;}});
+      if(choice){
+        try{
+          const asset=new URL(choice.raw,url),canonical=asset.href;
+          if(publicUrl(canonical)&&!seenImages.has(canonical)){
+            seenImages.add(canonical);images.push({url:canonical,alt:String(attrs.alt??'').slice(0,220),
+              ...(choice.width?{width:choice.width}:{}),...(Number(attrs.height)?{height:Number(attrs.height)}:{}),rights:'unverified'});
+          }
+        }catch{}
+      }
     }
     children(n).forEach(walk);
   }
   walk(root);
   const text=lines.join('\n').slice(0,12000);
-  return text.length>=150?{url,text,images}:null;
+  return text.length>=150||mediaOnly&&images.length?{url,text,images}:null;
 }
 // Discover article links in configured archive indexes, ignoring navigation.
 export function archiveLinks(html,url) {
@@ -388,17 +451,97 @@ export function createNewsroomWorker(pool,newsroom,{siteId='gameshow',fetchSourc
     await newsroom.action(reviewer,key,'review',current.revision,{passed:review.passed===true,notes:String(review.notes??'Revisão automática sem parecer.').slice(0,3000)});
     await pool.execute("UPDATE gs_newsroom_discovery SET state='queued' WHERE site_id=? AND fingerprint=?",[siteId,payload.fingerprint]);
   }
+  async function refreshArticleImages(payload) {
+    if(payload.mode!=='article-image-refresh'||!Array.isArray(payload.slugs)||payload.slugs.length<1||payload.slugs.length>20||
+      payload.slugs.some(s=>typeof s!=='string'||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s))||new Set(payload.slugs).size!==payload.slugs.length)
+      throw Error('invalid_refresh_scope');
+    const results=[];
+    async function processArticle(slug){
+      let article;try{article=await newsroom.get(writer,slug);}catch(e){results.push({slug,state:'unavailable',reason:e.code??'unavailable'});return;}
+      if(!['draft','published'].includes(article.state)){results.push({slug,state:'skipped',reason:'article_state'});return;}
+      const games=await newsroom.records(writer,'game');
+      const game=games.find(r=>r.slug===article.metadata?.game||r.payload?.title===article.metadata?.game);
+      const platformSlugs=article.metadata?.platformSlugs??[];
+      const sources=[...(article.metadata?.sources??[])].sort((a,b)=>(a.kind==='primary'?0:1)-(b.kind==='primary'?0:1));
+      const fallbackMediaPages={
+        'afterzero-old-grizzly-trailer-gameplay':['https://store.steampowered.com/app/3196610/'],
+        'story-of-seasons-grand-bazaar-um-milhao':['https://www.storyofseasons.com/grandbazaar/','https://store.steampowered.com/app/2508780/'],
+        'holy-horror-mansion-evento-adiado':['https://www.holy-horror.jp/en/'],
+        'inazuma-eleven-re-adiado-2027':['https://www.inazuma.jp/re/en/'],
+        'haruka-beyond-stars-adiado-crowdfunding':['https://playism.com/en/game/haruka-beyond-the-stars/','https://store.steampowered.com/app/2425200/'],
+        'serial-world-adiado-2027':['https://store.steampowered.com/app/2979500/'],
+        'aria-blue-natsuoto-adiado-fevereiro-2027':['https://store.steampowered.com/app/5206840/'],
+        'stellar-warfare-versao-1-0-maio-2027':['https://www.stellarwarfare.com/','https://store.steampowered.com/app/1113030/'],
+        'sonic-racing-crossworlds-evangelion-pack-janeiro':['https://sonicracing.sega.com/en/details/000187o2jlhwmt.html']
+      }[slug]??[];
+      const sourceResults=await Promise.all(sources.map(async source=>{
+        try{return {source,document:extractArticleEvidence(await fetchDocument(source.url,{document:true}),source.url,{mediaOnly:true})};}
+        catch(error){return {source,error:/^[a-z_]{1,80}$/.test(error.message)?error.message:'source_fetch_failed'};}
+      }));
+      const sourceUrlSet=new Set(sources.map(source=>source.url));
+      const mediaFallbackResults=await Promise.all(fallbackMediaPages.filter(url=>!sourceUrlSet.has(url)).map(async url=>{
+        const source={url,name:'Official game page',kind:'primary'};
+        try{return {source,document:extractArticleEvidence(await fetchDocument(url,{document:true}),url,{mediaOnly:true})};}
+        catch(error){return {source,error:/^[a-z_]{1,80}$/.test(error.message)?error.message:'source_fetch_failed'};}
+      }));
+      const allSourceResults=[...sourceResults,...mediaFallbackResults];
+      const documents=allSourceResults.map(result=>result.document).filter(Boolean);
+      const candidates=[],seen=new Set();
+      for(const doc of documents)for(const image of doc.images){
+        if(/\.(?:svg|gif|mp4|webm|mov)(?:$|[?#])/i.test(image.url)||/\/ico_[^/?#]+|\/icon(?:[-._/]|$)/i.test(new URL(image.url).pathname))continue;
+        const key=image.url+'\n'+doc.url;if(seen.has(key))continue;seen.add(key);
+        candidates.push({url:image.url,pageUrl:doc.url,alt:image.alt??'',...(image.width?{width:image.width}:{}),...(image.height?{height:image.height}:{})});
+      }
+      candidates.sort((a,b)=>(b.width??0)*(b.height??1)-(a.width??0)*(a.height??1));
+      candidates.splice(24);
+      let registered=0,downloadFailures=0;const failedDownloads=[];
+      const mediaRecords=await newsroom.publicRecords('media');
+      const authorizedByUrl=new Map(mediaRecords.filter(r=>r.payload?.sourceUrl&&r.payload?.verified).map(r=>[r.payload.sourceUrl,r]));
+      const allMediaRecords=await newsroom.records(writer,'media');
+      const stagedByUrl=new Map(allMediaRecords.filter(r=>r.payload?.sourceUrl&&r.state==='draft').map(r=>[r.payload.sourceUrl,r]));
+      for(const candidate of candidates){
+        if(authorizedByUrl.has(candidate.url)){candidate.mediaSlug=authorizedByUrl.get(candidate.url).slug;candidate.rights='verified';continue;}
+        try{
+          const staged=stagedByUrl.get(candidate.url);
+          if(staged){candidate.mediaSlug=staged.slug;candidate.assetPath=staged.payload.assetPath;candidate.sizeBytes=staged.payload.sizeBytes;
+            candidate.width=staged.payload.imageWidth||candidate.width;candidate.height=staged.payload.imageHeight||candidate.height;candidate.rights='unverified';registered++;continue;}
+          const {bytes,ext}=await fetchImage(candidate.url),dimensions=imageDimensions(bytes,ext);
+          if(dimensions.width&&dimensions.height&&(dimensions.width<600||dimensions.height<300))continue;
+          const assetPath=await storeDatabaseMedia(pool,bytes,ext);
+          const mediaSlug='discovered-'+fingerprint(candidate.url).slice(0,40);
+          const image=await newsroom.get(writer,slug);
+          const title=(candidate.alt||image.title+' image').slice(0,180);
+          await newsroom.registerDiscoveredMedia(writer,mediaSlug,{title,assetPath,sourceUrl:candidate.url,
+            credit:'Fonte: '+(new URL(candidate.pageUrl).hostname),alt:(candidate.alt||image.title).slice(0,220),proof:candidate.pageUrl,
+            gameSlug:game?.slug,companySlug:game?.payload?.companySlug,platformSlug:platformSlugs.length===1?platformSlugs[0]:undefined,
+            imageWidth:dimensions.width||candidate.width,imageHeight:dimensions.height||candidate.height,sizeBytes:bytes.length});
+          candidate.mediaSlug=mediaSlug;candidate.assetPath=assetPath;candidate.sizeBytes=bytes.length;
+          candidate.width=dimensions.width||candidate.width;candidate.height=dimensions.height||candidate.height;candidate.rights='unverified';registered++;
+          stagedByUrl.set(candidate.url,{slug:mediaSlug,payload:{assetPath,sizeBytes:bytes.length,imageWidth:candidate.width,imageHeight:candidate.height},state:'draft'});
+        }catch(error){downloadFailures++;failedDownloads.push({url:candidate.url,reason:/^[a-z_]{1,80}$/.test(error.message)?error.message:'download_failed'});}
+      }
+      const result=await newsroom.refreshMediaCandidates(writer,slug,candidates);
+      results.push({slug,state:result.state,revision:result.revision,found:candidates.length,added:result.added,
+        registered,downloadFailures,failedDownloads,failedSources:allSourceResults.filter(result=>result.error||!result.document).map(result=>({url:result.source.url,reason:result.error??'article_content_not_found'})),
+        pages:documents.length,proposalId:result.id??null});
+    }
+    for(let offset=0;offset<payload.slugs.length;offset+=5)
+      await Promise.all(payload.slugs.slice(offset,offset+5).map(processArticle));
+    return {processed:results.length,results};
+  }
   async function paused() {
     const settings=await newsroom.publicRecord('settings','editorial');
     return settings?.payload?.paused===true;
   }
   async function execute(task) {
     try {
-      if(task.kind==='scan'||task.kind==='monitor')await scan(task.payload);
+      let result;
+      if(task.kind==='scan'||task.kind==='monitor'&&task.payload?.mode!=='article-image-refresh')await scan(task.payload);
+      else if(task.kind==='monitor'&&task.payload?.mode==='article-image-refresh')result=await refreshArticleImages(task.payload);
       else if(task.kind==='draft')await draft(task.payload);
       else if(task.kind==='publish')throw Error('use_approved_schedule');
-      await pool.execute("UPDATE gs_newsroom_task SET state='done',lease_token=NULL,lease_until=NULL,last_error=NULL WHERE id=? AND site_id=? AND lease_token=?",
-        [task.id,siteId,task.token]);
+      await pool.execute("UPDATE gs_newsroom_task SET state='done',payload=IF(? IS NULL,payload,?),lease_token=NULL,lease_until=NULL,last_error=NULL WHERE id=? AND site_id=? AND lease_token=?",
+        [result?1:null,result?JSON.stringify({...task.payload,result}):null,task.id,siteId,task.token]);
     } catch(e) {
       const reason=/^[a-z_]{1,80}$/.test(e.message)?e.message:'task_failed';
       await pool.execute(`UPDATE gs_newsroom_task SET state=IF(attempts>=5,'failed','pending'),available_at=TIMESTAMPADD(SECOND,?,UTC_TIMESTAMP(6)),

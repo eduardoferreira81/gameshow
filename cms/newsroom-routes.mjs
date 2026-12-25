@@ -1,3 +1,5 @@
+import {relatedStories} from '../server/premium-editorial.mjs';
+import {mergeReleaseRecords} from './release-calendar.mjs';
 import {blockReferences} from '../editor/blocks.mjs';
 import {offerKey,videoKey} from './editorial-commerce.mjs';
 import {consoleIdentity} from './console-media.mjs';
@@ -12,14 +14,13 @@ const h=React.createElement;
 const withIllustration=(_a,media)=>media??null;
 const sections={'/noticias/':'news','/reviews/':'review','/analises/':'analysis','/guias/':'guide','/hardware/':'hardware','/retro-lab/':'retro'};
 export async function calendarRecords(newsroom,locale='pt-BR') {
-  const [manual,games,media]=await Promise.all([newsroom.publicRecords('release'),
-    newsroom.publicRecords('game'),newsroom.publicRecords('media')]);
-  const byKey=new Map(manual.map(r=>[r.slug,r]));
-  const gameMap=new Map(games.map(r=>[r.slug,r.payload])),assets=new Map(media.filter(r=>r.payload.verified&&r.payload.proof&&r.payload.license).map(r=>[r.slug,r.payload]));
-  return [...byKey.values()].map(r=>{
+  const [manual,games,media,articles]=await Promise.all([newsroom.publicRecords('release'),
+    newsroom.publicRecords('game'),newsroom.publicRecords('media'),newsroom.publicCalendar?.()??[]]);
+  const gameMap=new Map(games.map(r=>[r.slug,localizeRecord('game',r,locale).payload])),assets=new Map(media.filter(r=>r.payload.verified&&r.payload.proof&&r.payload.license).map(r=>[r.slug,r.payload]));
+  return mergeReleaseRecords([...manual,...articles]).map(r=>{
     const game=gameMap.get(r.payload.gameSlug),image=assets.get(r.payload.imageMedia)??assets.get(game?.imageMedia);
     const localized=localizeRecord('release',r,locale);
-    return {...localized,payload:{...localized.payload,gameSlug:game?r.payload.gameSlug:null,coverPath:image?.assetPath??null}};
+    return {...localized,payload:{...localized.payload,gameSlug:game?r.payload.gameSlug:null,gameTitle:game?.title??null,coverPath:image?.assetPath??null}};
   }).sort((a,b)=>a.payload.date.localeCompare(b.payload.date));
 }
 // Resolve only published, verified media and published editorial profiles.
@@ -89,28 +90,10 @@ export async function renderNewsroomRoute(newsroom,path,{locale='pt-BR'}={}) {
         a.consoleIdentity=consoleIdentity(console.slug,console.payload,valid(logo));
       }
     }
-    const candidates=(await newsroom.publicList()).filter(r=>r.slug!==a.slug);
-    const preferred=a.metadata.related??[];
-    candidates.sort((x,y)=>{
-      const rank=r=>preferred.includes(r.slug)?preferred.indexOf(r.slug):100+(r.content_type===a.content_type?0:1);
-      return rank(x)-rank(y);
-    });
+    const candidates=await newsroom.publicList();
     const translations=await localizedArticleMap(newsroom,locale);
-    const localized=candidates.map(r=>localizeArticle(r,locale,translations)).filter(Boolean).slice(0,6);
-    const related=await Promise.all(localized.map(async r=>{
-      let id=r.metadata?.media??r.metadata?.mediaItems?.[0]?.media;
-      if(!id&&/^[a-z0-9-]+$/.test(r.metadata?.game??'')){
-        const game=await newsroom.publicRecord('game',r.metadata.game);id=game?.payload?.imageMedia;
-      }
-      const media=id?valid(await newsroom.publicRecord('media',id)):null;
-      let identity=null;
-      if(!r.metadata?.game&&/^[a-z0-9-]+$/.test(r.metadata?.console??'')){
-        const c=await newsroom.publicRecord('console',r.metadata.console);
-        const logo=c?.payload.logoMedia?await newsroom.publicRecord('media',c.payload.logoMedia):null;
-        if(c)identity=consoleIdentity(c.slug,c.payload,valid(logo));
-      }
-      return {...r,media,consoleIdentity:identity,thumbnail:null};
-    }));
+    const localized=candidates.map(r=>localizeArticle(r,locale,translations)).filter(Boolean);
+    const related=await directoryArticles(newsroom,relatedStories(a,localized,await newsroom.publicRecords('game')));
     return renderNewsroom(path,newsroomArticle(a,withIllustration(a,null),items,related,commerce),a.metadata.seoTitle||a.title,
       {description:a.metadata.seoDescription||a.summary,structuredData:{'@context':'https://schema.org','@type':'Article',
         headline:a.title,description:a.summary,datePublished:a.published_at,dateModified:a.updated_at,
