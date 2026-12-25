@@ -78,7 +78,7 @@ export function presentSite(html,{path,query,theme='next-level',siteMenu=null}){
    '<label>'+searchLabel+'<input name="q" type="search" maxlength="120" autocomplete="off" placeholder="'+searchLabel+'"></label>'+
    '<input type="hidden" name="lang" value="'+lang+'">'+((chosen==='next-level'||conceptIds.includes(chosen))?renderToStaticMarkup(React.createElement(Action,{type:'submit',size:'sm'},searchLabel)):'<button type="submit">'+searchLabel+'</button>')+'</form>'+
    '<div class="gs-header-search__results" aria-live="polite"></div></div></details>');
- html=html.replace('</head>','<link rel="stylesheet" href="/assets/next-level/portal-polish.css"><script defer src="/assets/next-level/header-search.js"></script></head>');
+ html=html.replace('</head>',(html.includes('href="/assets/next-level/portal-polish.css"')?'':'<link rel="stylesheet" href="/assets/next-level/portal-polish.css">')+'<script defer src="/assets/next-level/header-search.js"></script></head>');
  if(themeIds.includes(requested)){
    html=html.replace('</head>','<meta name="robots" content="noindex,nofollow"></head>');
    const name=themes.find(t=>t.id===requested)?.name??requested;

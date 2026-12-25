@@ -91,7 +91,11 @@ function metadata(input={}) {
   const candidates=input.mediaCandidates??[];
   check(Array.isArray(candidates)&&candidates.length<=24&&candidates.every(v=>v&&publicUrl(v.url)&&publicUrl(v.pageUrl)&&text(v.alt??'',220,true)&&
     (v.width===undefined||Number.isInteger(v.width)&&v.width>0&&v.width<=100000)&&(v.height===undefined||Number.isInteger(v.height)&&v.height>0&&v.height<=100000)),'Candidatos de mídia inválidos.');
-  const result={...(input.releaseRecoveryDismissed===true?{releaseRecoveryDismissed:true}:{}),...(document?{document}:{}),...(editorialDate?{editorialDate}:{}),sources:normalized,mediaCandidates:candidates.map(v=>({url:v.url,pageUrl:v.pageUrl,alt:v.alt??'',...(v.width?{width:v.width}:{}),...(v.height?{height:v.height}:{}),...(slug(v.mediaSlug)?{mediaSlug:v.mediaSlug}:{}),...(typeof v.assetPath==='string'&&v.assetPath.startsWith('/cms-media/')?{assetPath:v.assetPath}:{}),...(Number.isSafeInteger(v.sizeBytes)&&v.sizeBytes>0?{sizeBytes:v.sizeBytes}:{}),rights:v.rights==='verified'?'verified':'unverified'})),media,mediaLayout,mediaItems:mediaItems.map(v=>({media:v.media,after:v.after??null,caption:v.caption??'',alt:v.alt??''})),releaseEvents:releaseEvents.map(e=>({key:e.key,title:e.title,date:e.date,status:e.status,platforms:e.platforms??[],sourceUrl:e.sourceUrl??'',gameSlug:e.gameSlug??'',region:e.region??''})),related:refs,score};
+  const headline=input.headline??'',coverFocus=input.coverFocus??'center';
+  check(typeof headline==='string'&&headline.length<=140,'Título de chamada inválido.');
+  check(['center','top','bottom','left','right'].includes(coverFocus),'Posição de capa inválida.');
+  check(input.specialFeature===undefined||typeof input.specialFeature==='boolean','Especial inválido.');
+  const result={...(headline.trim()?{headline:headline.trim()}:{}),coverFocus,...(input.specialFeature===undefined?{}:{specialFeature:input.specialFeature}),...(input.releaseRecoveryDismissed===true?{releaseRecoveryDismissed:true}:{}),...(document?{document}:{}),...(editorialDate?{editorialDate}:{}),sources:normalized,mediaCandidates:candidates.map(v=>({url:v.url,pageUrl:v.pageUrl,alt:v.alt??'',...(v.width?{width:v.width}:{}),...(v.height?{height:v.height}:{}),...(slug(v.mediaSlug)?{mediaSlug:v.mediaSlug}:{}),...(typeof v.assetPath==='string'&&v.assetPath.startsWith('/cms-media/')?{assetPath:v.assetPath}:{}),...(Number.isSafeInteger(v.sizeBytes)&&v.sizeBytes>0?{sizeBytes:v.sizeBytes}:{}),rights:v.rights==='verified'?'verified':'unverified'})),media,mediaLayout,mediaItems:mediaItems.map(v=>({media:v.media,after:v.after??null,caption:v.caption??'',alt:v.alt??''})),releaseEvents:releaseEvents.map(e=>({key:e.key,title:e.title,date:e.date,status:e.status,platforms:e.platforms??[],sourceUrl:e.sourceUrl??'',gameSlug:e.gameSlug??'',region:e.region??''})),related:refs,score};
   for(const key of ['platformSlugs','tagSlugs']) {
     const a=input[key]??[];check(Array.isArray(a)&&a.length<=30&&a.every(slug)&&new Set(a).size===a.length,'Tags inválidas.');result[key]=a;
   }
@@ -554,7 +558,7 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       check(type===null||types.includes(type),'Tipo inválido.');
       const [rows]=await pool.execute(`SELECT a.slug,a.title,a.summary,a.body,a.published_at,a.updated_at,m.content_type,m.fact_state,m.metadata
         FROM gs_article a JOIN gs_newsroom_article m ON (a.site_id,a.slug)=(m.site_id,m.slug)
-        WHERE a.site_id=? AND a.state='published'`+(type?' AND m.content_type=?':'')+` ORDER BY COALESCE(JSON_UNQUOTE(JSON_EXTRACT(m.metadata,'$.editorialDate')),DATE_FORMAT(a.published_at,'%Y-%m-%d %H:%i:%s')) DESC,a.published_at DESC LIMIT 100`,type?[siteId,type]:[siteId]);
+        WHERE a.site_id=? AND a.state='published'`+(type?' AND m.content_type=?':'')+` ORDER BY a.published_at DESC,a.slug ASC LIMIT 100`,type?[siteId,type]:[siteId]);
       return rows.map(r=>({...r,metadata:parse(r.metadata)}));
     },
     async sitemapPaths() {
