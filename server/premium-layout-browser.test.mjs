@@ -74,3 +74,30 @@ test('premium live-CMS renderer: 15 items, responsive covers, nav, rail, article
  }
  assert.deepEqual(accessibility,[],JSON.stringify(accessibility));
 });
+
+test('mixed editorial inventory: sidebar, search, specials and transparent console art',{skip:!executablePath,timeout:120000},async t=>{
+ const inventory=articles.map((a,i)=>({...a,content_type:i===4?'hardware':i===5?'retro':i===6?'analysis':i===7?'guide':'news',metadata:{...a.metadata,specialFeature:i===8}}));
+ const records=consoleSeed();
+ const newsroom={publicList:async type=>type?inventory.filter(a=>a.content_type===type):inventory,
+ publicRecord:async(kind,key)=>kind==='media'&&key===media.slug?media:kind==='console'?records.find(r=>r.slug===key):null,
+ publicRecords:async kind=>kind==='media'?[media]:kind==='console'?records:[],publicCalendar:async()=>releases,publicGet:async slug=>inventory.find(a=>a.slug===slug)};
+ const server=createGameshow({fullPreview:true,newsroom}).listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>server.close());
+ const base='http://127.0.0.1:'+server.address().port;
+ const browser=await chromium.launch({executablePath,args:['--no-sandbox']});t.after(()=>browser.close());
+ for(const width of [360,412,1440])for(const colorScheme of ['dark','light']){
+  const page=await browser.newPage({viewport:{width,height:900},colorScheme});
+  await page.addInitScript(theme=>localStorage.setItem('gs-theme',theme),colorScheme);
+  try{
+   for(const path of ['/','/especiais/','/busca/?q=Mat%C3%A9ria&platform=pc']){
+    const res=await page.goto(base+path);assert.equal(res.status(),200,path);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),width+' '+path+' overflow');
+    if(path==='/'){
+     assert.ok(await page.locator('.home-premium-side .ds-calendar-list').isVisible());
+     assert.ok(await page.locator('.home-premium-side a[href="/materias/fixture-4/"]').first().isVisible());
+     assert.equal(await page.locator('.home-hero').evaluate(e=>getComputedStyle(e).clipPath),'none');
+    }else if(path==='/especiais/')assert.equal(await page.locator('.gs-directory-row').count(),1);
+    else assert.equal(await page.locator('.gs-directory-row').count(),15);
+   }
+  }finally{await page.close();}
+ }
+});

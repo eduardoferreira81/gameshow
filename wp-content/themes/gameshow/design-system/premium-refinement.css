@@ -139,3 +139,8 @@
  :root[data-gs-theme="next-level"] .editorial-home .home-hero__copy h1 {font-size:clamp(24px,6.4vw,34px)}
  :root[data-gs-theme="next-level"] .home-premium-side {gap:12px}
 }
+/* The frame remains rectangular in both themes; diagonal motifs stay in section headers. */
+:root[data-gs-theme="next-level"][data-direction="next-level"] .editorial-home .home-hero {clip-path:none!important}
+@media(max-width:760px){
+ :root[data-gs-theme="next-level"] .editorial-home .home-hero h1 {font-size:clamp(24px,6.4vw,34px)!important;line-height:1.13!important;overflow-wrap:anywhere}
+}
