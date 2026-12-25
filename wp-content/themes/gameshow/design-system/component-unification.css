@@ -86,3 +86,35 @@
  :root[data-gs-theme="next-level"] .console-toolbar > .directory-display.gs-view-switch{grid-column:5!important;grid-row:1!important;align-self:center!important;box-sizing:border-box!important;height:44px!important;translate:none!important}
  :root[data-gs-theme="next-level"] .console-toolbar > .directory-display.gs-view-switch button{border-radius:2px!important}
 }
+
+
+/* Console directory cards keep their columns aligned on narrow screens. */
+@media(max-width:700px){
+ :root[data-gs-theme="next-level"] .gs-console-card{
+  display:grid!important;
+  grid-template-columns:minmax(72px,.95fr) minmax(0,1.45fr) minmax(88px,max-content)!important;
+  align-items:center!important;
+  gap:12px!important;
+  padding:12px!important;
+ }
+ :root[data-gs-theme="next-level"] .gs-console-card .gs-console-photo{
+  width:100%!important;height:auto!important;min-width:0!important;aspect-ratio:1.2;
+  padding:4px!important;box-sizing:border-box;place-self:center;
+ }
+ :root[data-gs-theme="next-level"] .gs-console-card .gs-console-photo img{
+  width:100%!important;height:100%!important;max-height:none!important;object-fit:contain;
+ }
+ :root[data-gs-theme="next-level"] .gs-console-card .gs-console-name{
+  min-width:0;overflow-wrap:normal;word-break:normal;hyphens:manual;text-wrap:pretty;
+ }
+ :root[data-gs-theme="next-level"] .gs-console-card .gs-console-maker{
+  min-width:0;max-width:100%;justify-self:end;
+ }
+ :root[data-gs-theme="next-level"] .gs-company-badge{
+  display:flex;flex-direction:column;align-items:flex-start;width:max-content;max-width:100%;
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+ }
+ :root[data-gs-theme="next-level"] .gs-company-badge__name{
+  white-space:nowrap;overflow-wrap:normal;word-break:normal;hyphens:manual;
+ }
+}
