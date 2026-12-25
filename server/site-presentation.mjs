@@ -88,7 +88,7 @@ export function presentSite(html,{path,query,theme='next-level',siteMenu=null}){
    html=html.replace('</head>','<link rel="stylesheet" href="/assets/next-level/action-controls.css"><link rel="stylesheet" href="/assets/next-level/page-header.css">'+(chosen==='next-level'?'<link rel="stylesheet" href="/assets/next-level/light-presence.css">':'<link rel="stylesheet" href="/assets/next-level/concept-parity.css">')+'</head>');
  }
  html=html.replace('</head>','<link rel="stylesheet" href="/assets/next-level/site-menu.css"><link rel="stylesheet" href="/assets/next-level/platform-tags.css"></head>');
- html=html.replace(/<a\\b(?=[^>]*href="#topo")[^>]*>[\\s\\S]*?<\\/a>/g,'');
+ html=html.replace(/<a\b(?=[^>]*href="#topo")[^>]*>[\s\S]*?<\/a>/g,'');
  html=html.replace('</head>','<link rel="stylesheet" href="/assets/next-level/back-to-top.css"><script defer src="/assets/next-level/back-to-top.js"></script></head>');
  if(chosen==='next-level')html=html.replace('</head>','<link rel="stylesheet" href="/assets/next-level/component-unification.css"></head>');
  html=html.replace('</head>','<link rel="stylesheet" href="/assets/next-level/content-card.css"></head>');
