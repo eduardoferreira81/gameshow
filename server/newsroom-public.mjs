@@ -53,24 +53,25 @@ export function newsroomHome(articles,curation,events,{releases=[],locale='pt-BR
   function artFor(a){return mediaPath(a?.media?.assetPath);}
   const highlights=homeHighlights(ranked),[hero,...rest]=highlights;
   const used=new Set(highlights.map(a=>a.slug)),remaining=ranked.filter(a=>!used.has(a.slug));
+  const sectionPool=ranked.length>1?ranked:remaining;
   const art=a=>mediaPath(a?.media?.assetPath),href=a=>'/materias/'+a.slug+'/';
   const panel=(icon,title,link,...children)=>h(Panel,null,h(SectionHeading,{icon,title,href:link,linkText:'Ver todas'}),...children);
   const news=publicationGroups(remaining.filter(a=>a.content_type==='news')).flatMap(g=>g.articles).slice(0,8);
   const {future,past}=releaseGroups(releases);
   const releaseRows=future.length?future:past;
   const reviewPanel=(type,title,url)=>{
-    const list=ranked.filter(a=>a.content_type===type).slice(0,2);
+    const list=sectionPool.filter(a=>a.content_type===type).slice(0,2);
     return list.length?panel('star',title,url,h('div',{className:'home-reviews'},...list.map(a=>
       h(Surface,{className:'ds-review-card',key:a.slug},h('a',{className:'ds-review-card__link',href:href(a)},
         art(a)&&h('img',{src:art(a),alt:'',loading:'lazy'}),h('div',null,h('h3',null,a.title),h('small',null,(a.metadata?.platforms??[]).join(' · '))),
         Number.isFinite(a.metadata?.score)&&h(Score,{value:a.metadata.score})))))):null;
   };
   const feature=(type,icon,title,link)=>{
-    const a=ranked.find(a=>a.content_type===type);
+    const a=sectionPool.find(a=>a.content_type===type);
     return a?panel(icon,title,link,h(Surface,{className:'ds-feature-card'},art(a)&&h('img',{src:art(a),alt:a.media.alt??'',loading:'lazy'}),
       h('div',null,h('h3',null,h('a',{className:'ds-feature-card__link',href:href(a)},a.title)),h('p',null,a.summary)))):null;
   };
-  const guides=ranked.filter(a=>a.content_type==='guide').slice(0,3);
+  const guides=sectionPool.filter(a=>a.content_type==='guide').slice(0,3);
   const primary=[
     news.length?panel('bolt','Últimas Notícias','/noticias/',h('div',{className:'home-news-cards ds-publication-feed'},h(PublicationGroups,{articles:news,locale,renderArticle:a=>h(Card,{key:a.slug,article:a})}))):null,
     releaseRows.length?h(CalendarPanel,{releases:releaseRows,title:future.length?'Próximos lançamentos':'Lançamentos recentes',limit:4,locale}):null].filter(Boolean);

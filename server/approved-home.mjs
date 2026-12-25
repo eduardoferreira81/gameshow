@@ -117,6 +117,7 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
  });
  const highlights=homeHighlights(ranked),used=new Set(highlights.map(a=>a.slug));
  const remaining=ranked.filter(a=>!used.has(a.slug));
+ const sectionPool=ranked.length>1?ranked:remaining;
  const lead=by(root,'home-lead'),hero=by(root,'home-hero__link'),rail=by(root,'home-rail');
  if(ranked.length){
    bindArticle(hero,ranked[0],'hero');
@@ -124,17 +125,17 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
  } else if(lead)replaceChildren(lead,parse('<div><h1>Gameshow</h1><p>Nenhuma matéria publicada.</p></div>'));
  const news=panel(root,'Últimas Notícias'),reviews=panel(root,'Análises em Destaque'),guides=all(root,n=>n.name==='section'&&cls(n,'home-guides'))[0];
  cards(by(news??{},'home-news-cards'),'ds-card',publicationGroups(remaining.filter(a=>a.content_type==='news')).flatMap(g=>g.articles).slice(0,8),(n,a)=>bindArticle(n,a,'card'),{chronological:true,locale});
- const scored=ranked.filter(a=>a.content_type==='review');
- const reviewItems=(scored.length?scored:ranked.filter(a=>a.content_type==='analysis')).slice(0,2);
- const analysisItems=ranked.filter(a=>a.content_type==='analysis').slice(0,2);
+ const scored=sectionPool.filter(a=>a.content_type==='review');
+ const reviewItems=(scored.length?scored:sectionPool.filter(a=>a.content_type==='analysis')).slice(0,2);
+ const analysisItems=sectionPool.filter(a=>a.content_type==='analysis').slice(0,2);
  const analysisPanel=scored.length&&analysisItems.length&&reviews?copy(reviews):null;
  cards(by(reviews??{},'home-reviews'),'ds-review-card',reviewItems,(n,a)=>bindArticle(n,a,'review'));
  if(analysisPanel)cards(by(analysisPanel,'home-reviews'),'ds-review-card',analysisItems,(n,a)=>bindArticle(n,a,'review'));
  if(scored.length){set(tag(reviews,'h2'),'Reviews em Destaque');attr(by(reviews,'ds-text-link'),'href','/reviews/')}
- cards(by(guides??{},'home-news-cards'),'ds-card',ranked.filter(a=>a.content_type==='guide').slice(0,3),(n,a)=>bindArticle(n,a,'card'));
- const retro=panel(root,'Retro Lab'),feature=by(retro??{},'ds-feature-card'),r=ranked.find(a=>a.content_type==='retro');
+ cards(by(guides??{},'home-news-cards'),'ds-card',sectionPool.filter(a=>a.content_type==='guide').slice(0,3),(n,a)=>bindArticle(n,a,'card'));
+ const retro=panel(root,'Retro Lab'),feature=by(retro??{},'ds-feature-card'),r=sectionPool.find(a=>a.content_type==='retro');
  if(feature){if(r)bindArticle(feature,r,'feature');else replaceChildren(feature,parse('<p>Em breve.</p>'))}
- const hardware=ranked.find(a=>a.content_type==='hardware'),hardwarePanel=hardware&&retro?copy(retro):null;
+ const hardware=sectionPool.find(a=>a.content_type==='hardware'),hardwarePanel=hardware&&retro?copy(retro):null;
  if(hardwarePanel){
    set(tag(hardwarePanel,'h2'),'Hardware');attr(by(hardwarePanel,'ds-text-link'),'href','/hardware/');
    const hw=by(hardwarePanel,'ds-feature-card');
