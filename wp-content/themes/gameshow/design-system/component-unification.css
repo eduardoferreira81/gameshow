@@ -111,7 +111,7 @@
   min-width:0;max-width:100%;justify-self:end;
  }
  :root[data-gs-theme="next-level"] .gs-company-badge{
-  display:flex;flex-direction:column;align-items:flex-start;width:max-content;max-width:100%;
+  display:flex!important;flex-direction:column!important;align-items:flex-start!important;width:max-content;max-width:100%;
   white-space:normal;overflow-wrap:normal;word-break:normal;
  }
  :root[data-gs-theme="next-level"] .gs-company-badge__name{
