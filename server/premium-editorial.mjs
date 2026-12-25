@@ -19,6 +19,9 @@ export function homeHighlights(ranked){
 
 const values=(a,key)=>Array.isArray(a?.metadata?.[key])?a.metadata[key]:[];
 const normal=v=>String(v??'').normalize('NFKC').trim().toLowerCase();
+export const isSpecialFeature=a=>a.metadata?.specialFeature??[...values(a,'tags'),...values(a,'tagSlugs')].some(t=>['especial','especiais','special'].includes(normal(t)));
+export const displayHeadline=a=>a.metadata?.headline?.trim()||a.title;
+export const coverFocus=a=>['top','bottom','left','right'].includes(a.metadata?.coverFocus)?a.metadata.coverFocus:'center';
 const overlap=(a,b)=>a.some(x=>b.includes(x));
 const platformKey=v=>{const name=normal(v);return platformTags.aliases[name]??name.replace(/\s+/g,'-');};
 const platforms=a=>[...values(a,'platformSlugs'),...values(a,'platforms'),a.metadata?.console].map(platformKey).filter(Boolean);

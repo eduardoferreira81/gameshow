@@ -164,7 +164,7 @@ export async function fullPreviewHtml(newsroom=null,locale='pt-BR') {
     const coverPath=r.payload.coverPath??safeMediaPath(cover?.assetPath);
     return {...r,payload:{...r.payload,coverPath:coverPath??null}};
   });
-  const body=approvedHome(page.body,{articles:localized.map(a=>({...a,media:assets.get(a.metadata?.media)})),
+  const body=approvedHome(page.body,{articles:await directoryArticles(newsroom,localized),
     curation,releases:homeReleases,locale,consoles:consoles.map(r=>({...r,payload:{...r.payload,coverPath:safeMediaPath(assets.get(r.payload.imageMedia)?.assetPath)??(isCatalogImage(r.payload.image?.path)?r.payload.image.path:null)}}))});
   return documentFor(b,page,body,'/');
 }
@@ -203,7 +203,7 @@ export async function previewPublicShell(html,route){
       '<script defer src="/assets/next-level/article-gallery.js"></script>');
   if(main.includes('gs-editorial-block'))additions.push('<link rel="stylesheet" href="/assets/next-level/editorial-blocks.css">',
     '<script defer src="/assets/next-level/editorial-blocks.js"></script>');
-  if(main.includes('gs-directory-views'))additions.push('<link rel="stylesheet" href="/assets/next-level/view-switch.css">','<link rel="stylesheet" href="/assets/next-level/portal-polish.css">');
+  // documentFor already includes directory styles.
   result=result.replace('</head>',additions.join('')+'</head>');
   const title=html.match(/<title>([\s\S]*?)<\/title>/)?.[1];
   return title?result.replace('<title>Gameshow</title>','<title>'+title+'</title>'):result;

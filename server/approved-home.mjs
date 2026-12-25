@@ -7,7 +7,7 @@ import render from 'dom-serializer';
 import { Icon, Score } from '../design-system/editorial-ui.mjs';
 import { releaseDisplayTitle, releaseDetails } from '../design-system/release-title.mjs';
 import { safeMediaPath } from '../design-system/article-media.mjs';
-import { homeHighlights, releaseGroups } from './premium-editorial.mjs';
+import { homeHighlights, releaseGroups,displayHeadline,coverFocus } from './premium-editorial.mjs';
 import { isCatalogImage } from '../cms/console-seed.mjs';
 const consoleImage=value=>safeMediaPath(value)??(isCatalogImage(value)?value:null);
 
@@ -53,7 +53,7 @@ function bindArticle(n,a,kind){
   const link=n.name==='a'?n:tag(n,'a'),original=link?.attribs?.href;
   attr(link,'href',articleHref(a));
   if(link?.attribs?.['aria-label'])attr(link,'aria-label',kind==='hero'?null:'Ler matéria: '+a.title);
-  const title=tag(n,'h1')??tag(n,'h3')??tag(n,'b');set(title,a.title);
+  const title=tag(n,'h1')??tag(n,'h3')??tag(n,'b');set(title,displayHeadline(a));attr(link,'title',a.title);attr(link,'aria-label',a.title);
   const p=tag(n,'p');if(p)set(p,a.summary);
   const label=by(n,'ds-tag');if(label){set(label,labels[a.content_type]??'Matéria');attr(label,'data-content-type',a.content_type)}
   if(kind==='hero'){
@@ -77,7 +77,7 @@ function bindArticle(n,a,kind){
   image(n,a,original);
   const cover=tag(n,'img');
   if(media(a)&&cover){
-    attr(cover,'loading',kind==='hero'?'eager':'lazy');attr(cover,'decoding','async');
+    attr(cover,'data-cover-focus',coverFocus(a));attr(cover,'loading',kind==='hero'||kind==='rail'?'eager':'lazy');attr(cover,'decoding','async');
     if(kind==='hero')attr(cover,'fetchpriority','high');
     if(Number.isInteger(a.media.width)&&Number.isInteger(a.media.height)){
       attr(cover,'width',a.media.width);attr(cover,'height',a.media.height);
@@ -132,6 +132,14 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
  cards(by(guides??{},'home-news-cards'),'ds-card',remaining.filter(a=>a.content_type==='guide').slice(0,3),(n,a)=>bindArticle(n,a,'card'));
  const retro=panel(root,'Retro Lab'),feature=by(retro??{},'ds-feature-card'),r=remaining.find(a=>a.content_type==='retro');
  if(feature){if(r)bindArticle(feature,r,'feature');else replaceChildren(feature,parse('<p>Em breve.</p>'))}
+ const hardware=remaining.find(a=>a.content_type==='hardware'),hardwarePanel=hardware&&retro?copy(retro):null;
+ if(hardwarePanel){
+   set(tag(hardwarePanel,'h2'),'Hardware');attr(by(hardwarePanel,'ds-text-link'),'href','/hardware/');
+   const hw=by(hardwarePanel,'ds-feature-card');
+   if(hw&&tag(hw,'h3'))bindArticle(hw,hardware,'feature');
+   else if(hw){replaceChildren(hw,parse('<img alt=""><div><h3></h3><p></p></div>'));bindArticle(hw,hardware,'feature');}
+ }
+
  const {future,past}=releaseGroups(releases,now);
  const calendar=by(root,'ds-calendar-list');
  if(calendar){
@@ -179,12 +187,13 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
  const filledGuides=by(guides??{},'home-news-cards')?.children?.length;
  const grid=(className,children)=>{const n=parse('<div></div>')[0];attr(n,'class',className+(children.length===1?' home-grid--single':''));n.children=children;return n;};
  if(shell){
-   const primary=[filledNews?news:null,(future.length||past.length)?calendarPanel:null].filter(Boolean);
-   const extra=[reviewItems.length?reviews:null,analysisPanel,r?retro:null,filledGuides?guides:null].filter(Boolean);
+   const extra=[reviewItems.length?reviews:null,analysisPanel,r?retro:null,hardwarePanel,filledGuides?guides:null].filter(Boolean);
+   const side=[(future.length||past.length)?calendarPanel:null,...extra].filter(Boolean);
+   const primary=[filledNews?news:null,side.length?grid('home-premium-side',side):null].filter(Boolean);
    if(rail&&!highlights.slice(1).length){lead.children=lead.children.filter(c=>c!==rail);attr(lead,'class','home-lead home-grid--single');}
    if(ad){attr(ad,'hidden','');attr(ad,'data-ad-slot','home-banner');}
    shell.children=[lead,...(primary.length?[grid('home-news-grid home-premium-primary',primary)]:[]),
-     ...(ad?[ad]:[]),...(extra.length?[grid('home-feature-grid home-premium-extra',extra)]:[]),
+     ...(ad?[ad]:[]),
      ...(showcase?.children?.length&&platformPanel?[grid('home-bottom-grid home-premium-platforms',[platformPanel])]:[])].filter(Boolean);
  }
  return body.replace(/<main\b[\s\S]*?<\/main>/,()=>render(root));
