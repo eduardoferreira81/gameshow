@@ -4,6 +4,7 @@ import {PublicationDay,publicationGroups} from '../design-system/publication-day
 import consoleNavigation from '../catalog/console-navigation.cjs';
 import { htmlToDOM } from 'html-react-parser';
 import render from 'dom-serializer';
+import { Icon } from '../design-system/editorial-ui.mjs';
 import { safeMediaPath } from '../design-system/article-media.mjs';
 import { isCatalogImage } from '../cms/console-seed.mjs';
 const consoleImage=value=>safeMediaPath(value)??(isCatalogImage(value)?value:null);
@@ -122,15 +123,14 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
    if(sample)replaceChildren(calendar,releases.filter(r=>/^\d{4}-\d\d-\d\d$/.test(r.payload?.date??'')).slice(0,3).map(r=>{
      const n=copy(sample),p=r.payload,d=new Date(p.date+'T12:00:00Z'),a=tag(n,'a'),t=tag(n,'time');
      attr(t,'datetime',p.date);set(tag(t,'b'),p.date.slice(8));set(tag(t,'small'),new Intl.DateTimeFormat(locale,{month:'short',timeZone:'UTC'}).format(d).replace('.','').toUpperCase()+' '+p.date.slice(0,4));
-     const c=by(n,'home-release-copy');set(tag(c,'b'),releaseTitle(p));set(tag(c,'small'),(p.platforms??[]).join(' · '));
+     const c=by(n,'home-release-copy');set(tag(c,'b'),releaseTitle(p));
+     c.children=c.children.filter(x=>x.name!=='small');
      if(a){
        a.children=a.children.filter(x=>!cls(x,'card-arrow')&&!cls(x,'home-release-art'));
        const src=consoleImage(p.coverPath);
-       if(src){
-         const art=parse(renderToStaticMarkup(React.createElement('span',{className:'home-release-art','aria-hidden':'true'},
-           React.createElement('img',{src,alt:'',loading:'lazy',decoding:'async'}))))[0];
-         const index=a.children.indexOf(c);a.children.splice(index<0?a.children.length:index,0,art);
-       }
+       const art=parse(renderToStaticMarkup(React.createElement('span',{className:'home-release-art'+(src?'':' home-release-art--placeholder'),'aria-hidden':'true'},
+         src?React.createElement('img',{src,alt:'',loading:'lazy',decoding:'async'}):React.createElement(Icon,{name:'gamepad'}))))[0];
+       const index=a.children.indexOf(c);a.children.splice(index<0?a.children.length:index,0,art);
      }
      attr(a,'href',validSlug(p.gameSlug)?'/jogos/'+p.gameSlug+'/':validSlug(p.articleSlug)?'/materias/'+p.articleSlug+'/':'/lancamentos/');
      return n;
@@ -168,7 +168,6 @@ export function approvedCalendar(body,releases,locale='pt-BR') {
  const root=parse(body).find(n=>n.name==='main'),list=by(root,'ds-release-grid');
  if(!list)return null;
  const sample=by(list,'release-item');if(!sample)return null;
- const marks=new Map(all(sample,n=>cls(n,'platform-mark')).map(n=>[n.attribs.title,n]));
  replaceChildren(list,releases.filter(r=>/^\d{4}-\d\d-\d\d$/.test(r.payload?.date??'')).map(r=>{
    const n=copy(sample),p=r.payload,a=tag(n,'a'),t=tag(n,'time'),d=new Date(p.date+'T12:00:00Z');
    attr(a,'href',validSlug(p.gameSlug)?'/jogos/'+p.gameSlug+'/':validSlug(p.articleSlug)?'/materias/'+p.articleSlug+'/':'/lancamentos/');
@@ -176,14 +175,12 @@ export function approvedCalendar(body,releases,locale='pt-BR') {
    set(tag(t,'small'),new Intl.DateTimeFormat(locale,{month:'short',timeZone:'UTC'}).format(d).replace('.','').toUpperCase()+' '+p.date.slice(0,4));
    set(tag(by(n,'ds-calendar-release__copy'),'b'),releaseTitle(p));
    const art=by(n,'ds-calendar-release__art'),src=consoleImage(p.coverPath);
-   if(art){replaceChildren(art,src?parse('<img alt="" loading="lazy">'):[]);if(src)attr(tag(art,'img'),'src',src)}
-   const platforms=by(n,'ds-calendar-release__platforms');
-   if(platforms)replaceChildren(platforms,(p.platforms??[]).map(name=>{
-     const mark=marks.get(name);
-     if(mark)return copy(mark);
-     const fallback=parse('<span class="platform-mark"><span></span></span>')[0];
-     attr(fallback,'title',name);set(tag(fallback,'span').children[0]??tag(fallback,'span'),name);return fallback;
-   }));
+   if(art){
+     replaceChildren(art,src?parse('<img alt="" loading="lazy" decoding="async">'):parse(renderToStaticMarkup(React.createElement(Icon,{name:'gamepad'}))));
+     if(src)attr(tag(art,'img'),'src',src);
+     attr(art,'class','ds-calendar-release__art'+(src?'':' ds-calendar-release__art--placeholder'));
+   }
+   if(a)a.children=a.children.filter(x=>!cls(x,'ds-calendar-release__platforms'));
    return n;
  }));
  return body.replace(/<main\b[\s\S]*?<\/main>/,()=>render(root));

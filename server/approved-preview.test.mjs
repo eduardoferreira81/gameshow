@@ -61,11 +61,14 @@ test('production uses approved preview structures with live CMS data',async t=>{
    assert.ok(home.includes(token),token);
  assert.ok(plain(home).includes('Título <novo>'));assert.ok(home.includes('/materias/materia-nova/'));assert.ok(plain(home).includes('Lançamento da matéria'));
  assert.ok(!home.includes('__GS_ASSET_'));
+ const releaseCards=home.match(/<ol[^>]*class="[^"]*ds-calendar-list[^"]*"[^>]*>[\s\S]*?<\/ol>/)?.[0];
+ assert.ok(releaseCards);assert.doesNotMatch(releaseCards,/Nintendo Switch 2|PS5|>PC</);
+ assert.match(releaseCards,/home-release-art/);
  assert.ok(home.includes(consoleSeed().find(r=>r.slug==='playstation-5').payload.image.path));
  const directory=await (await fetch(base+'/noticias/')).text();
  assert.ok(directory.includes('gs-directory-head'));assert.ok(plain(directory).includes('Notícia nova'));
  const calendar=await (await fetch(base+'/lancamentos/')).text();
- assert.ok(calendar.includes('ds-calendar-release__platforms'));assert.ok(calendar.includes('ABR 2027'));assert.ok(plain(calendar).includes('Lançamento da matéria'));assert.ok(calendar.includes('/materias/noticia-nova/'));
+ assert.ok(!calendar.includes('ds-calendar-release__platforms'));assert.ok(calendar.includes('ABR 2027'));assert.ok(plain(calendar).includes('Lançamento da matéria'));assert.ok(calendar.includes('/materias/noticia-nova/'));
  const consoles=await (await fetch(base+'/consoles/')).text();
  assert.ok(consoles.includes('console-browse'));assert.ok(plain(consoles).includes('Nintendo Switch'));
  assert.ok(!consoles.includes('__GS_ASSET_'));

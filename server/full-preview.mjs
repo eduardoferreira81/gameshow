@@ -51,11 +51,11 @@ export async function fullPreviewCss(route='/') {
  background:linear-gradient(90deg,#0c102f 0%,#0c102f 36%,#0c102fc9 58%,transparent 82%)!important;
 }
 :root:is([data-gs-theme="next-level"],[data-gs-concept]) .editorial-home .home-news-cards .ds-card__media img {
- object-fit:contain!important;
+ object-fit:cover!important;
  object-position:center!important;
 }
 :root:is([data-gs-theme="next-level"],[data-gs-concept]) .editorial-home .home-news-cards .ds-card__media {
- aspect-ratio:2.14 / 1!important;
+ aspect-ratio:16 / 9!important;
  background:var(--ed-raised,#202841);
 }
 :root:is([data-gs-theme="next-level"],[data-gs-concept]) .editorial-home .home-news-cards .ds-publication-items {
