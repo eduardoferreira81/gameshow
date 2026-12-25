@@ -75,6 +75,7 @@ function bindArticle(n,a,kind){
       attr(n,'data-card-destination',null);
     }
   }
+  if(kind==='feature'&&!tag(n,'img')&&media(a))n.children.unshift(...parse('<img alt="" loading="lazy">'));
   image(n,a,original);
   const cover=tag(n,'img');
   if(media(a)&&cover){
@@ -116,6 +117,7 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
  });
  const highlights=homeHighlights(ranked),used=new Set(highlights.map(a=>a.slug));
  const remaining=ranked.filter(a=>!used.has(a.slug));
+ const sectionPool=ranked.length>1?ranked:remaining;
  const lead=by(root,'home-lead'),hero=by(root,'home-hero__link'),rail=by(root,'home-rail');
  if(ranked.length){
    bindArticle(hero,ranked[0],'hero');
@@ -123,17 +125,17 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
  } else if(lead)replaceChildren(lead,parse('<div><h1>Gameshow</h1><p>Nenhuma matéria publicada.</p></div>'));
  const news=panel(root,'Últimas Notícias'),reviews=panel(root,'Análises em Destaque'),guides=all(root,n=>n.name==='section'&&cls(n,'home-guides'))[0];
  cards(by(news??{},'home-news-cards'),'ds-card',publicationGroups(remaining.filter(a=>a.content_type==='news')).flatMap(g=>g.articles).slice(0,8),(n,a)=>bindArticle(n,a,'card'),{chronological:true,locale});
- const scored=remaining.filter(a=>a.content_type==='review');
- const reviewItems=(scored.length?scored:remaining.filter(a=>a.content_type==='analysis')).slice(0,2);
- const analysisItems=remaining.filter(a=>a.content_type==='analysis').slice(0,2);
+ const scored=sectionPool.filter(a=>a.content_type==='review');
+ const reviewItems=(scored.length?scored:sectionPool.filter(a=>a.content_type==='analysis')).slice(0,2);
+ const analysisItems=sectionPool.filter(a=>a.content_type==='analysis').slice(0,2);
  const analysisPanel=scored.length&&analysisItems.length&&reviews?copy(reviews):null;
  cards(by(reviews??{},'home-reviews'),'ds-review-card',reviewItems,(n,a)=>bindArticle(n,a,'review'));
  if(analysisPanel)cards(by(analysisPanel,'home-reviews'),'ds-review-card',analysisItems,(n,a)=>bindArticle(n,a,'review'));
  if(scored.length){set(tag(reviews,'h2'),'Reviews em Destaque');attr(by(reviews,'ds-text-link'),'href','/reviews/')}
- cards(by(guides??{},'home-news-cards'),'ds-card',remaining.filter(a=>a.content_type==='guide').slice(0,3),(n,a)=>bindArticle(n,a,'card'));
- const retro=panel(root,'Retro Lab'),feature=by(retro??{},'ds-feature-card'),r=remaining.find(a=>a.content_type==='retro');
+ cards(by(guides??{},'home-news-cards'),'ds-card',sectionPool.filter(a=>a.content_type==='guide').slice(0,3),(n,a)=>bindArticle(n,a,'card'));
+ const retro=panel(root,'Retro Lab'),feature=by(retro??{},'ds-feature-card'),r=sectionPool.find(a=>a.content_type==='retro');
  if(feature){if(r)bindArticle(feature,r,'feature');else replaceChildren(feature,parse('<p>Em breve.</p>'))}
- const hardware=remaining.find(a=>a.content_type==='hardware'),hardwarePanel=hardware&&retro?copy(retro):null;
+ const hardware=sectionPool.find(a=>a.content_type==='hardware'),hardwarePanel=hardware&&retro?copy(retro):null;
  if(hardwarePanel){
    set(tag(hardwarePanel,'h2'),'Hardware');attr(by(hardwarePanel,'ds-text-link'),'href','/hardware/');
    const hw=by(hardwarePanel,'ds-feature-card');
@@ -148,7 +150,7 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
    const sample=tag(calendar,'li');
    if(sample)replaceChildren(calendar,(future.length?future:past).slice(0,4).map(r=>{
      const n=copy(sample),p=r.payload,d=new Date(p.date+'T12:00:00Z'),a=tag(n,'a'),t=tag(n,'time');
-     attr(t,'datetime',p.date);set(tag(t,'b'),p.date.slice(8));set(tag(t,'small'),new Intl.DateTimeFormat(locale,{month:'short',timeZone:'UTC'}).format(d).replace('.','').toUpperCase()+' '+p.date.slice(0,4));
+     attr(t,'dateTime',null);attr(t,'datetime',p.date);set(tag(t,'b'),p.date.slice(8));set(tag(t,'small'),new Intl.DateTimeFormat(locale,{month:'short',timeZone:'UTC'}).format(d).replace('.','').toUpperCase()+' '+p.date.slice(0,4));
      const c=by(n,'home-release-copy');set(tag(c,'b'),releaseDisplayTitle(p));
      c.children=c.children.filter(x=>x.name!=='small');
      for(const note of releaseNotes(p,locale))c.children.push(...parse(renderToStaticMarkup(React.createElement('small',{className:'gs-release-note'},note))));
@@ -174,7 +176,7 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
      const n=copy(original.get(r.slug)??samples[0]),p=r.payload;
      attr(n,'href','/consoles/'+r.slug+'/ficha/');
      set(by(n,'gs-console-name')??tag(n,'b'),p.title);
-     companyMeta(by(n,'gs-console-maker')??tag(n,'small'),p.manufacturer??p.maker,[p.year,p.generation?p.generation+'ª geração':null].filter(Boolean).join(' · '));
+     set(by(n,'gs-console-maker')??tag(n,'small'),[p.manufacturer??p.maker,p.year,p.generation?p.generation+'ª geração':null].filter(Boolean).join(' · '));
      const img=tag(n,'img');if(img){attr(img,'hidden','');attr(img,'src',null)}
      if(consoleImage(p.coverPath)&&img){attr(img,'src',p.coverPath);attr(img,'hidden',null)}
      return n;
@@ -190,11 +192,11 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
  const grid=(className,children)=>{const n=parse('<div></div>')[0];attr(n,'class',className+(children.length===1?' home-grid--single':''));n.children=children;return n;};
  if(shell){
    const extra=[reviewItems.length?reviews:null,analysisPanel,r?retro:null,hardwarePanel,filledGuides?guides:null].filter(Boolean);
-   const side=[(future.length||past.length)?calendarPanel:null,...extra].filter(Boolean);
+   const side=[(future.length||past.length)?calendarPanel:null].filter(Boolean);
    const primary=[filledNews?news:null,side.length?grid('home-premium-side',side):null].filter(Boolean);
    if(rail&&!highlights.slice(1).length){lead.children=lead.children.filter(c=>c!==rail);attr(lead,'class','home-lead home-grid--single');}
    if(ad){attr(ad,'hidden','');attr(ad,'data-ad-slot','home-banner');}
-   shell.children=[lead,...(primary.length?[grid('home-news-grid home-premium-primary',primary)]:[]),
+   shell.children=[lead,...(extra.length?[grid('home-feature-grid home-premium-extra',extra)]:[]),...(primary.length?[grid('home-news-grid home-premium-primary',primary)]:[]),
      ...(ad?[ad]:[]),
      ...(showcase?.children?.length&&platformPanel?[grid('home-bottom-grid home-premium-platforms',[platformPanel])]:[])].filter(Boolean);
  }
@@ -218,7 +220,7 @@ export function approvedCalendar(body,releases,locale='pt-BR',now=new Date()) {
    const n=copy(sample),p=r.payload,a=tag(n,'a'),t=tag(n,'time'),d=new Date(p.date+'T12:00:00Z');
    attr(a,'href',validSlug(p.gameSlug)?'/jogos/'+p.gameSlug+'/':validSlug(p.articleSlug)?'/materias/'+p.articleSlug+'/':'/lancamentos/');
      attr(a,'title',releaseDetails(p));
-   attr(t,'datetime',p.date);set(tag(t,'b'),p.date.slice(8));
+   attr(t,'dateTime',null);attr(t,'datetime',p.date);set(tag(t,'b'),p.date.slice(8));
    set(tag(t,'small'),new Intl.DateTimeFormat(locale,{month:'short',timeZone:'UTC'}).format(d).replace('.','').toUpperCase()+' '+p.date.slice(0,4));
    const caption=by(n,'ds-calendar-release__copy');set(tag(caption,'b'),releaseDisplayTitle(p));
    if(caption){caption.children=caption.children.filter(x=>x.name!=='small');for(const note of releaseNotes(p,locale))caption.children.push(...parse(renderToStaticMarkup(React.createElement('small',{className:'gs-release-note'},note))));}

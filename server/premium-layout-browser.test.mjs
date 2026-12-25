@@ -93,7 +93,7 @@ test('mixed editorial inventory: sidebar, search, specials and transparent conso
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),width+' '+path+' overflow');
     if(path==='/'){
      assert.ok(await page.locator('.home-premium-side .ds-calendar-list').isVisible());
-     assert.ok(await page.locator('.home-premium-side a[href="/materias/fixture-4/"]').first().isVisible());
+     assert.ok(await page.locator('.home-premium-extra a[href="/materias/fixture-4/"]').first().isVisible());
      assert.equal(await page.locator('.home-hero').evaluate(e=>getComputedStyle(e).clipPath),'none');
     }else if(path==='/especiais/')assert.equal(await page.locator('.gs-directory-row').count(),1);
     else assert.equal(await page.locator('.gs-directory-row').count(),15);
@@ -125,6 +125,33 @@ test('console photos and unavailable translation stay usable on narrow and wide 
    assert.ok(await page.locator('.gs-translation-missing').isVisible());
    assert.equal(await page.locator('[data-share]').count(),0);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  }finally{await page.close();}
+ }
+});
+
+test('home prominently shows populated editorial sections and larger visual cards',{skip:!executablePath,timeout:90000},async t=>{
+ const inventory=articles.map((a,i)=>({...a,content_type:i===0?'analysis':i===1?'guide':i===2?'hardware':i===4?'retro':'news'}));
+ const records=consoleSeed();
+ const newsroom={publicList:async type=>type?inventory.filter(a=>a.content_type===type):inventory,
+ publicRecord:async(kind,key)=>kind==='media'&&key===media.slug?media:kind==='console'?records.find(r=>r.slug===key):null,
+ publicRecords:async kind=>kind==='media'?[media]:kind==='console'?records:[],publicCalendar:async()=>releases,publicGet:async slug=>inventory.find(a=>a.slug===slug)};
+ const server=createGameshow({fullPreview:true,newsroom}).listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>server.close());
+ const browser=await chromium.launch({executablePath,args:['--no-sandbox']});t.after(()=>browser.close());
+ const base='http://127.0.0.1:'+server.address().port;
+ for(const width of [360,390,768,1366,1920])for(const theme of ['dark','light']){
+  const page=await browser.newPage({viewport:{width,height:900},colorScheme:theme});await page.addInitScript(v=>localStorage.setItem('gs-theme',v),theme);
+  try{
+   await page.goto(base+'/');
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),width+' overflow');
+   for(const slug of ['fixture-0','fixture-1','fixture-2','fixture-4'])assert.ok(await page.locator('.home-premium-extra a[href="/materias/'+slug+'/"]').first().isVisible(),slug);
+   assert.ok(await page.locator('.home-premium-side .ds-calendar-list').isVisible());
+   assert.equal(await page.locator('.ds-console-showcase-card .gs-company-badge').count(),0);
+   const first=page.locator('.ds-calendar-list time').first();assert.equal(await first.getAttribute('datetime'),'2099-01-12');
+   if(width>=1366){
+    const hero=await page.locator('.home-hero').boundingBox();t.diagnostic(JSON.stringify(await page.evaluate(()=>Object.fromEntries(['.home-lead','.home-hero','.home-hero__copy','.home-hero h1','.home-rail','.home-rail .ds-rail-card','.home-rail img'].map(s=>{const e=document.querySelector(s),c=getComputedStyle(e),r=e.getBoundingClientRect();return [s,{width:r.width,height:r.height,font:c.fontSize,line:c.lineHeight,padding:c.padding,minHeight:c.minHeight,rows:c.gridTemplateRows}]})))));assert.ok(hero.height<460,JSON.stringify(hero));
+    const art=await page.locator('.home-release-art').first().boundingBox();assert.ok(art.width>=100,JSON.stringify(art));
+   }
+   if([390,1366].includes(width)){await mkdir('/tmp/gameshow-react-captures/home-redesign',{recursive:true});await page.screenshot({path:'/tmp/gameshow-react-captures/home-redesign/'+width+'-'+theme+'.png',fullPage:true});}
   }finally{await page.close();}
  }
 });
