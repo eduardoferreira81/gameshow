@@ -135,7 +135,9 @@ test('isolated MySQL newsroom: human approval, corrections, scheduling, roles an
     await pool.execute("UPDATE gs_newsroom_article SET scheduled_at=UTC_TIMESTAMP(6)-INTERVAL 1 SECOND WHERE site_id='gameshow' AND slug='scheduled'");
     assert.equal(await n.publishDue(),'scheduled');
     assert.ok(await n.publicGet('scheduled'));
-    await n.saveRecord(admin,'source','rockstar',{name:'Rockstar',url:'https://www.rockstargames.com/',feedUrl:'https://www.rockstargames.com/feed',kind:'primary',enabled:true},0,'published');
+    await n.saveRecord(admin,'source','rockstar',{name:'Rockstar',url:'https://www.rockstargames.com/',feedUrl:'https://www.rockstargames.com/feed',kind:'primary',enabled:true,category:'company',
+      mediaGuidance:{decision:'restricted',instructions:'Restrição exclusivamente fictícia para este teste.',scope:'Fixture descartável',origin:'press-material',access:'public',accessConfirmed:true}},0,'published');
+    await n.saveRecord(admin,'media','blocked-gallery',{...editorialMedia[0].payload,companySlug:'rockstar',originKind:'press-material'},0,'published');
     const worker=createNewsroomWorker(pool,n,{fetchSource:async()=>'<rss><item><title>Rockstar anuncia GTA VI</title><link>https://www.rockstargames.com/news/gta</link><description>Informação oficial verificada.</description></item></rss>'});
     await worker.scheduleScans();assert.equal(await worker.tick(),true);
     assert.equal((await n.discoveries(admin)).length,1);
@@ -151,12 +153,22 @@ test('isolated MySQL newsroom: human approval, corrections, scheduling, roles an
     await n.enqueue(admin,'draft','draft:'+discovery.fingerprint,{fingerprint:discovery.fingerprint});
     let calls=0;
     const ai=createNewsroomWorker(pool,n,{fetchDocument:async()=>'<article><p>'+('Contexto oficial confirmado. '.repeat(12))+'</p><img src="https://commons.wikimedia.org/wiki/File:STK_track_1.png"></article>',maxCallMicrousd:10,dailyMicrousd:20,monthlyMicrousd:20,
-      provider:async()=>++calls===1?{title:'Rockstar anuncia GTA VI',summary:'Resumo verificado',body:'Texto novo e independente.',type:'news',factState:'official'}:
-        {passed:true,notes:'Evidência conferida.'}});
+      provider:async(_instruction,data)=>{
+        ++calls;
+        if(calls!==1)return {passed:true,notes:'Evidência conferida.'};
+        assert.equal(data.companyMediaGuidance.find(g=>g.id==='rockstar')?.decision,'restricted');
+        assert.ok(data.blockCatalog.media.some(m=>m.id==='test-cover'));
+        assert.ok(!data.blockCatalog.media.some(m=>m.id==='blocked-gallery'));
+        // Even a provider returning an excluded ID must not insert it.
+        return {title:'Rockstar anuncia GTA VI',summary:'Resumo verificado',body:'Texto novo e independente.',type:'news',factState:'official',
+          blocks:[{after:0,kind:'gallery',data:{media:['blocked-gallery'],caption:'Fixture'}}]};
+      }});
     await n.ensureEditorialPolicy();
     assert.equal(await ai.tick(),true);
     const generated=await n.get(admin,'pauta-'+discovery.fingerprint.slice(0,32));
     assert.equal(generated.state,'draft');
+    assert.ok(!generated.metadata.document);
+    assert.ok(!generated.metadata.mediaItems?.some(m=>m.media==='blocked-gallery'));
     assert.equal(await n.publicGet(generated.slug),null);
     assert.equal(calls,1);
     await assert.rejects(n.action(writer,generated.slug,'approve',generated.revision),{code:'FORBIDDEN'});

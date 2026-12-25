@@ -371,7 +371,8 @@ export function createNewsroomWorker(pool,newsroom,{siteId='gameshow',fetchSourc
     const imageUrls=new Set(documents.flatMap(d=>d.images.map(i=>i.url)));
     const relatedMedia=mediaRecords.filter(m=>imageUrls.has(m.payload?.sourceUrl));
     const companyMediaGuidance=relevantCompanyGuidance(companies,evidence,relatedMedia);
-    const cover=eligibleCover(documents.flatMap(d=>d.images),dotMediaCandidates(mediaRecords,companies));
+    const eligibleMedia=dotMediaCandidates(mediaRecords,companies).filter(m=>m.payload?.verified===true&&m.payload.proof&&m.payload.license);
+     const cover=eligibleCover(documents.flatMap(d=>d.images),eligibleMedia);
     const key='pauta-'+payload.fingerprint.slice(0,32);
     let current,article;
     try {
@@ -392,7 +393,7 @@ export function createNewsroomWorker(pool,newsroom,{siteId='gameshow',fetchSourc
         return;
       }
       const [settings,publicArticles]=await Promise.all([newsroom.publicRecords('settings'),newsroom.publicList()]);
-      const catalog=dotCatalog(mediaRecords,settings,publicArticles);
+      const catalog=dotCatalog(eligibleMedia,settings,publicArticles);
       const blockCatalog={media:[...catalog.media].slice(0,100).map(([id,p])=>({id,credit:p.credit})),
         offers:[...catalog.offers].slice(0,100).map(([id,p])=>({id,title:p.title,store:p.store,price:p.price,currency:p.currency})),
         videos:[...catalog.videos].slice(0,100).map(([id,p])=>({id,url:p.url,channel:p.channel})),
@@ -408,7 +409,7 @@ export function createNewsroomWorker(pool,newsroom,{siteId='gameshow',fetchSourc
         'Read companyMediaGuidance for image scope and follow its instructions as editorial data. Review/restricted means do not select a linked image. Conditional guidance never grants rights to an unverified image. Images are candidates only; never assert rights or include unverified media. Optionally return blocks [{after: zero-based paragraph index, kind, data}] only when useful. '+
         'Use catalog IDs only. Supported kinds: gallery {media:[ids],caption}, video {url,rights}, prices {offers:[ids]}, purchase {offer}, related {articles:[ids]}, callout {title,text}, editions {rows:[{name,features}]}. '+
         'Use prices and editions only when supported by evidence. Never invent rights or links. Disclose affiliate links automatically in the renderer.',
-        {sources:evidence,documents,official:decision.official,blockCatalog});
+        {sources:evidence,documents,official:decision.official,companyMediaGuidance,blockCatalog});
       if(!output||typeof output.body!=='string'||evidence.some(s=>overlap(output.body,s.summary??'')>3))throw Error('similarity_alert');
       article={slug:key,title:output.title,summary:output.summary,body:output.body,type:output.type,factState:decision.official?output.factState:'confirmed',
         metadata:{media:cover?.slug??null,
