@@ -28,8 +28,10 @@ export function previewBundle() {
 export async function fullPreviewCss(route='/') {
   const b=await previewBundle(),p=b.pages[route]??b.pages['/'];
   const styles=p.sheets.map(s=>b.styles[s]??'').join('\n');
-  if(route!=='/')return styles;
-  return styles+String.raw`
+  const platformTags=await readFile(new URL('../wp-content/themes/gameshow/design-system/platform-tags.css',import.meta.url),'utf8');
+  const sharedStyles=styles+'\n'+platformTags;
+  if(route!=='/')return sharedStyles;
+  return sharedStyles+String.raw`
 /* Let the feature art fill the hero while preserving its native wide framing. */
 /* Keep headline contrast in both color themes. */
 :root:is([data-gs-theme="next-level"],[data-gs-concept]) .editorial-home .home-hero {
@@ -137,7 +139,7 @@ function documentFor(b,page,body,route){
     '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
     '<title>Gameshow</title><script src="/assets/approved-script/'+theme+'.js"></script>'+
     '<link rel="stylesheet" href="/assets/full-preview.css?route='+encodeURIComponent(route)+'">'+
-    '<link rel="stylesheet" href="/assets/next-level/platform-tags.css"><link rel="stylesheet" href="/assets/next-level/view-switch.css"><link rel="stylesheet" href="/assets/next-level/portal-polish.css"></head>'+
+    '<link rel="stylesheet" href="/assets/next-level/view-switch.css"><link rel="stylesheet" href="/assets/next-level/portal-polish.css"></head>'+
     '<body class="'+page.bodyClass+'">'+normalize(body,route)+
     scripts.map(i=>'<script defer src="/assets/approved-script/'+i+'.js"></script>').join('')+'</body></html>';
 }
