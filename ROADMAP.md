@@ -1,5 +1,27 @@
 # Gameshow · roadmap operacional
 
+## Situação operacional — 25/12/2026
+
+Base de aferição: [main `404eb67`](https://github.com/eduardoferreira81/gameshow/commit/404eb6729825743016375cc2594dfe03f67cbb4c).
+As duas execuções de CI dessa revisão estão aprovadas ([SSR/MySQL](https://github.com/eduardoferreira81/gameshow/actions/runs/51842289590) e [prévia editorial](https://github.com/eduardoferreira81/gameshow/actions/runs/51842289575)). O endereço público atual é [a aplicação Hostinger](https://monumental-mediumorchid-rook-67.hostingersite.com/), com `/healthz` 200 e noindex. A aplicação pública não fornece o SHA no health check observado. Esta seção atualiza o estado corrente; a documentação de 15/12 abaixo é histórico, não a lista de pendências atual.
+
+| ID | Estado atual | Evidência e aceite restante |
+| --- | --- | --- |
+| GS-A01 / GS-A02 | Implementado e em produção parcial | Portal Node/React, conteúdo editorial no CMS/MySQL, páginas SSR; a home usa a apresentação full-preview integrada. CI testa MySQL 8.4 descartável e publicação sem deploy. Não confundir com homologação integral de todas as rotas. |
+| GS-A03 | Implantado; operação em validação | Hostinger responde, acesso ao CMS e registros reais foram usados em rodadas anteriores. Ainda comprovar o procedimento de backup/restauração e rollback na hospedagem, sem tocar dados reais. |
+| GS-B01 / GS-B02 | Implementado parcialmente; uso editorial e regressão automatizada | Autenticação e sessões, rascunhos, revisão, aprovação humana, publicação, editor estruturado e correções presentes. CI exercita os fluxos; segurança, recuperação e todas as funções administrativas não têm homologação final. |
+| GS-B03 | Implementado parcialmente | Biblioteca categorizada e upload, diretrizes empresariais, prova de licença e revisão humana. O PR [#105](https://github.com/eduardoferreira81/gameshow/pull/105) aplica o mesmo filtro à capa e às galerias, transmite as condições da empresa e foi testado com provedor fictício no MySQL isolado. Ainda falta confirmar a revisão efetiva do worker e testar recuperação do armazenamento persistente. |
+| GS-C01 / GS-C02 | Publicado parcialmente | [PR #104](https://github.com/eduardoferreira81/gameshow/pull/104) e [#106](https://github.com/eduardoferreira81/gameshow/pull/106): home editorial, seções, busca filtrada, calendário, Hardware e fichas de consoles. São necessários conteúdo real suficiente em todas as editorias, dados comprovados, vínculos e revisões das fichas e das sugestões relacionadas. Nenhuma review fictícia para preencher a página. |
+| GS-D01 | Em validação | Next Level, ajustes premium e tags compartilhadas ([#99](https://github.com/eduardoferreira81/gameshow/pull/99)). CI cobre temas, acessibilidade e larguras móveis; a homologação visual do proprietário e inspeção móvel publicada ainda não são consideradas concluídas. |
+| GS-E01 | Parcial, lançamento bloqueado | Noindex mantido. SEO de lançamento, desempenho de campo, procedimentos operacionais, backups/recuperação e revisão completa de segurança permanecem critérios independentes. Sem ativar anúncios ou coleta real. |
+
+Regressão observada no ambiente público: a ficha Switch 2 em EN/ES exibia `Estreia: 2025 · mercados em apuração.` e título do navegador em português. O teste de `server/console-facts.test.mjs` reproduz a regressão na base e passa após a correção (3/3, Node 24 com React real); conteúdo editorial sem tradução permanece intacto. A confirmação de produção depende da implantação desta revisão.
+
+Prioridades executáveis: corrigir regressões verificadas de interface e localização; preservar as capas autorizadas e trocar as de baixa resolução somente por alternativas comprovadamente permitidas; completar o fluxo de mídia e seus testes de restauração; atualizar as fichas e a cobertura editorial com fontes. A ausência de uma tradução deve continuar explícita, sem tradução automática de matéria ou mistura de idiomas. A automação editorial não recebe autorização para publicar. Publicação técnica não equivale ao lançamento editorial nem à aprovação da identidade.
+
+## Histórico técnico — decisões e checkpoints anteriores
+
+
 **Decisão de 15/12/2026:** React SSR + Node.js + MySQL + CMS próprio. Os
 protótipos WordPress estão arquivados nos ramos de experimentação. A prévia
 estática Next Level publicada continua como reversão. **Publicado** não implica
