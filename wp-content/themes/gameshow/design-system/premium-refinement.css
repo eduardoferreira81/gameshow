@@ -215,3 +215,6 @@
  :root[data-gs-theme="next-level"] .home-rail .ds-rail-card img {height:96px!important;aspect-ratio:auto;object-fit:cover}
  :root[data-gs-theme="next-level"] .home-rail .ds-rail-card img[data-console-photo="true"] {object-fit:contain!important}
 }
+@media(min-width:901px){
+ :root[data-gs-theme="next-level"] .home-rail .ds-rail-card b {font-size:16px;line-height:1.25}
+}
