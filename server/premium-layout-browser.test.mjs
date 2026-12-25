@@ -148,7 +148,7 @@ test('home prominently shows populated editorial sections and larger visual card
    assert.equal(await page.locator('.ds-console-showcase-card .gs-company-badge').count(),0);
    const first=page.locator('.ds-calendar-list time').first();assert.equal(await first.getAttribute('datetime'),'2099-01-12');
    if(width>=1366){
-    const hero=await page.locator('.home-hero').boundingBox();assert.ok(hero.height<460,JSON.stringify(hero));
+    const hero=await page.locator('.home-hero').boundingBox();t.diagnostic(JSON.stringify(await page.evaluate(()=>Object.fromEntries(['.home-lead','.home-hero','.home-hero__copy','.home-hero h1','.home-rail','.home-rail .ds-rail-card','.home-rail img'].map(s=>{const e=document.querySelector(s),c=getComputedStyle(e),r=e.getBoundingClientRect();return [s,{width:r.width,height:r.height,font:c.fontSize,line:c.lineHeight,padding:c.padding,minHeight:c.minHeight,rows:c.gridTemplateRows}]})))));assert.ok(hero.height<460,JSON.stringify(hero));
     const art=await page.locator('.home-release-art').first().boundingBox();assert.ok(art.width>=100,JSON.stringify(art));
    }
    if([390,1366].includes(width)){await mkdir('/tmp/gameshow-react-captures/home-redesign',{recursive:true});await page.screenshot({path:'/tmp/gameshow-react-captures/home-redesign/'+width+'-'+theme+'.png',fullPage:true});}
