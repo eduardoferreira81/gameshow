@@ -1570,15 +1570,18 @@
    const key=field(grid,'Identificador do jogo / edição','releaseKey',item.key??'');
    const title=field(grid,'Nome do lançamento','releaseTitle',item.title??'');
    const date=field(grid,'Data de lançamento','releaseDate',item.date??'','date');
+    const region=field(grid,'Região (opcional)','releaseRegion',item.region??'');
    const state=field(grid,'Estado','releaseStatus',item.status??'confirmed','select',[['confirmed','Confirmado'],['rumor','Rumor']]);
    const platforms=field(grid,'Plataformas (separadas por vírgula)','releasePlatforms',(item.platforms??[]).join(', '));
    const source=field(grid,'Fonte oficial ou evidência (HTTPS)','releaseSource',item.sourceUrl??'','url');
    const gameSlug=field(grid,'Identificador do jogo no catálogo (opcional)','releaseGame',item.gameSlug??'');
-   const row={key,title,date,state,platforms,source,gameSlug};releaseRows.push(row);
+   const row={key,title,date,region,state,platforms,source,gameSlug};releaseRows.push(row);
    title.addEventListener('input',()=>{head.querySelector('h3').textContent=title.value||'Novo lançamento';});
    head.append(button('Remover lançamento',async()=>{releaseRows.splice(releaseRows.indexOf(row),1);box.remove();}));
   }
-  for(const item of a?.metadata?.releaseEvents??[])addRelease(item);
+  const savedReleases=a?.metadata?.releaseEvents??[];
+  if(!savedReleases.length&&a?.recoveredReleaseEvents?.length)calendarBox.append(node('p','Datas recuperadas da matéria publicada e suas fontes. Confira os vínculos antes de propor uma correção.'));
+  for(const item of savedReleases.length?savedReleases:a?.recoveredReleaseEvents??[])addRelease(item);
   calendarBox.append(button('Vincular lançamento',async()=>addRelease()));
   const profiles=await request('records?kind=profile');
   const profileLink=field(form,'Integrante da equipe','profileLink',a?.metadata?.profile??'','select',
@@ -1618,7 +1621,7 @@
    const split=f=>f.value.split(',').map(v=>v.trim()).filter(Boolean);
    return {...previous,editorialDate:editorialDate.value,translations:readTranslations(),sources:sourceRows().filter(r=>r.name||r.url),...readTags(),tags:split(tags),related:split(related),
     score:score.value===''?null:Number(score.value),evaluation:evaluation.value,seoTitle:seoTitle.value,seoDescription:seoDescription.value,
-    correction:correction.value,releaseEvents:releaseRows.map(r=>({key:r.key.value.trim(),title:r.title.value.trim(),date:r.date.value,status:r.state.value,
+    correction:correction.value,releaseRecoveryDismissed:previous.releaseRecoveryDismissed===true||(!releaseRows.length&&!!a?.recoveredReleaseEvents?.length),releaseEvents:releaseRows.map(r=>({key:r.key.value.trim(),title:r.title.value.trim(),date:r.date.value,region:r.region.value.trim(),status:r.state.value,
      platforms:r.platforms.value.split(',').map(v=>v.trim()).filter(Boolean),sourceUrl:r.source.value.trim(),gameSlug:r.gameSlug.value.trim()})),
     console:consoleLink.value,profile:profileLink.value,game:gameLink.value,media:cover.value||null,mediaLayout:layout.value,
     ...(studio?{document:studio.read().document}:{}),
@@ -1631,9 +1634,18 @@
   collapse(translationBox,'Traduções em inglês e espanhol');
   collapse(calendarBox,'Vincular lançamentos ao calendário');
   collapse(metaBox,'Fontes, SEO e informações editoriais');
-  const save=node('button','Salvar rascunho',{type:'submit',form:'nr-article-form'});form.id='nr-article-form';save.dataset.variant='accent';if(a&&a.state!=='draft'&&a.state!=='published')save.disabled=true;
+  const save=node('button','Salvar rascunho',{type:'submit',form:'nr-article-form'});form.id='nr-article-form';save.dataset.variant='accent';
+  const workflowActions=a?.workflow?.actions??[];
+  const canSave=!a||workflowActions.includes('save')||workflowActions.includes('propose');
+  if(!canSave){
+   for(const field of form.querySelectorAll('input,textarea,select,button')){
+    if(field.matches('textarea,input:not([type="checkbox"]):not([type="radio"])'))field.readOnly=true;
+    else field.disabled=true;
+   }
+   for(const editor of form.querySelectorAll('[contenteditable="true"]'))editor.setAttribute('contenteditable','false');
+  }
   if(a?.state==='published')save.querySelector('.ds-action__content').textContent='Propor correção';
-  form.onsubmit=e=>{e.preventDefault();run(async()=>{studio?.validate();const article={slug:slug.value,title:title.value,summary:summary.value,body:body.value,type:type.value,factState:fact.value,metadata:readMetadata()};
+  form.onsubmit=e=>{e.preventDefault();if(!canSave)return;run(async()=>{studio?.validate();const article={slug:slug.value,title:title.value,summary:summary.value,body:body.value,type:type.value,factState:fact.value,metadata:readMetadata()};
    if(a?.state==='published'){
     const reason=await GSDialog.input('Motivo da correção');if(!reason)return;
     await request('propose',{article,slug:slug.value,revision:a.revision,reason});status('Correção enviada para decisão.');return;
@@ -1649,11 +1661,15 @@
   footer.append(previewBar);
   if(a){
    footer.append(recordInfo(a.state,a.revision));
-   if(a.state==='review')footer.append(node('p','Para aprovar: clique em Registrar parecer e registre um parecer positivo. Se o parecer for negativo, use Devolver.',{class:'nr-review-guidance'}));
+   if(a.workflow?.guidance)footer.append(node('p',a.workflow.guidance,{class:'nr-review-guidance'}));
+   if(a.review?.notes)footer.append(node('p','Parecer registrado: '+a.review.notes,{class:'nr-review-guidance'}));
    buttons.append(button('Histórico',async()=>{const hist=await request('history?key='+encodeURIComponent(a.slug));for(const v of hist){const row=node('div',null,{class:'nr-item'});row.append(recordInfo(v.snapshot?.state,v.revision));technical(row,v);c.append(row);}}));
    const actions=node('div',null,{class:'nr-actions'});
-   const available={draft:[['submit','Enviar à revisão']],review:[['review','Registrar parecer'],['return','Devolver'],['approve','Aprovar']],approved:[['publish','Publicar'],['schedule','Agendar'],['return','Devolver']],published:[['archive','Despublicar']],archived:[['restore','Restaurar como rascunho']]}[a.state]??[];
-   for(const [action,label] of available)actions.append(button(label,async()=>{
+   const labels={submit:'Enviar à revisão',review:'Registrar parecer',return:'Devolver',approve:'Aprovar',publish:'Publicar',
+    schedule:a.scheduled_at?'Reagendar':'Agendar',archive:'Despublicar',restore:'Restaurar como rascunho'};
+   for(const action of workflowActions.filter(action=>labels[action])){
+    const label=labels[action];
+    actions.append(button(label,async()=>{
     let detail={};
     if(action==='review'){const notes=await GSDialog.input('Parecer editorial');if(!notes)return;detail={passed:await GSDialog.confirm('O conteúdo passou na revisão?'),notes};}
     if(action==='return'||action==='archive'){const reason=await GSDialog.input('Motivo');if(!reason)return;detail={reason};}
@@ -1668,13 +1684,15 @@
      await request('action',{...payload,detail:{...detail,overrideReason:reason.trim()}});
     }
     await articleForm(a.slug);status('Ação registrada.');
-   }));buttons.append(...actions.children);
+    }));
+   }
+   buttons.append(...actions.children);
   }
-  if(a&&['admin','publisher'].includes(role)&&['draft','archived'].includes(a.state))buttons.append(button('Excluir definitivamente',async()=>{
+  if(a&&workflowActions.includes('delete'))buttons.append(button('Excluir definitivamente',async()=>{
    if(await GSDialog.input('Exclusão permanente da matéria e do histórico. Digite o identificador '+a.slug+' para confirmar.')!==a.slug)return;
    await request('delete-article',{slug:a.slug,revision:a.revision,confirm:a.slug});await show('Matérias');status('Matéria excluída definitivamente.');
   }));
-  buttons.prepend(save);buttons.append(button('Voltar',()=>show('Matérias')));footer.append(buttons);c.append(form,footer);
+  if(canSave)buttons.prepend(save);buttons.append(button('Voltar',()=>show('Matérias')));footer.append(buttons);c.append(form,footer);
  }
  async function session(){const r=await fetch('/api/cms/auth/session');if(!r.ok)return;const data=await r.json();csrf=data.csrf;role=data.role;
   el('nr-login').hidden=true;el('nr-workspace').hidden=false;await show('Painel');}

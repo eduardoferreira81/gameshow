@@ -1,3 +1,4 @@
+import {mergeReleaseRecords} from './release-calendar.mjs';
 import {blockReferences} from '../editor/blocks.mjs';
 import {offerKey,videoKey} from './editorial-commerce.mjs';
 import {consoleIdentity} from './console-media.mjs';
@@ -12,11 +13,10 @@ const h=React.createElement;
 const withIllustration=(_a,media)=>media??null;
 const sections={'/noticias/':'news','/reviews/':'review','/analises/':'analysis','/guias/':'guide','/hardware/':'hardware','/retro-lab/':'retro'};
 export async function calendarRecords(newsroom,locale='pt-BR') {
-  const [manual,games,media]=await Promise.all([newsroom.publicRecords('release'),
-    newsroom.publicRecords('game'),newsroom.publicRecords('media')]);
-  const byKey=new Map(manual.map(r=>[r.slug,r]));
+  const [manual,games,media,articles]=await Promise.all([newsroom.publicRecords('release'),
+    newsroom.publicRecords('game'),newsroom.publicRecords('media'),newsroom.publicCalendar?.()??[]]);
   const gameMap=new Map(games.map(r=>[r.slug,r.payload])),assets=new Map(media.filter(r=>r.payload.verified&&r.payload.proof&&r.payload.license).map(r=>[r.slug,r.payload]));
-  return [...byKey.values()].map(r=>{
+  return mergeReleaseRecords([...manual,...articles]).map(r=>{
     const game=gameMap.get(r.payload.gameSlug),image=assets.get(r.payload.imageMedia)??assets.get(game?.imageMedia);
     const localized=localizeRecord('release',r,locale);
     return {...localized,payload:{...localized.payload,gameSlug:game?r.payload.gameSlug:null,coverPath:image?.assetPath??null}};

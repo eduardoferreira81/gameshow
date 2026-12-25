@@ -19,7 +19,7 @@ export function ReleaseRow({record:r}) {
   const href=/^[a-z0-9-]+$/.test(p.gameSlug??'')?'/jogos/'+p.gameSlug+'/':p.articleSlug?'/materias/'+p.articleSlug+'/':null;
   const body=[h('time',{key:'date',dateTime:p.date},h('b',null,date.day),h('small',null,date.month+' '+p.date.slice(0,4))),
         h('span',{key:'art',className:'ds-calendar-list__art','aria-hidden':true},safeMediaPath(p.coverPath)?h('img',{src:p.coverPath,alt:'',loading:'lazy'}):h(Icon,{name:'gamepad'})),
-        h('span',{key:'copy',className:'ds-calendar-list__copy'},h('b',null,p.title),p.status==='rumor'&&h('small',null,'Rumor')),
+        h('span',{key:'copy',className:'ds-calendar-list__copy'},h('b',null,[p.title,p.region].filter(Boolean).join(' · ')),p.status==='rumor'&&h('small',null,'Rumor')),
         h('span',{key:'platforms',className:'ds-calendar-list__platforms'},...(p.platforms??[]).map(platformMark))];
   return href?h('a',{href,className:'ds-calendar-list__row'},...body):h('div',{className:'ds-calendar-list__row'},...body);
 }
@@ -30,7 +30,7 @@ export function CalendarPanel({releases=[]}) {
     rows.length?h('ol',{className:'ds-calendar-list'},...rows.map(r=>{
       const p=r.payload,d=calendarDate(p.date),href=/^[a-z0-9-]+$/.test(p.gameSlug??'')?'/jogos/'+p.gameSlug+'/':p.articleSlug?'/materias/'+p.articleSlug+'/':null;
       const content=[h('time',{key:'date',dateTime:p.date},h('b',null,d.day),h('small',null,d.month+' '+p.date.slice(0,4))),
-        h('span',{key:'copy',className:'ds-home-release-copy'},h('b',null,p.title),h('small',null,(p.platforms??[]).join(' · ')))];
+        h('span',{key:'copy',className:'ds-home-release-copy'},h('b',null,[p.title,p.region,p.status==='rumor'?'Rumor':''].filter(Boolean).join(' · ')),h('small',null,(p.platforms??[]).join(' · ')))];
       return h('li',{key:r.slug},href?h('a',{href,className:'ds-home-release-compact'},...content):h('div',{className:'ds-home-release-compact'},...content));
     })):
       h('p',null,'Nenhum lançamento cadastrado.'));

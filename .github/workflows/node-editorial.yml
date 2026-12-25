@@ -43,6 +43,7 @@ jobs:
           GS_TEST_SQL_PORT: ${{ job.services.mysql.ports[3306] }}
           GS_TEST_SQL_PASSWORD: ci-disposable-root
       - run: npx playwright-core install chromium --with-deps
+      - run: node --test server/cms-workflow-browser.test.mjs
       - run: node scripts/test-premium-themes.cjs
       - run: node scripts/test-article-gallery.cjs
       - run: node scripts/test-mobile-width.cjs

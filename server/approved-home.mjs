@@ -90,6 +90,9 @@ function cards(container,selector,items,bind,{chronological=false,locale='pt-BR'
     }));
   }else replaceChildren(container,valid.map(card));
 }
+function releaseTitle(p){
+ return [p.title,p.region,p.status==='rumor'?'Rumor':''].filter(Boolean).join(' · ');
+}
 export function approvedHome(body,{articles=[],curation=null,releases=[],consoles=[],locale='pt-BR'}={}){
  const root=parse(body).find(n=>n.name==='main');
  if(!root)throw Error('Prévia sem conteúdo principal.');
@@ -119,7 +122,7 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
    if(sample)replaceChildren(calendar,releases.filter(r=>/^\d{4}-\d\d-\d\d$/.test(r.payload?.date??'')).slice(0,3).map(r=>{
      const n=copy(sample),p=r.payload,d=new Date(p.date+'T12:00:00Z'),a=tag(n,'a'),t=tag(n,'time');
      attr(t,'datetime',p.date);set(tag(t,'b'),p.date.slice(8));set(tag(t,'small'),new Intl.DateTimeFormat(locale,{month:'short',timeZone:'UTC'}).format(d).replace('.','').toUpperCase()+' '+p.date.slice(0,4));
-     const c=by(n,'home-release-copy');set(tag(c,'b'),p.title);set(tag(c,'small'),(p.platforms??[]).join(' · '));
+     const c=by(n,'home-release-copy');set(tag(c,'b'),releaseTitle(p));set(tag(c,'small'),(p.platforms??[]).join(' · '));
      if(a){
        a.children=a.children.filter(x=>!cls(x,'card-arrow')&&!cls(x,'home-release-art'));
        const src=consoleImage(p.coverPath);
@@ -171,7 +174,7 @@ export function approvedCalendar(body,releases,locale='pt-BR') {
    attr(a,'href',validSlug(p.gameSlug)?'/jogos/'+p.gameSlug+'/':validSlug(p.articleSlug)?'/materias/'+p.articleSlug+'/':'/lancamentos/');
    attr(t,'datetime',p.date);set(tag(t,'b'),p.date.slice(8));
    set(tag(t,'small'),new Intl.DateTimeFormat(locale,{month:'short',timeZone:'UTC'}).format(d).replace('.','').toUpperCase()+' '+p.date.slice(0,4));
-   set(tag(by(n,'ds-calendar-release__copy'),'b'),p.title);
+   set(tag(by(n,'ds-calendar-release__copy'),'b'),releaseTitle(p));
    const art=by(n,'ds-calendar-release__art'),src=consoleImage(p.coverPath);
    if(art){replaceChildren(art,src?parse('<img alt="" loading="lazy">'):[]);if(src)attr(tag(art,'img'),'src',src)}
    const platforms=by(n,'ds-calendar-release__platforms');

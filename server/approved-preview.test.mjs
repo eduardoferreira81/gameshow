@@ -17,7 +17,7 @@ const records={console:consoleSeed(),release:[{slug:'lancamento',payload:{title:
 const newsroom={
   publicList:async type=>type?articles.filter(a=>a.content_type===type):articles,
   publicRecord:async()=>null,publicRecords:async kind=>records[kind]??[],
-  publicCalendar:async()=>[],publicGet:async slug=>articles.find(a=>a.slug===slug)
+  publicCalendar:async()=>[{slug:'release-from-article',payload:{title:'Lançamento da matéria',date:'2027-01-03',articleSlug:'noticia-nova',platforms:['PC']}}],publicGet:async slug=>articles.find(a=>a.slug===slug)
 };
 test('approved console filters place hybrids with mesa and handhelds with portatil',async()=>{
  const bundle=await previewBundle();
@@ -59,13 +59,13 @@ test('production uses approved preview structures with live CMS data',async t=>{
  const home=await (await fetch(base+'/')).text();
  for(const token of ['home-hero__eyebrow','data-content-type="analysis"','ds-card-surface--item','home-guides','ds-console-showcase'])
    assert.ok(home.includes(token),token);
- assert.ok(plain(home).includes('Título <novo>'));assert.ok(home.includes('/materias/materia-nova/'));
+ assert.ok(plain(home).includes('Título <novo>'));assert.ok(home.includes('/materias/materia-nova/'));assert.ok(plain(home).includes('Lançamento da matéria'));
  assert.ok(!home.includes('__GS_ASSET_'));
  assert.ok(home.includes(consoleSeed().find(r=>r.slug==='playstation-5').payload.image.path));
  const directory=await (await fetch(base+'/noticias/')).text();
  assert.ok(directory.includes('gs-directory-head'));assert.ok(plain(directory).includes('Notícia nova'));
  const calendar=await (await fetch(base+'/lancamentos/')).text();
- assert.ok(calendar.includes('ds-calendar-release__platforms'));assert.ok(calendar.includes('ABR 2027'));
+ assert.ok(calendar.includes('ds-calendar-release__platforms'));assert.ok(calendar.includes('ABR 2027'));assert.ok(plain(calendar).includes('Lançamento da matéria'));assert.ok(calendar.includes('/materias/noticia-nova/'));
  const consoles=await (await fetch(base+'/consoles/')).text();
  assert.ok(consoles.includes('console-browse'));assert.ok(plain(consoles).includes('Nintendo Switch'));
  assert.ok(!consoles.includes('__GS_ASSET_'));

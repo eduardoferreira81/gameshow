@@ -21,6 +21,8 @@ import { hashAdminPassword } from './admin-auth.mjs';
 import { validPolicy, coversMedia, activeMedia } from './media-rights.mjs';
 import { validCompanyGuidance, guidanceSeedFor } from './company-media-guidance.mjs';
 import {mediaGames} from './game-media.mjs';
+import {articleReleaseEvents,mergeReleaseRecords,recoveryArticleSlugs} from './release-calendar.mjs';
+import {articleWorkflow} from './article-workflow.mjs';
 
 export class NewsroomError extends Error {
   constructor(code,message=code) { super(message); this.code=code; }
@@ -83,13 +85,13 @@ function metadata(input={}) {
     typeof e.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&Number.isFinite(Date.parse(e.date))&&
     new Date(e.date).toISOString().slice(0,10)===e.date&&['confirmed','rumor'].includes(e.status)&&
     Array.isArray(e.platforms??[])&&(e.platforms??[]).length<=20&&(e.platforms??[]).every(p=>text(p,80))&&
-    (!e.sourceUrl||publicUrl(e.sourceUrl))&&(!e.gameSlug||slug(e.gameSlug))),'Lançamento inválido.');
+    (!e.sourceUrl||publicUrl(e.sourceUrl))&&(!e.gameSlug||slug(e.gameSlug))&&text(e.region??'',80,true)),'Lançamento inválido.');
   const score=input.score??null;
   check(score===null||typeof score==='number'&&Number.isFinite(score)&&score>=0&&score<=10,'Nota inválida.');
   const candidates=input.mediaCandidates??[];
   check(Array.isArray(candidates)&&candidates.length<=24&&candidates.every(v=>v&&publicUrl(v.url)&&publicUrl(v.pageUrl)&&text(v.alt??'',220,true)&&
     (v.width===undefined||Number.isInteger(v.width)&&v.width>0&&v.width<=100000)&&(v.height===undefined||Number.isInteger(v.height)&&v.height>0&&v.height<=100000)),'Candidatos de mídia inválidos.');
-  const result={...(document?{document}:{}),...(editorialDate?{editorialDate}:{}),sources:normalized,mediaCandidates:candidates.map(v=>({url:v.url,pageUrl:v.pageUrl,alt:v.alt??'',...(v.width?{width:v.width}:{}),...(v.height?{height:v.height}:{}),...(slug(v.mediaSlug)?{mediaSlug:v.mediaSlug}:{}),...(typeof v.assetPath==='string'&&v.assetPath.startsWith('/cms-media/')?{assetPath:v.assetPath}:{}),...(Number.isSafeInteger(v.sizeBytes)&&v.sizeBytes>0?{sizeBytes:v.sizeBytes}:{}),rights:v.rights==='verified'?'verified':'unverified'})),media,mediaLayout,mediaItems:mediaItems.map(v=>({media:v.media,after:v.after??null,caption:v.caption??'',alt:v.alt??''})),releaseEvents:releaseEvents.map(e=>({key:e.key,title:e.title,date:e.date,status:e.status,platforms:e.platforms??[],sourceUrl:e.sourceUrl??'',gameSlug:e.gameSlug??''})),related:refs,score};
+  const result={...(input.releaseRecoveryDismissed===true?{releaseRecoveryDismissed:true}:{}),...(document?{document}:{}),...(editorialDate?{editorialDate}:{}),sources:normalized,mediaCandidates:candidates.map(v=>({url:v.url,pageUrl:v.pageUrl,alt:v.alt??'',...(v.width?{width:v.width}:{}),...(v.height?{height:v.height}:{}),...(slug(v.mediaSlug)?{mediaSlug:v.mediaSlug}:{}),...(typeof v.assetPath==='string'&&v.assetPath.startsWith('/cms-media/')?{assetPath:v.assetPath}:{}),...(Number.isSafeInteger(v.sizeBytes)&&v.sizeBytes>0?{sizeBytes:v.sizeBytes}:{}),rights:v.rights==='verified'?'verified':'unverified'})),media,mediaLayout,mediaItems:mediaItems.map(v=>({media:v.media,after:v.after??null,caption:v.caption??'',alt:v.alt??''})),releaseEvents:releaseEvents.map(e=>({key:e.key,title:e.title,date:e.date,status:e.status,platforms:e.platforms??[],sourceUrl:e.sourceUrl??'',gameSlug:e.gameSlug??'',region:e.region??''})),related:refs,score};
   for(const key of ['platformSlugs','tagSlugs']) {
     const a=input[key]??[];check(Array.isArray(a)&&a.length<=30&&a.every(slug)&&new Set(a).size===a.length,'Tags inválidas.');result[key]=a;
   }
@@ -469,6 +471,19 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       });
     },
     async get(actor,key) {actorName(actor);const r=await load(pool,key);if(actor.role==='contributor'&&String(r.author_id)!==actor.id)fail('FORBIDDEN');return r;},
+    // Only the interactive workspace needs these read-only eligibility checks.
+    // The worker and all mutation endpoints retain their existing contracts.
+    async workspaceArticle(actor,key) {
+      const r=await this.get(actor,key);
+      const authorIds=r.state==='review'?await authors(pool,r):new Set();
+      let publicationBlock=null;
+      if((r.state==='review'&&r.review?.passed===true)||r.state==='approved'){
+        try{await publicationChecks(pool,r);}catch(e){if(e.code!=='BLOCKED')throw e;publicationBlock=e.message;}
+      }
+      const workflow=articleWorkflow(r,actor,{authorIds,publicationBlock});
+      const recovered=r.state==='published'&&!r.metadata.releaseEvents?.length?articleReleaseEvents(r):[];
+      return {...r,workflow,recoveredReleaseEvents:recovered};
+    },
     async registerDiscoveredMedia(actor,key,payload) {
       writer(actor);check(slug(key)&&payload&&typeof payload==='object'&&publicUrl(payload.sourceUrl)&&publicUrl(payload.proof)&&
         /^\/cms-media\/[a-f0-9]{64}\.(png|jpg|webp|avif)$/.test(payload.assetPath)&&text(payload.title,180)&&
@@ -556,13 +571,17 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       return rows;
     },
     async publicCalendar() {
-      const [rows]=await pool.execute(`SELECT a.slug,m.metadata FROM gs_article a JOIN gs_newsroom_article m
-        ON (a.site_id,a.slug)=(m.site_id,m.slug) WHERE a.site_id=? AND a.state='published'
-        AND JSON_LENGTH(JSON_EXTRACT(m.metadata,'$.releaseEvents'))>0 ORDER BY a.updated_at DESC LIMIT 500`,[siteId]);
-      const entries=new Map();
-      for(const row of rows)for(const event of parse(row.metadata).releaseEvents??[])
-        if(!entries.has(event.key))entries.set(event.key,{slug:event.key,payload:{...event,articleSlug:row.slug}});
-      return [...entries.values()].sort((a,b)=>a.payload.date.localeCompare(b.payload.date));
+      // Read existing public articles, including older articles without structured
+      // release fields. Never project drafts or create a second published record.
+      const [rows]=await pool.execute(`SELECT a.slug,a.title,a.summary,a.body,a.published_at,a.updated_at,m.metadata,m.fact_state
+        FROM gs_article a JOIN gs_newsroom_article m ON (a.site_id,a.slug)=(m.site_id,m.slug)
+        WHERE a.site_id=? AND a.state='published' AND (JSON_LENGTH(JSON_EXTRACT(m.metadata,'$.releaseEvents'))>0 OR a.slug IN (${recoveryArticleSlugs.map(()=>'?').join(',')})) ORDER BY a.updated_at DESC,a.slug ASC`,[siteId,...recoveryArticleSlugs]);
+      const entries=rows.flatMap(row=>{
+        const article={...row,metadata:parse(row.metadata)};
+        return articleReleaseEvents(article).map(event=>({slug:event.key,payload:{...event,articleSlug:row.slug,
+          imageMedia:article.metadata.media??article.metadata.mediaItems?.[0]?.media??null}}));
+      });
+      return mergeReleaseRecords(entries);
     },
     async publicGet(key) {
       if(!slug(key))return null;

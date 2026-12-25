@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {articleWorkflow} from './article-workflow.mjs';
+import {createNewsroom} from './newsroom.mjs';
+const admin={role:'admin',id:'1'},publisher={role:'publisher',id:'2'},editor={role:'editor',id:'3'},contributor={role:'contributor',id:'4'};
+const draft={state:'draft',revision:1,actor_kind:'human',author_id:'4'};
+const review={...draft,state:'review',revision:2};
+const passed={...review,revision:3,review:{passed:true,actor:'editor:3'}};
+const approved={...passed,state:'approved',revision:4,approved_revision:4,review:{...passed.review,approvedBy:'publisher:2'}};
+test('admin follows editorial stages and retains existing authorized exceptions',()=>{
+ assert.deepEqual(articleWorkflow(draft,admin).actions,['save','submit','delete']);
+ assert.deepEqual(articleWorkflow(review,admin).actions,['review','return']);
+ assert.deepEqual(articleWorkflow(passed,admin).actions,['approve','return']);
+ assert.deepEqual(articleWorkflow(passed,admin,{publicationBlock:'Mídia sem autorização.'}).actions,['return']);
+ assert.match(articleWorkflow(passed,admin,{publicationBlock:'Mídia sem autorização.'}).guidance,/Mídia sem autorização/);
+ assert.deepEqual(articleWorkflow(approved,admin).actions,['publish','schedule','return']);
+ assert.deepEqual(articleWorkflow({...approved,revision:5},admin).actions,['return']);
+ assert.deepEqual(articleWorkflow({...approved,state:'published'},admin).actions,['propose','archive']);
+ assert.deepEqual(articleWorkflow({...approved,state:'archived'},admin).actions,['restore','delete']);
+ assert.deepEqual(articleWorkflow(review,admin,{authorIds:new Set(['human:1'])}).actions,['review','return']);
+});
+test('other roles cannot see unauthorized actions and separation is honored',()=>{
+ assert.deepEqual(articleWorkflow(review,editor).actions,['review']);
+ assert.deepEqual(articleWorkflow(review,editor,{authorIds:new Set(['human:3'])}).actions,[]);
+ assert.deepEqual(articleWorkflow(passed,editor).actions,[]);
+ assert.deepEqual(articleWorkflow(passed,publisher,{authorIds:new Set(['human:2'])}).actions,['return']);
+ assert.deepEqual(articleWorkflow({...passed,review:{passed:true,actor:'publisher:2'}},publisher).actions,['return']);
+ assert.deepEqual(articleWorkflow(approved,editor).actions,[]);
+ assert.deepEqual(articleWorkflow(draft,contributor).actions,['save','submit']);
+ assert.deepEqual(articleWorkflow({...draft,author_id:'8'},contributor).actions,[]);
+ assert.deepEqual(articleWorkflow(review,contributor).actions,[]);
+ assert.deepEqual(articleWorkflow({...draft,review:{passed:false}},admin).actions,['save','submit','delete']);
+ assert.deepEqual(articleWorkflow({...passed,review:{passed:true}},admin).actions,['review','return']);
+});
+test('workspace eligibility uses publication gates without changing article or worker data',async()=>{
+ const source={...passed,slug:'demo',content_type:'news',fact_state:'official',metadata:{sources:[],media:null}};
+ const queries=[];
+ const pool={getConnection(){throw Error('read only');},async execute(sql){
+  queries.push(sql);
+  if(sql.includes('FROM gs_article a JOIN'))return [[source]];
+  if(sql.includes('FROM gs_newsroom_revision'))return [[]];
+  throw Error(sql);
+ }};
+ const n=createNewsroom(pool);
+ const data=await n.workspaceArticle(admin,'demo');
+ assert.deepEqual(data.workflow.actions,['return']);
+ assert.match(data.workflow.guidance,/Falta fonte primária/);
+ assert.equal((await n.get(admin,'demo')).workflow,undefined);
+ assert.ok(queries.every(q=>q.includes('SELECT')));
+});
