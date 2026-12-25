@@ -420,3 +420,5 @@
 :root[data-direction="next-level"] .editorial-home .home-news-cards .ds-card:has(.ds-card__media) {
  padding:0!important;overflow:hidden!important;
 }
+/* Keep the leading cover rectangular in the standalone and CMS renderers. */
+:root[data-direction="next-level"] .editorial-home .home-hero__art {clip-path:none!important}
