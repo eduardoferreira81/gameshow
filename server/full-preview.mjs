@@ -137,7 +137,7 @@ function documentFor(b,page,body,route){
     '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
     '<title>Gameshow</title><script src="/assets/approved-script/'+theme+'.js"></script>'+
     '<link rel="stylesheet" href="/assets/full-preview.css?route='+encodeURIComponent(route)+'">'+
-    '<link rel="stylesheet" href="/assets/next-level/view-switch.css"><link rel="stylesheet" href="/assets/next-level/portal-polish.css"></head>'+
+    '<link rel="stylesheet" href="/assets/next-level/platform-tags.css"><link rel="stylesheet" href="/assets/next-level/view-switch.css"><link rel="stylesheet" href="/assets/next-level/portal-polish.css"></head>'+
     '<body class="'+page.bodyClass+'">'+normalize(body,route)+
     scripts.map(i=>'<script defer src="/assets/approved-script/'+i+'.js"></script>').join('')+'</body></html>';
 }
