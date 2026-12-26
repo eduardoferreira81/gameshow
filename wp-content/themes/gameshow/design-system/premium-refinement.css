@@ -238,3 +238,9 @@
  :root[data-gs-theme="next-level"] .home-premium-primary .ds-publication-items {grid-template-columns:repeat(3,minmax(0,1fr))!important}
 }
 :root[data-gs-theme="next-level"] .home-premium-extra :is(.ds-review-card img,.ds-feature-card>img,.ds-card__media img)[data-console-photo="true"] {object-fit:contain!important;background:transparent!important}
+/* One featured guide occupies its full panel; distribute news without orphaned columns. */
+:root[data-gs-theme="next-level"] .home-premium-extra .home-news-cards {display:block!important}
+:root[data-gs-theme="next-level"] .home-premium-extra .home-news-cards .ds-card {width:100%}
+@media(min-width:901px){
+ :root[data-gs-theme="next-level"] .home-premium-primary .ds-publication-items {grid-template-columns:repeat(auto-fit,minmax(230px,1fr))!important}
+}
