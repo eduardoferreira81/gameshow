@@ -300,3 +300,42 @@
  :root[data-gs-theme="next-level"] .editorial-home .home-premium-side .home-release-copy {grid-area:copy}
  :root[data-gs-theme="next-level"] .editorial-home .home-premium-row>section:first-child .ds-feature-card {grid-template-columns:minmax(140px,43%) minmax(0,1fr)}
 }
+
+/* Publication groups are planned in at most two desktop rows, without date gaps. */
+:root[data-gs-theme="next-level"] .editorial-home .gs-home-story-feed {display:block!important}
+:root[data-gs-theme="next-level"] .editorial-home .gs-home-story-feed .ds-publication-group {display:grid;gap:10px;margin:0 0 12px}
+:root[data-gs-theme="next-level"] .editorial-home .gs-home-story-feed .gs-home-story-row {display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+:root[data-gs-theme="next-level"] .editorial-home .gs-home-story-feed .gs-home-story-row>* {min-width:0}
+:root[data-gs-theme="next-level"] .editorial-home .gs-home-story-feed .ds-review-card__link {display:flex;flex-direction:column;align-items:stretch;gap:0;height:100%}
+:root[data-gs-theme="next-level"] .editorial-home .gs-home-story-feed .ds-review-card__link>img {display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+:root[data-gs-theme="next-level"] .editorial-home .gs-home-story-feed .ds-review-card__link>div {padding:12px;min-width:0}
+:root[data-gs-theme="next-level"] .editorial-home .gs-home-story-feed .ds-card__link {height:100%}
+:root[data-gs-theme="next-level"] .editorial-home .gs-home-story-feed img[data-console-photo="true"] {object-fit:contain!important;background:transparent!important}
+@media(min-width:901px){
+ :root[data-gs-theme="next-level"] .editorial-home .gs-home-story-feed .gs-home-story-row[data-count="1"] {grid-template-columns:minmax(0,1fr)!important}
+ :root[data-gs-theme="next-level"] .editorial-home .gs-home-story-feed .gs-home-story-row[data-count="2"] {grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ :root[data-gs-theme="next-level"] .editorial-home .gs-home-story-feed .gs-home-story-row[data-count="3"] {grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ :root[data-gs-theme="next-level"] .editorial-home .gs-home-story-feed .gs-home-story-row[data-count="1"] :is(.ds-card__link,.ds-review-card__link) {display:grid!important;grid-template-columns:minmax(0,35%) minmax(0,1fr)!important;align-items:center;gap:12px}
+ :root[data-gs-theme="next-level"] .editorial-home .gs-home-story-feed .gs-home-story-row:not([data-count="1"]) .ds-card__link {display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important}
+ :root[data-gs-theme="next-level"] .editorial-home .gs-home-story-feed .gs-home-story-row:not([data-count="1"]) .ds-card__body {padding:12px!important}
+ :root[data-gs-theme="next-level"] .editorial-home .home-hero {min-height:410px!important}
+ :root[data-gs-theme="next-level"] .editorial-home .home-rail:has(.ds-rail-card:nth-child(3):last-child) {height:auto!important;min-height:0;contain:size;align-self:stretch;grid-auto-rows:minmax(0,1fr)}
+}
+/* Each release remains one compact line: date, thumbnail and game title. */
+:root[data-gs-theme="next-level"] .editorial-home .home-premium-side {height:auto;align-content:start}
+:root[data-gs-theme="next-level"] .editorial-home .home-premium-side .ds-calendar-panel {height:auto;align-self:start}
+:root[data-gs-theme="next-level"] .editorial-home .home-premium-side .ds-calendar-list {display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:auto;align-content:start;flex:none}
+:root[data-gs-theme="next-level"] .editorial-home .home-premium-side .ds-home-release-compact {display:grid;grid-template-columns:50px 72px minmax(0,1fr)!important;grid-template-areas:none!important;align-items:center;gap:7px!important;padding:8px!important}
+:root[data-gs-theme="next-level"] .editorial-home .home-premium-side .ds-home-release-compact :is(time,.home-release-art,.home-release-copy) {grid-area:auto!important;min-width:0}
+:root[data-gs-theme="next-level"] .editorial-home .home-premium-side .home-release-art {width:100%;height:auto;aspect-ratio:16/9}
+:root[data-gs-theme="next-level"] .editorial-home .home-premium-side .home-release-copy b {overflow-wrap:anywhere}
+/* Keep calendar dates readable and review text free of inherited compact-card padding. */
+:root[data-gs-theme="next-level"] .editorial-home .home-premium-side .ds-calendar-list {grid-auto-rows:max-content;align-content:start!important}
+:root[data-gs-theme="next-level"] .editorial-home .home-premium-side .ds-home-release-compact {grid-template-columns:58px 72px minmax(0,1fr)!important;min-height:0!important;height:auto!important}
+:root[data-gs-theme="next-level"] .editorial-home .home-premium-side .ds-home-release-compact time small {font-size:10px!important;letter-spacing:-.02em}
+:root[data-gs-theme="next-level"] .editorial-home .gs-home-story-feed .ds-review-card__link:has(>img) {padding:0!important;gap:0!important}
+:root[data-gs-theme="next-level"] .editorial-home .gs-home-story-feed .ds-review-card__link>img {position:static!important;inset:auto!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:16/9!important}
+@media(min-width:901px){
+ :root[data-gs-theme="next-level"] .editorial-home .gs-home-story-feed .gs-home-story-row[data-count="1"] .ds-review-card__link:has(.ds-score) {grid-template-columns:minmax(0,35%) minmax(0,1fr) 60px!important}
+ :root[data-gs-theme="next-level"] .editorial-home .gs-home-story-feed .gs-home-story-row:not([data-count="1"]) .ds-review-card__link:has(>img) {display:flex!important;flex-direction:column!important;align-items:stretch!important}
+}

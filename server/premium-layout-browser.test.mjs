@@ -43,7 +43,7 @@ test('premium live-CMS renderer: 15 items, responsive covers, nav, rail, article
       const links=await page.locator('.home-hero__link,.home-rail .ds-rail-card,.home-news-cards .ds-card__link').evaluateAll(es=>es.map(e=>e.getAttribute('href')));
       assert.equal(new Set(links).size,10);
       assert.equal(await page.locator('.home-reviews,.home-guides,.ds-more-grid').count(),0);
-      assert.equal(await page.locator('.ds-calendar-list .ds-home-release-compact').count(),4);
+      assert.equal(await page.locator('.ds-calendar-list .ds-home-release-compact').count(),6);
       const cover=page.locator('.home-news-cards .ds-card__media').first();
       const box=await cover.boundingBox();assert.ok(Math.abs(box.width/box.height-16/9)<.05,JSON.stringify({width,box}));
       if(width<=760){const title=await page.locator('.home-news-cards .ds-card__body').first().boundingBox();assert.ok(title.x>=box.x+box.width-1,'compact horizontal news card');}
@@ -152,9 +152,32 @@ test('home prominently shows populated editorial sections and larger visual card
    const first=page.locator('.ds-calendar-list time').first();assert.equal(await first.getAttribute('datetime'),'2099-01-12');
    if(width>=1366){
     assert.ok(await page.locator('.home-rail img[data-console-photo="true"]').count(),'portrait console in hero rail');const hero=await page.locator('.home-hero').boundingBox();const railCards=page.locator('.home-rail .ds-rail-card');const firstRail=await railCards.first().boundingBox(),lastRail=await railCards.last().boundingBox();assert.ok(Math.abs(firstRail.y-hero.y)<2&&Math.abs(lastRail.y+lastRail.height-hero.y-hero.height)<2,'hero and rail edges align');const primary=page.locator('.home-premium-primary');const newsBox=await primary.locator(':scope > section').first().boundingBox(),sideBox=await primary.locator(':scope > .home-premium-side').boundingBox();assert.ok(newsBox.width/sideBox.width>2.7&&newsBox.width/sideBox.width<3.3,JSON.stringify({newsBox,sideBox}));t.diagnostic(JSON.stringify(await page.evaluate(()=>Object.fromEntries(['.home-lead','.home-hero','.home-hero__copy','.home-hero h1','.home-rail','.home-rail .ds-rail-card','.home-rail img'].map(s=>{const e=document.querySelector(s),c=getComputedStyle(e),r=e.getBoundingClientRect();return [s,{width:r.width,height:r.height,font:c.fontSize,line:c.lineHeight,padding:c.padding,minHeight:c.minHeight,rows:c.gridTemplateRows}]})))));assert.ok(hero.height<460,JSON.stringify(hero));
-    const art=await page.locator('.home-release-art').first().boundingBox();assert.ok(art.width>=100,JSON.stringify(art));
+    const dateFits=await page.locator('.ds-home-release-compact time small').first().evaluate(e=>e.scrollWidth<=e.clientWidth+1);assert.ok(dateFits,'calendar date fits');const release=page.locator('.ds-home-release-compact').first(),art=await release.locator('.home-release-art').boundingBox(),date=await release.locator('time').boundingBox(),name=await release.locator('.home-release-copy').boundingBox();assert.ok(art.width>=64,JSON.stringify(art));assert.ok(date.x<art.x&&art.x<name.x,JSON.stringify({date,art,name}));assert.ok(Math.abs(art.y-(date.y+date.height/2-art.height/2))<5,JSON.stringify({date,art}));
    }
    if([390,1366].includes(width)){await mkdir('/tmp/gameshow-react-captures/home-redesign',{recursive:true});await page.screenshot({path:'/tmp/gameshow-react-captures/home-redesign/'+width+'-'+theme+'.png',fullPage:true});}
   }finally{await page.close();}
  }
+});
+
+test('home date groups use balanced rows for five stories and mixed days',{skip:!executablePath,timeout:60000},async t=>{
+ let inventory=Array.from({length:5},(_,i)=>({...articles[i],slug:'date-check-'+i,content_type:'analysis',published_at:`2026-12-25T${String(20-i).padStart(2,'0')}:00:00Z`,metadata:{...articles[i].metadata,game:''}}));
+ const newsroom={publicList:async type=>type?inventory.filter(a=>a.content_type===type):inventory,
+ publicRecord:async(kind,key)=>kind==='media'&&key===media.slug?media:null,
+ publicRecords:async kind=>kind==='media'?[media]:[],publicCalendar:async()=>[],publicGet:async slug=>inventory.find(a=>a.slug===slug)};
+ const server=createGameshow({fullPreview:true,newsroom}).listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>server.close());
+ const browser=await chromium.launch({executablePath,args:['--no-sandbox']});t.after(()=>browser.close());
+ const page=await browser.newPage({viewport:{width:1366,height:900}});t.after(()=>page.close());
+ const base='http://127.0.0.1:'+server.address().port;
+ await page.goto(base+'/');let feed=page.locator('.home-premium-extra .gs-home-story-feed').first();
+ let rows=feed.locator('.gs-home-story-row');assert.deepEqual(await rows.evaluateAll(es=>es.map(e=>e.getAttribute('data-count'))),['2','3']);
+ for(const [index,count] of [[0,2],[1,3]]){
+  const boxes=await rows.nth(index).locator(':scope > *').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width}}));
+  assert.equal(boxes.length,count);assert.ok(boxes.every(b=>Math.abs(b.y-boxes[0].y)<2));
+  assert.ok(boxes.every(b=>Math.abs(b.width-boxes[0].width)<2));
+ }
+ inventory=[{...inventory[0],published_at:'2026-12-25T12:00:00Z'},...inventory.slice(1,3).map(a=>({...a,published_at:'2026-12-24T12:00:00Z'}))];
+ await page.reload();feed=page.locator('.home-premium-extra .gs-home-story-feed').first();rows=feed.locator('.gs-home-story-row');
+ assert.deepEqual(await rows.evaluateAll(es=>es.map(e=>e.getAttribute('data-count'))),['1','2']);
+ assert.equal(await feed.locator('.ds-publication-day').count(),2);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
 });
