@@ -284,7 +284,7 @@
  :root[data-gs-theme="next-level"] .editorial-home .home-premium-row>section:nth-child(2) .ds-console-showcase {grid-template-columns:minmax(0,1fr)}
  :root[data-gs-theme="next-level"] .editorial-home .home-premium-row>section:nth-child(2) .ds-console-showcase-card>img {height:90px!important}
  :root[data-gs-theme="next-level"] .editorial-home .home-premium-row>section:nth-child(2) .ds-feature-card {grid-template-columns:minmax(0,1fr)}
- :root[data-gs-theme="next-level"] .editorial-home .home-rail:has(.ds-rail-card:nth-child(3):last-child) {height:100%;align-self:stretch}
+ :root[data-gs-theme="next-level"] .editorial-home .home-rail:has(.ds-rail-card:nth-child(3):last-child) {height:410px;align-self:stretch}
 }
 @media(max-width:1099px){
  :root[data-gs-theme="next-level"] .editorial-home .home-premium-primary {grid-template-columns:minmax(0,1fr)!important}
