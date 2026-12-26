@@ -29,6 +29,10 @@ test('published calendar and news covers fit mobile and desktop in both themes',
    assert.match(await rows.last().innerText(),/Rumor/);
    const art=rows.first().locator('.home-release-art');
    const thumbnail=await art.boundingBox();assert.ok(thumbnail?.width>=64,'thumbnail '+width);
+   const date=await rows.first().locator('time').boundingBox();
+   assert.ok(Math.abs(date.height-thumbnail.height)<1,'date and thumbnail heights '+width);
+   assert.ok(Math.abs(date.y-thumbnail.y)<1,'date and thumbnail top edges '+width);
+   assert.ok(await rows.first().locator('time small').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'date label fits '+width);
    assert.equal(await art.locator('img').count(),1);
    assert.equal(await rows.last().locator('.home-release-art img').count(),0);
    const cover=page.locator('.home-news-cards .ds-card__media').first();
