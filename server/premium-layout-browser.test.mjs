@@ -60,7 +60,8 @@ test('premium live-CMS renderer: 15 items, responsive covers, nav, rail, article
       assert.equal(await page.locator('.gs-article-rail').evaluate(e=>getComputedStyle(e).overflowY),'visible');
      }
      if(path.includes('/ficha/'))assert.ok(await page.locator('section[aria-labelledby="console-related"] a').count()>0);
-     assert.equal(await page.locator('[data-ad-slot]:visible').count(),0);
+     assert.equal(await page.locator('[data-ad-slot]:visible:not([data-ad-placeholder="true"])').count(),0);
+     if(path==='/'||path==='/noticias/'||path.startsWith('/materias/'))assert.ok(await page.locator('[data-ad-placeholder="true"]:visible').count()>0,path+' ad demonstration');
      if([390,1366].includes(width)&&path!='/consoles/nintendo-switch-2/ficha/'){
       await page.addScriptTag({content:axe.source});
       const violations=await page.evaluate(async()=> (await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>({id:v.id,impact:v.impact,count:v.nodes.length,targets:v.nodes.map(n=>n.target)})));
@@ -95,6 +96,7 @@ test('mixed editorial inventory: sidebar, search, specials and transparent conso
      assert.ok(await page.locator('.home-premium-side .ds-calendar-list').isVisible());
      assert.ok(await page.locator('.home-premium-extra a[href="/materias/fixture-4/"]').first().isVisible());
      assert.equal(await page.locator('.home-hero').evaluate(e=>getComputedStyle(e).clipPath),'none');
+     assert.equal(await page.locator('.home-rail img').first().evaluate(e=>getComputedStyle(e).clipPath),'none');
     }else if(path==='/especiais/')assert.equal(await page.locator('.gs-directory-row').count(),1);
     else assert.equal(await page.locator('.gs-directory-row').count(),15);
    }
