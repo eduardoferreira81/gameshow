@@ -237,3 +237,4 @@
  :root[data-gs-theme="next-level"] .home-premium-primary .ds-calendar-list>li {min-width:0}
  :root[data-gs-theme="next-level"] .home-premium-primary .ds-publication-items {grid-template-columns:repeat(3,minmax(0,1fr))!important}
 }
+:root[data-gs-theme="next-level"] .home-premium-extra :is(.ds-review-card img,.ds-feature-card>img,.ds-card__media img)[data-console-photo="true"] {object-fit:contain!important;background:transparent!important}
