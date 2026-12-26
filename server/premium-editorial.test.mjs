@@ -11,12 +11,12 @@ const now=new Date('2026-12-25T04:00:00Z');
 const all=(n,p)=>[...(p(n)?[n]:[]),...(n.children??[]).flatMap(c=>all(c,p))];
 const main=s=>htmlToDOM(s).find(n=>n.name==='main');
 const cls=(n,c)=>n.attribs?.class?.split(' ').includes(c);
-test('15 articles: 4 editorial highlights, 8 distinctive news, no empty panels, 4 future events',async()=>{
+test('15 articles: 4 editorial highlights, 6 distinctive news, no empty panels, 4 future events',async()=>{
  const b=await previewBundle();
  const html=approvedHome(b.pages['/'].body,{articles:Array.from({length:15},(_,i)=>article(i)),releases:[release(0,'2026-12-24'),release(1,'2027-01-12'),release(2,'2027-02-25'),release(3,'2027-05-07'),release(4,'2027-06-22')],now});
  const root=main(html),links=all(root,n=>n.name==='a'&&n.attribs?.href?.startsWith('/materias/'));
  const storyLinks=links.filter(n=>cls(n,'home-hero__link')||cls(n,'ds-rail-card')||cls(n,'ds-card__link')).map(n=>n.attribs.href);
- assert.equal(storyLinks.length,12);assert.equal(new Set(storyLinks).size,12);
+ assert.equal(storyLinks.length,10);assert.equal(new Set(storyLinks).size,10);
  assert.equal(all(root,n=>cls(n,'ds-home-release-compact')).length,4);
  assert.doesNotMatch(html,/Análises em Destaque|Guias em destaque|Em breve|Mais Conteúdos/);
  assert.match(html,/data-ad-slot="home-banner"/);
@@ -49,6 +49,18 @@ test('review and analysis reappear independently with no copied score',async()=>
  const root=main(approvedHome(b.pages['/'].body,{articles,now}));
  const cards=all(root,n=>cls(n,'ds-review-card'));
  assert.equal(cards.length,2);
- assert.equal(all(cards[0],n=>cls(n,'ds-score')).length,1);
- assert.equal(all(cards[1],n=>cls(n,'ds-score')).length,0);
+ const review=cards.find(c=>all(c,n=>n.name==='a'&&n.attribs?.href==='/materias/story-20/').length);
+ const analysis=cards.find(c=>all(c,n=>n.name==='a'&&n.attribs?.href==='/materias/story-21/').length);
+ assert.equal(all(review,n=>cls(n,'ds-score')).length,1);
+ assert.equal(all(analysis,n=>cls(n,'ds-score')).length,0);
+});
+
+test('home event rail uses only dated upcoming published records and does not invent events',async()=>{
+ const b=await previewBundle();
+ const articles=[article(1,'analysis'),article(2,'review'),article(3,'retro'),article(4,'guide')];
+ const events=[{slug:'feira',payload:{title:'Feira de jogos',startsAt:'2027-05-02T12:00:00Z'}},{slug:'passado',payload:{title:'Evento passado',startsAt:'2025-01-01T12:00:00Z'}},{slug:'invalido',payload:{title:'Sem data',startsAt:'not-a-date'}}];
+ const html=approvedHome(b.pages['/'].body,{articles,events,now});
+ assert.match(html,/\/eventos\/feira\//);assert.match(html,/2027-05-02T12:00:00Z/);
+ assert.doesNotMatch(html,/Evento passado|Sem data/);
+ assert.doesNotMatch(approvedHome(b.pages['/'].body,{articles,events:[],now}),/Próximos eventos/);
 });

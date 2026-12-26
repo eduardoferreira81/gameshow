@@ -64,7 +64,7 @@ test('production uses approved preview structures with live CMS data',async t=>{
  const releaseCards=home.match(/<ol[^>]*class="[^"]*ds-calendar-list[^"]*"[^>]*>[\s\S]*?<\/ol>/)?.[0];
  assert.ok(releaseCards);assert.doesNotMatch(releaseCards,/Nintendo Switch 2|PS5|>PC</);
  assert.match(releaseCards,/home-release-art/);
- assert.ok(home.includes(consoleSeed().find(r=>r.slug==='playstation-5').payload.image.path));
+ assert.ok(home.includes(consoleSeed().find(r=>r.slug==='nintendo-switch-2').payload.image.path));
  const directory=await (await fetch(base+'/noticias/')).text();
  assert.ok(directory.includes('gs-directory-head'));assert.ok(plain(directory).includes('Notícia nova'));
  const calendar=await (await fetch(base+'/lancamentos/')).text();
