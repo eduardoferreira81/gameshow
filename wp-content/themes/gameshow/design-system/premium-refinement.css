@@ -252,3 +252,11 @@
 }
 :root[data-gs-theme="next-level"] .editorial-home .home-premium-extra .home-news-cards .ds-card__link {display:grid!important;grid-template-columns:minmax(90px,34%) minmax(0,1fr)!important;align-items:center;gap:12px}
 :root[data-gs-theme="next-level"] .editorial-home .home-premium-extra .home-news-cards .ds-card__media {width:100%;height:auto;aspect-ratio:16/9}
+/* Portrait source dimensions must not determine the height of the desktop hero. */
+@media(min-width:901px){
+ :root[data-gs-theme="next-level"] .editorial-home .home-rail {height:410px;min-height:0;grid-template-rows:none;grid-auto-rows:minmax(0,1fr)}
+ :root[data-gs-theme="next-level"] .editorial-home .home-rail .ds-rail-card {min-height:0}
+ :root[data-gs-theme="next-level"] .editorial-home .home-rail .ds-rail-card>img {min-height:0;max-height:100%}
+ :root[data-gs-theme="next-level"] .editorial-home .home-rail:has(.ds-rail-card:only-child) {height:160px}
+ :root[data-gs-theme="next-level"] .editorial-home .home-rail:has(.ds-rail-card:nth-child(2):last-child) {height:270px}
+}
