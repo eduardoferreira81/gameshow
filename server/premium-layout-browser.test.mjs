@@ -158,3 +158,26 @@ test('home prominently shows populated editorial sections and larger visual card
   }finally{await page.close();}
  }
 });
+
+test('home date groups use balanced rows for five stories and mixed days',{skip:!executablePath,timeout:60000},async t=>{
+ let inventory=Array.from({length:5},(_,i)=>({...articles[i],slug:'date-check-'+i,content_type:'analysis',published_at:`2026-12-25T${String(20-i).padStart(2,'0')}:00:00Z`,metadata:{...articles[i].metadata,game:''}}));
+ const newsroom={publicList:async type=>type?inventory.filter(a=>a.content_type===type):inventory,
+ publicRecord:async(kind,key)=>kind==='media'&&key===media.slug?media:null,
+ publicRecords:async kind=>kind==='media'?[media]:[],publicCalendar:async()=>[],publicGet:async slug=>inventory.find(a=>a.slug===slug)};
+ const server=createGameshow({fullPreview:true,newsroom}).listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>server.close());
+ const browser=await chromium.launch({executablePath,args:['--no-sandbox']});t.after(()=>browser.close());
+ const page=await browser.newPage({viewport:{width:1366,height:900}});t.after(()=>page.close());
+ const base='http://127.0.0.1:'+server.address().port;
+ await page.goto(base+'/');let feed=page.locator('.home-premium-extra .gs-home-story-feed').first();
+ let rows=feed.locator('.gs-home-story-row');assert.deepEqual(await rows.evaluateAll(es=>es.map(e=>e.getAttribute('data-count'))),['2','3']);
+ for(const [index,count] of [[0,2],[1,3]]){
+  const boxes=await rows.nth(index).locator(':scope > *').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width}}));
+  assert.equal(boxes.length,count);assert.ok(boxes.every(b=>Math.abs(b.y-boxes[0].y)<2));
+  assert.ok(boxes.every(b=>Math.abs(b.width-boxes[0].width)<2));
+ }
+ inventory=[{...inventory[0],published_at:'2026-12-25T12:00:00Z'},...inventory.slice(1,3).map(a=>({...a,published_at:'2026-12-24T12:00:00Z'}))];
+ await page.reload();feed=page.locator('.home-premium-extra .gs-home-story-feed').first();rows=feed.locator('.gs-home-story-row');
+ assert.deepEqual(await rows.evaluateAll(es=>es.map(e=>e.getAttribute('data-count'))),['1','2']);
+ assert.equal(await feed.locator('.ds-publication-day').count(),2);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+});
