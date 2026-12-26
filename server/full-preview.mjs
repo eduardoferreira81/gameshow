@@ -3,6 +3,7 @@ import React from 'react';
 import {htmlToDOM} from 'html-react-parser';
 import {Breadcrumb} from '../design-system/navigation-tools.mjs';
 import {localizeArticle,localizedArticleMap} from '../cms/localized-content.mjs';
+import {localizeRecord} from '../cms/record-locales.mjs';
 import { readFile } from 'node:fs/promises';
 import { gunzip } from 'node:zlib';
 import { promisify } from 'node:util';
@@ -151,9 +152,9 @@ export async function localizedArticles(newsroom,articles,locale='pt-BR'){
 export async function fullPreviewHtml(newsroom=null,locale='pt-BR') {
   const b=await previewBundle();
   if(!newsroom)return b.html;
-  const [articles,curation,media,releases,consoles]=await Promise.all([
+  const [articles,curation,media,releases,consoles,events]=await Promise.all([
     newsroom.publicList(),newsroom.publicRecord('curation','home'),newsroom.publicRecords('media'),
-    calendarRecords(newsroom,locale),newsroom.publicRecords('console')]);
+    calendarRecords(newsroom,locale),newsroom.publicRecords('console'),newsroom.publicRecords('event')]);
   const assets=new Map(media.filter(m=>m.payload.verified&&m.payload.proof&&m.payload.license).map(m=>[m.slug,m.payload]));
   const page=b.pages['/'];
   const localized=await localizedArticles(newsroom,articles,locale);
@@ -165,7 +166,7 @@ export async function fullPreviewHtml(newsroom=null,locale='pt-BR') {
     return {...r,payload:{...r.payload,coverPath:coverPath??null}};
   });
   const body=approvedHome(page.body,{articles:await directoryArticles(newsroom,localized),
-    curation,releases:homeReleases,locale,consoles:consoles.map(r=>({...r,payload:{...r.payload,coverPath:safeMediaPath(assets.get(r.payload.imageMedia)?.assetPath)??(isCatalogImage(r.payload.image?.path)?r.payload.image.path:null)}}))});
+    curation,releases:homeReleases,events:events.map(r=>localizeRecord('event',r,locale)),locale,consoles:consoles.map(r=>({...r,payload:{...r.payload,coverPath:safeMediaPath(assets.get(r.payload.imageMedia)?.assetPath)??(isCatalogImage(r.payload.image?.path)?r.payload.image.path:null)}}))});
   return documentFor(b,page,body,'/');
 }
 export async function approvedPublicPage(newsroom,route,locale='pt-BR') {
