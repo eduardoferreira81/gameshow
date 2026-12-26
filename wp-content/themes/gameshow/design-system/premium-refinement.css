@@ -242,5 +242,5 @@
 :root[data-gs-theme="next-level"] .home-premium-extra .home-news-cards {display:block!important}
 :root[data-gs-theme="next-level"] .home-premium-extra .home-news-cards .ds-card {width:100%}
 @media(min-width:901px){
- :root[data-gs-theme="next-level"] .home-premium-primary .ds-publication-items {grid-template-columns:repeat(auto-fit,minmax(230px,1fr))!important}
+ :root[data-gs-theme="next-level"] .home-premium-primary .ds-publication-items {grid-template-columns:repeat(auto-fit,minmax(max(230px, calc(25% - 12px)),1fr))!important}
 }
