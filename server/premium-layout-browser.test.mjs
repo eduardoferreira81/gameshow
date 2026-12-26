@@ -132,10 +132,11 @@ test('console photos and unavailable translation stay usable on narrow and wide 
 });
 
 test('home prominently shows populated editorial sections and larger visual cards',{skip:!executablePath,timeout:90000},async t=>{
- const inventory=articles.map((a,i)=>({...a,content_type:i===0?'analysis':i===1?'guide':i===2?'hardware':i===4?'retro':'news'}));
+ const portrait={slug:'portrait-console',payload:{assetPath:'/assets/next-level/media/console-preview-playstation-5.webp',alt:'PlayStation 5',verified:true,proof:'https://example.test/license',license:'test',credit:'Teste'}};
+ const inventory=articles.map((a,i)=>({...a,content_type:i===0?'analysis':i===1?'guide':i===2?'hardware':i===4?'retro':'news',metadata:{...a.metadata,media:i===2?portrait.slug:a.metadata.media}}));
  const records=consoleSeed();
  const newsroom={publicList:async type=>type?inventory.filter(a=>a.content_type===type):inventory,
- publicRecord:async(kind,key)=>kind==='media'&&key===media.slug?media:kind==='console'?records.find(r=>r.slug===key):null,
+ publicRecord:async(kind,key)=>kind==='media'&&key===portrait.slug?portrait:kind==='media'&&key===media.slug?media:kind==='console'?records.find(r=>r.slug===key):null,
  publicRecords:async kind=>kind==='media'?[media]:kind==='console'?records:[],publicCalendar:async()=>releases,publicGet:async slug=>inventory.find(a=>a.slug===slug)};
  const server=createGameshow({fullPreview:true,newsroom}).listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>server.close());
  const browser=await chromium.launch({executablePath,args:['--no-sandbox']});t.after(()=>browser.close());
