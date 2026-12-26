@@ -90,14 +90,36 @@ function bindArticle(n,a,kind){
 function panel(root,title){return all(root,n=>n.name==='section'&&cls(n,'ds-panel')).find(n=>{
  const head=by(n,'ds-section-heading'),h=head&&tag(head,'h2');return h&&all(h,x=>x.type==='text').map(x=>x.data).join('').includes(title);
 })}
-function cards(container,selector,items,bind,{chronological=false,locale='pt-BR'}={}){
+// Two rows total, with publication dates kept together and latest stories first.
+export function homePublicationGroups(articles){
+ let remainingRows=2;
+ const result=[];
+ for(const group of publicationGroups(articles)){
+  if(!remainingRows)break;
+  const count=group.articles.length, sizes=remainingRows===2&&count>=4
+   ?(count===4?[2,2]:count===5?[2,3]:[3,3]):[Math.min(count,3)];
+  let offset=0;const rows=[];
+  for(const size of sizes.slice(0,remainingRows)){rows.push(group.articles.slice(offset,offset+size));offset+=size;}
+  remainingRows-=rows.length;result.push({day:group.day,rows});
+ }
+ return result;
+}
+function cards(container,selector,items,bind,{chronological=false,homeRows=false,locale='pt-BR'}={}){
   if(!container)return;
   const samples=all(container,n=>cls(n,selector));
   if(!samples.length)return;
   const links=new Map(samples.map(n=>[(n.name==='a'?n:tag(n,'a'))?.attribs?.href,n]));
   const card=a=>bind(copy(links.get(articleHref(a))??samples[0]),a);
   const valid=items.filter(a=>validSlug(a.slug));
-  if(chronological){
+  if(homeRows){
+    attr(container,'class',container.attribs.class+' ds-publication-feed gs-home-story-feed');
+    replaceChildren(container,homePublicationGroups(valid).map(({day,rows})=>{
+      const group=parse('<div class="ds-publication-group"></div>')[0];
+      if(day)group.children.push(...parse(renderToStaticMarkup(React.createElement(PublicationDay,{day,locale}))));
+      for(const row of rows){const n=parse('<div class="ds-publication-items gs-home-story-row"></div>')[0];attr(n,'data-count',row.length);replaceChildren(n,row.map(card));group.children.push(n);}
+      return group;
+    }));
+  }else if(chronological){
     attr(container,'class',container.attribs.class+' ds-publication-feed');
     replaceChildren(container,publicationGroups(valid).map(({day,articles})=>{
       const group=parse('<div class="ds-publication-group"><div class="ds-publication-items"></div></div>')[0];
@@ -124,31 +146,32 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
    cards(rail,'ds-rail-card',highlights.slice(1),(n,a)=>bindArticle(n,a,'rail'));
  } else if(lead)replaceChildren(lead,parse('<div><h1>Gameshow</h1><p>Nenhuma matéria publicada.</p></div>'));
  const news=panel(root,'Últimas Notícias'),reviews=panel(root,'Análises em Destaque'),guides=all(root,n=>n.name==='section'&&cls(n,'home-guides'))[0];
- cards(by(news??{},'home-news-cards'),'ds-card',publicationGroups(remaining.filter(a=>a.content_type==='news')).flatMap(g=>g.articles).slice(0,6),(n,a)=>bindArticle(n,a,'card'),{chronological:true,locale});
+ const cardFeedSample=by(news??{},'home-news-cards')?copy(by(news,'home-news-cards')):null;
+ cards(by(news??{},'home-news-cards'),'ds-card',remaining.filter(a=>a.content_type==='news'),(n,a)=>bindArticle(n,a,'card'),{homeRows:true,locale});
  const scored=sectionPool.filter(a=>a.content_type==='review');
- const reviewItems=(scored.length?scored:sectionPool.filter(a=>a.content_type==='analysis')).slice(0,2);
- const analysisItems=sectionPool.filter(a=>a.content_type==='analysis').slice(0,2);
+ const reviewItems=scored.length?scored:sectionPool.filter(a=>a.content_type==='analysis');
+ const analysisItems=sectionPool.filter(a=>a.content_type==='analysis');
  const analysisPanel=scored.length&&analysisItems.length&&reviews?copy(reviews):null;
- cards(by(reviews??{},'home-reviews'),'ds-review-card',reviewItems,(n,a)=>bindArticle(n,a,'review'));
- if(analysisPanel)cards(by(analysisPanel,'home-reviews'),'ds-review-card',analysisItems,(n,a)=>bindArticle(n,a,'review'));
+ cards(by(reviews??{},'home-reviews'),'ds-review-card',reviewItems,(n,a)=>bindArticle(n,a,'review'),{homeRows:true,locale});
+ if(analysisPanel)cards(by(analysisPanel,'home-reviews'),'ds-review-card',analysisItems,(n,a)=>bindArticle(n,a,'review'),{homeRows:true,locale});
  if(scored.length){set(tag(reviews,'h2'),'Reviews em Destaque');attr(by(reviews,'ds-text-link'),'href','/reviews/')}
- cards(by(guides??{},'home-news-cards'),'ds-card',sectionPool.filter(a=>a.content_type==='guide').slice(0,1),(n,a)=>bindArticle(n,a,'card'));
- const retro=panel(root,'Retro Lab'),feature=by(retro??{},'ds-feature-card'),r=sectionPool.find(a=>a.content_type==='retro');
- if(feature){if(r)bindArticle(feature,r,'feature');else replaceChildren(feature,parse('<p>Em breve.</p>'))}
- const hardware=sectionPool.find(a=>a.content_type==='hardware'),hardwarePanel=hardware&&retro?copy(retro):null;
+ cards(by(guides??{},'home-news-cards'),'ds-card',sectionPool.filter(a=>a.content_type==='guide'),(n,a)=>bindArticle(n,a,'card'),{homeRows:true,locale});
+ const retro=panel(root,'Retro Lab'),feature=by(retro??{},'ds-feature-card'),retroItems=sectionPool.filter(a=>a.content_type==='retro'),r=retroItems[0];
+ const hardwareItems=sectionPool.filter(a=>a.content_type==='hardware'),hardware=hardwareItems[0],hardwarePanel=hardware&&retro?copy(retro):null;
  if(hardwarePanel){
    set(tag(hardwarePanel,'h2'),'Hardware');attr(by(hardwarePanel,'ds-text-link'),'href','/hardware/');
    const hw=by(hardwarePanel,'ds-feature-card');
-   if(hw&&tag(hw,'h3'))bindArticle(hw,hardware,'feature');
-   else if(hw){replaceChildren(hw,parse('<img alt=""><div><h3></h3><p></p></div>'));bindArticle(hw,hardware,'feature');}
+   if(hw&&cardFeedSample){const sample=copy(cardFeedSample);attr(hw,'class','home-news-cards gs-home-hardware-feed');replaceChildren(hw,sample.children);cards(hw,'ds-card',hardwareItems,(n,a)=>bindArticle(n,a,'card'),{homeRows:true,locale});}
  }
+
+ if(feature&&cardFeedSample){attr(feature,'class','home-news-cards gs-home-retro-feed');replaceChildren(feature,cardFeedSample.children);cards(feature,'ds-card',retroItems,(n,a)=>bindArticle(n,a,'card'),{homeRows:true,locale});}
 
  const {future,past}=releaseGroups(releases,now);
  const calendar=by(root,'ds-calendar-list');
  if(calendar){
    
    const sample=tag(calendar,'li');
-   if(sample)replaceChildren(calendar,(future.length?future:past).slice(0,4).map(r=>{
+   if(sample)replaceChildren(calendar,(future.length?future:past).slice(0,6).map(r=>{
      const n=copy(sample),p=r.payload,d=new Date(p.date+'T12:00:00Z'),a=tag(n,'a'),t=tag(n,'time');
      attr(t,'dateTime',null);attr(t,'datetime',p.date);set(tag(t,'b'),p.date.slice(8));set(tag(t,'small'),new Intl.DateTimeFormat(locale,{month:'short',timeZone:'UTC'}).format(d).replace('.','').toUpperCase()+' '+p.date.slice(0,4));
      const c=by(n,'home-release-copy');set(tag(c,'b'),releaseDisplayTitle(p));
@@ -200,11 +223,12 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
    }));
    const sideAd=()=>parse('<aside class="gs-home-side-ad" data-ad-slot="home-sidebar" data-ad-placeholder="true" aria-label="Publicidade: espaço reservado para demonstração"><small>Publicidade</small><b>Espaço reservado</b></aside>')[0];
    const analysis=scored.length?analysisPanel:(reviewItems.length?reviews:null),review=scored.length?reviews:null;
-   let platforms=showcase?.children?.length&&platformPanel?platformPanel:null,hardware=hardwarePanel,eventsCard=eventPanel,usedAd=false;
+   let platforms=showcase?.children?.length&&platformPanel?platformPanel:null,hardware=hardwareItems.length===1?hardwarePanel:null,hardwareMain=hardwareItems.length>1?hardwarePanel:null,eventsCard=eventPanel,usedAd=false;
    const rows=[];
    const addRow=(main,side)=>{if(main)rows.push(grid('home-premium-row',[main,...(side?[side]:[])]));};
    if(analysis){addRow(analysis,platforms);platforms=null;}
    if(review){const side=eventsCard??hardware??sideAd();if(side===eventsCard)eventsCard=null;else if(side===hardware)hardware=null;else usedAd=true;addRow(review,side);}
+   if(hardwareMain){const side=eventsCard??(!usedAd?sideAd():null);addRow(hardwareMain,side);if(side===eventsCard)eventsCard=null;else if(side)usedAd=true;}
    if(r){const side=eventsCard??hardware;addRow(retro,side);if(side===eventsCard)eventsCard=null;else if(side===hardware)hardware=null;}
    if(filledGuides){const side=eventsCard??hardware??(!usedAd?sideAd():null);addRow(guides,side);if(side===eventsCard)eventsCard=null;else if(side===hardware)hardware=null;else if(side)usedAd=true;}
    for(const remaining of [eventsCard,hardware,platforms].filter(Boolean))addRow(remaining,null);
