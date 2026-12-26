@@ -279,7 +279,7 @@
  :root[data-gs-theme="next-level"] .editorial-home .home-premium-side .ds-calendar-panel {display:flex;flex-direction:column;min-width:0}
  :root[data-gs-theme="next-level"] .editorial-home .home-premium-side .ds-calendar-list {display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(0,1fr);flex:1}
  :root[data-gs-theme="next-level"] .editorial-home .home-premium-side .ds-calendar-list>li {display:flex;min-width:0}
- :root[data-gs-theme="next-level"] .editorial-home .home-premium-side .ds-home-release-compact {width:100%;grid-template-columns:46px 62px minmax(0,1fr)!important;gap:7px!important;padding:8px!important}
+ :root[data-gs-theme="next-level"] .editorial-home .home-premium-side .ds-home-release-compact {width:100%;grid-template-columns:46px 100px minmax(0,1fr)!important;gap:7px!important;padding:8px!important}
  :root[data-gs-theme="next-level"] .editorial-home .home-premium-side .ds-home-release-compact b {font-size:14px;line-height:1.25}
  :root[data-gs-theme="next-level"] .editorial-home .home-premium-row>section:nth-child(2) .ds-console-showcase {grid-template-columns:minmax(0,1fr)}
  :root[data-gs-theme="next-level"] .editorial-home .home-premium-row>section:nth-child(2) .ds-console-showcase-card>img {height:90px!important}
