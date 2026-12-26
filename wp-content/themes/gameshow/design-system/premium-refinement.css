@@ -329,3 +329,13 @@
 :root[data-gs-theme="next-level"] .editorial-home .home-premium-side .ds-home-release-compact :is(time,.home-release-art,.home-release-copy) {grid-area:auto!important;min-width:0}
 :root[data-gs-theme="next-level"] .editorial-home .home-premium-side .home-release-art {width:100%;height:auto;aspect-ratio:16/9}
 :root[data-gs-theme="next-level"] .editorial-home .home-premium-side .home-release-copy b {overflow-wrap:anywhere}
+/* Keep calendar dates readable and review text free of inherited compact-card padding. */
+:root[data-gs-theme="next-level"] .editorial-home .home-premium-side .ds-calendar-list {grid-auto-rows:max-content;align-content:start!important}
+:root[data-gs-theme="next-level"] .editorial-home .home-premium-side .ds-home-release-compact {grid-template-columns:58px 72px minmax(0,1fr)!important;min-height:0!important;height:auto!important}
+:root[data-gs-theme="next-level"] .editorial-home .home-premium-side .ds-home-release-compact time small {font-size:10px!important;letter-spacing:-.02em}
+:root[data-gs-theme="next-level"] .editorial-home .gs-home-story-feed .ds-review-card__link:has(>img) {padding:0!important;gap:0!important}
+:root[data-gs-theme="next-level"] .editorial-home .gs-home-story-feed .ds-review-card__link>img {position:static!important;inset:auto!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:16/9!important}
+@media(min-width:901px){
+ :root[data-gs-theme="next-level"] .editorial-home .gs-home-story-feed .gs-home-story-row[data-count="1"] .ds-review-card__link:has(.ds-score) {grid-template-columns:minmax(0,35%) minmax(0,1fr) 60px!important}
+ :root[data-gs-theme="next-level"] .editorial-home .gs-home-story-feed .gs-home-story-row:not([data-count="1"]) .ds-review-card__link:has(>img) {display:flex!important;flex-direction:column!important;align-items:stretch!important}
+}
