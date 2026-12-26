@@ -39,9 +39,9 @@ test('premium live-CMS renderer: 15 items, responsive covers, nav, rail, article
      if(path==='/'){
       assert.equal(await page.locator('.home-hero__link').count(),1);
       assert.equal(await page.locator('.home-rail .ds-rail-card').count(),3);
-      assert.equal(await page.locator('.home-news-cards .ds-card__link').count(),8);
+      assert.equal(await page.locator('.home-news-cards .ds-card__link').count(),6);
       const links=await page.locator('.home-hero__link,.home-rail .ds-rail-card,.home-news-cards .ds-card__link').evaluateAll(es=>es.map(e=>e.getAttribute('href')));
-      assert.equal(new Set(links).size,12);
+      assert.equal(new Set(links).size,10);
       assert.equal(await page.locator('.home-reviews,.home-guides,.ds-more-grid').count(),0);
       assert.equal(await page.locator('.ds-calendar-list .ds-home-release-compact').count(),4);
       const cover=page.locator('.home-news-cards .ds-card__media').first();
@@ -151,7 +151,7 @@ test('home prominently shows populated editorial sections and larger visual card
    assert.equal(await page.locator('.ds-console-showcase-card .gs-company-badge').count(),0);
    const first=page.locator('.ds-calendar-list time').first();assert.equal(await first.getAttribute('datetime'),'2099-01-12');
    if(width>=1366){
-    const hero=await page.locator('.home-hero').boundingBox();t.diagnostic(JSON.stringify(await page.evaluate(()=>Object.fromEntries(['.home-lead','.home-hero','.home-hero__copy','.home-hero h1','.home-rail','.home-rail .ds-rail-card','.home-rail img'].map(s=>{const e=document.querySelector(s),c=getComputedStyle(e),r=e.getBoundingClientRect();return [s,{width:r.width,height:r.height,font:c.fontSize,line:c.lineHeight,padding:c.padding,minHeight:c.minHeight,rows:c.gridTemplateRows}]})))));assert.ok(hero.height<460,JSON.stringify(hero));
+    const hero=await page.locator('.home-hero').boundingBox();const railCards=page.locator('.home-rail .ds-rail-card');const firstRail=await railCards.first().boundingBox(),lastRail=await railCards.last().boundingBox();assert.ok(Math.abs(firstRail.y-hero.y)<2&&Math.abs(lastRail.y+lastRail.height-hero.y-hero.height)<2,'hero and rail edges align');const primary=page.locator('.home-premium-primary');const newsBox=await primary.locator(':scope > section').first().boundingBox(),sideBox=await primary.locator(':scope > .home-premium-side').boundingBox();assert.ok(newsBox.width/sideBox.width>2.7&&newsBox.width/sideBox.width<3.3,JSON.stringify({newsBox,sideBox}));t.diagnostic(JSON.stringify(await page.evaluate(()=>Object.fromEntries(['.home-lead','.home-hero','.home-hero__copy','.home-hero h1','.home-rail','.home-rail .ds-rail-card','.home-rail img'].map(s=>{const e=document.querySelector(s),c=getComputedStyle(e),r=e.getBoundingClientRect();return [s,{width:r.width,height:r.height,font:c.fontSize,line:c.lineHeight,padding:c.padding,minHeight:c.minHeight,rows:c.gridTemplateRows}]})))));assert.ok(hero.height<460,JSON.stringify(hero));
     const art=await page.locator('.home-release-art').first().boundingBox();assert.ok(art.width>=100,JSON.stringify(art));
    }
    if([390,1366].includes(width)){await mkdir('/tmp/gameshow-react-captures/home-redesign',{recursive:true});await page.screenshot({path:'/tmp/gameshow-react-captures/home-redesign/'+width+'-'+theme+'.png',fullPage:true});}
