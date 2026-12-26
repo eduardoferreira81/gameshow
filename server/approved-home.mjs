@@ -171,7 +171,7 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
  if(showcase){
    const samples=all(showcase,n=>cls(n,'ds-console-showcase-card'));
    const original=new Map(samples.map(n=>[n.attribs.href?.match(/\/plataformas\/([^/]+)/)?.[1]??n.attribs.href?.match(/\/consoles\/([^/]+)/)?.[1],n]));
-   const rows=consoles.filter(r=>validSlug(r.slug)).sort((a,b)=>String(b.payload.firstRelease??b.payload.year??'').localeCompare(String(a.payload.firstRelease??a.payload.year??''))).slice(0,2);
+   const rows=consoles.filter(r=>validSlug(r.slug)).sort((a,b)=>String(b.payload.firstRelease??b.payload.year??'').localeCompare(String(a.payload.firstRelease??a.payload.year??''))).slice(0,1);
    if(rows.length&&samples.length)replaceChildren(showcase,rows.map(r=>{
      const n=copy(original.get(r.slug)??samples[0]),p=r.payload;
      attr(n,'href','/consoles/'+r.slug+'/ficha/');
