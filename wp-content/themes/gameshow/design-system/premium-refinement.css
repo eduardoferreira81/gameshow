@@ -290,3 +290,13 @@
  :root[data-gs-theme="next-level"] .editorial-home .home-premium-primary {grid-template-columns:minmax(0,1fr)!important}
  :root[data-gs-theme="next-level"] .editorial-home .home-premium-primary .ds-calendar-list {grid-template-columns:minmax(0,1fr)}
 }
+
+@media(min-width:1100px){
+ :root[data-gs-theme="next-level"] .editorial-home .home-premium-side {height:100%}
+ :root[data-gs-theme="next-level"] .editorial-home .home-premium-side .ds-calendar-panel {height:100%}
+ :root[data-gs-theme="next-level"] .editorial-home .home-premium-side .ds-home-release-compact {grid-template-columns:54px minmax(0,1fr)!important;grid-template-areas:"date art" "date copy";align-content:center}
+ :root[data-gs-theme="next-level"] .editorial-home .home-premium-side .ds-home-release-compact time {grid-area:date;align-self:center}
+ :root[data-gs-theme="next-level"] .editorial-home .home-premium-side .home-release-art {grid-area:art;width:100%;aspect-ratio:16/9}
+ :root[data-gs-theme="next-level"] .editorial-home .home-premium-side .home-release-copy {grid-area:copy}
+ :root[data-gs-theme="next-level"] .editorial-home .home-premium-row>section:first-child .ds-feature-card {grid-template-columns:minmax(140px,43%) minmax(0,1fr)}
+}
