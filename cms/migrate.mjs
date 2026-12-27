@@ -11,6 +11,7 @@ const migrations = [
   ['007-public-analytics.sql', ['gs_public_analytics']],
   ['008-media-storage.sql', ['gs_media_storage']],
   ['009-editorial-commerce.sql', ['gs_commerce_click']],
+  ['010-dot-coverage.sql', ['gs_dot_coverage_run']],
 ];
 
 async function load() {

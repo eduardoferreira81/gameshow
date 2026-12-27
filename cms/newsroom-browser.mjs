@@ -1,4 +1,5 @@
 import { createDotConnector } from './dot-connector.mjs';
+import {createDotCoverage} from './dot-coverage.mjs';
 import { guidanceSeedFor } from './company-media-guidance.mjs';
 import {buildInfo} from '../server/build-info.mjs';
 import {localizeArticle,localizedArticleMap,articleTranslationHash} from './localized-content.mjs';
@@ -159,6 +160,10 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
           const days=Number(url.searchParams.get('days')??30);
           if(![7,30,90].includes(days))return send(res,400,{error:'INVALID'});
           return send(res,200,commerce?await commerce.report(days):{totals:[],recent:[],enabled:false});
+        }
+        if(op==='dot-coverage'){
+          if(!['admin','publisher','editor'].includes(who.role))return send(res,403,{error:'FORBIDDEN'});
+          return send(res,200,await createDotCoverage(pool).latest());
         }
         if(op==='analytics'){
           if(!['admin','publisher','editor'].includes(who.role))return send(res,403,{error:'FORBIDDEN'});

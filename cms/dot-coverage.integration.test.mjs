@@ -1,0 +1,23 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomBytes} from 'node:crypto';
+import {readFile} from 'node:fs/promises';
+import {migrateEditorial} from './migrate.mjs';
+import {createDotCoverage} from './dot-coverage.mjs';
+
+test('SQL: snapshots include disabled companies, progress survives and concurrent revisions conflict', {skip:process.env.GS_TEST_SQL_DISPOSABLE!=='yes'},async()=>{
+ const {createConnection,createPool}=await import('mysql2/promise');const port=Number(process.env.GS_TEST_SQL_PORT);assert.ok(port>=1024&&port<=65535);
+ const cfg={host:'127.0.0.1',port,user:process.env.GS_TEST_SQL_USER||'root',password:process.env.GS_TEST_SQL_PASSWORD||'',timezone:'Z',dateStrings:true};
+ if(process.env.GS_TEST_SQL_PUBLIC_KEY_FILE)cfg.serverPublicKey=await readFile(process.env.GS_TEST_SQL_PUBLIC_KEY_FILE,'utf8');
+ const db='gs_coverage_'+randomBytes(8).toString('hex'),root=await createConnection(cfg);let pool,created=false;
+ try{
+  await root.query('CREATE DATABASE `'+db+'` CHARACTER SET utf8mb4');created=true;await root.query('USE `'+db+'`');await migrateEditorial(root,{apply:true});
+  pool=createPool({...cfg,database:db});
+  for(const [slug,enabled] of [['alpha',true],['beta',false]])await pool.execute("INSERT INTO gs_newsroom_record(site_id,kind,slug,payload,state) VALUES('gameshow','source',?,?,'published')",[slug,JSON.stringify({name:slug,url:'https://example.com/',category:'company',enabled})]);
+  const service=createDotCoverage(pool),run=await service.start();assert.equal(run.summary.total,2);assert.equal(run.summary.pending,2);
+  const changed=await service.record(run.run_id,1,[{slug:'alpha',status:'verified',sources:[{url:'https://example.com/news',detail:'Fonte conferida'}]}]);
+  assert.equal(changed.summary.verified,1);await assert.rejects(service.record(run.run_id,1,[{slug:'beta',status:'blocked',sources:[],reason:'Falhou'}]),{code:'CONFLICT'});
+  const ended=await service.finish(run.run_id,2);assert.equal(ended.state,'incomplete');assert.equal((await service.latest()).summary.pending,1);
+  await assert.rejects(service.record(run.run_id,3,[{slug:'beta',status:'blocked',sources:[],reason:'Falhou'}]),{code:'CONFLICT'});
+ }finally{if(pool)await pool.end();if(created)await root.query('DROP DATABASE `'+db+'`');await root.end();}
+});

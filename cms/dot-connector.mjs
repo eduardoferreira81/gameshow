@@ -2,10 +2,12 @@ import {createHash,timingSafeEqual} from 'node:crypto';
 import {NewsroomError} from './newsroom.mjs';
 import {fetchImage,imageDimensions} from './dot-test-image-fetch.mjs';
 import {storeDatabaseMedia} from './media-storage.mjs';
+import {createDotCoverage} from './dot-coverage.mjs';
 
 // Disabled unless a 256-bit token hash is explicitly provisioned in hosting.
 export function createDotConnector({newsroom,tokenHash,origin,pool,fetchTestImage=fetchImage}) {
   const actor={role:'agent',id:'writer'};
+  const coverage=pool?createDotCoverage(pool):null;
   async function importTestMedia(result,policyRevision) {
     if(!pool||!result.slug||!await newsroom.dotImageTestMode?.())return result;
     const article=await newsroom.get(actor,result.slug);
@@ -69,6 +71,7 @@ export function createDotConnector({newsroom,tokenHash,origin,pool,fetchTestImag
           const policy=imageTest&&record?{...record.payload,imageTestMode:true,prompt:record.payload.prompt+'\nMODO DE TESTE ATIVO: para rascunhos privados, imagens sem autorização podem ser usadas como candidatas com direitos pendentes. Para uma imagem nova ainda não cadastrada, envie metadata.media como string vazia e metadata.mediaCandidates como lista com url HTTPS direta da imagem, pageUrl HTTPS da origem e alt descritivo. O CMS tentará importar as imagens para a biblioteca, vincular capa e imagens ao texto e marcar os direitos como pendentes. Confira mediaImport para identificar falhas. A autorização segue pendente de comprovação. Nunca publique; revisão humana e validação de direitos continuam obrigatórias.'}:record?.payload;
           return record?send(res,200,{policy,revision:record.revision}):send(res,503,{error:'POLICY_UNAVAILABLE'});
         }
+        if(op==='coverage')return coverage?send(res,200,url.searchParams.get('runId')?await coverage.get(url.searchParams.get('runId')):await coverage.latest()):send(res,503,{error:'UNAVAILABLE'});
         if(op==='articles')return send(res,200,await newsroom.list(actor));
         if(op==='records'){
           const kind=url.searchParams.get('kind');
@@ -83,12 +86,17 @@ export function createDotConnector({newsroom,tokenHash,origin,pool,fetchTestImag
         return send(res,404,{error:'NOT_FOUND'});
       }
       if(req.method!=='POST')return send(res,405,{error:'METHOD'});
-      if(!['create','edit','submit'].includes(op))return send(res,404,{error:'NOT_FOUND'});
+      if(!['create','edit','submit','coverage-start','coverage-record','coverage-finish'].includes(op))return send(res,404,{error:'NOT_FOUND'});
       if(req.headers['content-type']?.split(';')[0].trim()!=='application/json')return send(res,400,{error:'INVALID'});
       let size=0;const chunks=[];
       for await(const chunk of req){size+=chunk.length;if(size>128*1024)return send(res,413,{error:'TOO_LARGE'});chunks.push(chunk);}
       let body;try{body=JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{return send(res,400,{error:'INVALID'});}
       if(!body||typeof body!=='object'||Array.isArray(body))return send(res,400,{error:'INVALID'});
+      if(op.startsWith('coverage-')){
+        if(!coverage)return send(res,503,{error:'UNAVAILABLE'});
+        const value=op==='coverage-start'?await coverage.start():op==='coverage-record'?await coverage.record(body.runId,body.revision,body.items):await coverage.finish(body.runId,body.revision);
+        return send(res,200,value);
+      }
       let result=op==='create'?await newsroom.dotCreate(body.article,body.policyRevision):op==='edit'?await newsroom.dotEdit(body.slug,body.article,body.revision,body.policyRevision):await newsroom.dotSubmit(body.slug,body.revision,body.policyRevision);
       if(op!=='submit'&&pool)try{result=await importTestMedia(result,body.policyRevision);}catch{result={...result,mediaImport:{imported:0,error:'IMPORT_FAILED',rights:'unverified'}};}
       return send(res,200,result);
