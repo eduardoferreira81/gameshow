@@ -72,3 +72,31 @@
 /* Older brand-zone links inherit white; official actions own their ink. */
 [data-direction="next-level"] :is(a,button).ds-action{color:var(--ds-action-ink)}
 .gs-newsletter h2:has(.nl-icon){display:flex;align-items:center;gap:var(--sp-2)}
+
+.ds-action[data-appearance="cover"]{
+ --ds-action-height:var(--target-min);--ds-action-family:var(--nl-font-body);
+ --ds-action-text:var(--nl-cover-action-type);--ds-action-cut:none;
+ min-inline-size:var(--nl-cover-action-principal);
+ padding-block:var(--sp-2);gap:var(--nl-cover-action-gap);
+ font-weight:770;letter-spacing:var(--nl-cover-action-tracking);white-space:nowrap;
+}
+.ds-action[data-appearance="cover"][data-variant="outline"]{
+ min-inline-size:var(--nl-cover-action-secondary);
+ font-weight:var(--weight-bold);letter-spacing:normal;
+}
+.ds-action[data-appearance="cover"] .ds-action__content{gap:var(--nl-cover-action-gap)}
+.ds-action[data-appearance="cover"] svg:first-child{
+ inline-size:var(--nl-cover-action-play);block-size:var(--nl-cover-action-play);
+}
+.ds-action[data-appearance="cover"] svg:last-child{
+ inline-size:var(--nl-cover-action-arrow);block-size:var(--nl-cover-action-arrow);
+}
+.ds-action[data-appearance="cover"]:not(:disabled)::before{
+ inset-block:var(--nl-cover-action-inset);background:var(--nl-cover-action-primary-art) center/100% 100% no-repeat;
+}
+.ds-action[data-appearance="cover"][data-variant="outline"]:not(:disabled)::before{
+ background-image:var(--nl-cover-action-secondary-art);
+}
+.ds-action[data-appearance="cover"]:not(:disabled)::after{display:none}
+.ds-action[data-appearance="cover"]:hover:not(:disabled)::before{filter:var(--nl-cover-action-mask)}
+.ds-action[data-appearance="cover"]:active:not(:disabled)::before{filter:var(--nl-cover-action-pressed)}

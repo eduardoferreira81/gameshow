@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 123 42" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="border">
+   <stop stop-color="#b0afcc" stop-opacity=".65"/>
+   <stop offset=".36" stop-color="#b1afcb" stop-opacity=".67"/>
+   <stop offset=".73" stop-color="#c1bcd4" stop-opacity=".72"/>
+   <stop offset="1" stop-color="#b7b7d2" stop-opacity=".82"/>
+  </linearGradient>
+  <linearGradient id="surface">
+   <stop stop-color="#0a0631" stop-opacity=".68"/>
+   <stop offset=".42" stop-color="#28204e" stop-opacity=".73"/>
+   <stop offset="1" stop-color="#403962" stop-opacity=".76"/>
+  </linearGradient>
+  <radialGradient id="glint" cx=".78" cy="0" r=".9">
+   <stop stop-color="#aaa3ca" stop-opacity=".13"/>
+   <stop offset="1" stop-color="#565077" stop-opacity="0"/>
+  </radialGradient>
+  <path id="plate" d="M15.8 1.25h95.6c6.9 0 11.3 4.15 10.45 10.3l-4.8 19.5c-1.4 5.9-5.8 10.05-12.3 10.05H9.5C3.5 41.1.45 37.3 1.15 32.5L5.5 11.65c1.2-5.75 5.1-10.4 10.3-10.4Z"/>
+ </defs>
+ <use href="#plate" fill="url(#surface)"/>
+ <use href="#plate" fill="url(#glint)" stroke="url(#border)" stroke-width="1.45"/>
+</svg>

@@ -211,3 +211,55 @@
  --ds-signature-cut:polygon(28% 0,100% 0,72% 100%,0 100%);
  --ds-signature-size:1.5rem;
 }
+
+/* Next Level cover actions. The visible plate is 42px inside a 44px hit area. */
+:root{
+ --nl-cover-copy-inset:var(--sp-4);
+ --nl-cover-veil-mid:30%;--nl-cover-veil-end:66%;--nl-cover-veil-foot:53%;
+ --nl-cover-action-type:.90625rem;--nl-cover-action-tracking:-.034em;
+ --nl-cover-action-principal:10.3125rem;--nl-cover-action-secondary:7.6875rem;
+ --nl-cover-action-play:1rem;--nl-cover-action-arrow:1.0625rem;
+ --nl-cover-action-inset:1px;--nl-cover-action-gap:.5625rem;
+ --nl-cover-action-mask:brightness(1.07);--nl-cover-action-pressed:brightness(.94);
+ --nl-cover-action-primary-art:url("art/hero-action-primary.svg");
+ --nl-cover-action-secondary-art:url("art/hero-action-secondary.svg");
+}
+
+/* Next Level editorial home: compact desktop rhythm and branded stripe geometry. */
+:root{
+ --nl-cover-rail-share:1fr;--nl-cover-feature-share:2.85fr;
+ --nl-cover-height:clamp(19.5rem,26vw,23.5rem);
+ --nl-cover-gap:var(--sp-2);
+ --nl-cover-panel-gap:var(--sp-3);
+ --nl-cover-ribbon-width:clamp(5rem,15vw,15rem);
+ --nl-cover-ribbon-angle:126deg;
+ --nl-cover-ribbon-mask:linear-gradient(var(--nl-cover-ribbon-angle),transparent 24%,var(--action) 24% 33%,transparent 33% 36%,var(--action) 36% 38%,transparent 38%);
+ --nl-cover-ribbon-halo:linear-gradient(var(--nl-cover-ribbon-angle),transparent 10%,var(--nl-brand-secondary) 10% 56%,transparent 56%);
+ --nl-cover-profile-image:5rem;
+ --nl-cover-section-icon:1.5rem;
+ --nl-cover-section-ink:light-dark(var(--alt),var(--action));
+ --nl-cover-rail-title:.875rem;--nl-cover-rail-leading:1.19;
+ --nl-cover-hub-icon:2.625rem;
+ --nl-cover-hardware-height:12rem;
+ --nl-cover-retro-image:clamp(6rem,10.2vw,10rem);
+}
+
+/* Compact rhythm applies only to the editorial home at desktop widths. */
+:root{
+ --nl-cover-compact-header:var(--v3-header);
+ --nl-cover-ad-height:var(--v3-header);
+ --nl-cover-review-art:5.875rem;
+ --nl-cover-news-art:6.5rem;
+ --nl-cover-meta-leading:1.25;
+}
+
+/* Compact editorial panels share a theme-specific rim and an unthemed media scrim. */
+:root{
+ --nl-cover-panel-cap:light-dark(var(--nl-secondary),var(--nl-brand));
+ --nl-cover-panel-rim:light-dark(var(--line),var(--nl-indigo-800));
+ --nl-cover-panel-bold:light-dark(var(--ink),var(--nl-on-brand));
+ --nl-cover-stage-height:8.75rem;
+ --nl-cover-stage-scrim:linear-gradient(to top,var(--v3-veil-strong) 0%,var(--v3-veil-strong) 28%,transparent 86%);
+ --nl-cover-stage-gap:var(--sp-2);
+ --nl-cover-extra-ratio:1.38fr;
+}
