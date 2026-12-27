@@ -88,7 +88,8 @@ if(process.env.GAMESHOW_CMS_ENABLED==='yes') {
       const auth=createAdminAuth(pool,{siteId:'gameshow'});
       const authBrowser=createAdminBrowser({auth,origin,csrfKey});
       const browser=createNewsroomBrowser({auth,newsroom:candidate,origin,csrfKey,authBrowser,pool,analytics,commerce,
-        assets:'/assets/next-level/',mediaDir:process.env.GAMESHOW_MEDIA_DIR??null});
+        assets:'/assets/next-level/',mediaDir:process.env.GAMESHOW_MEDIA_DIR??null,
+        dotTokenHash:process.env.GAMESHOW_DOT_CONNECTOR_HASH??null});
       newsroom=candidate;
       admin=browser;
     } catch {

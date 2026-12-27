@@ -1,3 +1,4 @@
+import { createDotConnector } from './dot-connector.mjs';
 import { guidanceSeedFor } from './company-media-guidance.mjs';
 import {buildInfo} from '../server/build-info.mjs';
 import {localizeArticle,localizedArticleMap,articleTranslationHash} from './localized-content.mjs';
@@ -51,9 +52,10 @@ function adminPage(assets,version) {
         h('div',{id:'nr-workspace',hidden:true},h('nav',{id:'nr-nav','aria-label':'Módulos da redação'}),
           h('section',{id:'nr-content'})),h('p',{id:'nr-status',role:'status','aria-live':'polite'})))));
 }
-export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,assets,mediaDir=null,pool,analytics=null,commerce=null}) {
+export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,assets,mediaDir=null,pool,analytics=null,commerce=null,dotTokenHash=null}) {
   if(!auth||!newsroom||!authBrowser||new URL(origin).origin!==origin||!origin.startsWith('https://')||
     !Buffer.isBuffer(csrfKey)||csrfKey.length<32)throw Error('Configuração inválida.');
+  const dotConnector=createDotConnector({newsroom,tokenHash:dotTokenHash,origin});
   const version=buildInfo();
   const press=createPressDesk(pool);
   const csrf=token=>createHmac('sha256',csrfKey).update(token).digest('hex');
@@ -66,6 +68,7 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
     res.end(typeof body==='string'||Buffer.isBuffer(body)?body:JSON.stringify(body));return true;
   };
   return async (req,res,path,{decoratePreview=null}={})=>{
+    if(await dotConnector(req,res,path))return true;
     if(path==='/api/cms/auth/login'&&req.method==='POST') {
       if(req.headers.origin!==origin)return send(res,403,{error:'ORIGIN'});
       try {
