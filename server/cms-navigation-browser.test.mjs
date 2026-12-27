@@ -153,3 +153,22 @@ test('administrator can select articles and receives per-item batch results', {s
  await page.getByText(/1 concluída/).waitFor();
  assert.equal(requests[3].confirm,'ok');assert.equal(requests[3].revision,2);
 });
+
+test('DOT access controls appear in admin settings', {skip:!executablePath}, async t=>{
+ const handler=createNewsroomBrowser({auth:{},newsroom:{},origin:'https://example.test',csrfKey:Buffer.alloc(32,1),authBrowser:async()=>false,pool:{},assets:'/assets/next-level/'});
+ const server=createGameshow({admin:handler}).listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>server.close());
+ const browser=await chromium.launch({executablePath,headless:true,args:['--no-sandbox']});t.after(()=>browser.close());
+ const page=await browser.newPage({viewport:{width:1440,height:900}});page.setDefaultTimeout(10000);
+ await page.route('**/api/cms/auth/session',r=>r.fulfill({json:{role:'admin',csrf:'test'}}));
+ let revoked=false;
+ await page.route('**/api/cms/workspace/**',async r=>{
+  const op=new URL(r.request().url()).pathname.split('/').at(-1);
+  if(op==='dot-access'&&r.request().method()==='POST')revoked=JSON.parse(r.request().postData()).action==='revoke';
+  return r.fulfill({json:op==='dot-access'?{configured:!revoked,managed:true}:[]});
+ });
+ await page.goto('http://127.0.0.1:'+server.address().port+'/redacao/admin/');
+ await page.getByRole('button',{name:'Configurações',exact:true}).click();
+ await page.getByRole('heading',{name:'Acesso do DOT',exact:true}).waitFor();
+ assert.equal(await page.getByRole('link',{name:'Gerar nova identificação'}).getAttribute('href'),'https://gameshow-conector-editorial.humble-fawn-4315.chatgpt.site/');
+ assert.equal(await page.getByRole('button',{name:'Invalidar acesso'}).isVisible(),true);
+});
