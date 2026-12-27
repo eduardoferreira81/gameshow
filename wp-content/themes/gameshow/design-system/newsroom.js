@@ -745,6 +745,7 @@
    const [articles,media,sources]=await Promise.all([request('articles'),fetchMedia(),request('records?kind=source')]);
    const grid=node('div',null,{class:'nr-grid'});
    for(const [label,count,target,filter,action] of [['Matérias',articles.length,'Matérias'],['Rascunhos',articles.filter(a=>a.state==='draft').length,'Matérias','draft'],
+    ['Em revisão',articles.filter(a=>a.state==='review').length,'Matérias','review'],
     ['Imagens cadastradas',media.length,'Mídia de jogos',null,'Mídia de jogos'],['Fontes e empresas',sources.length,'Fontes']]){
     const card=node('article',null,{class:'nr-stat'});card.append(node('strong',String(count)),node('p',label),button(action||'Abrir',()=>show(target,{state:filter})));grid.append(card);
    }
