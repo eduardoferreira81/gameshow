@@ -3,7 +3,6 @@ import {NewsroomError} from './newsroom.mjs';
 
 // Disabled unless a 256-bit token hash is explicitly provisioned in hosting.
 export function createDotConnector({newsroom,tokenHash,origin}) {
-  const configured=typeof tokenHash==='string'&&/^[a-f0-9]{64}$/.test(tokenHash);
   const actor={role:'agent',id:'writer'};
   const send=(res,status,body)=>{
     res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
@@ -11,10 +10,14 @@ export function createDotConnector({newsroom,tokenHash,origin}) {
   };
   return async (req,res,path)=>{
     if(!path.startsWith('/api/cms/dot/'))return false;
-    if(!configured)return send(res,404,{error:'NOT_FOUND'});
+    let config;
+    try {config=await newsroom.dotConnectorConfig?.();}catch{return send(res,503,{error:'UNAVAILABLE'});}
+    if(path==='/api/cms/dot/challenge'&&req.method==='GET')return config?.nonce?send(res,200,{nonce:config.nonce}):send(res,404,{error:'NOT_FOUND'});
+    const currentHash=config===undefined?tokenHash:config?.hash;
+    if(typeof currentHash!=='string'||!/^[a-f0-9]{64}$/.test(currentHash))return send(res,404,{error:'NOT_FOUND'});
     const match=/^Bearer ([a-f0-9]{64})$/.exec(req.headers.authorization??'');
     const actual=createHash('sha256').update(match?.[1]??'').digest();
-    if(!match||!timingSafeEqual(actual,Buffer.from(tokenHash,'hex')))return send(res,401,{error:'UNAUTHENTICATED'});
+    if(!match||!timingSafeEqual(actual,Buffer.from(currentHash,'hex')))return send(res,401,{error:'UNAUTHENTICATED'});
     try {
       const op=path.slice('/api/cms/dot/'.length),url=new URL(req.url,origin);
       if(req.method==='GET'){

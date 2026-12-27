@@ -46,3 +46,14 @@ test('allows only draft creation and submission and rejects oversized bodies',as
  assert.equal((await invoke(h,'/api/cms/dot/create',{method:'POST',body:'x'.repeat(140000)})).status,413);
  assert.deepEqual(calls,[['create',{title:'Example'},3],['submit','example',1,3]]);
 });
+
+test('managed revocation overrides an environment token and takes effect immediately',async()=>{
+ let managed={hash,nonce:'c'.repeat(64)};const h=createDotConnector({newsroom:{...newsroom,dotConnectorConfig:async()=>managed},tokenHash:hash,origin:'https://example.com'});
+ assert.equal((await invoke(h,'/api/cms/dot/policy')).status,200);
+ assert.deepEqual((await invoke(h,'/api/cms/dot/challenge',{authorization:''})).data,{nonce:'c'.repeat(64)});
+ managed=null;
+ assert.equal((await invoke(h,'/api/cms/dot/challenge',{authorization:''})).status,404);assert.equal((await invoke(h,'/api/cms/dot/policy')).status,404);
+ managed={hash:createHash('sha256').update('b'.repeat(64)).digest('hex'),nonce:'d'.repeat(64)};
+ assert.equal((await invoke(h,'/api/cms/dot/policy')).status,401);
+ assert.equal((await invoke(h,'/api/cms/dot/policy',{authorization:'Bearer '+'b'.repeat(64)})).status,200);
+});

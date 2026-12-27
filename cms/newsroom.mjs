@@ -38,10 +38,11 @@ const parse=v=>typeof v==='string'?JSON.parse(v):v;
 const json=v=>JSON.stringify(v);
 // Translations use a reserved settings namespace, compatible with existing MySQL schemas.
 const translationPrefix='translation-v1-';
+const dotConnectorKey='dot-connector-token-v1';
 const storedKind=kind=>kind==='translation'?'settings':kind;
 const storedKey=(kind,key)=>kind==='translation'?translationPrefix+createHash('sha256').update(key).digest('hex'):key;
 const recordScope=kind=>kind==='translation'?" AND slug LIKE 'translation-v1-%'":
-  kind==='settings'?" AND slug NOT LIKE 'translation-v1-%'":'';
+  kind==='settings'?" AND slug NOT LIKE 'translation-v1-%' AND slug <> 'dot-connector-token-v1'":'';
 function logicalRecord(kind,row){
   const payload=parse(row.payload);
   return {...row,slug:kind==='translation'?payload.locale+'-'+payload.articleSlug:row.slug,payload};
@@ -690,7 +691,7 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
     },
     async publicRecord(kind,key) {
       check(kinds.includes(kind)&&slug(key),'Registro inválido.');
-      if(kind==='settings'&&key.startsWith(translationPrefix))return null;
+      if(kind==='settings'&&(key.startsWith(translationPrefix)||key===dotConnectorKey))return null;
       const [rows]=await pool.execute("SELECT slug,payload,revision FROM gs_newsroom_record WHERE site_id=? AND kind=? AND slug=? AND state='published'",[siteId,storedKind(kind),storedKey(kind,key)]);
       const record=rows[0]?logicalRecord(kind,rows[0]):null;
       if(kind==='media'&&record&&!await activeMedia(pool,siteId,record.payload))return null;
@@ -836,7 +837,7 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       return {updated,skipped};
     },
     async saveRecord(actor,kind,key,payload,n=0,state='draft') {
-      human(actor);check(!(kind==='settings'&&key?.startsWith(translationPrefix)),'Identificador reservado.');
+      human(actor);check(!(kind==='settings'&&(key?.startsWith(translationPrefix)||key===dotConnectorKey)),'Identificador reservado.');
       check(!(kind==='settings'&&key?.startsWith('press-')),'Use o módulo de assessorias.');
       check(kinds.includes(kind)&&slug(key)&&payload&&typeof payload==='object'&&!Array.isArray(payload)&&json(payload).length<=16000,'Registro inválido.');
       check(['draft','published','archived'].includes(state),'Estado inválido.');
@@ -979,6 +980,27 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
         }
         await audit(c,actor,'record:'+state,kind+':'+key,{revision:n+1,...(kind==='settings'&&key===policyKey?{policy:payload}:{})});
         return {slug:key,revision:n+1,state};
+      });
+    },
+    async dotConnectorConfig() {
+      const [rows]=await pool.execute("SELECT payload FROM gs_newsroom_record WHERE site_id=? AND kind='settings' AND slug=? AND state='published'",[siteId,dotConnectorKey]);
+      if(!rows[0])return undefined;
+      const data=parse(rows[0].payload);
+      return data.enabled===true&&/^[a-f0-9]{64}$/.test(data.hash??'')&&/^[a-f0-9]{64}$/.test(data.nonce??'')?{hash:data.hash,nonce:data.nonce}:null;
+    },
+    async dotConnectorStatus(actor) {
+      if(actorName(actor)&&actor.role!=='admin')fail('FORBIDDEN');
+      const config=await this.dotConnectorConfig();return {configured:!!config,managed:config!==undefined};
+    },
+    async configureDotConnector(actor,pair) {
+      if(actorName(actor)&&actor.role!=='admin')fail('FORBIDDEN');
+      check(pair===null||typeof pair==='string'&&/^[a-f0-9]{64}\.[a-f0-9]{64}$/.test(pair),'Identificação do token inválida.');
+      return transaction(async c=>{
+        const [nonce,hash]=pair?pair.split('.'):[null,null];
+        const payload=pair?{enabled:true,nonce,hash}:{enabled:false};
+        await c.execute("INSERT INTO gs_newsroom_record(site_id,kind,slug,payload,state) VALUES(?,'settings',?,?,'published') ON DUPLICATE KEY UPDATE payload=VALUES(payload),state='published',revision=revision+1",[siteId,dotConnectorKey,json(payload)]);
+        await audit(c,actor,pair?'dot-connector:enabled':'dot-connector:revoked','dot-connector');
+        return {configured:!!pair};
       });
     },
     async ensureEditorialPolicy() {

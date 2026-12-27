@@ -16,6 +16,14 @@ test('DOT creates only eligible drafts and submits its own to human review', {sk
   await root.query('CREATE DATABASE `'+db+'` CHARACTER SET utf8mb4');created=true;
   await root.query('USE `'+db+'`');await migrateEditorial(root,{apply:true});
   pool=createPool({...config,database:db});const n=createNewsroom(pool),admin={role:'admin',id:'1'},writer={role:'agent',id:'writer'};
+  assert.deepEqual(await n.dotConnectorStatus(admin),{configured:false,managed:false});
+  await assert.rejects(n.configureDotConnector({role:'publisher',id:'2'},'b'.repeat(64)+'.'+'a'.repeat(64)),{code:'FORBIDDEN'});
+  await n.configureDotConnector(admin,'b'.repeat(64)+'.'+'a'.repeat(64));
+  assert.deepEqual(await n.dotConnectorConfig(),{nonce:'b'.repeat(64),hash:'a'.repeat(64)});
+  assert.equal((await n.records(admin,'settings')).some(r=>r.slug==='dot-connector-token-v1'),false);
+  assert.equal(await n.publicRecord('settings','dot-connector-token-v1'),null);
+  await assert.rejects(n.saveRecord(admin,'settings','dot-connector-token-v1',{},1,'published'),{code:'INVALID'});
+  await n.configureDotConnector(admin,null);assert.equal(await n.dotConnectorConfig(),null);
   await n.ensureEditorialPolicy();
   const p=await n.editorialPolicy(admin);
   const original=editorialMedia[0].payload;
