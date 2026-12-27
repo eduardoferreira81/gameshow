@@ -23,12 +23,18 @@ export function createDotConnector({newsroom,tokenHash,origin}) {
       if(req.method==='GET'){
         if(op==='policy'){
           const record=await newsroom.publicRecord('settings','editorial-policy');
-          return record?send(res,200,{policy:record.payload,revision:record.revision}):send(res,503,{error:'POLICY_UNAVAILABLE'});
+          const imageTest=await newsroom.dotImageTestMode?.()??false;
+          const policy=imageTest&&record?{...record.payload,imageTestMode:true,prompt:record.payload.prompt+'\nMODO DE TESTE ATIVO: para rascunhos privados, imagens sem autorização podem ser utilizadas apenas como candidatas com direitos pendentes. Nunca publique; revisão humana e validação de direitos antes da publicação continuam obrigatórias.'}:record?.payload;
+          return record?send(res,200,{policy,revision:record.revision}):send(res,503,{error:'POLICY_UNAVAILABLE'});
         }
         if(op==='articles')return send(res,200,await newsroom.list(actor));
         if(op==='records'){
           const kind=url.searchParams.get('kind');
           if(!['source','media','game','console'].includes(kind))return send(res,400,{error:'INVALID'});
+          if(kind==='media'&&await newsroom.dotImageTestMode?.()){
+            const items=await newsroom.records(actor,kind,0);
+            return send(res,200,items.filter(item=>item.state!=='archived').map(item=>({...item,imageRightsPending:true})));
+          }
           return send(res,200,kind==='media'?(await newsroom.publicRecords(kind)).filter(item=>item.payload?.policyId&&item.payload?.credit):await newsroom.records(actor,kind,0));
         }
         return send(res,404,{error:'NOT_FOUND'});
