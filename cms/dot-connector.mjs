@@ -24,7 +24,7 @@ export function createDotConnector({newsroom,tokenHash,origin}) {
         if(op==='policy'){
           const record=await newsroom.publicRecord('settings','editorial-policy');
           const imageTest=await newsroom.dotImageTestMode?.()??false;
-          const policy=imageTest&&record?{...record.payload,imageTestMode:true,prompt:record.payload.prompt+'\nMODO DE TESTE ATIVO: para rascunhos privados, imagens sem autorização podem ser utilizadas apenas como candidatas com direitos pendentes. Nunca publique; revisão humana e validação de direitos antes da publicação continuam obrigatórias.'}:record?.payload;
+          const policy=imageTest&&record?{...record.payload,imageTestMode:true,prompt:record.payload.prompt+'\nMODO DE TESTE ATIVO: para rascunhos privados, imagens sem autorização podem ser usadas como candidatas com direitos pendentes. Para uma imagem nova ainda não cadastrada, envie metadata.media como string vazia e metadata.mediaCandidates como lista com url HTTPS direta da imagem, pageUrl HTTPS da origem e alt descritivo. A imagem será registrada como candidata, não como capa vinculada nem arquivo da biblioteca. A revisão precisa cadastrar e vincular uma capa antes da publicação. Nunca publique; revisão humana e validação de direitos continuam obrigatórias.'}:record?.payload;
           return record?send(res,200,{policy,revision:record.revision}):send(res,503,{error:'POLICY_UNAVAILABLE'});
         }
         if(op==='articles')return send(res,200,await newsroom.list(actor));
