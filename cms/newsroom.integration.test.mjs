@@ -30,6 +30,18 @@ test('isolated MySQL newsroom: human approval, corrections, scheduling, roles an
     await n.saveRecord(admin,'media','test-cover',editorialMedia[0].payload,0,'published');
     const a={slug:'gta-news',title:'Anúncio GTA',summary:'Resumo',body:'Texto original.',type:'news',factState:'official',
       metadata:{media:'test-cover',releaseEvents:[{key:'test-release',title:'Lançamento de teste',date:'2027-01-02',status:'confirmed',platforms:['PC'],sourceUrl:'https://www.rockstargames.com/news'}],translations:{en:{title:'GTA announcement',summary:'Summary',body:'English text.',state:'ready'},es:{title:'Anuncio',summary:'Resumen',body:'Texto español.',state:'draft'}},sources:[{name:'Rockstar',url:'https://www.rockstargames.com/news',kind:'primary',evidence:'Anúncio oficial verificado.'}]}};
+    const quick=await n.create(admin,{...a,slug:'quick-publish'});
+    await assert.rejects(n.action({role:'publisher',id:'2'},quick.slug,'fast-publish',quick.revision),{code:'FORBIDDEN'});
+    await assert.rejects(n.action(admin,quick.slug,'fast-publish',quick.revision+1),{code:'CONFLICT'});
+    assert.equal((await n.workspaceArticle(admin,quick.slug)).fastPublication.allowed,true);
+    const quickDone=await n.action(admin,quick.slug,'fast-publish',quick.revision);
+    assert.equal(quickDone.state,'published');assert.equal((await n.get(admin,quick.slug)).review.fastPublish,true);
+    const missing=await n.create(admin,{...a,slug:'quick-no-image',metadata:{...a.metadata,media:null}});
+    assert.equal((await n.workspaceArticle(admin,missing.slug)).fastPublication.allowed,false);
+    await assert.rejects(n.action(admin,missing.slug,'fast-publish',missing.revision),{code:'BLOCKED'});
+    const noSource=await n.create(admin,{...a,slug:'quick-no-source',metadata:{...a.metadata,sources:[]}});
+    await assert.rejects(n.action(admin,noSource.slug,'fast-publish',noSource.revision),{code:'BLOCKED'});
+    await n.action(admin,quick.slug,'archive',quickDone.revision,{reason:'Fim do teste isolado.'});
     let r=await n.create(writer,a);
     assert.equal(await n.publicGet(a.slug),null);
     assert.deepEqual(await n.publicCalendar(),[]);
