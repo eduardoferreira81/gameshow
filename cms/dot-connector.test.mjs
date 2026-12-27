@@ -57,3 +57,14 @@ test('managed revocation overrides an environment token and takes effect immedia
  assert.equal((await invoke(h,'/api/cms/dot/policy')).status,401);
  assert.equal((await invoke(h,'/api/cms/dot/policy',{authorization:'Bearer '+'b'.repeat(64)})).status,200);
 });
+
+
+test('test mode exposes pending media and signals the effective mode',async()=>{
+ const h=createDotConnector({newsroom:{...newsroom,dotImageTestMode:async()=>true,
+  records:async()=>[{slug:'pending',state:'draft',payload:{verified:false}}]},tokenHash:hash,origin:'https://example.com'});
+ const policy=await invoke(h,'/api/cms/dot/policy');
+ assert.equal(policy.data.policy.imageTestMode,true);
+ assert.match(policy.data.policy.prompt,/MODO DE TESTE ATIVO/);
+ const media=await invoke(h,'/api/cms/dot/records?kind=media');
+ assert.equal(media.data[0].imageRightsPending,true);
+});
