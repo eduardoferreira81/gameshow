@@ -322,8 +322,9 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       return transaction(async c=>{
         const r=await load(c,key,true);editable(r,actor);sameRevision(r,n);
         if(r.state!=='draft')fail('CONFLICT','Somente rascunhos podem ser enviados à revisão.');
-        const [created]=await c.execute("SELECT id FROM gs_newsroom_audit WHERE site_id=? AND target=? AND actor='agent:writer' AND action='create' AND JSON_UNQUOTE(JSON_EXTRACT(detail,'$.connector'))='true' LIMIT 1",[siteId,key]);
-        if(!created.length)fail('FORBIDDEN','O conector só pode encaminhar seus próprios rascunhos.');
+        const [created]=await c.execute("SELECT actor,detail FROM gs_newsroom_audit WHERE site_id=? AND target=? AND action='create' ORDER BY id DESC LIMIT 1",[siteId,key]);
+        if(created[0]?.actor!=='agent:writer'||parse(created[0]?.detail)?.connector!==true)
+          fail('FORBIDDEN','O conector só pode encaminhar seus próprios rascunhos.');
         await checkDotArticle(c,r,policyRevision);
         await c.execute("UPDATE gs_article SET state='review',revision=revision+1 WHERE site_id=? AND slug=?",[siteId,key]);
         await snapshot(c,key,n+1,{...r,state:'review',action:'submit',actor:actorName(actor)});

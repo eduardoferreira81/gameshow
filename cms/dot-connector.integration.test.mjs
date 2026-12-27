@@ -29,6 +29,10 @@ test('DOT creates only eligible drafts and submits its own to human review', {sk
   let draft=await n.dotCreate(a,p.revision);assert.equal(draft.state,'draft');assert.equal(await n.publicGet(a.slug),null);
   await assert.rejects(n.action(writer,a.slug,'publish',draft.revision),{code:'FORBIDDEN'});
   await assert.rejects(n.dotSubmit(a.slug,draft.revision,p.revision+1),{code:'CONFLICT'});
+  let reused=await n.dotCreate({...a,slug:'reused-slug'},p.revision);
+  await n.deleteArticle(admin,reused.slug,reused.revision,reused.slug);
+  reused=await n.create(writer,{...a,slug:'reused-slug'});
+  await assert.rejects(n.dotSubmit(reused.slug,reused.revision,p.revision),{code:'FORBIDDEN'});
   const unrelated=await n.create(writer,{...a,slug:'other-agent-draft'});
   await assert.rejects(n.dotSubmit(unrelated.slug,unrelated.revision,p.revision),{code:'FORBIDDEN'});
   draft=await n.dotSubmit(a.slug,draft.revision,p.revision);assert.equal(draft.state,'review');assert.equal(await n.publicGet(a.slug),null);
