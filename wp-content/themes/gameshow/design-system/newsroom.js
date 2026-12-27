@@ -150,7 +150,8 @@
     for(const [label,value] of details){
      links.append(node('dt',label),node('dd',value));
     }
-    info.append(node('strong',imageName(r),{class:'nr-media-card-title',title:imageName(r)}),links,
+    const rightsLabel=r.imageRightsVerified?'🟢 Autorização verificada':'🔴 Autorização pendente';
+    info.append(node('strong',imageName(r),{class:'nr-media-card-title',title:imageName(r)}),node('small',rightsLabel,{class:'nr-media-rights-status'}),links,
       node('small',r.payload.credit||'Crédito não informado',{class:'nr-media-credit'}),technical);
     footer.append(recordInfo(r.state,r.revision));
     if(['admin','publisher'].includes(role))footer.append(button('Editar',()=>mediaForm(r)));
