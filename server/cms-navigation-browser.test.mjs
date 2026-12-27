@@ -116,6 +116,17 @@ test('administrator can select articles and receives per-item batch results', {s
  });
  await page.goto('http://127.0.0.1:'+server.address().port+'/redacao/admin/');
  await page.getByRole('button',{name:'Matérias',exact:true}).click();
+ const row=page.locator('.nr-article-row').first();await row.waitFor();
+ const boxes=await Promise.all([row.boundingBox(),row.locator('input[type=checkbox]').boundingBox(),row.locator('strong').boundingBox(),row.getByRole('button',{name:'Abrir'}).boundingBox()]);
+ assert.ok(boxes.every(Boolean));
+ assert.ok(boxes[1].x+boxes[1].width<=boxes[2].x,'checkbox e título não se sobrepõem');
+ assert.ok(boxes[3].x>=boxes[2].x+boxes[2].width-1&&boxes[3].x+boxes[3].width<=boxes[0].x+boxes[0].width+5,'botão permanece ao lado e dentro da linha');
+ assert.ok(Math.abs((boxes[3].y+boxes[3].height/2)-(boxes[2].y+boxes[2].height/2))<12,'botão e título alinhados verticalmente');
+ await page.setViewportSize({width:390,height:844});
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
+ const mobileRow=await row.boundingBox(),mobileButton=await row.getByRole('button',{name:'Abrir'}).boundingBox();
+ assert.ok(mobileRow&&mobileButton&&mobileButton.x>=mobileRow.x-2&&mobileButton.x+mobileButton.width<=mobileRow.x+mobileRow.width+5,'botão visível na linha móvel');
+ await page.setViewportSize({width:1440,height:900});
  await page.getByRole('checkbox',{name:'Selecionar Matéria válida'}).check();
  await page.getByRole('checkbox',{name:'Selecionar Matéria sem capa'}).check();
  await page.evaluate(()=>{window.GSDialog.confirm=async()=>true;});
