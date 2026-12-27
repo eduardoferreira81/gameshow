@@ -25,7 +25,7 @@
   'Matérias':[
    ['Crie e acompanhe notícias, reviews, análises e guias.','Create and track news, reviews, analyses and guides.','Crea y sigue noticias, reseñas, análisis y guías.'],
    ['Abra uma matéria ou crie um rascunho. Envie à revisão e acompanhe as decisões.','Open an article or create a draft. Submit it for review and track decisions.','Abre un artículo o crea un borrador. Envíalo a revisión y sigue las decisiones.'],
-   ['Publicar exige aprovação da revisão. Alterações em matéria publicada viram propostas de correção.','Publication requires approval of the revision. Published article edits become correction proposals.','Publicar requiere aprobar la revisión. Los cambios en artículos publicados generan propuestas de corrección.']],
+   ['O fluxo comum exige revisão e aprovação. O administrador pode publicar diretamente a versão salva após as verificações editoriais. Alterações em matéria publicada viram propostas de correção.','The standard workflow requires review and approval. An administrator can publish the saved version directly after editorial checks. Published article edits become correction proposals.','El flujo habitual exige revisión y aprobación. El administrador puede publicar directamente la versión guardada tras las comprobaciones editoriales. Los cambios en artículos publicados generan propuestas de corrección.']],
   'Correções':[
    ['Reúne propostas de alteração de matérias publicadas.','Lists proposed changes to published articles.','Reúne propuestas de cambios en artículos publicados.'],
    ['Leia a justificativa e compare o conteúdo proposto antes de decidir.','Read the reason and compare the proposed content before deciding.','Lee la justificación y compara el contenido propuesto antes de decidir.'],
