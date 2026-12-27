@@ -79,7 +79,7 @@ if(process.env.GAMESHOW_CMS_ENABLED==='yes') {
         const connection=await pool.getConnection();
         try {
           const plan=await migrateEditorial(connection);
-          if(plan.pending.length&&plan.pending.every(name=>['007-public-analytics.sql','008-media-storage.sql','009-editorial-commerce.sql'].includes(name)))await migrateEditorial(connection,{apply:true});
+          if(plan.pending.length&&plan.pending.every(name=>['007-public-analytics.sql','008-media-storage.sql','009-editorial-commerce.sql','010-dot-coverage.sql'].includes(name)))await migrateEditorial(connection,{apply:true});
           else if(plan.pending.length)throw Error('schema_pending');
           analytics=createPublicAnalytics(pool,{key:csrfKey,origin});
           commerce=createCommerceTracking(pool,{enabled:process.env.GAMESHOW_COMMERCE_TRACKING==='yes'});
