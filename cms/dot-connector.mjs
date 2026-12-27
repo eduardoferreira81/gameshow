@@ -31,13 +31,13 @@ export function createDotConnector({newsroom,tokenHash,origin}) {
         return send(res,404,{error:'NOT_FOUND'});
       }
       if(req.method!=='POST')return send(res,405,{error:'METHOD'});
-      if(!['create','submit'].includes(op))return send(res,404,{error:'NOT_FOUND'});
+      if(!['create','edit','submit'].includes(op))return send(res,404,{error:'NOT_FOUND'});
       if(req.headers['content-type']?.split(';')[0].trim()!=='application/json')return send(res,400,{error:'INVALID'});
       let size=0;const chunks=[];
       for await(const chunk of req){size+=chunk.length;if(size>128*1024)return send(res,413,{error:'TOO_LARGE'});chunks.push(chunk);}
       let body;try{body=JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{return send(res,400,{error:'INVALID'});}
       if(!body||typeof body!=='object'||Array.isArray(body))return send(res,400,{error:'INVALID'});
-      const result=op==='create'?await newsroom.dotCreate(body.article,body.policyRevision):await newsroom.dotSubmit(body.slug,body.revision,body.policyRevision);
+      const result=op==='create'?await newsroom.dotCreate(body.article,body.policyRevision):op==='edit'?await newsroom.dotEdit(body.slug,body.article,body.revision,body.policyRevision):await newsroom.dotSubmit(body.slug,body.revision,body.policyRevision);
       return send(res,200,result);
     } catch(error) {
       const code=error instanceof NewsroomError?error.code:'UNAVAILABLE';

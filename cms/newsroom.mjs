@@ -233,6 +233,11 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
     if(!sourceDecision(sources,policy.minSecondarySources).accepted)fail('BLOCKED','Fonte oficial ou corroboração independente insuficiente.');
     await publicationChecks(c,{...r,review:{passed:true}});
   }
+  async function checkDotOwnership(c,key) {
+    const [created]=await c.execute("SELECT actor,detail FROM gs_newsroom_audit WHERE site_id=? AND target=? AND action='create' ORDER BY id DESC LIMIT 1",[siteId,key]);
+    if(created[0]?.actor!=='agent:writer'||parse(created[0]?.detail)?.connector!==true)
+      fail('FORBIDDEN','O conector só pode alterar seus próprios rascunhos.');
+  }
   // Human account IDs remain stable when their role changes.
   const identity=actor=>actor.role==='agent'?'agent:'+actor.id:'human:'+actor.id;
   const storedIdentity=value=>{
@@ -317,14 +322,25 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
         return {slug:a.slug,revision:1,state:'draft'};
       });
     },
+    async dotEdit(key,input,n,policyRevision) {
+      const actor={role:'agent',id:'writer'},a=articleInput({...input,slug:key});revision(n);
+      return transaction(async c=>{
+        const r=await load(c,key,true);editable(r,actor);sameRevision(r,n);
+        if(r.state!=='draft')fail('CONFLICT','Somente rascunhos podem ser editados.');
+        await checkDotOwnership(c,key);await checkDotArticle(c,a,policyRevision);
+        await c.execute('UPDATE gs_article SET title=?,summary=?,body=?,revision=revision+1 WHERE site_id=? AND slug=?',[a.title,a.summary,a.body,siteId,key]);
+        await c.execute('UPDATE gs_newsroom_article SET content_type=?,fact_state=?,metadata=?,review=NULL,approved_revision=NULL,scheduled_at=NULL WHERE site_id=? AND slug=?',[a.type,a.factState,json(a.metadata),siteId,key]);
+        await snapshot(c,key,n+1,{...a,state:'draft',actor:actorName(actor)});
+        await audit(c,actor,'edit',key,{revision:n+1,policyRevision,connector:true});
+        return {slug:key,state:'draft',revision:n+1};
+      });
+    },
     async dotSubmit(key,n,policyRevision) {
       const actor={role:'agent',id:'writer'};revision(n);
       return transaction(async c=>{
         const r=await load(c,key,true);editable(r,actor);sameRevision(r,n);
         if(r.state!=='draft')fail('CONFLICT','Somente rascunhos podem ser enviados à revisão.');
-        const [created]=await c.execute("SELECT actor,detail FROM gs_newsroom_audit WHERE site_id=? AND target=? AND action='create' ORDER BY id DESC LIMIT 1",[siteId,key]);
-        if(created[0]?.actor!=='agent:writer'||parse(created[0]?.detail)?.connector!==true)
-          fail('FORBIDDEN','O conector só pode encaminhar seus próprios rascunhos.');
+        await checkDotOwnership(c,key);
         await checkDotArticle(c,r,policyRevision);
         await c.execute("UPDATE gs_article SET state='review',revision=revision+1 WHERE site_id=? AND slug=?",[siteId,key]);
         await snapshot(c,key,n+1,{...r,state:'review',action:'submit',actor:actorName(actor)});
