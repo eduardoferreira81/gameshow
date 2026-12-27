@@ -55,3 +55,42 @@ test('CMS navigation keeps views isolated and dashboard shortcuts useful', {skip
  await page.setViewportSize({width:390,height:844});
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
 });
+
+test('CMS respects role-specific navigation and groups console media by console', {skip:!executablePath}, async t=>{
+ const handler=createNewsroomBrowser({auth:{},newsroom:{},origin:'https://example.test',
+  csrfKey:Buffer.alloc(32,1),authBrowser:async()=>false,pool:{},assets:'/assets/next-level/'});
+ const server=createGameshow({admin:handler}).listen(0,'127.0.0.1');
+ await once(server,'listening');t.after(()=>server.close());
+ const browser=await chromium.launch({executablePath,headless:true,args:['--no-sandbox']});t.after(()=>browser.close());
+ const page=await browser.newPage({viewport:{width:1440,height:900}});page.setDefaultTimeout(10000);
+ let role='editor';
+ await page.route('**/api/cms/auth/session',r=>r.fulfill({json:{role,csrf:'test'}}));
+ await page.route('**/api/cms/workspace/**',r=>{
+  const u=new URL(r.request().url()),op=u.pathname.split('/').at(-1),kind=u.searchParams.get('kind');
+  let json=[];
+  if(op==='proposals')json=[{id:1,slug:'teste',reason:'Correção',payload:{title:'Teste',body:'Conteúdo'}}];
+  if(op==='discoveries')json=[{fingerprint:'teste',state:'new',payload:{title:'Pauta de teste'}}];
+  if(op==='records'&&kind==='media')json=[{slug:'foto-ps5',state:'published',revision:1,payload:{title:'PS5',assetType:'console-photo',platformSlug:'ps5'}}];
+  if(op==='records'&&kind==='console')json=[{slug:'ps5',state:'published',payload:{title:'PlayStation 5'}}];
+  return r.fulfill({json});
+ });
+ const open=()=>page.goto('http://127.0.0.1:'+server.address().port+'/redacao/admin/');
+ await open();await page.getByRole('button',{name:'Matérias',exact:true}).waitFor();
+ for(const name of ['Operação','Tarefas','Auditoria','Assessorias','Usuários'])
+  assert.equal(await page.getByRole('button',{name,exact:true}).count(),0,name+' indisponível para editor');
+ await page.getByRole('button',{name:'Correções',exact:true}).click();
+ await page.locator('.nr-proposal').waitFor();
+ assert.equal(await page.getByRole('button',{name:'Aceitar e publicar'}).count(),0);
+ assert.equal(await page.getByRole('button',{name:'Rejeitar'}).count(),0);
+ await page.getByRole('button',{name:'Radar',exact:true}).click();
+ await page.getByText('Pauta de teste',{exact:true}).waitFor();
+ assert.equal(await page.getByRole('button',{name:'Preparar matéria'}).count(),0);
+ await page.getByRole('button',{name:'Mídia de consoles',exact:true}).click();
+ await page.locator('.nr-media-game-folder summary').filter({hasText:'PlayStation 5'}).waitFor();
+ assert.equal(await page.getByText('Sem jogo vinculado').count(),0);
+ assert.equal(await page.getByRole('button',{name:'Novo registro'}).count(),0);
+ role='contributor';await open();await page.getByRole('button',{name:'Matérias',exact:true}).waitFor();
+ assert.equal(await page.getByRole('button',{name:'Radar',exact:true}).count(),0);
+ assert.equal(await page.getByRole('button',{name:'Correções',exact:true}).count(),0);
+ assert.equal(await page.getByRole('button',{name:'Matérias',exact:true}).count(),1);
+});

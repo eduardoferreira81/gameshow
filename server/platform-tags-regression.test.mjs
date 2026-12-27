@@ -12,7 +12,7 @@ test('editor preserves archived and unresolved records while allowing deselectio
  const source=readFileSync(new URL('../wp-content/themes/gameshow/design-system/newsroom.js',import.meta.url),'utf8');
  const fn=source.slice(source.indexOf(' async function articleTags('),source.indexOf(' async function consoleForm('));
  const consoles=[...records.filter(r=>r.slug!=='xbox-series-s'),{slug:'legacy-console',state:'archived',payload:{title:'Legacy'}}];
- const GSPlatformTags=tags;
+ const GSPlatformTags=tags,role='admin';
  const fetchRecords=async kind=>kind==='console'?consoles:[{slug:'editorial-tag-review',state:'published',payload:{title:'Review'}}];
  const node=(tag,text,attrs={})=>({tag,text,attrs,children:[],append(...items){this.children.push(...items)}});
  const tagPreview=label=>node('span',label),button=label=>node('button',label);
