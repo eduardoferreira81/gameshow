@@ -702,18 +702,27 @@
 #nr-content .nr-article-row > .ds-action {
  justify-self:end; width:auto; inline-size:auto; margin:0;
 }
-#nr-content .nr-list > .nr-item.nr-article-row:has(> .nr-article-select) {grid-template-columns:auto minmax(0,1fr) auto auto max-content}
+#nr-content .nr-list > .nr-item.nr-article-row:has(> strong):has(> .nr-record-info):has(> .nr-article-select) {grid-template-columns:18px minmax(0,1fr) auto auto max-content}
 #nr-content .nr-article-select {width:18px;height:18px;min-width:18px;margin:0}
-#nr-content .nr-bulk-actions {margin-block:12px}
+#nr-content .nr-article-primary {display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-block:16px}
+#nr-content .nr-article-tools {position:relative}
+#nr-content .nr-article-tools summary {cursor:pointer;color:var(--nr-muted);font-weight:650}
+#nr-content .nr-article-tools[open] {display:grid;gap:8px}
+#nr-content .nr-bulk-actions {display:grid;gap:10px;margin-block:12px;padding:12px;border:1px solid var(--nr-line);border-radius:12px;background:var(--nr-bg)}
+#nr-content :is(.nr-bulk-selection,.nr-bulk-commands) {display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+#nr-content .nr-bulk-actions button {margin:0}
+#nr-content .nr-bulk-selection span[aria-live] {color:var(--nr-muted);font-size:13px;font-weight:650}
 @container (max-width:760px) {
  #nr-content .nr-list > .nr-item.nr-article-row:has(> strong):has(> .nr-record-info) {
   grid-template-columns:minmax(0,1fr) auto;
  }
  #nr-content .nr-article-row > strong { grid-column:1/-1; }
  #nr-content .nr-article-row > small { grid-column:1/-1; }
- #nr-content .nr-list > .nr-item.nr-article-row:has(> .nr-article-select) {grid-template-columns:auto minmax(0,1fr) auto}
+ #nr-content .nr-list > .nr-item.nr-article-row:has(> strong):has(> .nr-record-info):has(> .nr-article-select) {grid-template-columns:18px minmax(0,1fr) auto}
  #nr-content .nr-article-row:has(> .nr-article-select) > strong {grid-column:2/-1}
  #nr-content .nr-article-row:has(> .nr-article-select) > small {grid-column:2/-1}
+ #nr-content .nr-article-row:has(> .nr-article-select) > .nr-record-info {grid-column:2}
+ #nr-content .nr-article-row:has(> .nr-article-select) > .ds-action {grid-column:3;min-width:64px}
 }
 
 /* Keep the source action aligned with the control, including on narrow screens. */
