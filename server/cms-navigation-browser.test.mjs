@@ -35,7 +35,7 @@ test('CMS navigation keeps views isolated and dashboard shortcuts useful', {skip
  await page.locator('.nr-stat').first().waitFor();
  await page.locator('.nr-stat').filter({hasText:'Rascunhos'}).getByRole('button',{name:'Abrir'}).click();
  await page.locator('.nr-article-row').first().waitFor();
- assert.equal(await page.getByLabel('Todos os estados').inputValue(),'draft');
+ assert.equal(await page.locator('select[aria-label="Todos os estados"]').inputValue(),'draft');
  assert.equal(await page.locator('.nr-article-row:visible').count(),1);
  assert.match(await page.locator('.nr-article-row:visible').innerText(),/Rascunho de teste/);
  const search=page.getByLabel('Buscar área do CMS');await search.fill('midia');
