@@ -83,7 +83,7 @@ test('CMS respects role-specific navigation and groups console media by console'
  assert.equal(await page.getByRole('button',{name:'Aceitar e publicar'}).count(),0);
  assert.equal(await page.getByRole('button',{name:'Rejeitar'}).count(),0);
  await page.getByRole('button',{name:'Radar',exact:true}).click();
- await page.getByText('Pauta de teste').waitFor();
+ await page.getByText('Pauta de teste',{exact:true}).waitFor();
  assert.equal(await page.getByRole('button',{name:'Preparar matéria'}).count(),0);
  await page.getByRole('button',{name:'Mídia de consoles',exact:true}).click();
  await page.locator('.nr-media-game-folder summary').filter({hasText:'PlayStation 5'}).waitFor();
