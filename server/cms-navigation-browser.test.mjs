@@ -75,7 +75,7 @@ test('CMS respects role-specific navigation and groups console media by console'
   return r.fulfill({json});
  });
  const open=()=>page.goto('http://127.0.0.1:'+server.address().port+'/redacao/admin/');
- await open();
+ await open();await page.getByRole('button',{name:'Matérias',exact:true}).waitFor();
  for(const name of ['Operação','Tarefas','Auditoria','Assessorias','Usuários'])
   assert.equal(await page.getByRole('button',{name,exact:true}).count(),0,name+' indisponível para editor');
  await page.getByRole('button',{name:'Correções',exact:true}).click();
@@ -89,7 +89,7 @@ test('CMS respects role-specific navigation and groups console media by console'
  await page.getByText('PlayStation 5',{exact:true}).first().waitFor();
  assert.equal(await page.getByText('Sem jogo vinculado').count(),0);
  assert.equal(await page.getByRole('button',{name:'Novo registro'}).count(),0);
- role='contributor';await open();
+ role='contributor';await open();await page.getByRole('button',{name:'Matérias',exact:true}).waitFor();
  assert.equal(await page.getByRole('button',{name:'Radar',exact:true}).count(),0);
  assert.equal(await page.getByRole('button',{name:'Correções',exact:true}).count(),0);
  assert.equal(await page.getByRole('button',{name:'Matérias',exact:true}).count(),1);
