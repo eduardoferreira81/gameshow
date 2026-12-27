@@ -28,6 +28,10 @@ test('CMS navigation keeps views isolated and dashboard shortcuts useful', {skip
  await page.goto('http://127.0.0.1:'+server.address().port+'/redacao/admin/');
  await page.getByRole('button',{name:'Matérias',exact:true}).click();
  await page.locator('.nr-article-row').first().waitFor();release();
+ const toolbar=page.locator('#nr-content .nr-toolbar');
+ const searchBounds=await toolbar.locator('input[type="search"]').boundingBox();
+ const stateBounds=await toolbar.locator('.gs-choice').first().boundingBox();
+ assert.ok(searchBounds&&stateBounds&&Math.abs(searchBounds.y-stateBounds.y)<2,'desktop filters share a row');
  await page.waitForTimeout(100);
  assert.equal(await page.locator('#nr-content h1').innerText(),'Matérias');
  assert.equal(await page.locator('#nr-content .nr-stat').count(),0);
@@ -45,4 +49,9 @@ test('CMS navigation keeps views isolated and dashboard shortcuts useful', {skip
  await page.locator('.nr-stat').first().waitFor();
  await page.locator('#nr-content').getByRole('button',{name:'Mídia de consoles',exact:true}).click();
  assert.equal(await page.locator('#nr-content h1').innerText(),'Mídia de consoles');
+ await page.getByRole('button',{name:'Importar fotos do catálogo de consoles'}).waitFor();
+ await page.getByRole('button',{name:'Mídia de jogos',exact:true}).click();
+ assert.equal(await page.getByRole('button',{name:'Importar fotos do catálogo de consoles'}).count(),0);
+ await page.setViewportSize({width:390,height:844});
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
 });

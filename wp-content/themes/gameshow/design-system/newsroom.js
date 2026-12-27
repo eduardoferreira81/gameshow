@@ -912,7 +912,7 @@
     if(!await GSDialog.confirm('Importar consoles ausentes e complementar datas e logos ainda não cadastrados? Os demais dados serão preservados.'))return;
     const result=await request('console-import',{});await show(m);status(result.created+' consoles publicados; '+(result.updated??0)+' fichas complementadas.');
    }));
-  if(kind==='media'&&['admin','publisher'].includes(role))
+  if(kind==='media'&&mediaScope==='consoles'&&['admin','publisher'].includes(role))
    c.append(button('Importar fotos do catálogo de consoles',async()=>{
     if(!await GSDialog.confirm('Adicionar à biblioteca as fotos existentes do catálogo com seus créditos? Registros existentes serão preservados.'))return;
     const r=await request('console-media-import',{});await show(m);status(r.created+' fotos adicionadas; '+r.skipped+' registros preservados.');
