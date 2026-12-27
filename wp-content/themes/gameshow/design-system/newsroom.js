@@ -742,9 +742,38 @@
     const result=await request('collection-import',{});await show(m);status(JSON.stringify(result));
    }));
    c.append(button('Nova matéria',()=>articleForm()));
+   const selected=new Map();
+   if(role==='admin'){
+    const bulk=node('div',null,{class:'nr-actions nr-bulk-actions'}),counter=node('span','Nenhuma matéria selecionada',{'aria-live':'polite'});
+    const execute=async operation=>{
+     const items=[...selected.values()];if(!items.length){status('Selecione ao menos uma matéria.');return;}
+     const titles=items.map(a=>'• '+a.title).join('\n');
+     if(operation==='delete'){
+      const result=await GSDialog.ask({title:'Excluir matérias definitivamente',description:'A exclusão apaga as matérias e seus históricos. Somente rascunhos ou matérias arquivadas podem ser excluídos.\n\n'+titles,fields:[{name:'confirmation',label:'Digite EXCLUIR para confirmar',type:'text',required:true}],confirmLabel:'Excluir definitivamente'});
+      if(result?.confirmation!=='EXCLUIR')return;
+     }else if(!await GSDialog.confirm((operation==='fast-publish'?'Publicar as versões salvas selecionadas? Os requisitos editoriais e de imagem serão verificados individualmente.':'Despublicar as matérias selecionadas? Elas serão arquivadas.')+'\n\n'+titles))return;
+     const ok=[],failed=[];
+     for(const a of items){
+      try{
+       if(operation==='delete')await request('delete-article',{slug:a.slug,revision:a.revision,confirm:a.slug});
+       else await request('action',{slug:a.slug,revision:a.revision,action:operation,detail:operation==='archive'?{reason:'Despublicação em lote pelo administrador.'}:{}});
+       ok.push(a.title);
+      }catch(e){failed.push(a.title+': '+(e.message||errors[e.code]||'não foi possível concluir'));}
+     }
+     await show('Matérias',options);
+     status(ok.length+' concluída(s).'+(failed.length?' Não concluídas: '+failed.join(' | '):''));
+    };
+    const actions=[button('Publicar selecionadas',()=>execute('fast-publish')),button('Despublicar selecionadas',()=>execute('archive')),button('Excluir selecionadas',()=>execute('delete'))];
+    const refresh=()=>{counter.textContent=selected.size?selected.size+' selecionada(s)':'Nenhuma matéria selecionada';for(const b of actions)b.disabled=!selected.size;};
+    bulk.append(button('Selecionar visíveis',()=>{for(const input of list.querySelectorAll('.nr-article-row:not([hidden]) .nr-article-select')){input.checked=true;input.dispatchEvent(new Event('change'));}}),
+     button('Limpar seleção',()=>{for(const input of list.querySelectorAll('.nr-article-select')){input.checked=false;input.dispatchEvent(new Event('change'));}}),counter,...actions);refresh();c.append(bulk);
+    selected.refresh=refresh;
+   }
    const list=node('div',null,{class:'nr-list'}),refreshList=listTools(c,list,false,options.state||'');
    const articles=await request('articles');if(!articles.length)empty(list);
-   for(const a of articles){const row=node('div',null,{class:'nr-item nr-article-row'});row.dataset.date=a.updated_at||'';row.append(node('strong',a.title),node('small','Criada em '+formatCreated(a.created_at)),recordInfo(a.state,a.revision),button('Abrir',()=>articleForm(a.slug)));list.append(row);}refreshList();return;
+   for(const a of articles){const row=node('div',null,{class:'nr-item nr-article-row'});row.dataset.date=a.updated_at||'';
+    if(role==='admin'){const select=node('input',null,{type:'checkbox','aria-label':'Selecionar '+a.title,class:'nr-article-select'});select.onchange=()=>{if(select.checked)selected.set(a.slug,a);else selected.delete(a.slug);selected.refresh();};row.append(select);}
+    row.append(node('strong',a.title),node('small','Criada em '+formatCreated(a.created_at)),recordInfo(a.state,a.revision),button('Abrir',()=>articleForm(a.slug)));list.append(row);}refreshList();return;
   }
   if(m==='Política editorial do DOT'){
    const data=await request('editorial-policy'),p=data.policy,f=node('form',null);
@@ -1677,6 +1706,7 @@
   if(a){
    footer.append(recordInfo(a.state,a.revision));
    if(a.workflow?.guidance)footer.append(node('p',a.workflow.guidance,{class:'nr-review-guidance'}));
+   if(a.fastPublication&&!a.fastPublication.allowed)footer.append(node('p','Publicação direta pendente: '+a.fastPublication.reason,{class:'nr-review-guidance'}));
    if(a.review?.notes)footer.append(node('p','Parecer registrado: '+a.review.notes,{class:'nr-review-guidance'}));
    buttons.append(button('Histórico',async()=>{const hist=await request('history?key='+encodeURIComponent(a.slug));for(const v of hist){const row=node('div',null,{class:'nr-item'});row.append(recordInfo(v.snapshot?.state,v.revision));technical(row,v);c.append(row);}}));
    const actions=node('div',null,{class:'nr-actions'});
@@ -1702,6 +1732,10 @@
     }));
    }
    buttons.append(...actions.children);
+   if(a.fastPublication?.allowed)buttons.append(button('Publicar versão salva',async()=>{
+    if(!await GSDialog.confirm('Publicar a última versão salva desta matéria?'))return;
+    await request('action',{slug:a.slug,action:'fast-publish',revision:a.revision,detail:{}});await articleForm(a.slug);status('Matéria publicada.');
+   }));
   }
   if(a&&workflowActions.includes('delete'))buttons.append(button('Excluir definitivamente',async()=>{
    if(await GSDialog.input('Exclusão permanente da matéria e do histórico. Digite o identificador '+a.slug+' para confirmar.')!==a.slug)return;

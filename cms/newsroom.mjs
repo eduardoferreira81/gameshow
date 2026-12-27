@@ -302,10 +302,17 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
     },
     async action(actor,key,action,n,detail={}) {
       actorName(actor);revision(n);
+      if(action==='fast-publish'&&actor.role!=='admin')fail('FORBIDDEN');
       return transaction(async c=>{
         const r=await load(c,key,true);sameRevision(r,n);
         let state=r.state,review=r.review,approved=r.approved_revision,scheduled=null;
-        if(action==='submit') {
+        if(action==='fast-publish') {
+          if(!['draft','review','approved'].includes(state))fail('CONFLICT','A matéria não está disponível para publicação direta.');
+          await publicationChecks(c,{...r,review:{passed:true}});
+          const now=new Date().toISOString();
+          review={passed:true,notes:'Publicação direta pelo administrador.',actor:actorName(actor),approvedBy:actorName(actor),at:now,fastPublish:true};
+          state='published';approved=n+1;
+        } else if(action==='submit') {
           editable(r,actor);if(state!=='draft')fail('CONFLICT');state='review';
         } else if(action==='review') {
           if(!(actor.role==='admin'||actor.role==='editor'||actor.role==='publisher'||actor.role==='agent'&&actor.id==='reviewer'))fail('FORBIDDEN');
@@ -485,8 +492,13 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
         try{await publicationChecks(pool,r);}catch(e){if(e.code!=='BLOCKED')throw e;publicationBlock=e.message;}
       }
       const workflow=articleWorkflow(r,actor,{authorIds,publicationBlock});
+      let fastPublication=null;
+      if(actor.role==='admin'&&['draft','review','approved'].includes(r.state)){
+        try{await publicationChecks(pool,{...r,review:{passed:true}});fastPublication={allowed:true};}
+        catch(e){if(e.code!=='BLOCKED')throw e;fastPublication={allowed:false,reason:e.message};}
+      }
       const recovered=r.state==='published'&&!r.metadata.releaseEvents?.length?articleReleaseEvents(r):[];
-      return {...r,workflow,recoveredReleaseEvents:recovered};
+      return {...r,workflow,fastPublication,recoveredReleaseEvents:recovered};
     },
     async registerDiscoveredMedia(actor,key,payload) {
       writer(actor);check(slug(key)&&payload&&typeof payload==='object'&&publicUrl(payload.sourceUrl)&&publicUrl(payload.proof)&&

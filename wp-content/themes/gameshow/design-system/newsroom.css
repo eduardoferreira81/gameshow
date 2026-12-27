@@ -702,12 +702,18 @@
 #nr-content .nr-article-row > .ds-action {
  justify-self:end; width:auto; inline-size:auto; margin:0;
 }
+#nr-content .nr-list > .nr-item.nr-article-row:has(> .nr-article-select) {grid-template-columns:auto minmax(0,1fr) auto auto max-content}
+#nr-content .nr-article-select {width:18px;height:18px;min-width:18px;margin:0}
+#nr-content .nr-bulk-actions {margin-block:12px}
 @container (max-width:760px) {
  #nr-content .nr-list > .nr-item.nr-article-row:has(> strong):has(> .nr-record-info) {
   grid-template-columns:minmax(0,1fr) auto;
  }
  #nr-content .nr-article-row > strong { grid-column:1/-1; }
  #nr-content .nr-article-row > small { grid-column:1/-1; }
+ #nr-content .nr-list > .nr-item.nr-article-row:has(> .nr-article-select) {grid-template-columns:auto minmax(0,1fr) auto}
+ #nr-content .nr-article-row:has(> .nr-article-select) > strong {grid-column:2/-1}
+ #nr-content .nr-article-row:has(> .nr-article-select) > small {grid-column:2/-1}
 }
 
 /* Keep the source action aligned with the control, including on narrow screens. */

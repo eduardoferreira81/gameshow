@@ -94,3 +94,33 @@ test('CMS respects role-specific navigation and groups console media by console'
  assert.equal(await page.getByRole('button',{name:'Correções',exact:true}).count(),0);
  assert.equal(await page.getByRole('button',{name:'Matérias',exact:true}).count(),1);
 });
+
+test('administrator can select articles and receives per-item batch results', {skip:!executablePath}, async t=>{
+ const handler=createNewsroomBrowser({auth:{},newsroom:{},origin:'https://example.test',
+  csrfKey:Buffer.alloc(32,1),authBrowser:async()=>false,pool:{},assets:'/assets/next-level/'});
+ const server=createGameshow({admin:handler}).listen(0,'127.0.0.1');
+ await once(server,'listening');t.after(()=>server.close());
+ const browser=await chromium.launch({executablePath,headless:true,args:['--no-sandbox']});t.after(()=>browser.close());
+ const page=await browser.newPage({viewport:{width:1440,height:900}});page.setDefaultTimeout(10000);
+ const articles=[{slug:'ok',title:'Matéria válida',state:'draft',revision:2},
+  {slug:'blocked',title:'Matéria sem capa',state:'draft',revision:3}];
+ const requests=[];
+ await page.route('**/api/cms/auth/session',r=>r.fulfill({json:{role:'admin',csrf:'test'}}));
+ await page.route('**/api/cms/workspace/**',r=>{
+  const op=new URL(r.request().url()).pathname.split('/').at(-1);
+  if(op==='action'){
+   const data=r.request().postDataJSON();requests.push(data);
+   return data.slug==='blocked'?r.fulfill({status:422,json:{error:'BLOCKED',message:'Imagem pendente'}}):r.fulfill({json:{state:'published',revision:3}});
+  }
+  return r.fulfill({json:op==='articles'?articles:[]});
+ });
+ await page.goto('http://127.0.0.1:'+server.address().port+'/redacao/admin/');
+ await page.getByRole('button',{name:'Matérias',exact:true}).click();
+ await page.getByRole('checkbox',{name:'Selecionar Matéria válida'}).check();
+ await page.getByRole('checkbox',{name:'Selecionar Matéria sem capa'}).check();
+ await page.evaluate(()=>{window.GSDialog.confirm=async()=>true;});
+ await page.getByRole('button',{name:'Publicar selecionadas'}).click();
+ await page.getByText(/1 concluída/).waitFor();
+ assert.equal(requests.length,2);assert.ok(requests.every(x=>x.action==='fast-publish'));
+ assert.match(await page.locator('#nr-status').innerText(),/Matéria sem capa/);
+});
