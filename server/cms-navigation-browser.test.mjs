@@ -50,7 +50,16 @@ test('CMS navigation keeps views isolated and dashboard shortcuts useful', {skip
  await page.locator('#nr-content').getByRole('button',{name:'Mídia de consoles',exact:true}).click();
  assert.equal(await page.locator('#nr-content h1').innerText(),'Mídia de consoles');
  await page.getByRole('button',{name:'Importar fotos do catálogo de consoles'}).waitFor();
+ await page.locator('.nr-media-filters').waitFor();
+ const consoleFilters=await page.locator('.nr-media-filters>label').all();
+ assert.equal(consoleFilters.length,5);
+ const consoleBounds=await Promise.all(consoleFilters.map(x=>x.boundingBox()));
+ assert.ok(consoleBounds[0].width>consoleBounds[1].width*1.5,'busca ocupa o espaço restante na primeira linha');
  await page.getByRole('button',{name:'Mídia de jogos',exact:true}).click();
+ await page.locator('.nr-media-filters').waitFor();
+ const gameFilters=await page.locator('.nr-media-filters>label').all();assert.equal(gameFilters.length,6);
+ const gameBounds=await Promise.all(gameFilters.map(x=>x.boundingBox()));
+ assert.ok(Math.abs(gameBounds[0].y-gameBounds[2].y)<2&&Math.abs(gameBounds[3].y-gameBounds[5].y)<2&&gameBounds[3].y>gameBounds[0].y,'seis filtros divididos em duas linhas iguais');
  assert.equal(await page.getByRole('button',{name:'Importar fotos do catálogo de consoles'}).count(),0);
  await page.setViewportSize({width:390,height:844});
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
