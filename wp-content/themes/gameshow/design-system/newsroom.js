@@ -712,6 +712,19 @@
  async function show(m,options={}) {
   current=m;nav();const c=content(m);
   if(m==='Configurações'&&role==='admin'){
+   const dot=await request('dot-access'),section=node('section',null,{class:'nr-stat'}),dotActions=node('div',null,{class:'nr-actions'});
+   section.append(node('h2','Acesso do DOT'),node('p',dot.configured?'Conector autorizado para rascunhos e revisão.':'Conector sem acesso ao CMS.'));
+   const generate=node('a','Gerar nova identificação',{href:'https://gameshow-conector-editorial.humble-fawn-4315.chatgpt.site/',target:'_blank',rel:'noopener noreferrer'});
+   section.append(node('p','Gere uma nova identificação no conector privado e copie-a abaixo. O token secreto permanece no conector.'),generate);
+   dotActions.append(button('Associar identificação',async()=>{
+    const value=await GSDialog.ask({title:'Associar acesso do DOT',description:'Cole a identificação gerada no conector privado. A identificação anterior deixará de funcionar.',fields:[{name:'pair',label:'Identificação do conector',type:'text',required:true}],confirmLabel:'Associar'});
+    if(!value)return;await request('dot-access',{action:'connect',pair:value.pair.trim()});await show(m);status('Acesso do DOT atualizado.');
+   }));
+   if(dot.configured)dotActions.append(button('Invalidar acesso',async()=>{
+    if(!await GSDialog.confirm('Invalidar o acesso do DOT? A produção automática ficará sem acesso até você associar uma nova identificação.'))return;
+    await request('dot-access',{action:'revoke'});await show(m);status('Acesso do DOT invalidado.');
+   }));
+   section.append(dotActions);c.append(section);
    const diagnostics=node('details',null,{class:'nr-diagnostics'}),actions=node('div',null,{class:'nr-actions'});
    diagnostics.append(node('summary','Diagnóstico técnico'));
    actions.append(button('Testar armazenamento',async()=>{

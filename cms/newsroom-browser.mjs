@@ -157,7 +157,7 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
         }
         const data=op==='press'?await press.dashboard(who):op==='articles'?await newsroom.list(who):op==='article'?await newsroom.workspaceArticle(who,key):
           op==='records'?await newsroom.records(who,kind,Number(url.searchParams.get('offset')??0)):op==='audit'?await newsroom.auditLog(who):
-          op==='editorial-policy'?await newsroom.editorialPolicy(who):op==='discoveries'?await newsroom.discoveries(who):op==='tasks'?await newsroom.tasks(who):
+          op==='editorial-policy'?await newsroom.editorialPolicy(who):op==='dot-access'?await newsroom.dotConnectorStatus(who):op==='discoveries'?await newsroom.discoveries(who):op==='tasks'?await newsroom.tasks(who):
           op==='proposals'?await newsroom.proposals(who):op==='accounts'?await newsroom.accounts(who):
           op==='history'?await newsroom.history(who,key):op==='operations'?await newsroom.operations(who):op==='company-directory'?companyDirectory:null;
         return data===null?send(res,404,{error:'NOT_FOUND'}):send(res,200,data);
@@ -166,7 +166,11 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
       if(req.headers.origin!==origin||!validCsrf(req.headers['x-csrf-token'],token))return send(res,403,{error:'CSRF'});
       const b=await jsonBody(req);
       let result;
-      if(op==='dot-run-task'){
+      if(op==='dot-access'){
+        if(!['connect','revoke'].includes(b.action))throw new NewsroomError('INVALID');
+        result=await newsroom.configureDotConnector(who,b.action==='revoke'?null:b.pair);
+      }
+      else if(op==='dot-run-task'){
         if(!['admin','publisher'].includes(who.role))throw new NewsroomError('FORBIDDEN');
         if(!/^[0-9]{1,20}$/.test(String(b.id)))throw new NewsroomError('INVALID');
         const config=workerOptionsFromEnv();
