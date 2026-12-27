@@ -869,6 +869,7 @@
   if(m==='Tags')return tagsPage(c);
   if(m==='Assessorias')return pressPage(c);
   if(m==='Autorizações de mídia')return rightsPage(c);
+  if(m==='Lançamentos')c.append(node('p','Esta lista reúne os registros de lançamentos cadastrados aqui. Datas vinculadas às matérias publicadas também alimentam o calendário e são editadas nas respectivas matérias.'));
   const kind=kinds[m];if(!kind)return;
   const mediaScope=m==='Mídia de consoles'?'consoles':m==='Mídia de jogos'?'games':'other';
   const mediaSeed=()=>({assetType:mediaScope==='consoles'?'console-photo':mediaScope==='games'?'game-art':'other'});
