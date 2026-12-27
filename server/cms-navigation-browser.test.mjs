@@ -119,7 +119,7 @@ test('administrator can select articles and receives per-item batch results', {s
  await page.getByRole('checkbox',{name:'Selecionar Matéria válida'}).check();
  await page.getByRole('checkbox',{name:'Selecionar Matéria sem capa'}).check();
  await page.evaluate(()=>{window.GSDialog.confirm=async()=>true;});
- await page.getByRole('button',{name:'Publicar selecionadas'}).click();
+ await page.getByRole('button',{name:'Publicar selecionadas',exact:true}).click();
  await page.getByText(/1 concluída/).waitFor();
  assert.equal(requests.length,2);assert.ok(requests.every(x=>x.action==='fast-publish'));
  assert.match(await page.locator('#nr-status').innerText(),/Matéria sem capa/);
