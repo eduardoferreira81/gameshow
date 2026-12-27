@@ -753,6 +753,25 @@
    const quickActions=node('div',null,{class:'nr-actions'});
    quickActions.append(button('Nova matéria',()=>articleForm()),button('Mídia de jogos',()=>show('Mídia de jogos')),button('Mídia de consoles',()=>show('Mídia de consoles')),button('Outras mídias',()=>show('Outras mídias')),button('Explorar propostas de layout',()=>show('Aparência')));
    c.append(grid,node('h2','Ações rápidas'),quickActions);
+   if(['admin','publisher','editor'].includes(role)){
+    const coverage=node('section',null,{class:'nr-coverage'});coverage.append(node('h2','Cobertura editorial do DOT'));
+    try{
+     const run=await request('dot-coverage');
+     if(!run)coverage.append(node('p','Nenhuma rodada registrada.'));
+     else{
+      const label=run.state==='complete'?'Completa':run.state==='incomplete'?'Incompleta':'Em andamento',s=run.summary;
+      coverage.append(node('p',label+' · '+s.verified+'/'+s.total+' empresas verificadas · '+s.blocked+' bloqueadas · '+s.pending+' pendentes'));
+      const detail=node('details');detail.append(node('summary','Ver empresas e evidências'));
+      const list=node('ul');for(const company of run.snapshot.companies){
+       const state=company.status==='verified'?'Verificada':company.status==='blocked'?'Bloqueada':'Pendente';
+       const row=node('li',company.name+' — '+state+(company.reason?' · '+company.reason:''));
+       for(const source of company.sources??[]){const link=node('a','Fonte consultada',{href:source.url,target:'_blank',rel:'noopener noreferrer'});row.append(document.createTextNode(' · '),link,document.createTextNode(' — '+source.detail));}
+       list.append(row);
+      }detail.append(list);coverage.append(detail);
+     }
+    }catch{coverage.append(node('p','Cobertura indisponível. Não foi possível verificar a última rodada.'));}
+    c.append(coverage);
+   }
    return;
   }
   if(m==='Matérias'){
