@@ -59,3 +59,29 @@ test('a página privada usa o renderizador público e inclui o bloco de vídeo v
   assert.match(html,/editorial-blocks\.js/);
   assert.equal(await view.publicGet('teste'),null);
 });
+
+test('unverified media is resolved only for the selected private preview in test mode',async()=>{
+ const image={slug:'pending',state:'draft',payload:{verified:false,assetPath:'/cms-media/'+ 'a'.repeat(64)+'.png'}};
+ const draft={...article,metadata:{sources:[],media:'pending',mediaItems:[]}};
+ const view={...db,get:async()=>draft,records:async()=>[image],dotImageTestMode:async()=>true};
+ await renderPrivateArticlePreview(view,{id:'1',role:'editor'},'teste',{
+  render:async(preview)=>{assert.equal((await preview.publicRecord('media','pending')).privatePreview,true);assert.equal(await preview.publicRecord('media','other'),null);return 'ok';},shell:async x=>x
+ });
+ assert.equal(await view.publicRecord('media','pending'),null);
+});
+
+test('pending media requires both an authenticated session and enabled test mode',async()=>{
+ const filename='a'.repeat(64)+'.png',bytes=Buffer.from('image');let enabled=true;
+ const mediaDb={...db,dotImageTestMode:async()=>enabled,records:async()=>[{state:'draft',payload:{assetPath:'/cms-media/'+filename}}]};
+ const handler=createNewsroomBrowser({auth:{authenticate:async t=>t==='a'.repeat(64)?{id:1,role:'editor'}:null},
+  newsroom:mediaDb,origin:'https://example.test',csrfKey:Buffer.alloc(32,1),authBrowser:async()=>false,
+  assets:'/assets/',mediaDir:'/nonexistent',pool:{execute:async()=>[[{content:bytes}]]}});
+ const server=createServer((req,res)=>handler(req,res,new URL(req.url,'http://localhost').pathname));
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ try{
+  const url='http://127.0.0.1:'+server.address().port+'/cms-media/'+filename,headers={cookie:'__Host-gs-admin='+'a'.repeat(64)};
+  assert.equal((await fetch(url)).status,404);
+  const response=await fetch(url,{headers});assert.equal(response.status,200);assert.match(response.headers.get('cache-control'),/no-store/);
+  enabled=false;assert.equal((await fetch(url,{headers})).status,404);
+ }finally{await new Promise(r=>server.close(r));}
+});
