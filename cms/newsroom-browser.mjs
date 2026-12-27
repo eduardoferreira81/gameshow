@@ -55,7 +55,7 @@ function adminPage(assets,version) {
 export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,assets,mediaDir=null,pool,analytics=null,commerce=null,dotTokenHash=null}) {
   if(!auth||!newsroom||!authBrowser||new URL(origin).origin!==origin||!origin.startsWith('https://')||
     !Buffer.isBuffer(csrfKey)||csrfKey.length<32)throw Error('Configuração inválida.');
-  const dotConnector=createDotConnector({newsroom,tokenHash:dotTokenHash,origin});
+  const dotConnector=createDotConnector({newsroom,tokenHash:dotTokenHash,origin,pool});
   const version=buildInfo();
   const press=createPressDesk(pool);
   const csrf=token=>createHmac('sha256',csrfKey).update(token).digest('hex');
@@ -109,7 +109,18 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
       if(!['GET','HEAD'].includes(req.method)||!mediaDir)return send(res,404,{error:'NOT_FOUND'});
       const records=await newsroom.publicRecords('media');
       const match=records.some(r=>r.payload.verified===true&&r.payload.assetPath===path&&r.payload.proof&&r.payload.license);
-      if(!match)return send(res,404,{error:'NOT_FOUND'});
+      if(!match){
+        const token=tokenFrom(req),account=token&&await auth.authenticate(token);
+        if(!account||!await newsroom.dotImageTestMode?.())return send(res,404,{error:'NOT_FOUND'});
+        const who=actor(account);let found=false;
+        for(let offset=0;offset<=10000000;offset+=500){
+          const page=await newsroom.records(who,'media',offset);
+          if(page.some(r=>r.state!=='archived'&&r.payload.assetPath===path)){found=true;break;}
+          if(page.length<500)break;
+        }
+        if(!found)return send(res,404,{error:'NOT_FOUND'});
+        res.setHeader('Cache-Control','private, no-store');
+      }
       try {
         const ext=media[1].split('.').pop(),mime={png:'image/png',jpg:'image/jpeg',webp:'image/webp',avif:'image/avif'}[ext];
         let bytes;

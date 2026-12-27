@@ -68,3 +68,18 @@ test('test mode exposes pending media and signals the effective mode',async()=>{
  const media=await invoke(h,'/api/cms/dot/records?kind=media');
  assert.equal(media.data[0].imageRightsPending,true);
 });
+
+test('test mode imports candidates as pending and attaches them only to the draft',async()=>{
+ const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/aX8AAAAASUVORK5CYII=','base64');
+ const candidate={url:'https://example.org/image.png',pageUrl:'https://example.org/news',alt:'Jogo'};
+ let edited,registered;
+ const fake={...newsroom,dotImageTestMode:async()=>true,dotCreate:async()=>({slug:'teste',revision:1,state:'draft'}),
+  get:async()=>({slug:'teste',title:'Teste',type:'news',factState:'official',body:'Texto',metadata:{media:null,mediaItems:[],mediaCandidates:[candidate]}}),
+  records:async()=>[],registerDiscoveredMedia:async(_actor,_slug,payload)=>{registered=payload;},
+  dotEdit:async(slug,article,revision,policy)=>{edited=article;assert.equal(revision,1);assert.equal(policy,3);return {slug,revision:2,state:'draft'};}};
+ const h=createDotConnector({newsroom:fake,tokenHash:hash,origin:'https://example.com',pool:{execute:async()=>[{}]},fetchTestImage:async()=>({bytes:png,ext:'png'})});
+ const res=await invoke(h,'/api/cms/dot/create',{method:'POST',body:JSON.stringify({article:{},policyRevision:3})});
+ assert.equal(res.data.state,'draft');assert.equal(res.data.mediaImport.rights,'unverified');
+ assert.match(edited.metadata.media,/^discovered-/);assert.equal(edited.metadata.mediaItems.length,1);
+ assert.equal(registered.proof,candidate.pageUrl);assert.notEqual(registered.verified,true);
+});
