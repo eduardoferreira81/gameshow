@@ -1,9 +1,51 @@
 import {createHash,timingSafeEqual} from 'node:crypto';
 import {NewsroomError} from './newsroom.mjs';
+import {fetchImage,imageDimensions} from './dot-test-image-fetch.mjs';
+import {storeDatabaseMedia} from './media-storage.mjs';
 
 // Disabled unless a 256-bit token hash is explicitly provisioned in hosting.
-export function createDotConnector({newsroom,tokenHash,origin}) {
+export function createDotConnector({newsroom,tokenHash,origin,pool,fetchTestImage=fetchImage}) {
   const actor={role:'agent',id:'writer'};
+  async function importTestMedia(result,policyRevision) {
+    if(!pool||!result.slug||!await newsroom.dotImageTestMode?.())return result;
+    const article=await newsroom.get(actor,result.slug);
+    const candidates=(article.metadata.mediaCandidates??[]).slice(0,6);
+    if(!candidates.length)return result;
+    const all=[];
+    for(let offset=0;offset<=10000000;offset+=500){const page=await newsroom.records(actor,'media',offset);all.push(...page);if(page.length<500)break;}
+    const byUrl=new Map(all.filter(r=>r.state!=='archived'&&r.payload?.sourceUrl).map(r=>[r.payload.sourceUrl,r]));
+    const attached=[],failed=[];
+    for(const candidate of candidates){
+      try {
+        let item=byUrl.get(candidate.url);
+        if(!item){
+          const {bytes,ext}=await fetchTestImage(candidate.url),dimensions=imageDimensions(bytes,ext);
+          const assetPath=await storeDatabaseMedia(pool,bytes,ext);
+          const slug='discovered-'+createHash('sha256').update(candidate.url).digest('hex').slice(0,40);
+          await newsroom.registerDiscoveredMedia(actor,slug,{title:(candidate.alt||article.title).slice(0,180),assetPath,
+            sourceUrl:candidate.url,proof:candidate.pageUrl,credit:'Fonte: '+new URL(candidate.pageUrl).hostname,
+            alt:(candidate.alt||article.title).slice(0,220),imageWidth:dimensions.width,imageHeight:dimensions.height,sizeBytes:bytes.length});
+          item={slug,payload:{assetPath},state:'draft'};byUrl.set(candidate.url,item);
+        }
+        attached.push({media:item.slug,caption:'Fonte: '+new URL(candidate.pageUrl).hostname,alt:candidate.alt||article.title,after:null});
+      } catch {failed.push(candidate.url);}
+    }
+    if(!attached.length)return {...result,mediaImport:{imported:0,failed,rights:'unverified'}};
+    const items=[...(article.metadata.mediaItems??[])];
+    for(const item of attached)if(!items.some(v=>v.media===item.media)&&items.length<12)items.push(item);
+    const cover=article.metadata.media||attached[0].media;
+    let document=article.metadata.document;
+    if(document?.content){
+      const existing=new Set(document.content.filter(n=>n.type==='editorialImage').map(n=>n.attrs.media));
+      const inserts=attached.filter(i=>i.media!==cover&&!existing.has(i.media)).map(i=>({type:'editorialImage',attrs:{media:i.media,caption:i.caption,alt:i.alt}}));
+      const content=[...document.content];
+      for(const [index,image] of inserts.entries())content.splice(Math.min(content.length,Math.ceil((index+1)*content.length/(inserts.length+1))),0,image);
+      document={...document,content};
+    }
+    const updated=await newsroom.dotEdit(result.slug,{...article,metadata:{...article.metadata,
+      ...(document?{document}:{}),media:cover,mediaLayout:'inline',mediaItems:items}},result.revision,policyRevision);
+    return {...updated,mediaImport:{imported:attached.length,failed,rights:'unverified'}};
+  }
   const send=(res,status,body)=>{
     res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
     res.end(JSON.stringify(body));return true;
@@ -24,7 +66,7 @@ export function createDotConnector({newsroom,tokenHash,origin}) {
         if(op==='policy'){
           const record=await newsroom.publicRecord('settings','editorial-policy');
           const imageTest=await newsroom.dotImageTestMode?.()??false;
-          const policy=imageTest&&record?{...record.payload,imageTestMode:true,prompt:record.payload.prompt+'\nMODO DE TESTE ATIVO: para rascunhos privados, imagens sem autorização podem ser usadas como candidatas com direitos pendentes. Para uma imagem nova ainda não cadastrada, envie metadata.media como string vazia e metadata.mediaCandidates como lista com url HTTPS direta da imagem, pageUrl HTTPS da origem e alt descritivo. A imagem será registrada como candidata, não como capa vinculada nem arquivo da biblioteca. A revisão precisa cadastrar e vincular uma capa antes da publicação. Nunca publique; revisão humana e validação de direitos continuam obrigatórias.'}:record?.payload;
+          const policy=imageTest&&record?{...record.payload,imageTestMode:true,prompt:record.payload.prompt+'\nMODO DE TESTE ATIVO: para rascunhos privados, imagens sem autorização podem ser usadas como candidatas com direitos pendentes. Para uma imagem nova ainda não cadastrada, envie metadata.media como string vazia e metadata.mediaCandidates como lista com url HTTPS direta da imagem, pageUrl HTTPS da origem e alt descritivo. O CMS tentará importar as imagens para a biblioteca, vincular capa e imagens ao texto e marcar os direitos como pendentes. Confira mediaImport para identificar falhas. A autorização segue pendente de comprovação. Nunca publique; revisão humana e validação de direitos continuam obrigatórias.'}:record?.payload;
           return record?send(res,200,{policy,revision:record.revision}):send(res,503,{error:'POLICY_UNAVAILABLE'});
         }
         if(op==='articles')return send(res,200,await newsroom.list(actor));
@@ -47,7 +89,8 @@ export function createDotConnector({newsroom,tokenHash,origin}) {
       for await(const chunk of req){size+=chunk.length;if(size>128*1024)return send(res,413,{error:'TOO_LARGE'});chunks.push(chunk);}
       let body;try{body=JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{return send(res,400,{error:'INVALID'});}
       if(!body||typeof body!=='object'||Array.isArray(body))return send(res,400,{error:'INVALID'});
-      const result=op==='create'?await newsroom.dotCreate(body.article,body.policyRevision):op==='edit'?await newsroom.dotEdit(body.slug,body.article,body.revision,body.policyRevision):await newsroom.dotSubmit(body.slug,body.revision,body.policyRevision);
+      let result=op==='create'?await newsroom.dotCreate(body.article,body.policyRevision):op==='edit'?await newsroom.dotEdit(body.slug,body.article,body.revision,body.policyRevision):await newsroom.dotSubmit(body.slug,body.revision,body.policyRevision);
+      if(op!=='submit'&&pool)try{result=await importTestMedia(result,body.policyRevision);}catch{result={...result,mediaImport:{imported:0,error:'IMPORT_FAILED',rights:'unverified'}};}
       return send(res,200,result);
     } catch(error) {
       const code=error instanceof NewsroomError?error.code:'UNAVAILABLE';
