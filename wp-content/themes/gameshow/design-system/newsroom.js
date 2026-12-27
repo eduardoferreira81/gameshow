@@ -59,7 +59,7 @@
  const formatBytes=value=>{const n=Number(value);if(!Number.isFinite(n)||n<0)return 'não registrado';if(n<1024)return n+' bytes';if(n<1024*1024)return (n/1024).toFixed(1)+' KB';return (n/1024/1024).toFixed(2)+' MB';};
  function mediaLibrary(parent,records,scope='all'){
   records=records.filter(r=>{const type=r.payload?.assetType||'game-art';return scope==='games'?type==='game-art':scope==='consoles'?type.startsWith('console-'):scope==='other'?type!=='game-art'&&!type.startsWith('console-'):true;});
-  const bar=node('div',null,{class:'nr-toolbar nr-media-filters'}),search=node('input',null,{type:'search',placeholder:'Buscar imagem, jogo ou crédito','aria-label':'Buscar imagens'});
+  const bar=node('div',null,{class:'nr-toolbar nr-media-filters'}),search=node('input',null,{type:'search',placeholder:'Imagem, jogo ou crédito','aria-label':'Buscar imagens'});
   const company=node('select',null,{'aria-label':'Filtrar por empresa'}),platform=node('select',null,{'aria-label':'Filtrar por plataforma'}),
    game=node('select',null,{'aria-label':'Filtrar por jogo'}),
    consoleFilter=node('select',null,{'aria-label':'Filtrar por console'}),typeFilter=node('select',null,{'aria-label':'Filtrar por tipo de mídia'}),gallery=node('div',null,{class:'nr-media-results'}),
