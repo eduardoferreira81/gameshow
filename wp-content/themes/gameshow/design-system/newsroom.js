@@ -712,6 +712,10 @@
  async function show(m,options={}) {
   current=m;nav();const c=content(m);
   if(m==='Configurações'&&role==='admin'){
+   const imageTest=await request('dot-image-test');
+   const imageSection=node('section',null,{class:'nr-stat'});
+   imageSection.append(node('h2','Direitos de imagem do DOT'),node('p',imageTest.enabled?'Modo de teste ligado: rascunhos podem ter imagens com direitos pendentes. A publicação continua exigindo autorização.':'Bloqueio ligado: o DOT exige autorização de imagem para criar rascunhos.'),button(imageTest.enabled?'Desligar modo de teste':'Ligar modo de teste',async()=>{await request('dot-image-test',{enabled:!imageTest.enabled});await show(m);status('Configuração de imagem atualizada.');}));
+   c.append(imageSection);
    const dot=await request('dot-access'),section=node('section',null,{class:'nr-stat'}),dotActions=node('div',null,{class:'nr-actions'});
    section.append(node('h2','Acesso do DOT'),node('p',dot.configured?'Conector autorizado para rascunhos e revisão.':'Conector sem acesso ao CMS.'));
    const generate=node('a','Gerar nova identificação',{href:'https://gameshow-conector-editorial.humble-fawn-4315.chatgpt.site/',target:'_blank',rel:'noopener noreferrer'});
@@ -1563,7 +1567,9 @@
    [['','Sem jogo'],...games.filter(r=>r.state!=='archived').map(r=>[r.slug,r.payload.title+(r.state==='draft'?' · rascunho':'')])]);
   const consoleLink=field(form,'Console relacionado','consoleLink',a?.metadata?.console??'','select',
    [['','Nenhum'],...consoleRecords.filter(r=>r.state==='published').map(r=>[r.slug,r.payload.title])]);
-  const coverBox=node('fieldset',null,{class:'nr-article-cover'});coverBox.append(node('legend','Capa da matéria'),
+  const coverBox=node('fieldset',null,{class:'nr-article-cover'});
+  if(a?.imageRightsPending)coverBox.append(node('p','Atenção: autorização da imagem pendente. A publicação permanece bloqueada.'));
+  coverBox.append(node('legend','Capa da matéria'),
    node('p','Usada nos cards e como imagem de abertura. Sem capa definida, a primeira imagem vinculada será usada nos cards.'));form.append(coverBox);
   const mediaBox=node('fieldset',null), mediaList=node('div',null);
   mediaBox.append(node('legend','Imagens da matéria'));
