@@ -37,6 +37,7 @@ test('DOT creates only eligible drafts and submits its own to human review', {sk
   assert.equal((await n.dotImageTestStatus(admin)).enabled,false);
   await assert.rejects(n.setDotImageTestMode({role:'publisher',id:'2'},true),{code:'FORBIDDEN'});
   await assert.rejects(n.dotImageTestStatus({role:'editor',id:'2'}),{code:'FORBIDDEN'});
+  await n.saveRecord(admin,'media','pending-image',{...original,verified:false},0,'draft');
   const pending={...a,slug:'test-pending-image',metadata:{...a.metadata,media:'pending-image'}};
   await assert.rejects(n.dotCreate(pending,p.revision),{code:'BLOCKED'});
   await n.setDotImageTestMode(admin,true);
