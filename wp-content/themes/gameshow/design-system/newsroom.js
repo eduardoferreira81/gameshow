@@ -245,11 +245,12 @@
   if(g?.decision==='restricted')return {key:'no',label:'Não · licença incompatível'};
   return {key:'unverified',label:'Não · sem permissão comprovada'};
  }
- function listTools(parent,list,companies=false){
+ function listTools(parent,list,companies=false,initialState=''){
   const bar=node('div',null,{class:'nr-toolbar'}),search=node('input',null,{type:'search',placeholder:'Buscar nesta lista','aria-label':'Buscar nesta lista'});
   const state=node('select',null,{'aria-label':'Todos os estados'});
   state.append(node('option','Todos os estados',{value:''}));
   for(const id of ['draft','review','approved','published','archived'])state.append(node('option',stateText(id),{value:id}));
+  state.value=initialState;
   const sort=node('select',null,{'aria-label':'Ordenar lista'});
   const sorts=companies
    ?[['title','Empresa A–Z'],['title-desc','Empresa Z–A'],['permission-yes','Permissão · Sim primeiro'],['permission-no','Permissão · Não primeiro'],['new','Atualização mais recente'],['old','Atualização mais antiga']]
@@ -651,7 +652,7 @@
   }
  }
  function content(title){
-  const c=el('nr-content');c.replaceChildren(node('h1',title));
+  const c=node('div',null,{class:'nr-view'});el('nr-content').replaceChildren(c);c.append(node('h1',title));
   const contexts={'Nova matéria':'Matérias','Editar matéria':'Matérias','Novo console':'Consoles','Editar console':'Consoles',
    'Navegação dos consoles':'Consoles','Cadastrar assessoria':'Assessorias','Preparar solicitação':'Assessorias',
    'Alterar senha':'Conta','Autorização de mídia':'Autorizações de mídia','Editar fonte':'Fontes','Nova fonte':'Fontes',
@@ -678,13 +679,16 @@
     const b=button(m,()=>show(m));if(m===current)b.setAttribute('aria-current','true');group.append(b);}
    body.append(group);
   }
-  search.oninput=()=>{const q=search.value.trim().toLocaleLowerCase();for(const g of body.querySelectorAll('.nr-nav-group')){
-   for(const b of g.querySelectorAll('button'))b.hidden=!b.textContent.toLocaleLowerCase().includes(q);
-   g.hidden=![...g.querySelectorAll('button')].some(b=>!b.hidden);
-  }};
   const account=node('section',null,{class:'nr-nav-group nr-nav-account'});account.append(node('h2','Conta'),button('Alterar senha',()=>passwordForm()));
   account.append(button('Sair',async()=>{const r=await fetch('/api/cms/auth/logout',{method:'POST',headers:{'X-CSRF-Token':csrf}});if(!r.ok)throw Error('Logout falhou');location.reload();}));
-  body.append(account);n.dataset.open='false';n.append(toggle,body);
+  const noResults=node('p','Nenhuma área encontrada.',{class:'nr-empty',hidden:'',role:'status'});
+  body.append(account,noResults);
+  const normalize=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase();
+  search.oninput=()=>{const q=normalize(search.value.trim());let matches=0;for(const g of body.querySelectorAll('.nr-nav-group')){
+   for(const b of g.querySelectorAll('button')){b.hidden=!normalize(b.textContent).includes(q);if(!b.hidden)matches++;}
+   g.hidden=![...g.querySelectorAll('button')].some(b=>!b.hidden);
+  }noResults.hidden=matches>0;};
+  n.dataset.open='false';n.append(toggle,body);
  }
  function passwordForm() {
   const c=content('Alterar senha'),f=node('form',null);
@@ -701,7 +705,7 @@
   });};
   c.append(f,button('Voltar',()=>show('Matérias')));
  }
- async function show(m) {
+ async function show(m,options={}) {
   current=m;nav();const c=content(m);
   if(m==='Configurações'&&role==='admin'){
    const diagnostics=node('details',null,{class:'nr-diagnostics'}),actions=node('div',null,{class:'nr-actions'});
@@ -719,12 +723,12 @@
   if(m==='Painel'){
    const [articles,media,sources]=await Promise.all([request('articles'),fetchMedia(),request('records?kind=source')]);
    const grid=node('div',null,{class:'nr-grid'});
-   for(const [label,count,target] of [['Matérias',articles.length,'Matérias'],['Rascunhos',articles.filter(a=>a.state==='draft').length,'Matérias'],
-    ['Imagens cadastradas',media.length,'Mídia'],['Fontes e empresas',sources.length,'Fontes']]){
-    const card=node('article',null,{class:'nr-stat'});card.append(node('strong',String(count)),node('p',label),button('Abrir',()=>show(target)));grid.append(card);
+   for(const [label,count,target,filter,action] of [['Matérias',articles.length,'Matérias'],['Rascunhos',articles.filter(a=>a.state==='draft').length,'Matérias','draft'],
+    ['Imagens cadastradas',media.length,'Mídia de jogos',null,'Mídia de jogos'],['Fontes e empresas',sources.length,'Fontes']]){
+    const card=node('article',null,{class:'nr-stat'});card.append(node('strong',String(count)),node('p',label),button(action||'Abrir',()=>show(target,{state:filter})));grid.append(card);
    }
    const quickActions=node('div',null,{class:'nr-actions'});
-   quickActions.append(button('Nova matéria',()=>articleForm()),button('Biblioteca de mídia',()=>show('Mídia')),button('Explorar propostas de layout',()=>show('Aparência')));
+   quickActions.append(button('Nova matéria',()=>articleForm()),button('Mídia de jogos',()=>show('Mídia de jogos')),button('Mídia de consoles',()=>show('Mídia de consoles')),button('Outras mídias',()=>show('Outras mídias')),button('Explorar propostas de layout',()=>show('Aparência')));
    c.append(grid,node('h2','Ações rápidas'),quickActions);
    return;
   }
@@ -734,7 +738,7 @@
     const result=await request('collection-import',{});await show(m);status(JSON.stringify(result));
    }));
    c.append(button('Nova matéria',()=>articleForm()));
-   const list=node('div',null,{class:'nr-list'}),refreshList=listTools(c,list);
+   const list=node('div',null,{class:'nr-list'}),refreshList=listTools(c,list,false,options.state||'');
    const articles=await request('articles');if(!articles.length)empty(list);
    for(const a of articles){const row=node('div',null,{class:'nr-item nr-article-row'});row.dataset.date=a.updated_at||'';row.append(node('strong',a.title),node('small','Criada em '+formatCreated(a.created_at)),recordInfo(a.state,a.revision),button('Abrir',()=>articleForm(a.slug)));list.append(row);}refreshList();return;
   }
@@ -1469,7 +1473,9 @@
   if(['admin','publisher','editor'].includes(role)){formFor('offer');formFor('video');}
  }
  async function articleForm(key=null) {
+  const previousView=el('nr-content').firstElementChild;
   const a=key?await request('article?key='+encodeURIComponent(key)):null;
+  if(previousView!==el('nr-content').firstElementChild)return;
   const c=content(a?'Editar matéria':'Nova matéria'),form=node('form',null);
   if(a)form.append(node('p','Criada em '+formatCreated(a.created_at)));
   const slug=field(form,'Slug','slug',a?.slug??'');if(a)slug.readOnly=true;
