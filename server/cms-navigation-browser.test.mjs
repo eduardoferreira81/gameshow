@@ -108,7 +108,7 @@ test('administrator can select articles and receives per-item batch results', {s
  await page.route('**/api/cms/auth/session',r=>r.fulfill({json:{role:'admin',csrf:'test'}}));
  await page.route('**/api/cms/workspace/**',r=>{
   const op=new URL(r.request().url()).pathname.split('/').at(-1);
-  if(op==='action'){
+  if(op==='action'||op==='delete-article'){
    const data=r.request().postDataJSON();requests.push(data);
    return data.slug==='blocked'?r.fulfill({status:422,json:{error:'BLOCKED',message:'Imagem pendente'}}):r.fulfill({json:{state:'published',revision:3}});
   }
@@ -123,4 +123,13 @@ test('administrator can select articles and receives per-item batch results', {s
  await page.getByText(/1 concluída/).waitFor();
  assert.equal(requests.length,2);assert.ok(requests.every(x=>x.action==='fast-publish'));
  assert.match(await page.locator('#nr-status').innerText(),/Matéria sem capa/);
+ await page.getByRole('checkbox',{name:'Selecionar Matéria válida'}).check();
+ await page.getByRole('button',{name:'Despublicar selecionadas',exact:true}).click();
+ await page.getByText(/1 concluída/).waitFor();
+ assert.equal(requests[2].action,'archive');assert.equal(requests[2].revision,2);
+ await page.getByRole('checkbox',{name:'Selecionar Matéria válida'}).check();
+ await page.evaluate(()=>{window.GSDialog.ask=async()=>({confirmation:'EXCLUIR'});});
+ await page.getByRole('button',{name:'Excluir selecionadas',exact:true}).click();
+ await page.getByText(/1 concluída/).waitFor();
+ assert.equal(requests[3].confirm,'ok');assert.equal(requests[3].revision,2);
 });
