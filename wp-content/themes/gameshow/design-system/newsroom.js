@@ -1578,7 +1578,7 @@
    [['auto','Automática por tipo'],['cover','Somente capa'],['gallery','Carrossel'],['inline','Ao longo do texto']]);
   mediaBox.append(mediaList);form.append(mediaBox);
   if(a?.metadata?.mediaCandidates?.length){
-   const candidates=node('div',null,{class:'nr-refresh-candidates'});candidates.append(node('p','Imagens encontradas e salvas na biblioteca. Direitos pendentes ficam em rascunho e não entram na matéria publicada.'));
+   const candidates=node('div',null,{class:'nr-refresh-candidates'});candidates.append(node('p','Imagens candidatas encontradas. Links externos podem não ter sido salvos na biblioteca. Direitos pendentes precisam ser conferidos antes da publicação.'));
    for(const item of a.metadata.mediaCandidates){const resolution=item.width&&item.height?' · '+item.width+' × '+item.height+' px':' · resolução não informada';
     const row=node('div',null,{class:'nr-refresh-candidate'});
     if(item.assetPath){const preview=node('img',null,{src:item.assetPath,alt:item.alt||'',loading:'lazy'});row.append(preview);}
