@@ -32,8 +32,9 @@ export function createDotConnector({newsroom,tokenHash,origin}) {
           const kind=url.searchParams.get('kind');
           if(!['source','media','game','console'].includes(kind))return send(res,400,{error:'INVALID'});
           if(kind==='media'&&await newsroom.dotImageTestMode?.()){
-            const items=await newsroom.records(actor,kind,0);
-            return send(res,200,items.filter(item=>item.state!=='archived').map(item=>({...item,imageRightsPending:true})));
+            const [items,authorized]=await Promise.all([newsroom.records(actor,kind,0),newsroom.publicRecords(kind)]);
+            const eligible=new Set(authorized.filter(item=>item.payload?.policyId&&item.payload?.credit).map(item=>item.slug));
+            return send(res,200,items.filter(item=>item.state!=='archived').map(item=>({...item,imageRightsPending:!eligible.has(item.slug)})));
           }
           return send(res,200,kind==='media'?(await newsroom.publicRecords(kind)).filter(item=>item.payload?.policyId&&item.payload?.credit):await newsroom.records(actor,kind,0));
         }
