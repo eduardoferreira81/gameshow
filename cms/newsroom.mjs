@@ -67,7 +67,7 @@ function metadata(input={}) {
     normalized.some(s=>s.publishedOn.slice(0,10)===editorialDate),'Data editorial exige uma data original documentada.');
   const refs=input.related??[];
   check(Array.isArray(refs)&&refs.length<=30&&refs.every(slug),'Relações inválidas.');
-  const media=input.media??null;
+  const media=input.media===''?null:(input.media??null);
   check(media===null||slug(media),'Mídia inválida.');
   const mediaLayout=input.mediaLayout??'auto';
   check(['auto','cover','gallery','inline'].includes(mediaLayout),'Formato de mídia inválido.');
@@ -230,6 +230,7 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
     const policy=parse(rows[0].payload);
     if(!validEditorialPolicy(policy))fail('BLOCKED','Política editorial inválida.');
     const testMode=await imageTestMode(c);
+    if(testMode&&!r.metadata.media&&!r.metadata.mediaCandidates.length)fail('BLOCKED','Indique uma imagem candidata para o teste.');
     if(!r.metadata.media&&!testMode)fail('BLOCKED','Capa autorizada obrigatória.');
     const [covers]=await c.execute("SELECT payload FROM gs_newsroom_record WHERE site_id=? AND kind='media' AND slug=? AND state='published'",[siteId,r.metadata.media]);
     const cover=covers[0]&&parse(covers[0].payload);
@@ -321,6 +322,7 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
     },
     async dotCreate(input,policyRevision) {
       const actor={role:'agent',id:'writer'},a=articleInput(input);
+      a.metadata.mediaCandidates=a.metadata.mediaCandidates.map(v=>({...v,rights:'unverified'}));
       return transaction(async c=>{
         await checkDotArticle(c,a,policyRevision);
         try {
@@ -335,6 +337,7 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
     },
     async dotEdit(key,input,n,policyRevision) {
       const actor={role:'agent',id:'writer'},a=articleInput({...input,slug:key});revision(n);
+      a.metadata.mediaCandidates=a.metadata.mediaCandidates.map(v=>({...v,rights:'unverified'}));
       return transaction(async c=>{
         const r=await load(c,key,true);editable(r,actor);sameRevision(r,n);
         if(r.state!=='draft')fail('CONFLICT','Somente rascunhos podem ser editados.');
