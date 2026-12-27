@@ -233,6 +233,10 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
     if(!r.metadata.media&&!testMode)fail('BLOCKED','Capa autorizada obrigatória.');
     const [covers]=await c.execute("SELECT payload FROM gs_newsroom_record WHERE site_id=? AND kind='media' AND slug=? AND state='published'",[siteId,r.metadata.media]);
     const cover=covers[0]&&parse(covers[0].payload);
+    if(testMode&&r.metadata.media){
+      const [pending]=await c.execute("SELECT payload FROM gs_newsroom_record WHERE site_id=? AND kind='media' AND slug=? AND state IN ('draft','published')",[siteId,r.metadata.media]);
+      if(!pending[0])fail('BLOCKED','A imagem de teste deve existir na biblioteca.');
+    }
     if(!testMode&&(!cover?.policyId||!text(cover.credit??'',500)||!await activeMedia(c,siteId,cover)))
       fail('BLOCKED','Capa exige crédito e autorização vigente para uso editorial com publicidade.');
     if(!r.metadata.editorialDate)fail('BLOCKED','Data editorial original verificável obrigatória.');
