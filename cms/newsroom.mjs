@@ -24,6 +24,7 @@ import { validCompanyGuidance, guidanceSeedFor } from './company-media-guidance.
 import {mediaGames} from './game-media.mjs';
 import {articleReleaseEvents,mergeReleaseRecords,recoveryArticleSlugs} from './release-calendar.mjs';
 import {articleWorkflow} from './article-workflow.mjs';
+import {articleOrigin,articleSourceIndex,duplicateOrigin,sourceMatchesDay} from './article-origin.mjs';
 
 export class NewsroomError extends Error {
   constructor(code,message=code) { super(message); this.code=code; }
@@ -65,7 +66,11 @@ function metadata(input={}) {
   });
   const editorialDate=input.editorialDate??'';
   check(!editorialDate||validDay(editorialDate)&&editorialDate<=new Date().toISOString().slice(0,10)&&
-    normalized.some(s=>s.publishedOn.slice(0,10)===editorialDate),'Data editorial exige uma data original documentada.');
+    normalized.some(s=>s.publishedOn.slice(0,10)===editorialDate||sourceMatchesDay(s.publishedOn,editorialDate)),'Data editorial exige uma data original documentada.');
+  const originUrl=input.originUrl??'';
+  check(typeof originUrl==='string'&&(!originUrl||publicUrl(originUrl)),'URL da origem editorial inválida.');
+  const origin=articleOrigin({sources:normalized,editorialDate,originUrl});
+  check(!originUrl||origin?.basis==='declared','A origem editorial deve corresponder a uma fonte primária ou secundária citada, com evidência e data editorial compatível.');
   const refs=input.related??[];
   check(Array.isArray(refs)&&refs.length<=30&&refs.every(slug),'Relações inválidas.');
   const media=input.media===''?null:(input.media??null);
@@ -98,7 +103,7 @@ function metadata(input={}) {
   check(typeof headline==='string'&&headline.length<=140,'Título de chamada inválido.');
   check(['center','top','bottom','left','right'].includes(coverFocus),'Posição de capa inválida.');
   check(input.specialFeature===undefined||typeof input.specialFeature==='boolean','Especial inválido.');
-  const result={...(headline.trim()?{headline:headline.trim()}:{}),coverFocus,...(input.specialFeature===undefined?{}:{specialFeature:input.specialFeature}),...(input.releaseRecoveryDismissed===true?{releaseRecoveryDismissed:true}:{}),...(document?{document}:{}),...(editorialDate?{editorialDate}:{}),sources:normalized,mediaCandidates:candidates.map(v=>({url:v.url,pageUrl:v.pageUrl,alt:v.alt??'',...(v.width?{width:v.width}:{}),...(v.height?{height:v.height}:{}),...(slug(v.mediaSlug)?{mediaSlug:v.mediaSlug}:{}),...(typeof v.assetPath==='string'&&v.assetPath.startsWith('/cms-media/')?{assetPath:v.assetPath}:{}),...(Number.isSafeInteger(v.sizeBytes)&&v.sizeBytes>0?{sizeBytes:v.sizeBytes}:{}),rights:v.rights==='verified'?'verified':'unverified'})),media,mediaLayout,mediaItems:mediaItems.map(v=>({media:v.media,after:v.after??null,caption:v.caption??'',alt:v.alt??''})),releaseEvents:releaseEvents.map(e=>({key:e.key,title:e.title,date:e.date,status:e.status,platforms:e.platforms??[],sourceUrl:e.sourceUrl??'',gameSlug:e.gameSlug??'',region:e.region??''})),related:refs,score};
+  const result={...(headline.trim()?{headline:headline.trim()}:{}),coverFocus,...(input.specialFeature===undefined?{}:{specialFeature:input.specialFeature}),...(input.releaseRecoveryDismissed===true?{releaseRecoveryDismissed:true}:{}),...(document?{document}:{}),...(editorialDate?{editorialDate}:{}),...(originUrl?{originUrl:origin.url}:{}),...(origin?{origin}:{}),sources:normalized,mediaCandidates:candidates.map(v=>({url:v.url,pageUrl:v.pageUrl,alt:v.alt??'',...(v.width?{width:v.width}:{}),...(v.height?{height:v.height}:{}),...(slug(v.mediaSlug)?{mediaSlug:v.mediaSlug}:{}),...(typeof v.assetPath==='string'&&v.assetPath.startsWith('/cms-media/')?{assetPath:v.assetPath}:{}),...(Number.isSafeInteger(v.sizeBytes)&&v.sizeBytes>0?{sizeBytes:v.sizeBytes}:{}),rights:v.rights==='verified'?'verified':'unverified'})),media,mediaLayout,mediaItems:mediaItems.map(v=>({media:v.media,after:v.after??null,caption:v.caption??'',alt:v.alt??''})),releaseEvents:releaseEvents.map(e=>({key:e.key,title:e.title,date:e.date,status:e.status,platforms:e.platforms??[],sourceUrl:e.sourceUrl??'',gameSlug:e.gameSlug??'',region:e.region??''})),related:refs,score};
   for(const key of ['platformSlugs','tagSlugs']) {
     const a=input[key]??[];check(Array.isArray(a)&&a.length<=30&&a.every(slug)&&new Set(a).size===a.length,'Tags inválidas.');result[key]=a;
   }
@@ -246,6 +251,23 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
     if(!sourceDecision(sources,policy.minSecondarySources).accepted)fail('BLOCKED','Fonte oficial ou corroboração independente insuficiente.');
     await publicationChecks(c,{...r,review:{passed:true}},{skipImageRights:testMode});
   }
+  // The existing locked policy row serializes DOT writes; the conflict check also covers
+  // human/legacy articles and all retained states. No worker configuration or publication path changes.
+  async function checkDotOrigin(c,a) {
+    const origin=a.metadata.origin;
+    if(!origin||!['declared','inferred'].includes(origin.basis)||!origin.date||!['news','release'].includes(a.type))return;
+    const [rows]=await c.execute(`SELECT a.slug,a.state,m.content_type,
+      JSON_EXTRACT(m.metadata,'$.sources') AS source_index,
+      JSON_UNQUOTE(JSON_EXTRACT(m.metadata,'$.editorialDate')) AS editorial_date,
+      JSON_UNQUOTE(JSON_EXTRACT(m.metadata,'$.originUrl')) AS origin_url
+      FROM gs_article a JOIN gs_newsroom_article m ON (a.site_id,a.slug)=(m.site_id,m.slug)
+      WHERE a.site_id=? AND a.slug<>? AND m.content_type IN ('news','release')
+      AND (JSON_EXTRACT(m.metadata,'$.origin.urlHash') IS NULL OR JSON_UNQUOTE(JSON_EXTRACT(m.metadata,'$.origin.urlHash'))=?)`,
+      [siteId,a.slug,origin.urlHash]);
+    const prior=rows.map(row=>({slug:row.slug,state:row.state,type:row.content_type,origin:articleOrigin({sources:parse(row.source_index)??[],editorialDate:row.editorial_date??'',originUrl:row.origin_url??''})}));
+    const match=duplicateOrigin({slug:a.slug,type:a.type,origin},prior);
+    if(match)fail('CONFLICT','Origem editorial já coberta pela matéria '+match.slug+' ('+match.state+'), em '+origin.date+'.');
+  }
   async function checkDotOwnership(c,key) {
     const [created]=await c.execute("SELECT actor,detail FROM gs_newsroom_audit WHERE site_id=? AND target=? AND action='create' ORDER BY id DESC LIMIT 1",[siteId,key]);
     if(created[0]?.actor!=='agent:writer'||parse(created[0]?.detail)?.connector!==true)
@@ -326,6 +348,7 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       a.metadata.mediaCandidates=a.metadata.mediaCandidates.map(v=>({...v,rights:'unverified'}));
       return transaction(async c=>{
         await checkDotArticle(c,a,policyRevision);
+        await checkDotOrigin(c,a);
         try {
           await c.execute('INSERT INTO gs_article(site_id,slug,title,summary,body) VALUES(?,?,?,?,?)',[siteId,a.slug,a.title,a.summary,a.body]);
           await c.execute('INSERT INTO gs_newsroom_article(site_id,slug,author_id,actor_kind,content_type,fact_state,metadata) VALUES(?,?,?,?,?,?,?)',
@@ -343,6 +366,8 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
         const r=await load(c,key,true);editable(r,actor);sameRevision(r,n);
         if(r.state!=='draft')fail('CONFLICT','Somente rascunhos podem ser editados.');
         await checkDotOwnership(c,key);await checkDotArticle(c,a,policyRevision);
+        const priorOrigin=articleOrigin(r.metadata),nextOrigin=a.metadata.origin;
+        if(priorOrigin?.urlHash!==nextOrigin?.urlHash||priorOrigin?.date!==nextOrigin?.date||priorOrigin?.basis!==nextOrigin?.basis)await checkDotOrigin(c,a);
         await c.execute('UPDATE gs_article SET title=?,summary=?,body=?,revision=revision+1 WHERE site_id=? AND slug=?',[a.title,a.summary,a.body,siteId,key]);
         await c.execute('UPDATE gs_newsroom_article SET content_type=?,fact_state=?,metadata=?,review=NULL,approved_revision=NULL,scheduled_at=NULL WHERE site_id=? AND slug=?',[a.type,a.factState,json(a.metadata),siteId,key]);
         await snapshot(c,key,n+1,{...a,state:'draft',actor:actorName(actor)});
@@ -579,7 +604,7 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
         imageRightsPending=!images[0]||images[0].state!=='published'||!await activeMedia(pool,siteId,parse(images[0].payload));
       } else imageRightsPending=true;
       const recovered=r.state==='published'&&!r.metadata.releaseEvents?.length?articleReleaseEvents(r):[];
-      return {...r,workflow,fastPublication,imageRightsPending,recoveredReleaseEvents:recovered};
+      return {...r,metadata:{...r.metadata,origin:articleOrigin(r.metadata)},workflow,fastPublication,imageRightsPending,recoveredReleaseEvents:recovered};
     },
     async registerDiscoveredMedia(actor,key,payload) {
       writer(actor);check(slug(key)&&payload&&typeof payload==='object'&&publicUrl(payload.sourceUrl)&&publicUrl(payload.proof)&&
@@ -652,13 +677,13 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
     async dotArticleIndex(actor) {
       actorName(actor);if(actor.role!=='agent'||actor.id!=='writer')fail('FORBIDDEN');
       const [rows]=await pool.execute(`SELECT a.slug,a.title,a.summary,a.state,a.revision,a.updated_at,(SELECT MIN(au.occurred_at) FROM gs_newsroom_audit au WHERE au.site_id=a.site_id AND au.target=a.slug AND au.action='create') AS created_at,m.content_type,m.fact_state,m.author_id,m.actor_kind,
-        JSON_EXTRACT(m.metadata,'$.sources') AS source_index,JSON_UNQUOTE(JSON_EXTRACT(m.metadata,'$.editorialDate')) AS editorial_date
+        JSON_EXTRACT(m.metadata,'$.sources') AS source_index,JSON_UNQUOTE(JSON_EXTRACT(m.metadata,'$.editorialDate')) AS editorial_date,
+        JSON_UNQUOTE(JSON_EXTRACT(m.metadata,'$.originUrl')) AS origin_url
         FROM gs_article a JOIN gs_newsroom_article m ON (a.site_id,a.slug)=(m.site_id,m.slug)
         WHERE a.site_id=? ORDER BY a.updated_at DESC,a.slug ASC`,[siteId]);
-      return rows.map(({source_index,editorial_date,...row})=>({...row,metadata:{
-        editorialDate:editorial_date??'',
-        sources:(parse(source_index)??[]).map(({url,name,kind,publishedOn})=>({url,name,kind,publishedOn}))
-      }}));
+      return rows.map(({source_index,editorial_date,origin_url,...row})=>({...row,
+        metadata:articleSourceIndex({sources:parse(source_index)??[],editorialDate:editorial_date??'',originUrl:origin_url??''})
+      }));
     },
     async publicList(type=null) {
       check(type===null||types.includes(type),'Tipo inválido.');
