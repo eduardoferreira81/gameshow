@@ -94,7 +94,7 @@ export function createDotConnector({newsroom,tokenHash,origin,pool,fetchTestImag
         return send(res,404,{error:'NOT_FOUND'});
       }
       if(req.method!=='POST')return send(res,405,{error:'METHOD'});
-      if(!['create','edit','submit','coverage-start','coverage-record','coverage-finish'].includes(op))return send(res,404,{error:'NOT_FOUND'});
+      if(!['create','edit','submit','coverage-start','coverage-record','coverage-queue','coverage-resume','coverage-finish'].includes(op))return send(res,404,{error:'NOT_FOUND'});
       if(req.headers['content-type']?.split(';')[0].trim()!=='application/json')return send(res,400,{error:'INVALID'});
       let size=0;const chunks=[];
       for await(const chunk of req){size+=chunk.length;if(size>128*1024)return send(res,413,{error:'TOO_LARGE'});chunks.push(chunk);}
@@ -102,7 +102,7 @@ export function createDotConnector({newsroom,tokenHash,origin,pool,fetchTestImag
       if(!body||typeof body!=='object'||Array.isArray(body))return send(res,400,{error:'INVALID'});
       if(op.startsWith('coverage-')){
         if(!coverage)return send(res,503,{error:'UNAVAILABLE'});
-        const value=op==='coverage-start'?await coverage.start():op==='coverage-record'?await coverage.record(body.runId,body.revision,body.items):await coverage.finish(body.runId,body.revision);
+        const value=op==='coverage-start'?await coverage.start():op==='coverage-record'?await coverage.record(body.runId,body.revision,body.items):op==='coverage-queue'?await coverage.queue(body.runId,body.revision,body.items):op==='coverage-resume'?await coverage.resume(body.runId,body.revision):await coverage.finish(body.runId,body.revision);
         return send(res,200,value);
       }
       let result=op==='create'?await newsroom.dotCreate(body.article,body.policyRevision):op==='edit'?await newsroom.dotEdit(body.slug,body.article,body.revision,body.policyRevision):await newsroom.dotSubmit(body.slug,body.revision,body.policyRevision);
