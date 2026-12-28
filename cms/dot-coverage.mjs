@@ -96,7 +96,12 @@ export function createDotCoverage(pool,{siteId='gameshow'}={}){
   async queue(id,revision,items){
    if(!Number.isSafeInteger(revision)||revision<1)fail('INVALID','Revisão inválida.');
    return transaction(async c=>{const run=await read(c,id,true);if(run.state!=='running'||Number(run.revision)!==revision)fail('CONFLICT','Rodada encerrada ou alterada.');
-    const snapshot=applyCoverageQueue(run.snapshot,items);await c.execute('UPDATE gs_dot_coverage_run SET snapshot=?,revision=revision+1 WHERE site_id=? AND run_id=?',[JSON.stringify(snapshot),siteId,id]);return read(c,id);});
+    const snapshot=applyCoverageQueue(run.snapshot,items);
+    for(const item of items.filter(i=>i.kind==='candidate'&&['review','covered'].includes(i.status))){
+     const [articles]=await c.execute('SELECT state FROM gs_article WHERE site_id=? AND slug=? FOR UPDATE',[siteId,item.articleSlug]);
+     if(!articles.length||(item.status==='review'&&articles[0].state!=='review'))fail('CONFLICT','Matéria não encontrada ou não está em revisão.');
+    }
+    await c.execute('UPDATE gs_dot_coverage_run SET snapshot=?,revision=revision+1 WHERE site_id=? AND run_id=?',[JSON.stringify(snapshot),siteId,id]);return read(c,id);});
   },
   async resume(id,revision){
    if(!Number.isSafeInteger(revision)||revision<1)fail('INVALID','Revisão inválida.');

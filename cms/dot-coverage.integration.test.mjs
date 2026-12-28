@@ -20,5 +20,11 @@ test('SQL: snapshots include disabled companies, progress survives and concurren
   const ended=await service.finish(run.run_id,2);assert.equal(ended.state,'incomplete');assert.equal((await service.latest()).summary.pending,1);
   await assert.rejects(service.queue(run.run_id,3,[{kind:'channel',slug:'beta',url:'https://example.com/news',status:'blocked',detail:'Falhou'}]),{code:'CONFLICT'});
   const resumed=await service.resume(run.run_id,3);assert.equal(resumed.state,'running');assert.equal(resumed.summary.verified,1);
+  const candidate={kind:'candidate',slug:'alpha',url:'https://example.com/announcement',title:'Pauta',status:'review',detail:'Envio confirmado',articleSlug:'test-article'};
+  await assert.rejects(service.queue(run.run_id,4,[candidate]),{code:'CONFLICT'});
+  await pool.execute("INSERT INTO gs_article(site_id,slug,title,summary,body,state) VALUES('gameshow','test-article','Pauta','Resumo','Texto','draft')");
+  await assert.rejects(service.queue(run.run_id,4,[candidate]),{code:'CONFLICT'});
+  await pool.execute("UPDATE gs_article SET state='review' WHERE site_id='gameshow' AND slug='test-article'");
+  const withCandidate=await service.queue(run.run_id,4,[candidate]);assert.equal(withCandidate.snapshot.candidates[0].status,'review');
  }finally{if(pool)await pool.end();if(created)await root.query('DROP DATABASE `'+db+'`');await root.end();}
 });
