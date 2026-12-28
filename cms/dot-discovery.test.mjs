@@ -24,7 +24,7 @@ test('coleta e retoma paginação sem repetir pauta ou inferir cobertura complet
  await assert.rejects(()=>collectCoveragePage({coverage,runId:'x',revision:3,slug:'example',url:base,fetchPage}),{code:'INVALID'});
 });
 test('página dinâmica vazia ou falha é bloqueada, não tratada como ausência de notícias',async()=>{
- for(const fetchPage of [async()=>'<html><div id="app"></div></html>',async()=>{throw Error('timeout');}]){
+ for(const fetchPage of [async()=>'<html><div id="app"></div></html>',async()=>'<a rel="next" href="/news?page=2">Próxima</a>',async()=>{throw Error('timeout');}]){
   const r=await collectCoveragePage({coverage:service(),runId:'x',revision:1,slug:'example',url:base,fetchPage});
   assert.equal(r.snapshot.companies[0].channels[0].status,'blocked');assert.equal(r.snapshot.candidates.length,0);
  }

@@ -73,7 +73,7 @@ export async function collectCoveragePage({coverage,runId,revision,slug,url,fetc
   const detail=('Falha ao ler '+page+': '+String(error?.message??'erro').slice(0,300)+'; tentar canal alternativo.').slice(0,1000);
   return coverage.queue(runId,revision,[{kind:'channel',slug,url,status:'blocked',detail,discovery:previous}]);
  }
- if(!parsed.items.length&&!parsed.nextUrl&&!parsed.feedUrl){
+ if(!parsed.items.length&&!parsed.feedUrl){
   return coverage.queue(runId,revision,[{kind:'channel',slug,url,status:'blocked',detail:'Página sem itens extraíveis; pode depender de JavaScript ou exigir outro canal. '+page,discovery:previous}]);
  }
  const known=new Set(run.snapshot.candidates.map(c=>c.urlHash)),items=[];
