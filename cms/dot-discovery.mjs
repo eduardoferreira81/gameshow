@@ -36,7 +36,6 @@ export function parseDiscoveryPage(body,pageUrl){
    const anchor=heading&&find(heading,x=>tag(x)==='a'&&x.attribs?.href) || find(n,x=>tag(x)==='a'&&x.attribs?.href);
    const time=find(n,x=>tag(x)==='time'),url=absolute(anchor?.attribs?.href),title=content(heading??anchor??{}).replace(/\s+/g,' ').trim();
    if(sameOrigin(url)&&sourceUrlKey(url)?.canonicalUrl!==sourceUrlKey(pageUrl)?.canonicalUrl&&title)items.push({url,title:title.slice(0,1000),date:String(time?.attribs?.datetime??(time?content(time):'')).trim().slice(0,100)});
-   return;
   }
   // Many official indexes use headings in lists instead of <article>.
   // Restrict fallback to news-like paths and leave all items pending.
@@ -51,11 +50,12 @@ export function parseDiscoveryPage(body,pageUrl){
   if(!['script','style','nav','footer','header'].includes(name))children(n).forEach(walk);
  }
  nodes.forEach(walk);
- return {items:items.length?items:fallback,nextUrl:next[0]??null,feedUrl:feeds[0]??null,kind:'html'};
+ const unique=new Map();for(const item of [...items,...fallback]){const key=sourceUrlKey(item.url)?.urlHash;if(key&&!unique.has(key))unique.set(key,item);}
+ return {items:[...unique.values()],nextUrl:next[0]??null,feedUrl:feeds[0]??null,kind:'html'};
 }
 
-// Exactly one page per call. Progress and candidate records are committed in
-// one revision-checked queue transaction; interrupted requests can be retried.
+// Exactly one page per call. Candidates are committed in revision-checked
+// batches; the page cursor is saved last so interrupted requests can be retried.
 export async function collectCoveragePage({coverage,runId,revision,slug,url,fetchPage=fetchFeed}){
  const run=await coverage.get(runId);
  if(run.state!=='running'||Number(run.revision)!==revision)throw new NewsroomError('CONFLICT','Rodada alterada; consulte novamente.');
@@ -81,8 +81,8 @@ export async function collectCoveragePage({coverage,runId,revision,slug,url,fetc
   items.push({kind:'candidate',slug,url:found.url,title:found.title,status:'pending',publishedAt:found.date,detail:'Descoberta em '+page+'; data, fato, duplicidade e mídia aguardam validação.'});
  }
  const visited=[...previous.visited,page],next=parsed.nextUrl??(page===url&&parsed.feedUrl?parsed.feedUrl:null);
- if(next&&visited.includes(next))return coverage.queue(runId,revision,[{kind:'channel',slug,url,status:'blocked',detail:'Paginação repetida; verificação manual necessária.',discovery:previous}]);
- const discovery={visited,nextUrl:next,exhausted:!next,entries:previous.entries+parsed.items.length,kind:parsed.kind};
+ const loop=Boolean(next&&visited.includes(next));
+ const discovery={visited,nextUrl:loop?null:next,exhausted:!next,entries:previous.entries+parsed.items.length,kind:parsed.kind};
  // Persist candidates in bounded transactions, then checkpoint the page last.
  // If a request is interrupted, the unchanged page cursor allows a retry;
  // already committed candidate hashes are skipped on the next call.
@@ -91,7 +91,7 @@ export async function collectCoveragePage({coverage,runId,revision,slug,url,fetc
   const updated=await coverage.queue(runId,currentRevision,items.splice(0,100));
   currentRevision=Number(updated.revision);
  }
- items.push({kind:'channel',slug,url,status:'pending',detail:'Página coletada: '+page+'. '+parsed.items.length+' itens encontrados; '+(next?'há paginação ou feed pendente.':'confirmar janela, canais alternativos e pistas da imprensa.'),discovery});
+ items.push({kind:'channel',slug,url,status:loop?'blocked':'pending',detail:'Página coletada: '+page+'. '+parsed.items.length+' itens encontrados; '+(loop?'paginação repetida; verificação manual necessária.':next?'há paginação ou feed pendente.':'confirmar janela, canais alternativos e pistas da imprensa.'),discovery});
  return coverage.queue(runId,currentRevision,items);
 }
 

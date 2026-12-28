@@ -64,3 +64,8 @@ test('feed longo persiste todos os itens e retoma após interrupção entre lote
  const resumed=await collectCoveragePage({coverage,runId:'x',revision:2,slug:'example',url:base,fetchPage});
  assert.equal(resumed.snapshot.candidates.length,115);assert.equal(resumed.snapshot.companies[0].channels[0].discovery.exhausted,true);
 });
+test('paginação cíclica bloqueia canal mas preserva itens descobertos na página',async()=>{
+ const coverage=service(),fetchPage=async()=>'<article><h2><a href="/news/one">Notícia nova</a></h2></article><a rel="next" href="/news">Próxima</a>';
+ const result=await collectCoveragePage({coverage,runId:'x',revision:1,slug:'example',url:base,fetchPage});
+ assert.equal(result.snapshot.candidates.length,1);assert.equal(result.snapshot.companies[0].channels[0].status,'blocked');
+});
