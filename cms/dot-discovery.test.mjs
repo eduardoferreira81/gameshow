@@ -85,3 +85,9 @@ test('limite de 72 horas exige datas com fuso e preserva pendência de verifica�
  const unknown=await collectCoveragePage({coverage:make(),runId:'x',revision:1,slug:'example',url:base,fetchPage:async()=>page('2026-12-20')});
  assert.equal(unknown.snapshot.companies[0].channels[0].discovery.nextUrl,'https://example.org/news?page=2');
 });
+test('páginas sem data verificável não percorrem arquivo indefinidamente',async()=>{
+ const coverage=service(),fetchPage=async url=>'<article><h2><a href="/news/'+(url===base?'a':'b')+'">Notícia sem data</a></h2></article><a rel="next" href="/news?page='+(url===base?'2':'3')+'">Próxima</a>';
+ const first=await collectCoveragePage({coverage,runId:'x',revision:1,slug:'example',url:base,fetchPage});assert.equal(first.snapshot.companies[0].channels[0].status,'pending');
+ const second=await collectCoveragePage({coverage,runId:'x',revision:2,slug:'example',url:base,fetchPage});
+ assert.equal(second.snapshot.companies[0].channels[0].status,'blocked');assert.equal(second.snapshot.candidates.length,2);
+});

@@ -89,7 +89,11 @@ export async function collectCoveragePage({coverage,runId,revision,slug,url,fetc
  const rawStart=String(run.started_at??'').replace(' ','T');
  const started=Date.parse(/(?:Z|[+-]\d\d:\d\d)$/i.test(rawStart)?rawStart:rawStart+'Z');
  const boundary=times.length>0&&Number.isFinite(started)&&times.every(Number.isFinite)&&times.every((v,i)=>i===0||times[i-1]>=v)&&times.every(v=>v<started-72*3600000);
+ // Without any timestamps after two pages, pagination cannot establish the
+ // window. Record a blocker and let the editor use another source.
+ const unknownWindow=Boolean(next&&parsed.items.length&&times.every(v=>!Number.isFinite(v))&&previous.visited.length>=1);
  if(boundary)next=null;
+ if(unknownWindow)next=null;
  const loop=Boolean(next&&visited.includes(next));
  const discovery={visited,nextUrl:loop?null:next,exhausted:!next,entries:previous.entries+parsed.items.length,kind:parsed.kind};
  // Persist candidates in bounded transactions, then checkpoint the page last.
@@ -100,7 +104,7 @@ export async function collectCoveragePage({coverage,runId,revision,slug,url,fetc
   const updated=await coverage.queue(runId,currentRevision,items.splice(0,100));
   currentRevision=Number(updated.revision);
  }
- items.push({kind:'channel',slug,url,status:loop?'blocked':'pending',detail:'Página coletada: '+page+'. '+parsed.items.length+' itens encontrados; '+(loop?'paginação repetida; verificação manual necessária.':boundary?'limite de 72 horas alcançado; confirmar ordenação, canais alternativos e imprensa.':next?'há paginação ou feed pendente.':'confirmar janela, canais alternativos e pistas da imprensa.'),discovery});
+ items.push({kind:'channel',slug,url,status:loop||unknownWindow?'blocked':'pending',detail:'Página coletada: '+page+'. '+parsed.items.length+' itens encontrados; '+(loop?'paginação repetida; verificação manual necessária.':unknownWindow?'não foi possível determinar a janela com fuso; consultar fonte alternativa.':boundary?'limite de 72 horas alcançado; confirmar ordenação, canais alternativos e imprensa.':next?'há paginação ou feed pendente.':'confirmar janela, canais alternativos e pistas da imprensa.'),discovery});
  return coverage.queue(runId,currentRevision,items);
 }
 
