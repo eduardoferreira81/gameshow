@@ -77,7 +77,7 @@ export function createDotCoverage(pool,{siteId='gameshow'}={}){
  async function transaction(fn){const c=await pool.getConnection();try{await c.beginTransaction();const result=await fn(c);await c.commit();return result;}catch(e){await c.rollback();throw e;}finally{c.release();}}
  return {
   async start(){
-   const [rows]=await pool.execute("SELECT slug,payload FROM gs_newsroom_record WHERE site_id=? AND kind='source' AND state IN ('draft','published') ORDER BY slug",[siteId]);
+   const [rows]=await pool.execute("SELECT slug,payload FROM gs_newsroom_record WHERE site_id=? AND kind='source' ORDER BY slug",[siteId]);
    const companies=rows.map(row=>({slug:row.slug,payload:parse(row.payload)})).filter(row=>row.payload.category==='company')
     .map(companyNewsChannels).map(row=>({slug:row.slug,name:row.payload.name,url:row.payload.url,status:'pending',sources:[],reason:'',checkedAt:null,
      channels:(row.payload.newsChannels??[]).map(url=>({url,status:'pending',detail:'',dates:'',checkedAt:null}))}));

@@ -14,10 +14,11 @@ test('SQL: snapshots include disabled companies, progress survives and concurren
   await root.query('CREATE DATABASE `'+db+'` CHARACTER SET utf8mb4');created=true;await root.query('USE `'+db+'`');await migrateEditorial(root,{apply:true});
   pool=createPool({...cfg,database:db});
   for(const [slug,enabled] of [['alpha',true],['beta',false]])await pool.execute("INSERT INTO gs_newsroom_record(site_id,kind,slug,payload,state) VALUES('gameshow','source',?,?,'published')",[slug,JSON.stringify({name:slug,url:'https://example.com/',category:'company',enabled})]);
-  const service=createDotCoverage(pool),run=await service.start();assert.equal(run.summary.total,2);assert.equal(run.summary.pending,2);
+  await pool.execute("INSERT INTO gs_newsroom_record(site_id,kind,slug,payload,state) VALUES('gameshow','source','gamma',?,'archived')",[JSON.stringify({name:'gamma',url:'https://example.com/',category:'company',enabled:false})]);
+  const service=createDotCoverage(pool),run=await service.start();assert.equal(run.summary.total,3);assert.equal(run.summary.pending,3);
   const changed=await service.queue(run.run_id,1,[{kind:'channel',slug:'alpha',url:'https://example.com/news',status:'verified',detail:'Fonte conferida',dates:'2026-12-28'},{kind:'company',slug:'alpha',detail:'Canais verificados',pressEvidence:'Imprensa verificada'}]);
   assert.equal(changed.summary.verified,1);await assert.rejects(service.queue(run.run_id,1,[{kind:'channel',slug:'beta',url:'https://example.com/news',status:'blocked',detail:'Falhou'}]),{code:'CONFLICT'});
-  const ended=await service.finish(run.run_id,2);assert.equal(ended.state,'incomplete');assert.equal((await service.latest()).summary.pending,1);
+  const ended=await service.finish(run.run_id,2);assert.equal(ended.state,'incomplete');assert.equal((await service.latest()).summary.pending,2);
   await assert.rejects(service.queue(run.run_id,3,[{kind:'channel',slug:'beta',url:'https://example.com/news',status:'blocked',detail:'Falhou'}]),{code:'CONFLICT'});
   const resumed=await service.resume(run.run_id,3);assert.equal(resumed.state,'running');assert.equal(resumed.summary.verified,1);
   const candidate={kind:'candidate',slug:'alpha',url:'https://example.com/announcement',title:'Pauta',status:'review',detail:'Envio confirmado',articleSlug:'test-article'};
