@@ -73,3 +73,15 @@ test('título sem link não gera URL inventada',()=>{
  const p=parseDiscoveryPage('<article><h2>Notícia sem link</h2></article>',base);
  assert.equal(p.items.length,0);
 });
+test('ignora navegação e categorias sem perder anúncios',()=>{
+ const p=parseDiscoveryPage('<a href="/news?page=2">Próxima página</a><a href="/news/t/game">Categoria de jogo</a><a href="/news/announcement">Anúncio oficial novo</a>',base);
+ assert.deepEqual(p.items.map(x=>x.url),['https://example.org/news/announcement']);
+});
+test('limite de 72 horas exige datas com fuso e preserva pendência de verificação',async()=>{
+ const make=()=>{let run={state:'running',revision:1,started_at:'2026-12-28 18:00:00',snapshot:{version:2,companies:[{slug:'example',status:'pending',channels:[{url:base,status:'pending'}]}],candidates:[]}};return {get:async()=>structuredClone(run),queue:async(_id,revision,items)=>{run={...run,revision:revision+1,snapshot:applyCoverageQueue(run.snapshot,items)};return structuredClone(run);}};};
+ const page=date=>'<article><h2><a href="/news/a">Notícia anterior</a></h2><time datetime="'+date+'"></time></article><a rel="next" href="/news?page=2">Próxima</a>';
+ const old=await collectCoveragePage({coverage:make(),runId:'x',revision:1,slug:'example',url:base,fetchPage:async()=>page('2026-12-20T12:00:00Z')});
+ assert.equal(old.snapshot.companies[0].channels[0].discovery.exhausted,true);assert.equal(old.snapshot.companies[0].channels[0].status,'pending');
+ const unknown=await collectCoveragePage({coverage:make(),runId:'x',revision:1,slug:'example',url:base,fetchPage:async()=>page('2026-12-20')});
+ assert.equal(unknown.snapshot.companies[0].channels[0].discovery.nextUrl,'https://example.org/news?page=2');
+});
