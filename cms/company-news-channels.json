@@ -1,0 +1,2049 @@
+{
+  "checkedOn": "2026-12-28",
+  "companies": {
+    "arc-system-works": {
+      "name": "Arc System Works",
+      "homepage": "https://www.arcsystemworks.com/",
+      "channels": [
+        {
+          "url": "https://arcsystemworks.com/news/",
+          "title": "News – Arc System Works",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://arcsystemworks.com/pt-br/news/",
+          "title": "Notícias – Arc System Works",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "atlus": {
+      "name": "Atlus",
+      "homepage": "https://atlus.com/",
+      "channels": [
+        {
+          "url": "https://atlus.com/news/",
+          "title": "Latest ATLUS News | Atlus West Official Website",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://www.atlus.co.jp/news/",
+          "title": "ニュース | アトラス公式サイト",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-11-bit-studios": {
+      "name": "11 bit studios",
+      "homepage": "https://11bitstudios.com/",
+      "channels": [
+        {
+          "url": "https://ir.11bitstudios.com/en/news/",
+          "title": "News – 11bits Investor Relations",
+          "access": "blocked",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://11bitstudios.com/",
+          "title": "Homepage - 11 bit studios",
+          "access": "blocked",
+          "checkedOn": "2026-12-28",
+          "kind": "discovery"
+        },
+        {
+          "url": "https://store.steampowered.com/publisher/11bitstudios",
+          "title": "Steam Publisher: 11 bit studios",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "game-hub"
+        }
+      ]
+    },
+    "company-2k": {
+      "name": "2K Games",
+      "homepage": "https://2k.com/",
+      "channels": [
+        {
+          "url": "https://newsroom.2k.com/news/",
+          "title": "News | 2K Newsroom",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-505-games": {
+      "name": "505 Games",
+      "homepage": "https://505games.com/",
+      "channels": [
+        {
+          "url": "https://store.steampowered.com/publisher/505Games/about/",
+          "title": "Steam Publisher: 505 Games Official",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "game-hub"
+        },
+        {
+          "url": "https://505games.com/",
+          "title": "505 Games — página oficial e notícias de jogos",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "discovery"
+        }
+      ]
+    },
+    "company-activision": {
+      "name": "Activision",
+      "homepage": "https://www.activision.com/",
+      "channels": [
+        {
+          "url": "https://www.activision.com/blog",
+          "title": "Activision Games Blog | Home",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://www.activision.com/br/pt/blog",
+          "title": "Activision Games Blog | Home",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-arkane-studios": {
+      "name": "Arkane Studios",
+      "homepage": "https://www.arkane-studios.com/en",
+      "channels": [
+        {
+          "url": "https://www.arkane-studios.com/en",
+          "title": "Arkane Studios",
+          "access": "blocked",
+          "checkedOn": "2026-12-28",
+          "kind": "discovery"
+        },
+        {
+          "url": "https://bethesda.net/en-US/news?q=arkane%2Bstudio",
+          "title": "Bethesda — Arkane news",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-arrowhead": {
+      "name": "Arrowhead Game Studios",
+      "homepage": "https://www.arrowheadgamestudios.com/",
+      "channels": [
+        {
+          "url": "https://www.arrowheadgamestudios.com/news/",
+          "title": "News & Developer Blog",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-asobo": {
+      "name": "Asobo Studio",
+      "homepage": "https://www.asobostudio.com/",
+      "channels": [
+        {
+          "url": "https://www.asobostudio.com/news",
+          "title": "News | Asobo Studio",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-aspyr": {
+      "name": "Aspyr",
+      "homepage": "https://www.aspyr.com/",
+      "channels": [
+        {
+          "url": "https://store.steampowered.com/publisher/Aspyr/?l=english",
+          "title": "Steam Publisher: Aspyr_Media",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "game-hub"
+        },
+        {
+          "url": "https://store.steampowered.com/publisher/aspyr/?l=brazilian",
+          "title": "Distribuidora no Steam: Aspyr_Media",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "game-hub"
+        }
+      ]
+    },
+    "company-avalanche-software": {
+      "name": "Avalanche Software",
+      "homepage": "https://www.avalanchesoftware.com/",
+      "channels": [
+        {
+          "url": "https://www.avalanchesoftware.com/en/blog/",
+          "title": "Blog - Avalanche Software",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://www.avalanchesoftware.com/pt/blog/",
+          "title": "Blog - Avalanche Software",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-avalanche-studios": {
+      "name": "Avalanche Studios",
+      "homepage": "https://avalanchestudios.com/",
+      "channels": [
+        {
+          "url": "https://avalanchestudios.com/stories",
+          "title": "Latest News - Avalanche Studios Group",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://avalanchestudios.com/press",
+          "title": "Press Room - Avalanche Studios Group",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "press"
+        }
+      ]
+    },
+    "company-bandai-namco": {
+      "name": "Bandai Namco",
+      "homepage": "https://www.bandainamcoent.com/",
+      "channels": [
+        {
+          "url": "https://www.bandainamcoent.co.jp/english/press/",
+          "title": "Press Room | Bandai Namco Entertainment Inc.",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "press"
+        },
+        {
+          "url": "https://www.bandainamcoent.com/press-center",
+          "title": "Press Center | Bandai Namco Entertainment Inc. | Bandai Namco Entertainment America Inc.",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "press"
+        },
+        {
+          "url": "https://www.bandainamcoent.co.jp/corporate/press/top/",
+          "title": "お知らせ | バンダイナムコエンターテインメント公式サイト",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "press"
+        },
+        {
+          "url": "https://www.bandainamcoent.com/news",
+          "title": "Bandai Namco EUA — News",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-behaviour-interactive": {
+      "name": "Behaviour Interactive",
+      "homepage": "https://www.bhvr.com/",
+      "channels": [
+        {
+          "url": "https://media.bhvr.com/",
+          "title": "News Room - Behaviour Interactive",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://www.bhvr.com/blog/",
+          "title": "Blog | Behaviour Interactive",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-bethesda": {
+      "name": "Bethesda",
+      "homepage": "https://bethesda.net/",
+      "channels": [
+        {
+          "url": "https://bethesda.net/en-US/news",
+          "title": "News | Bethesda.net",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://bethesda.net/pt-BR/news",
+          "title": "Bethesda Brasil",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-blizzard": {
+      "name": "Blizzard Entertainment",
+      "homepage": "https://www.blizzard.com/",
+      "channels": [
+        {
+          "url": "https://news.blizzard.com/pt-br",
+          "title": "Notícias da Blizzard",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://news.blizzard.com/en-us/",
+          "title": "Blizzard News",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-bloober-team": {
+      "name": "Bloober Team",
+      "homepage": "https://blooberteam.com/",
+      "channels": [
+        {
+          "url": "https://www.blooberteam.com/news",
+          "title": "Bloober Team — News",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://blooberteam.prowly.com/",
+          "title": "Bloober Team – Masters of Horror Games | PRESS CENTER",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-bungie": {
+      "name": "Bungie",
+      "homepage": "https://www.bungie.net/",
+      "channels": [
+        {
+          "url": "https://www.bungie.net/7/en/News",
+          "title": "News | Bungie.net",
+          "access": "blocked",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://www.bungie.net/7/pt-br/news",
+          "title": "Notícias | Bungie.net",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://press.bungie.com/en-us",
+          "title": "Bungie Press Room - News",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "press"
+        }
+      ]
+    },
+    "company-capcom": {
+      "name": "Capcom",
+      "homepage": "https://www.capcom.com/",
+      "channels": [
+        {
+          "url": "https://www.capcom.co.jp/ir/english/news",
+          "title": "Press Releases | CAPCOM",
+          "access": "blocked",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://news.capcomusa.com/s/",
+          "title": "Capcom News",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-cd-projekt-red": {
+      "name": "CD PROJEKT RED",
+      "homepage": "https://www.cdprojektred.com/",
+      "channels": [
+        {
+          "url": "https://press.cdprojektred.com/en/news",
+          "title": "News - CD PROJEKT RED Press Center",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "press"
+        },
+        {
+          "url": "https://press.cdprojektred.com/pt-br/news",
+          "title": "Notícias - CD PROJEKT RED Central de Imprensa",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "press"
+        }
+      ]
+    },
+    "company-ci-games": {
+      "name": "CI Games",
+      "homepage": "https://cigames.com/",
+      "channels": [
+        {
+          "url": "https://cigames.com/en/category/news/",
+          "title": "News – CI Games",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-concernedape": {
+      "name": "ConcernedApe",
+      "homepage": "https://www.stardewvalley.net/",
+      "channels": [
+        {
+          "url": "https://www.stardewvalley.net/blog/",
+          "title": "Stardew Valley - Blog",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-crystal-dynamics": {
+      "name": "Crystal Dynamics",
+      "homepage": "https://www.crystald.com/",
+      "channels": [
+        {
+          "url": "https://crystaldynamics.com/blog/category/news/",
+          "title": "News – Crystal Dynamics",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-devolver-digital": {
+      "name": "Devolver Digital",
+      "homepage": "https://www.devolverdigital.com/",
+      "channels": [
+        {
+          "url": "https://www.devolverdigital.com/propaganda",
+          "title": "Propaganda | Devolver Digital",
+          "access": "blocked",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://store.steampowered.com/publisher/DevolverDigital",
+          "title": "Steam Publisher: Devolver Digital",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "game-hub"
+        }
+      ]
+    },
+    "company-digital-bros": {
+      "name": "Digital Bros",
+      "homepage": "https://digitalbros.com/",
+      "channels": [
+        {
+          "url": "https://digitalbros.com/media/",
+          "title": "Media - Digital Bros",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://digitalbros.com/investor-relation/documents-and-results/financial-press-releases/",
+          "title": "Financial Press Releases - Digital Bros",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "press"
+        }
+      ]
+    },
+    "company-digital-extremes": {
+      "name": "Digital Extremes",
+      "homepage": "https://www.digitalextremes.com/",
+      "channels": [
+        {
+          "url": "https://www.digitalextremes.com/news",
+          "title": "Digital Extremes - News",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-eidos-montreal": {
+      "name": "Eidos-Montréal",
+      "homepage": "https://www.eidosmontreal.com/",
+      "channels": [
+        {
+          "url": "https://www.eidosmontreal.com/news/",
+          "title": "News",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-electronic-arts": {
+      "name": "Electronic Arts",
+      "homepage": "https://www.ea.com/",
+      "channels": [
+        {
+          "url": "https://news.ea.com/press-releases/",
+          "title": "Electronic Arts - Press Releases",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "press"
+        },
+        {
+          "url": "https://www.ea.com/news",
+          "title": "Get the latest Electronic Arts News, Updates and Patch Notes - Electronic Arts",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-embark-studios": {
+      "name": "Embark Studios",
+      "homepage": "https://www.embark-studios.com/",
+      "channels": [
+        {
+          "url": "https://www.embark-studios.com/press",
+          "title": "PRESS — Embark Studios",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "press"
+        },
+        {
+          "url": "https://www.reachthefinals.com/patchnotes",
+          "title": "THE FINALS — News and patch notes",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://arcraiders.com/news",
+          "title": "ARC Raiders — News",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-embracer-group": {
+      "name": "Embracer Group",
+      "homepage": "https://embracer.com/",
+      "channels": [
+        {
+          "url": "https://www.embracer.com/news-media/pressreleases/",
+          "title": "Press releases - Embracer Group",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "press"
+        }
+      ]
+    },
+    "company-epic-games": {
+      "name": "Epic Games",
+      "homepage": "https://www.epicgames.com/",
+      "channels": [
+        {
+          "url": "https://www.epicgames.com/site/news",
+          "title": "Epic Games | News - Epic Games",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-exor-studios": {
+      "name": "EXOR Studios",
+      "homepage": "https://www.exorstudios.com/",
+      "channels": [
+        {
+          "url": "https://www.exorstudios.com/blog/",
+          "title": "Read all EXOR Studios developer blog entries",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-focus-entertainment": {
+      "name": "Focus Entertainment",
+      "homepage": "https://www.focus-entmt.com/",
+      "channels": [
+        {
+          "url": "https://www.focus-entmt.com/en/news",
+          "title": "News - Focus Entertainment",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-fromsoftware": {
+      "name": "FromSoftware",
+      "homepage": "https://www.fromsoftware.jp/",
+      "channels": [
+        {
+          "url": "https://www.fromsoftware.jp/ww/pressrelease.html",
+          "title": "PressRelease | FromSoftware, Inc.",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "press"
+        },
+        {
+          "url": "https://www.fromsoftware.jp/jp/news.html",
+          "title": "ニュース | FromSoftware - フロム・ソフトウェア",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-frontier": {
+      "name": "Frontier Developments",
+      "homepage": "https://www.frontier.co.uk/",
+      "channels": [
+        {
+          "url": "https://www.youtube.com/channel/UCS7AY7pWr_7qKt44WHP4QpQ",
+          "title": "Frontier official YouTube",
+          "access": "limited",
+          "checkedOn": "2026-12-28",
+          "kind": "video"
+        },
+        {
+          "url": "https://store.steampowered.com/publisher/FrontierDevelopments?l=english&v1=1",
+          "title": "Frontier Developments — Steam publisher",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "game-hub"
+        }
+      ]
+    },
+    "company-funcom": {
+      "name": "Funcom",
+      "homepage": "https://www.funcom.com/",
+      "channels": [
+        {
+          "url": "https://pr.funcom.com/News",
+          "title": "Funcom Press Center - Press releases",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-gearbox": {
+      "name": "Gearbox Software",
+      "homepage": "https://www.gearboxsoftware.com/",
+      "channels": [
+        {
+          "url": "https://www.gearboxsoftware.com/press_release_type/press-release-type/",
+          "title": "Press Release – Gearbox Software",
+          "access": "blocked",
+          "checkedOn": "2026-12-28",
+          "kind": "press"
+        },
+        {
+          "url": "https://gearbox-support.zendesk.com/hc/en-us/sections/9756529570703-Announcements",
+          "title": "Announcements – Support Central",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-grinding-gear": {
+      "name": "Grinding Gear Games",
+      "homepage": "https://www.grindinggear.com/",
+      "channels": [
+        {
+          "url": "https://www.pathofexile.com/news",
+          "title": "Path of Exile News",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-guerrilla-games": {
+      "name": "Guerrilla Games",
+      "homepage": "https://www.guerrilla-games.com/",
+      "channels": [
+        {
+          "url": "https://www.guerrilla-games.com/read",
+          "title": "Newsfeed - Guerrilla Games",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-gunfire": {
+      "name": "Gunfire Games",
+      "homepage": "https://gunfiregames.com/",
+      "channels": [
+        {
+          "url": "https://gunfiregames.com/blog-five/category/News",
+          "title": "Gunfire Games",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-hello-games": {
+      "name": "Hello Games",
+      "homepage": "https://hellogames.org/",
+      "channels": [
+        {
+          "url": "https://hellogames.org/news",
+          "title": "News - Hello Games",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-housemarque": {
+      "name": "Housemarque",
+      "homepage": "https://housemarque.com/",
+      "channels": [
+        {
+          "url": "https://housemarque.com/news",
+          "title": "Housemarque blog — Housemarque",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-hoyoverse": {
+      "name": "HoYoverse",
+      "homepage": "https://www.hoyoverse.com/",
+      "channels": [
+        {
+          "url": "https://www.hoyoverse.com/en-us/news",
+          "title": "News | HoYoverse",
+          "access": "limited",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://www.hoyoverse.com/ja-jp/news/",
+          "title": "ニュース | HoYoverse",
+          "access": "limited",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://genshin.hoyoverse.com/en/news/",
+          "title": "Genshin Impact — News",
+          "access": "limited",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-hypergryph": {
+      "name": "Hypergryph",
+      "homepage": "https://www.hypergryph.com/",
+      "channels": [
+        {
+          "url": "https://endfield.gryphline.com/en-us/news",
+          "title": "Arknights: Endfield - Over the Frontier, Into the Front",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-id-software": {
+      "name": "id Software",
+      "homepage": "https://www.idsoftware.com/",
+      "channels": [
+        {
+          "url": "https://bethesda.net/en-US/news?q=developer%3Aid-software",
+          "title": "News | Bethesda.net",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-insomniac-games": {
+      "name": "Insomniac Games",
+      "homepage": "https://insomniac.games/",
+      "channels": [
+        {
+          "url": "https://blog.playstation.com/tag/insomniac-games",
+          "title": "Insomniac Games – PlayStation.Blog",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-io-interactive": {
+      "name": "IO Interactive",
+      "homepage": "https://ioi.dk/",
+      "channels": [
+        {
+          "url": "https://ioi.dk/press",
+          "title": "Press",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "press"
+        },
+        {
+          "url": "https://ioi.dk/pt-br/press",
+          "title": "Press",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "press"
+        }
+      ]
+    },
+    "company-keen-games": {
+      "name": "Keen Games",
+      "homepage": "https://www.keengames.com/",
+      "channels": [
+        {
+          "url": "https://enshrouded.com/en-US/news",
+          "title": "Latest news | Enshrouded",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-kepler": {
+      "name": "Kepler Interactive",
+      "homepage": "https://kepler-interactive.com/",
+      "channels": [
+        {
+          "url": "https://kepler-interactive.com/edit",
+          "title": "The Kepler Edit - Kepler Interactive",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-klei": {
+      "name": "Klei Entertainment",
+      "homepage": "https://www.klei.com/",
+      "channels": [
+        {
+          "url": "https://forums.kleientertainment.com/game-updates/",
+          "title": "Klei Game Updates",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-koei-tecmo": {
+      "name": "Koei Tecmo",
+      "homepage": "https://www.koeitecmoamerica.com/",
+      "channels": [
+        {
+          "url": "https://www.koeitecmoamerica.com/news/",
+          "title": "What's New - KOEI TECMO AMERICA",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://www.gamecity.ne.jp/news/",
+          "title": "NEWS | コーエーテクモゲームス",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-kojima-productions": {
+      "name": "Kojima Productions",
+      "homepage": "https://kojimaproductions.jp/",
+      "channels": [
+        {
+          "url": "https://www.kojimaproductions.jp/en/news",
+          "title": "News | Kojima Productions",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-konami": {
+      "name": "Konami",
+      "homepage": "https://www.konami.com/",
+      "channels": [
+        {
+          "url": "https://www.konami.com/news/en/news.html",
+          "title": "News - KONAMI GROUP CORPORATION",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-krafton": {
+      "name": "Krafton",
+      "homepage": "https://www.krafton.com/",
+      "channels": [
+        {
+          "url": "https://press.krafton.com/en-US",
+          "title": "KRAFTON Press Room",
+          "access": "blocked",
+          "checkedOn": "2026-12-28",
+          "kind": "press"
+        },
+        {
+          "url": "https://press.krafton.com/pt-BR/",
+          "title": "KRAFTON Press Room",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "press"
+        }
+      ]
+    },
+    "company-kuro-games": {
+      "name": "Kuro Games",
+      "homepage": "https://www.kurogames.com/",
+      "channels": [
+        {
+          "url": "https://wutheringwaves.kurogames.com/en/main/",
+          "title": "Wuthering Waves Official Website",
+          "access": "limited",
+          "checkedOn": "2026-12-28",
+          "kind": "discovery"
+        },
+        {
+          "url": "https://store.steampowered.com/app/3513350/",
+          "title": "Wuthering Waves — Steam game hub",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "game-hub"
+        }
+      ]
+    },
+    "company-larian": {
+      "name": "Larian Studios",
+      "homepage": "https://larian.com/",
+      "channels": [
+        {
+          "url": "https://larian.com/news",
+          "title": "News - Larian Studios",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-lilith-games": {
+      "name": "Lilith Games",
+      "homepage": "https://www.lilith.com/",
+      "channels": [
+        {
+          "url": "https://www.lilith.com/news/?locale=en_US",
+          "title": "莉莉丝游戏",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-manjuu": {
+      "name": "Manjuu",
+      "homepage": "https://azurlane.yo-star.com/",
+      "channels": [
+        {
+          "url": "https://azurlane.yo-star.com/news/",
+          "title": "Azur Lane News",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-microsoft": {
+      "name": "Microsoft / Xbox",
+      "homepage": "https://www.xbox.com/",
+      "channels": [
+        {
+          "url": "https://news.xbox.com/en-us/recent-news/",
+          "title": "Recent News - XBOX Wire",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://news.xbox.com/pt-br/",
+          "title": "Xbox Wire Brasil",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://news.xbox.com/ja-jp/",
+          "title": "Xbox Wire Japan",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-minecraft": {
+      "name": "Mojang / Minecraft",
+      "homepage": "https://www.minecraft.net/",
+      "channels": [
+        {
+          "url": "https://www.minecraft.net/en-us/article",
+          "title": "Minecraft News, Articles, and Gaming Announcements | Minecraft",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://www.minecraft.net/pt-br/article?page=%7B%22g2%22%3A1%7D&sort=%7B%22g2%22%3A%22Recent%22%7D",
+          "title": "Minecraft News, Articles, and Gaming Announcements | Minecraft",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-nacon": {
+      "name": "Nacon",
+      "homepage": "https://www.nacongaming.com/",
+      "channels": [
+        {
+          "url": "https://www.nacongaming.com/en-US/blog/category/nacon-news",
+          "title": "Nacon news",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://www.nacongaming.com/en-GB/blog",
+          "title": "Nacon News",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-naughty-dog": {
+      "name": "Naughty Dog",
+      "homepage": "https://www.naughtydog.com/",
+      "channels": [
+        {
+          "url": "https://www.naughtydog.com/blog/",
+          "title": "News || Naughty Dog",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-ncsoft": {
+      "name": "NCSOFT",
+      "homepage": "https://www.ncsoft.com/",
+      "channels": [
+        {
+          "url": "https://about.ncsoft.com/en/news",
+          "title": "NC News",
+          "access": "limited",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://about.nc.com/en/news",
+          "title": "NC News",
+          "access": "limited",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-netease-games": {
+      "name": "NetEase Games",
+      "homepage": "https://www.neteasegames.com/",
+      "channels": [
+        {
+          "url": "https://www.neteasegames.com/news/game/index.html",
+          "title": "NetEase Games",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-nexon": {
+      "name": "Nexon",
+      "homepage": "https://www.nexon.com/",
+      "channels": [
+        {
+          "url": "https://www.nexon.co.jp/en/news/",
+          "title": "NEWS | NEXON",
+          "access": "blocked",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://en-newsroom.nexon.com/",
+          "title": "Nexon Newsroom",
+          "access": "limited",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-ninja-theory": {
+      "name": "Ninja Theory",
+      "homepage": "https://www.ninjatheory.com/",
+      "channels": [
+        {
+          "url": "https://www.ninjatheory.com/",
+          "title": "Ninja Theory Ltd - BAFTA Award-Winning Xbox Game Studio in Cambridge, UK",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "discovery"
+        }
+      ]
+    },
+    "company-nintendo": {
+      "name": "Nintendo",
+      "homepage": "https://www.nintendo.com/",
+      "channels": [
+        {
+          "url": "https://www.nintendo.com/us/whatsnew/",
+          "title": "News - Nintendo Official Site",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://www.nintendo.com/jp/topics/list",
+          "title": "記事一覧 | トピックス | Nintendo",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://www.nintendo.com/pt-br/whatsnew/",
+          "title": "Nintendo Brasil — Notícias",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-offworld-industries": {
+      "name": "Offworld Industries",
+      "homepage": "https://www.offworldindustries.com/",
+      "channels": [
+        {
+          "url": "https://www.joinsquad.com/updates",
+          "title": "Squad News",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-owlcat": {
+      "name": "Owlcat Games",
+      "homepage": "https://owlcat.games/",
+      "channels": [
+        {
+          "url": "https://owlcat.games/news",
+          "title": "Owlcat Games - We create cRPGs",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-paradox": {
+      "name": "Paradox Interactive",
+      "homepage": "https://www.paradoxinteractive.com/",
+      "channels": [
+        {
+          "url": "https://www.paradoxinteractive.com/media/press-releases",
+          "title": "Press releases - Paradox Interactive",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "press"
+        }
+      ]
+    },
+    "company-pathea-games": {
+      "name": "Pathea Games",
+      "homepage": "https://pathea.net/",
+      "channels": [
+        {
+          "url": "https://pathea.net/blog/",
+          "title": "Blog – Pathea",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-pearl-abyss": {
+      "name": "Pearl Abyss",
+      "homepage": "https://www.pearlabyss.com/",
+      "channels": [
+        {
+          "url": "https://www.pearlabyss.com/en-US/Board/Report",
+          "title": "Press Releases | Pearl Abyss",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://www.pearlabyss.com/en-US/Board/PearlabyssNews",
+          "title": "Pearl Abyss News | Pearl Abyss",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-people-can-fly": {
+      "name": "People Can Fly",
+      "homepage": "https://peoplecanfly.com/",
+      "channels": [
+        {
+          "url": "https://peoplecanfly.com/news/",
+          "title": "People Can Fly News",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-plaion": {
+      "name": "PLAION",
+      "homepage": "https://plaion.com/",
+      "channels": [
+        {
+          "url": "https://presse.plaion.com/en-US/news",
+          "title": "Press releases - PLAION Press Server",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "press"
+        }
+      ]
+    },
+    "company-playground-games": {
+      "name": "Playground Games",
+      "homepage": "https://playground-games.com/",
+      "channels": [
+        {
+          "url": "https://playground-games.com/news",
+          "title": "News | Playground Games",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-pokemon-company": {
+      "name": "The Pokémon Company",
+      "homepage": "https://www.pokemon.com/",
+      "channels": [
+        {
+          "url": "https://press.pokemon.com/en/?noRedir=true",
+          "title": "The Pokémon Company North America Official Press Site",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "press"
+        },
+        {
+          "url": "https://www.pokemon.com/us/pokemon-news",
+          "title": "Pokémon News EUA",
+          "access": "limited",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://www.pokemon.co.jp/info/",
+          "title": "Pokémon Japão",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-rebellion": {
+      "name": "Rebellion Developments",
+      "homepage": "https://rebellion.com/",
+      "channels": [
+        {
+          "url": "https://rebellion.com/corporate-news/",
+          "title": "Corporate News | Rebellion",
+          "access": "blocked",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://www.rebellion.com/news/",
+          "title": "Rebellion News",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-remedy": {
+      "name": "Remedy Entertainment",
+      "homepage": "https://www.remedygames.com/",
+      "channels": [
+        {
+          "url": "https://investors.remedygames.com/en/releases",
+          "title": "Releases | Remedy",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "press"
+        }
+      ]
+    },
+    "company-riot-games": {
+      "name": "Riot Games",
+      "homepage": "https://www.riotgames.com/",
+      "channels": [
+        {
+          "url": "https://www.riotgames.com/en/news",
+          "title": "News | Riot Games",
+          "access": "blocked",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://www.riotgames.com/pt-br/imprensa",
+          "title": "Imprensa | Riot Games",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-rockstar": {
+      "name": "Rockstar Games",
+      "homepage": "https://www.rockstargames.com/",
+      "channels": [
+        {
+          "url": "https://www.rockstargames.com/newswire/",
+          "title": "Newswire - Rockstar Games",
+          "access": "limited",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://store.steampowered.com/publisher/RockstarGames/",
+          "title": "Steam Publisher: Rockstar Games",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "game-hub"
+        }
+      ]
+    },
+    "company-saber-interactive": {
+      "name": "Saber Interactive",
+      "homepage": "https://saber.games/",
+      "channels": [
+        {
+          "url": "https://saber.games/",
+          "title": "Saber Games — corporate",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "discovery"
+        },
+        {
+          "url": "https://www.focus-entmt.com/en/news",
+          "title": "Focus Entertainment — news of published Saber games",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-sandfall": {
+      "name": "Sandfall Interactive",
+      "homepage": "https://www.sandfall.co/",
+      "channels": [
+        {
+          "url": "https://www.sandfall.co/blog",
+          "title": "Blog | Sandfall Interactive",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-santa-monica-studio": {
+      "name": "Santa Monica Studio",
+      "homepage": "https://sms.playstation.com/",
+      "channels": [
+        {
+          "url": "https://blog.playstation.com/tag/santa-monica-studio/",
+          "title": "Santa Monica Studio – PlayStation.Blog",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-sega": {
+      "name": "Sega",
+      "homepage": "https://www.sega.com/",
+      "channels": [
+        {
+          "url": "https://www.sega.co.jp/en/release/index.html",
+          "title": "NEWS ｜ SEGA Corporation",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "press"
+        },
+        {
+          "url": "https://segafcchampions.sega.com/en/news/information/",
+          "title": "NEWS | SEGA FOOTBALL CLUB CHAMPIONS Official Website | Football Club Simulator",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://www.sega.jp/topics/",
+          "title": "SEGA Japão — Topics",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://segafcchampions.sega.com/en/news/",
+          "title": "SEGA Football Club Champions — News",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-shift-up": {
+      "name": "Shift Up",
+      "homepage": "https://shiftup.co.kr/eng/",
+      "channels": [
+        {
+          "url": "https://shiftup.co.kr/eng/news/news.php",
+          "title": "SHIFT UP",
+          "access": "limited",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://shiftup.co.kr/eng/news/blog.php",
+          "title": "SHIFT UP",
+          "access": "limited",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://nikke-en.com/",
+          "title": "NIKKE official website",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "discovery"
+        }
+      ]
+    },
+    "company-smilegate": {
+      "name": "Smilegate",
+      "homepage": "https://www.smilegate.com/en/",
+      "channels": [
+        {
+          "url": "https://newsroom.smilegate.com/en/main/",
+          "title": "스마일게이트",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-sony": {
+      "name": "Sony Interactive Entertainment",
+      "homepage": "https://www.playstation.com/",
+      "channels": [
+        {
+          "url": "https://sonyinteractive.com/en/news/",
+          "title": "News & Press Releases | Sony Interactive Entertainment",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://blog.playstation.com/",
+          "title": "PlayStation.Blog – Official PlayStation Blog for news and video updates on PlayStation, PS5, PS4, PS VR, PlayStation Plus and more.",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://blog.br.playstation.com/",
+          "title": "PlayStation.Blog BR – O blog oficial do PlayStation, com notícias sobre PS5, PS VR2, PS4, PlayStation Plus e PlayStation Store",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://blog.ja.playstation.com/",
+          "title": "PlayStation Blog Japan",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-square-enix": {
+      "name": "Square Enix",
+      "homepage": "https://www.square-enix.com/",
+      "channels": [
+        {
+          "url": "https://press.na.square-enix.com/",
+          "title": "Square Enix North America Press Hub",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "press"
+        },
+        {
+          "url": "https://press.latam.square-enix.com/pt-BR",
+          "title": "Square Enix Latinoamerica Press Hub",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "press"
+        },
+        {
+          "url": "https://www.jp.square-enix.com/company/en/news/",
+          "title": "NEWS RELEASES | SQUARE ENIX",
+          "access": "limited",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://press.es.square-enix.com/",
+          "title": "Square Enix Press Hub",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "press"
+        }
+      ]
+    },
+    "company-sucker-punch": {
+      "name": "Sucker Punch Productions",
+      "homepage": "https://www.suckerpunch.com/",
+      "channels": [
+        {
+          "url": "https://www.suckerpunch.com/?Itemid=121&id=66&layout=blog&option=com_content&view=category",
+          "title": "Sucker Punch",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-supergiant": {
+      "name": "Supergiant Games",
+      "homepage": "https://www.supergiantgames.com/",
+      "channels": [
+        {
+          "url": "https://www.supergiantgames.com/blog/",
+          "title": "Supergiant Games",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-supertuxkart": {
+      "name": "SuperTuxKart",
+      "homepage": "https://www.supertuxkart.net/",
+      "channels": [
+        {
+          "url": "https://www.supertuxkart.net/News",
+          "title": "News - SuperTuxKart",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-systemic-reaction": {
+      "name": "Systemic Reaction",
+      "homepage": "https://avalanchestudios.com/",
+      "channels": [
+        {
+          "url": "https://avalanchestudios.com/stories",
+          "title": "Avalanche Studios Group — Latest News",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-tarsier-studios": {
+      "name": "Tarsier Studios",
+      "homepage": "https://tarsier.se/",
+      "channels": [
+        {
+          "url": "https://tarsier.se/news/",
+          "title": "News - Tarsier",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-team-cherry": {
+      "name": "Team Cherry",
+      "homepage": "https://www.teamcherry.com.au/",
+      "channels": [
+        {
+          "url": "https://www.teamcherry.com.au/blog",
+          "title": "Team Cherry",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-team17": {
+      "name": "Team17",
+      "homepage": "https://www.team17.com/",
+      "channels": [
+        {
+          "url": "https://www.team17.com/news",
+          "title": "Latest News | Industry News | Team17",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-techland": {
+      "name": "Techland",
+      "homepage": "https://techland.net/",
+      "channels": [
+        {
+          "url": "https://techland.net/news",
+          "title": "All News • Techland",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://techland.net/blog",
+          "title": "Blog • Techland",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-tencent-games": {
+      "name": "Tencent Games",
+      "homepage": "https://www.tencent.com/",
+      "channels": [
+        {
+          "url": "https://www.levelinfinite.com/all-news/",
+          "title": "All News - Level Infinite",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-the-coalition": {
+      "name": "The Coalition",
+      "homepage": "https://www.thecoalitionstudio.com/",
+      "channels": [
+        {
+          "url": "https://www.gearsofwar.com/en-us/news/",
+          "title": "Gears of War | News",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-thq-nordic": {
+      "name": "THQ Nordic",
+      "homepage": "https://thqnordic.com/",
+      "channels": [
+        {
+          "url": "https://thqnordic.com/news",
+          "title": "THQ Nordic - News",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-tripwire-interactive": {
+      "name": "Tripwire Interactive",
+      "homepage": "https://www.tripwireinteractive.com/",
+      "channels": [
+        {
+          "url": "https://press.kochmedia.com/Tripwire-Interactive",
+          "title": "Tripwire Interactive - PR contacts - PLAION Press Server",
+          "access": "blocked",
+          "checkedOn": "2026-12-28",
+          "kind": "press"
+        },
+        {
+          "url": "https://store.steampowered.com/developer/Tripwire/",
+          "title": "Tripwire — Steam developer",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "game-hub"
+        }
+      ]
+    },
+    "company-turn-10": {
+      "name": "Turn 10 Studios",
+      "homepage": "https://www.turn10studios.com/",
+      "channels": [
+        {
+          "url": "https://forza.net/news",
+          "title": "Forza News",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-turtle-rock": {
+      "name": "Turtle Rock Studios",
+      "homepage": "https://turtlerockstudios.com/",
+      "channels": [
+        {
+          "url": "https://turtlerockstudios.com/news/",
+          "title": "Turtle Rock Studios",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-ubisoft": {
+      "name": "Ubisoft",
+      "homepage": "https://www.ubisoft.com/",
+      "channels": [
+        {
+          "url": "https://news.ubisoft.com/en-us/archive",
+          "title": "Ubisoft® - Official Ubisoft News Archives",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://news.ubisoft.com/pt-br/archive",
+          "title": "Ubisoft Brasil — notícias",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://news.ubisoft.com/en-gb/archive",
+          "title": "Ubisoft Europa — notícias",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-valve": {
+      "name": "Valve",
+      "homepage": "https://www.valvesoftware.com/",
+      "channels": [
+        {
+          "url": "https://store.steampowered.com/news/steam?l=english",
+          "title": "Your Personalized Game News - Steam News Hub",
+          "access": "limited",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://www.dota2.com/news",
+          "title": "Dota News and Updates",
+          "access": "limited",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-virtuos": {
+      "name": "Virtuos",
+      "homepage": "https://www.virtuosgames.com/",
+      "channels": [
+        {
+          "url": "https://www.virtuosgames.com/news/",
+          "title": "Latest News & Development | Virtuos",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://www.virtuosgames.com/news/category/newsroom/blog/",
+          "title": "Blog | Virtuos",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-warhorse": {
+      "name": "Warhorse Studios",
+      "homepage": "https://warhorsestudios.cz/",
+      "channels": [
+        {
+          "url": "https://kingdomcomerpg.com/",
+          "title": "Kingdom Come Deliverance II — news",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://store.steampowered.com/app/379430/",
+          "title": "Kingdom Come Deliverance — Steam game hub",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "game-hub"
+        }
+      ]
+    },
+    "company-warner-bros-games": {
+      "name": "Warner Bros. Games",
+      "homepage": "https://warnerbrosgames.com/",
+      "channels": [
+        {
+          "url": "https://warnerbrosgames.com/news",
+          "title": "News - WB Games",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "company-wildfire": {
+      "name": "Wildfire Games",
+      "homepage": "https://play0ad.com/",
+      "channels": [
+        {
+          "url": "https://play0ad.com/news/",
+          "title": "0 A.D. | A free, open-source game of ancient warfare",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "cyberconnect2": {
+      "name": "CyberConnect2",
+      "homepage": "https://www.cc2.co.jp/en/",
+      "channels": [
+        {
+          "url": "https://www.cc2.co.jp/cc2news/",
+          "title": "サイバーコネクトツーNEWS",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "game-freak": {
+      "name": "Game Freak",
+      "homepage": "https://www.gamefreak.co.jp/",
+      "channels": [
+        {
+          "url": "https://www.gamefreak.co.jp/topics/",
+          "title": "GAME FREAK 株式会社ゲームフリーク オフィシャルサイト",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "inti-creates": {
+      "name": "Inti Creates",
+      "homepage": "https://inticreates.com/",
+      "channels": [
+        {
+          "url": "https://inticreates.com/news/",
+          "title": "News Archives - Inti Creates",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "level-5": {
+      "name": "LEVEL-5",
+      "homepage": "https://www.level5.co.jp/",
+      "channels": [
+        {
+          "url": "https://www.level5.co.jp/information/",
+          "title": "お知らせ｜株式会社レベルファイブ",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "marvelous-xseed": {
+      "name": "Marvelous USA / XSEED Games",
+      "homepage": "https://xseedgames.com/",
+      "channels": [
+        {
+          "url": "https://www.xseedgames.com/latest/",
+          "title": "Latest | Marvelous USA",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://www.xseedgames.com/category/news/",
+          "title": "News Archives | Marvelous USA",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "nihon-falcom": {
+      "name": "Nihon Falcom",
+      "homepage": "https://www.falcom.co.jp/",
+      "channels": [
+        {
+          "url": "https://www.falcom.co.jp/topics",
+          "title": "トピックス | 日本ファルコム 公式サイト",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "nis-america": {
+      "name": "NIS America",
+      "homepage": "https://nisamerica.com/",
+      "channels": [
+        {
+          "url": "https://www.nisamerica.com/blog",
+          "title": "NIS America Blog",
+          "access": "limited",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        },
+        {
+          "url": "https://store.steampowered.com/publisher/nisa",
+          "title": "Steam Publisher: NIS America",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "game-hub"
+        }
+      ]
+    },
+    "platinumgames": {
+      "name": "PlatinumGames",
+      "homepage": "https://www.platinumgames.com/",
+      "channels": [
+        {
+          "url": "https://www.platinumgames.com/blog/",
+          "title": "BLOG - PlatinumGames Inc. Official WebSitePlatinumGames Inc. Official WebSite",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "discovery"
+        },
+        {
+          "url": "https://www.platinumgames.com/official-blog/",
+          "title": "PlatinumGames Official Blog - The official website of game developer PlatinumGames Inc. Scalebound, Star Fox Zero and NieR: Automata coming soon!PlatinumGames Official Blog",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "discovery"
+        }
+      ]
+    },
+    "snk": {
+      "name": "SNK Corporation",
+      "homepage": "https://www.snk-corp.co.jp/",
+      "channels": [
+        {
+          "url": "https://www.snk-corp.co.jp/press/",
+          "title": "プレスリリース | 株式会社SNK",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "press"
+        }
+      ]
+    },
+    "spike-chunsoft": {
+      "name": "Spike Chunsoft",
+      "homepage": "https://www.spike-chunsoft.co.jp/",
+      "channels": [
+        {
+          "url": "https://www.spike-chunsoft.com/category/news/",
+          "title": "News Archives - Spike Chunsoft",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    },
+    "wube-software": {
+      "name": "Wube Software",
+      "homepage": "https://factorio.com/imprint",
+      "channels": [
+        {
+          "url": "https://factorio.com/blog/",
+          "title": "Blog | Factorio",
+          "access": "readable",
+          "checkedOn": "2026-12-28",
+          "kind": "news"
+        }
+      ]
+    }
+  }
+}
