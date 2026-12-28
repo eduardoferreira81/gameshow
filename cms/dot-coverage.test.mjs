@@ -30,3 +30,15 @@ test('rejeita cobertura sem evidência, fontes privadas, duplicadas e fora da ro
   [{slug:'a',status:'blocked',sources:[],reason:'x'},{slug:'a',status:'blocked',sources:[],reason:'x'}]])
   assert.throws(()=>applyCoverage(initial,items),{code:'INVALID'});
 });
+test('pautas externas e imagens pendentes permanecem rastreáveis',()=>{
+ const snapshot={version:2,companies:[{slug:'a',status:'pending',channels:[{url:'https://example.org/news',status:'pending'}]}],candidates:[]};
+ const item={kind:'candidate',slug:'external',url:'https://example.net/news/1',title:'Notícia de empresa fora do catálogo',status:'review',detail:'Revisão confirmada; autorização de imagem pendente',articleSlug:'noticia-externa',mediaPending:true};
+ const next=applyCoverageQueue(snapshot,[item]);
+ assert.equal(next.candidates[0].company,'external');
+ assert.equal(summarizeCoverage(next).candidatesPending,1);
+ const updated=applyCoverageQueue(next,[{...item,detail:'Confirmação atualizada',mediaPending:undefined}]);
+ assert.equal(updated.candidates[0].mediaPending,true);
+ const resolved=applyCoverageQueue(updated,[{...item,mediaPending:false}]);
+ assert.equal(summarizeCoverage(resolved).candidatesPending,0);
+ assert.throws(()=>applyCoverageQueue(snapshot,[{...item,slug:'missing'}]),{code:'INVALID'});
+});

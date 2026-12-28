@@ -40,6 +40,16 @@ test('coverage endpoints require the existing token and preserve run revisions',
  assert.equal((await invoke(h,'/api/cms/dot/coverage-finish',{method:'POST',body:JSON.stringify({runId:'run',revision:4})})).data.state,'incomplete');
  assert.deepEqual(seen,[['start'],['get','run'],['queue','run',2,items],['resume','run',3],['finish','run',4]]);
 });
+test('collection endpoint requires authentication and forwards only the specified channel',async()=>{
+ let called;const coverageService={};
+ const h=createDotConnector({newsroom,tokenHash:hash,origin:'https://example.com',coverageService,
+  collectPage:async args=>(called=args,{revision:2,state:'running'})});
+ const body=JSON.stringify({runId:'run',revision:1,slug:'sega',url:'https://example.org/news'});
+ assert.equal((await invoke(h,'/api/cms/dot/coverage-collect',{method:'POST',authorization:'',body})).status,401);
+ assert.equal(called,undefined);
+ assert.equal((await invoke(h,'/api/cms/dot/coverage-collect',{method:'POST',body})).data.revision,2);
+ assert.deepEqual(called,{coverage:coverageService,runId:'run',revision:1,slug:'sega',url:'https://example.org/news'});
+});
 test('requires token and does not expose arbitrary methods or publication',async()=>{
  const h=configured();calls.length=0;
  assert.equal((await invoke(h,'/api/cms/dot/policy',{authorization:'Bearer '+ 'b'.repeat(64)})).status,401);

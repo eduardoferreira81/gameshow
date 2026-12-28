@@ -5,7 +5,7 @@ import {storeDatabaseMedia} from './media-storage.mjs';
 import {createDotCoverage} from './dot-coverage.mjs';
 
 // Disabled unless a 256-bit token hash is explicitly provisioned in hosting.
-export function createDotConnector({newsroom,tokenHash,origin,pool,fetchTestImage=fetchImage,coverageService}) {
+export function createDotConnector({newsroom,tokenHash,origin,pool,fetchTestImage=fetchImage,coverageService,collectPage}) {
   const actor={role:'agent',id:'writer'};
   const coverage=coverageService??(pool?createDotCoverage(pool):null);
   async function importTestMedia(result,policyRevision) {
@@ -94,7 +94,7 @@ export function createDotConnector({newsroom,tokenHash,origin,pool,fetchTestImag
         return send(res,404,{error:'NOT_FOUND'});
       }
       if(req.method!=='POST')return send(res,405,{error:'METHOD'});
-      if(!['create','edit','submit','coverage-start','coverage-record','coverage-queue','coverage-resume','coverage-finish'].includes(op))return send(res,404,{error:'NOT_FOUND'});
+      if(!['create','edit','submit','coverage-start','coverage-record','coverage-queue','coverage-collect','coverage-advance','coverage-resume','coverage-finish'].includes(op))return send(res,404,{error:'NOT_FOUND'});
       if(req.headers['content-type']?.split(';')[0].trim()!=='application/json')return send(res,400,{error:'INVALID'});
       let size=0;const chunks=[];
       for await(const chunk of req){size+=chunk.length;if(size>128*1024)return send(res,413,{error:'TOO_LARGE'});chunks.push(chunk);}
@@ -102,6 +102,14 @@ export function createDotConnector({newsroom,tokenHash,origin,pool,fetchTestImag
       if(!body||typeof body!=='object'||Array.isArray(body))return send(res,400,{error:'INVALID'});
       if(op.startsWith('coverage-')){
         if(!coverage)return send(res,503,{error:'UNAVAILABLE'});
+        if(op==='coverage-collect'){
+          const collectCoveragePage=collectPage??(await import('./dot-discovery.mjs')).collectCoveragePage;
+          return send(res,200,await collectCoveragePage({coverage,runId:body.runId,revision:body.revision,slug:body.slug,url:body.url}));
+        }
+        if(op==='coverage-advance'){
+          const {advanceCoveragePage}=await import('./dot-discovery.mjs');
+          return send(res,200,await advanceCoveragePage({coverage,runId:body.runId,revision:body.revision}));
+        }
         const value=op==='coverage-start'?await coverage.start():op==='coverage-record'?await coverage.record(body.runId,body.revision,body.items):op==='coverage-queue'?await coverage.queue(body.runId,body.revision,body.items):op==='coverage-resume'?await coverage.resume(body.runId,body.revision):await coverage.finish(body.runId,body.revision);
         return send(res,200,value);
       }

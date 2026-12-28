@@ -61,7 +61,7 @@ paths:
                     required: [kind, slug]
                     properties:
                       kind: {type: string, enum: [channel, company, candidate]}
-                      slug: {type: string, description: Identificador da empresa}
+                      slug: {type: string, description: Identificador da empresa; para pauta de empresa fora do catálogo use external}
                       url: {type: string, format: uri, description: URL do canal ou permalink da pauta}
                       status: {type: string, description: Estado aplicável ao tipo do item conforme a documentação}
                       detail: {type: string, description: Evidência ou motivo}
@@ -70,6 +70,7 @@ paths:
                       title: {type: string, description: Título da pauta}
                       publishedAt: {type: string, description: Data e fuso informados na fonte}
                       articleSlug: {type: string, description: Matéria existente ou enviada à revisão}
+                      mediaPending: {type: boolean, description: Indica pendência de autorização ou importação de imagem para a pauta}
       responses:
         '200':
           description: Rodada atualizada e sua revisão.
@@ -85,6 +86,40 @@ paths:
       responses:
         '200':
           description: Rodada retomada.
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: true}
+  /api/cms/dot/coverage-collect:
+    post:
+      operationId: coletar_canal_editorial
+      description: Coleta uma página ou feed, registra candidatos e salva a próxima página. Não valida a cobertura nem publica.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [runId, revision, slug, url]
+              properties:
+                runId: {type: string, format: uuid}
+                revision: {type: integer, minimum: 1}
+                slug: {type: string}
+                url: {type: string, format: uri}
+      responses:
+        '200':
+          description: Rodada com coleta e revisão atualizadas; confira o estado do canal.
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: true}
+        '409': {description: Revisão concorrente ou rodada encerrada}
+  /api/cms/dot/coverage-advance:
+    post:
+      operationId: avancar_coleta_editorial
+      description: Seleciona e coleta a próxima página pendente; repita usando a revisão retornada até collectionIdle. Não finaliza a apuração.
+      requestBody: {$ref: '#/components/requestBodies/RunRevision'}
+      responses:
+        '200':
+          description: Rodada atualizada ou collectionIdle quando não houver páginas pendentes.
           content:
             application/json:
               schema: {type: object, additionalProperties: true}
