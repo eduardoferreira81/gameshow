@@ -1,0 +1,115 @@
+openapi: 3.1.0
+info:
+  title: Operações de cobertura editorial Gameshow
+  version: 1.0.0
+  description: Ações adicionais para a fila editorial; não altera nem substitui as operações existentes de matéria e mídia.
+servers:
+  - url: https://monumental-mediumorchid-rook-67.hostingersite.com
+security:
+  - connectorToken: []
+paths:
+  /api/cms/dot/coverage:
+    get:
+      operationId: consultar_cobertura_editorial
+      description: Consulta uma rodada pelo identificador ou, se omitido, a mais recente.
+      parameters:
+        - name: runId
+          in: query
+          required: false
+          schema: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Rodada e fila ou null se não houver rodada.
+          content:
+            application/json:
+              schema: {type: [object, 'null'], additionalProperties: true}
+  /api/cms/dot/coverage-start:
+    post:
+      operationId: iniciar_cobertura_editorial
+      description: Inicia uma rodada com o catálogo completo, sem modificar fontes, worker ou agendamento.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: false}
+      responses:
+        '200':
+          description: Rodada criada.
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: true}
+  /api/cms/dot/coverage-queue:
+    post:
+      operationId: registrar_fila_editorial
+      description: Registra um lote de canais, empresas ou pautas; em conflito, recarregue antes de repetir.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [runId, revision, items]
+              properties:
+                runId: {type: string, format: uuid}
+                revision: {type: integer, minimum: 1}
+                items:
+                  type: array
+                  minItems: 1
+                  maxItems: 100
+                  items:
+                    type: object
+                    required: [kind, slug]
+                    properties:
+                      kind: {type: string, enum: [channel, company, candidate]}
+                      slug: {type: string, description: Identificador da empresa}
+                      url: {type: string, format: uri, description: URL do canal ou permalink da pauta}
+                      status: {type: string, description: Estado aplicável ao tipo do item conforme a documentação}
+                      detail: {type: string, description: Evidência ou motivo}
+                      dates: {type: string, description: Datas efetivamente verificadas no canal}
+                      pressEvidence: {type: string, description: Evidência da checagem da imprensa}
+                      title: {type: string, description: Título da pauta}
+                      publishedAt: {type: string, description: Data e fuso informados na fonte}
+                      articleSlug: {type: string, description: Matéria existente ou enviada à revisão}
+      responses:
+        '200':
+          description: Rodada atualizada e sua revisão.
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: true}
+        '409': {description: Revisão concorrente ou estado da matéria incompatível}
+  /api/cms/dot/coverage-resume:
+    post:
+      operationId: retomar_cobertura_editorial
+      description: Retoma uma rodada incompleta preservando sua fila e evidências.
+      requestBody: {$ref: '#/components/requestBodies/RunRevision'}
+      responses:
+        '200':
+          description: Rodada retomada.
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: true}
+  /api/cms/dot/coverage-finish:
+    post:
+      operationId: encerrar_cobertura_editorial
+      description: Encerra a rodada como completa somente se os canais e pautas não tiverem pendências.
+      requestBody: {$ref: '#/components/requestBodies/RunRevision'}
+      responses:
+        '200':
+          description: Resultado real da rodada.
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: true}
+components:
+  securitySchemes:
+    connectorToken: {type: http, scheme: bearer}
+  requestBodies:
+    RunRevision:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [runId, revision]
+            properties:
+              runId: {type: string, format: uuid}
+              revision: {type: integer, minimum: 1}

@@ -26,6 +26,20 @@ test('connector is disabled by default and does not intercept other routes',asyn
  assert.equal((await invoke(handler,'/api/cms/dot/policy')).status,404);
  assert.equal((await invoke(handler,'/ordinary')).handled,false);
 });
+test('coverage endpoints require the existing token and preserve run revisions',async()=>{
+ const seen=[];const coverageService={latest:async()=>({revision:2}),get:async id=>(seen.push(['get',id]),{run_id:id}),
+  start:async()=>(seen.push(['start']),{revision:1}),queue:async(...args)=>(seen.push(['queue',...args]),{revision:3}),
+  resume:async(...args)=>(seen.push(['resume',...args]),{revision:4}),finish:async(...args)=>(seen.push(['finish',...args]),{state:'incomplete'})};
+ const h=createDotConnector({newsroom,tokenHash:hash,origin:'https://example.com',coverageService});
+ assert.equal((await invoke(h,'/api/cms/dot/coverage',{authorization:''})).status,401);
+ assert.equal((await invoke(h,'/api/cms/dot/coverage-start',{method:'POST',body:'{}'})).status,200);
+ assert.equal((await invoke(h,'/api/cms/dot/coverage?runId=run')).data.run_id,'run');
+ const items=[{kind:'channel',slug:'test'}];
+ assert.equal((await invoke(h,'/api/cms/dot/coverage-queue',{method:'POST',body:JSON.stringify({runId:'run',revision:2,items})})).data.revision,3);
+ await invoke(h,'/api/cms/dot/coverage-resume',{method:'POST',body:JSON.stringify({runId:'run',revision:3})});
+ assert.equal((await invoke(h,'/api/cms/dot/coverage-finish',{method:'POST',body:JSON.stringify({runId:'run',revision:4})})).data.state,'incomplete');
+ assert.deepEqual(seen,[['start'],['get','run'],['queue','run',2,items],['resume','run',3],['finish','run',4]]);
+});
 test('requires token and does not expose arbitrary methods or publication',async()=>{
  const h=configured();calls.length=0;
  assert.equal((await invoke(h,'/api/cms/dot/policy',{authorization:'Bearer '+ 'b'.repeat(64)})).status,401);

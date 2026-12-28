@@ -761,13 +761,17 @@
      else{
       const label=run.state==='complete'?'Completa':run.state==='incomplete'?'Incompleta':'Em andamento',s=run.summary;
       coverage.append(node('p',label+' · '+s.verified+'/'+s.total+' empresas verificadas · '+s.blocked+' bloqueadas · '+s.pending+' pendentes'));
+      if(run.snapshot.version===2)coverage.append(node('p',s.channelsVerified+'/'+s.channelsTotal+' canais verificados · '+s.candidatesTotal+' pautas registradas · '+s.candidatesPending+' pendentes'));
       const detail=node('details');detail.append(node('summary','Ver empresas e evidências'));
       const list=node('ul');for(const company of run.snapshot.companies){
        const state=company.status==='verified'?'Verificada':company.status==='blocked'?'Bloqueada':'Pendente';
        const row=node('li',company.name+' — '+state+(company.reason?' · '+company.reason:''));
+       if(company.audit)row.append(document.createTextNode(' · Canais: '+company.audit.detail+' · Imprensa: '+company.audit.pressEvidence));
        for(const source of company.sources??[]){const link=node('a','Fonte consultada',{href:source.url,target:'_blank',rel:'noopener noreferrer'});row.append(document.createTextNode(' · '),link,document.createTextNode(' — '+source.detail));}
+       if(company.channels){const channels=node('ul');for(const channel of company.channels){const entry=node('li',channel.status==='verified'?'Verificado: ':channel.status==='blocked'?'Bloqueado: ':'Pendente: ');entry.append(node('a',channel.url,{href:channel.url,target:'_blank',rel:'noopener noreferrer'}),document.createTextNode((channel.dates?' · Datas: '+channel.dates:'')+(channel.detail?' · '+channel.detail:'')));channels.append(entry);}if(!company.channels.length)channels.append(node('li','Nenhum canal cadastrado; descoberta pendente.'));row.append(channels);}
        list.append(row);
       }detail.append(list);coverage.append(detail);
+      if(run.snapshot.version===2){const topics=node('details');topics.append(node('summary','Ver pautas e pendências'));const entries=node('ul');for(const candidate of run.snapshot.candidates){const entry=node('li',candidate.title+' · '+candidate.status+' · '+candidate.detail+(candidate.articleSlug?' · Matéria: '+candidate.articleSlug:''));entry.append(document.createTextNode(' · '),node('a','Fonte original',{href:candidate.url,target:'_blank',rel:'noopener noreferrer'}));entries.append(entry);}if(!run.snapshot.candidates.length)entries.append(node('li','Nenhuma pauta registrada.'));topics.append(entries);coverage.append(topics);}
      }
     }catch{coverage.append(node('p','Cobertura indisponível. Não foi possível verificar a última rodada.'));}
     c.append(coverage);
