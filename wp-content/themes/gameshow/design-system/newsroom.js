@@ -792,7 +792,7 @@
      const items=[...selected.values()];if(!items.length){status('Selecione ao menos uma matéria.');return;}
      const titles=items.map(a=>'• '+a.title).join('\n');
      if(operation==='delete'){
-      const result=await GSDialog.ask({title:'Excluir matérias definitivamente',description:'A exclusão apaga as matérias e seus históricos. Somente rascunhos ou matérias arquivadas podem ser excluídos.\n\n'+titles,fields:[{name:'confirmation',label:'Digite EXCLUIR para confirmar',type:'text',required:true}],confirmLabel:'Excluir definitivamente'});
+      const result=await GSDialog.ask({title:'Excluir matérias definitivamente',description:'A exclusão apaga as matérias e seus históricos. Administradores também podem excluir matérias em revisão. Matérias publicadas devem ser despublicadas antes.\n\n'+titles,fields:[{name:'confirmation',label:'Digite EXCLUIR para confirmar',type:'text',required:true}],confirmLabel:'Excluir definitivamente'});
       if(result?.confirmation!=='EXCLUIR')return;
      }else if(!await GSDialog.confirm((operation==='fast-publish'?'Publicar as versões salvas selecionadas? Os requisitos editoriais e de imagem serão verificados individualmente.':'Despublicar as matérias selecionadas? Elas serão arquivadas.')+'\n\n'+titles))return;
      const ok=[],failed=[];

@@ -466,7 +466,7 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       human(actor);check(slug(key)&&confirmation===key,'Confirmação inválida.');
       return transaction(async c=>{
         const r=await load(c,key,true);sameRevision(r,n);
-        if(!['draft','archived'].includes(r.state))fail('CONFLICT','Despublique ou devolva a matéria ao rascunho antes de excluir.');
+        if(!['draft','archived'].includes(r.state)&&!(actor.role==='admin'&&r.state==='review'))fail('CONFLICT','Despublique ou devolva a matéria ao rascunho antes de excluir.');
         for(const table of ['gs_newsroom_proposal','gs_newsroom_revision','gs_newsroom_article'])
           await c.execute('DELETE FROM '+table+' WHERE site_id=? AND slug=?',[siteId,key]);
         await c.execute("DELETE FROM gs_newsroom_record WHERE site_id=? AND kind='settings' AND slug LIKE 'translation-v1-%' AND JSON_UNQUOTE(JSON_EXTRACT(payload,'$.articleSlug'))=?",[siteId,key]);

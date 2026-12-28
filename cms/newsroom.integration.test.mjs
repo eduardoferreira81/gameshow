@@ -61,6 +61,13 @@ test('isolated MySQL newsroom: human approval, corrections, scheduling, roles an
     const releases=await n.publicCalendar();
     assert.equal(releases.length,1);assert.equal(releases[0].payload.articleSlug,a.slug);assert.equal(releases[0].payload.date,'2027-01-02');
     await assert.rejects(n.deleteArticle(admin,a.slug,r.revision,a.slug),{code:'CONFLICT'});
+    let reviewDelete=await n.create(writer,{...a,slug:'delete-in-review'});
+    reviewDelete=await n.action(writer,reviewDelete.slug,'submit',reviewDelete.revision);
+    await assert.rejects(n.deleteArticle({role:'publisher',id:'2'},reviewDelete.slug,reviewDelete.revision,reviewDelete.slug),{code:'CONFLICT'});
+    await assert.rejects(n.deleteArticle(admin,reviewDelete.slug,reviewDelete.revision+1,reviewDelete.slug),{code:'CONFLICT'});
+    await assert.rejects(n.deleteArticle(admin,reviewDelete.slug,reviewDelete.revision,'wrong'),{code:'INVALID'});
+    await n.deleteArticle(admin,reviewDelete.slug,reviewDelete.revision,reviewDelete.slug);
+    await assert.rejects(n.get(admin,reviewDelete.slug),{code:'NOT_FOUND'});
     let disposable=await n.create(admin,{...a,slug:'disposable'});
     await assert.rejects(n.deleteArticle(writer,disposable.slug,disposable.revision,disposable.slug),{code:'FORBIDDEN'});
     await n.deleteArticle(admin,disposable.slug,disposable.revision,disposable.slug);
