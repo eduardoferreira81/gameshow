@@ -5,9 +5,9 @@ import {storeDatabaseMedia} from './media-storage.mjs';
 import {createDotCoverage} from './dot-coverage.mjs';
 
 // Disabled unless a 256-bit token hash is explicitly provisioned in hosting.
-export function createDotConnector({newsroom,tokenHash,origin,pool,fetchTestImage=fetchImage}) {
+export function createDotConnector({newsroom,tokenHash,origin,pool,fetchTestImage=fetchImage,coverageService}) {
   const actor={role:'agent',id:'writer'};
-  const coverage=pool?createDotCoverage(pool):null;
+  const coverage=coverageService??(pool?createDotCoverage(pool):null);
   async function importTestMedia(result,policyRevision) {
     if(!pool||!result.slug||!await newsroom.dotImageTestMode?.())return result;
     const article=await newsroom.get(actor,result.slug);
