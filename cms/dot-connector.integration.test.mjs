@@ -38,7 +38,8 @@ test('DOT creates only eligible drafts and submits its own to human review', {sk
   await assert.rejects(n.setDotImageTestMode({role:'publisher',id:'2'},true),{code:'FORBIDDEN'});
   await assert.rejects(n.dotImageTestStatus({role:'editor',id:'2'}),{code:'FORBIDDEN'});
   await n.saveRecord(admin,'media','pending-image',{...original,verified:false},0,'draft');
-  const pending={...a,slug:'test-pending-image',metadata:{...a.metadata,media:'pending-image'}};
+  const uniqueSource=(suffix)=>a.metadata.sources.map(s=>({...s,url:s.url+'-'+suffix}));
+  const pending={...a,slug:'test-pending-image',metadata:{...a.metadata,media:'pending-image',sources:uniqueSource('pending')}};
   await assert.rejects(n.dotCreate(pending,p.revision),{code:'BLOCKED'});
   await n.setDotImageTestMode(admin,true);
   const pendingDraft=await n.dotCreate(pending,p.revision);
@@ -47,7 +48,7 @@ test('DOT creates only eligible drafts and submits its own to human review', {sk
   const pendingReview=await n.dotSubmit(pending.slug,pendingDraft.revision,p.revision);
   assert.equal(pendingReview.state,'review');
   await assert.rejects(n.action(admin,pending.slug,'fast-publish',pendingReview.revision),{code:'BLOCKED'});
-  const candidate={...a,slug:'dot-external-candidate',metadata:{...a.metadata,media:'',mediaCandidates:[{url:'https://example.com/cover.jpg',pageUrl:'https://example.com/press',alt:'Cena do jogo',rights:'verified'}]}};
+  const candidate={...a,slug:'dot-external-candidate',metadata:{...a.metadata,sources:uniqueSource('candidate'),media:'',mediaCandidates:[{url:'https://example.com/cover.jpg',pageUrl:'https://example.com/press',alt:'Cena do jogo',rights:'verified'}]}};
   const candidateDraft=await n.dotCreate(candidate,p.revision);
   const stored=await n.get(admin,candidate.slug);
   assert.equal(stored.metadata.media,null);
@@ -69,6 +70,17 @@ test('DOT creates only eligible drafts and submits its own to human review', {sk
   const indexed=index.find(x=>x.slug===a.slug);assert.equal(indexed.state,'draft');
   assert.equal(indexed.metadata.editorialDate,'2020-01-02');
   assert.equal(indexed.metadata.sources[0].url,'https://example.com/announcement');
+  assert.equal(indexed.metadata.sources[0].urlHash,indexed.metadata.origin.urlHash);
+  assert.equal(indexed.metadata.origin.basis,'inferred');
+  assert.equal((await n.get(admin,a.slug)).metadata.origin.urlHash,indexed.metadata.origin.urlHash);
+  const duplicate={...a,slug:'different-title-same-source',title:'Outro título para o mesmo anúncio',metadata:{...a.metadata,originUrl:'https://example.com/announcement?utm_source=feed',sources:[{...a.metadata.sources[0],url:'https://example.com/announcement?utm_source=feed'}]}};
+  await assert.rejects(n.dotCreate(duplicate,p.revision),e=>e.code==='CONFLICT'&&e.message.includes(a.slug));
+  await assert.rejects(n.dotCreate({...duplicate,metadata:{...duplicate.metadata,originUrl:'https://example.com/irrelevant'}},p.revision),{code:'INVALID'});
+  const distinct={...a,slug:'distinct-announcement',metadata:{...a.metadata,originUrl:'https://example.com/announcement?p=2',sources:[{...a.metadata.sources[0],url:'https://example.com/announcement?p=2'}]}};
+  const createdDistinct=await n.dotCreate(distinct,p.revision);assert.equal(createdDistinct.state,'draft');
+  const boundary={...a,slug:'boundary-brasilia',metadata:{...a.metadata,originUrl:'https://example.com/japan-news',sources:[{...a.metadata.sources[0],url:'https://example.com/japan-news',publishedOn:'2020-01-03T01:00:00Z'}]}};
+  assert.equal((await n.dotCreate(boundary,p.revision)).state,'draft');
+  const boundaryStored=await n.get(admin,boundary.slug);assert.equal(boundaryStored.metadata.origin.date,'2020-01-02');
   assert.equal(indexed.body,undefined);
   await assert.rejects(n.dotArticleIndex(admin),{code:'FORBIDDEN'});
   await n.saveRecord(admin,'source','company-sega',{name:'Sega',url:'https://www.sega.com/',kind:'primary',category:'company',enabled:false},0,'draft');
@@ -77,9 +89,10 @@ test('DOT creates only eligible drafts and submits its own to human review', {sk
   const edited=(await n.records(writer,'source')).find(r=>r.slug==='company-sega');assert.deepEqual(edited.payload.newsChannels,['https://www.sega.jp/topics/']);assert.equal(edited.newsChannelOrigin,'custom');
 
   await assert.rejects(n.dotSubmit(a.slug,draft.revision,p.revision+1),{code:'CONFLICT'});
-  let reused=await n.dotCreate({...a,slug:'reused-slug'},p.revision);
+  const reusable={...a,slug:'reused-slug',metadata:{...a.metadata,sources:uniqueSource('reusable')}};
+  let reused=await n.dotCreate(reusable,p.revision);
   await n.deleteArticle(admin,reused.slug,reused.revision,reused.slug);
-  reused=await n.create(writer,{...a,slug:'reused-slug'});
+  reused=await n.create(writer,reusable);
   await assert.rejects(n.dotSubmit(reused.slug,reused.revision,p.revision),{code:'FORBIDDEN'});
   const unrelated=await n.create(writer,{...a,slug:'other-agent-draft'});
   await assert.rejects(n.dotSubmit(unrelated.slug,unrelated.revision,p.revision),{code:'FORBIDDEN'});

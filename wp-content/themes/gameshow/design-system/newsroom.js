@@ -1717,6 +1717,12 @@
   const seoTitle=field(metaBox,'Título para busca (opcional)','seoTitle',previous.seoTitle??'');
   const seoDescription=field(metaBox,'Descrição para busca (opcional)','seoDescription',previous.seoDescription??'','textarea');
   const editorialDate=field(metaBox,'Data editorial original da fonte (opcional)','editorialDate',previous.editorialDate??'','date');
+  const originUrl=field(metaBox,'URL da matéria original (opcional)','originUrl',previous.originUrl??'','url');
+  if(previous.origin?.url){
+   const info=node('div',null,{class:'nr-item'});
+   info.append(node('a','Abrir origem identificada',{href:previous.origin.url,target:'_blank',rel:'noopener noreferrer'}),node('small',(previous.origin.basis==='declared'?'Origem registrada':previous.origin.basis==='inferred'?'Origem inferida da fonte datada':'Origem candidata · conferir')+(previous.origin.date?' · '+previous.origin.date:'')+' · '+previous.origin.urlHash.slice(0,12)));
+   metaBox.append(info);
+  }
   const correction=field(metaBox,'Nota de correção (opcional)','correction',previous.correction??'','textarea');
   const headline=field(metaBox,'Título de chamada (opcional)','headline',previous.headline??'');
   headline.maxLength=140;
@@ -1724,7 +1730,7 @@
   const specialFeature=field(metaBox,'Seção Especiais','specialFeature',String(previous.specialFeature??[...(previous.tags??[]),...(previous.tagSlugs??[])].some(t=>['especial','especiais','special'].includes(String(t).trim().toLowerCase()))),'select',[['true','Sim'],['false','Não']]);
   function readMetadata(){
    const split=f=>f.value.split(',').map(v=>v.trim()).filter(Boolean);
-   return {...previous,headline:headline.value,coverFocus:coverFocus.value,specialFeature:specialFeature.value==='true',editorialDate:editorialDate.value,translations:readTranslations(),sources:sourceRows().filter(r=>r.name||r.url),...readTags(),tags:split(tags),related:split(related),
+   return {...previous,headline:headline.value,coverFocus:coverFocus.value,specialFeature:specialFeature.value==='true',editorialDate:editorialDate.value,originUrl:originUrl.value.trim(),translations:readTranslations(),sources:sourceRows().filter(r=>r.name||r.url),...readTags(),tags:split(tags),related:split(related),
     score:score.value===''?null:Number(score.value),evaluation:evaluation.value,seoTitle:seoTitle.value,seoDescription:seoDescription.value,
     correction:correction.value,releaseRecoveryDismissed:previous.releaseRecoveryDismissed===true||(!releaseRows.length&&!!a?.recoveredReleaseEvents?.length),releaseEvents:releaseRows.map(r=>({key:r.key.value.trim(),title:r.title.value.trim(),date:r.date.value,region:r.region.value.trim(),status:r.state.value,
      platforms:r.platforms.value.split(',').map(v=>v.trim()).filter(Boolean),sourceUrl:r.source.value.trim(),gameSlug:r.gameSlug.value.trim()})),
