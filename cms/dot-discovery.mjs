@@ -8,6 +8,7 @@ import {publicUrl,NewsroomError} from './newsroom.mjs';
 export function parseDiscoveryPage(body,pageUrl){
  if(typeof body!=='string'||body.length>1048576)throw Error('conteúdo inválido ou grande demais');
  const page=new URL(pageUrl),sameOrigin=u=>{try{return !!publicUrl(u)&&new URL(u).origin===page.origin;}catch{return false;}};
+ const isArticle=u=>{const x=new URL(u);return !/\/(?:tags?|categories|category|t)\//i.test(x.pathname)&&!(x.pathname.replace(/\/$/,'')===page.pathname.replace(/\/$/,'')&&x.searchParams.has('page'));};
  if(/<(?:rss|feed)\b/i.test(body)){
   if(/<!DOCTYPE|<!ENTITY/i.test(body))throw Error('feed XML inválido');
   const entries=[...body.matchAll(/<(item|entry)\b[^>]*>[\s\S]*?<\/\1>/gi)];
@@ -35,13 +36,13 @@ export function parseDiscoveryPage(body,pageUrl){
    const heading=find(n,x=>/^h[1-6]$/.test(tag(x)));
    const anchor=heading&&find(heading,x=>tag(x)==='a'&&x.attribs?.href) || find(n,x=>tag(x)==='a'&&x.attribs?.href);
    const time=find(n,x=>tag(x)==='time'),url=absolute(anchor?.attribs?.href),title=content(heading??anchor??{}).replace(/\s+/g,' ').trim();
-   if(sameOrigin(url)&&sourceUrlKey(url)?.canonicalUrl!==sourceUrlKey(pageUrl)?.canonicalUrl&&title)items.push({url,title:title.slice(0,1000),date:String(time?.attribs?.datetime??(time?content(time):'')).trim().slice(0,100)});
+   if(sameOrigin(url)&&isArticle(url)&&sourceUrlKey(url)?.canonicalUrl!==sourceUrlKey(pageUrl)?.canonicalUrl&&title)items.push({url,title:title.slice(0,1000),date:String(time?.attribs?.datetime??(time?content(time):'')).trim().slice(0,100)});
   }
   // Many official indexes use headings in lists instead of <article>.
   // Restrict fallback to news-like paths and leave all items pending.
   if(name==='a'&&a.href){
    const u=absolute(a.href),title=content(n).replace(/\s+/g,' ').trim();
-   if(sameOrigin(u)&&title.length>=8&&/\/(?:news|topics|articles?|press|blog|info|detail)(?:\/|\?|$)/i.test(new URL(u).pathname+new URL(u).search)&&sourceUrlKey(u)?.canonicalUrl!==sourceUrlKey(pageUrl)?.canonicalUrl){
+   if(sameOrigin(u)&&isArticle(u)&&title.length>=8&&/\/(?:news|topics|articles?|press|blog|info|detail)(?:\/|\?|$)/i.test(new URL(u).pathname+new URL(u).search)&&sourceUrlKey(u)?.canonicalUrl!==sourceUrlKey(pageUrl)?.canonicalUrl){
     const parent=n.parent,visible=parent?content(parent).replace(/\s+/g,' '):'';
     const date=visible.match(/\b20\d{2}[.\/-]\d{1,2}[.\/-]\d{1,2}\b/)?.[0]??'';
     fallback.push({url:u,title:title.slice(0,1000),date});
@@ -72,7 +73,7 @@ export async function collectCoveragePage({coverage,runId,revision,slug,url,fetc
   const detail=('Falha ao ler '+page+': '+String(error?.message??'erro').slice(0,300)+'; tentar canal alternativo.').slice(0,1000);
   return coverage.queue(runId,revision,[{kind:'channel',slug,url,status:'blocked',detail,discovery:previous}]);
  }
- if(!parsed.items.length&&!parsed.nextUrl&&!parsed.feedUrl){
+ if(!parsed.items.length&&!parsed.feedUrl){
   return coverage.queue(runId,revision,[{kind:'channel',slug,url,status:'blocked',detail:'Página sem itens extraíveis; pode depender de JavaScript ou exigir outro canal. '+page,discovery:previous}]);
  }
  const known=new Set(run.snapshot.candidates.map(c=>c.urlHash)),items=[];
@@ -80,7 +81,19 @@ export async function collectCoveragePage({coverage,runId,revision,slug,url,fetc
   const key=sourceUrlKey(found.url);if(!key||known.has(key.urlHash))continue;known.add(key.urlHash);
   items.push({kind:'candidate',slug,url:found.url,title:found.title,status:'pending',publishedAt:found.date,detail:'Descoberta em '+page+'; data, fato, duplicidade e mídia aguardam validação.'});
  }
- const visited=[...previous.visited,page],next=parsed.nextUrl??(page===url&&parsed.feedUrl?parsed.feedUrl:null);
+ const visited=[...previous.visited,page];let next=parsed.nextUrl??(page===url&&parsed.feedUrl?parsed.feedUrl:null);
+ // Stop at a conservative 72-hour boundary only when every entry has an
+ // unambiguous timestamp and the page is ordered newest first. This is a
+ // discovery boundary, never evidence that a channel was fully verified.
+ const times=parsed.items.map(x=>{const s=x.date??'';return /(?:Z|[+-]\d{2}:?\d{2}|GMT|UTC)$/i.test(s)?Date.parse(s):NaN;});
+ const rawStart=String(run.started_at??'').replace(' ','T');
+ const started=Date.parse(/(?:Z|[+-]\d\d:\d\d)$/i.test(rawStart)?rawStart:rawStart+'Z');
+ const boundary=times.length>0&&Number.isFinite(started)&&times.every(Number.isFinite)&&times.every((v,i)=>i===0||times[i-1]>=v)&&times.every(v=>v<started-72*3600000);
+ // Without any timestamps after two pages, pagination cannot establish the
+ // window. Record a blocker and let the editor use another source.
+ const unknownWindow=Boolean(next&&parsed.items.length&&times.every(v=>!Number.isFinite(v))&&previous.visited.length>=1);
+ if(boundary)next=null;
+ if(unknownWindow)next=null;
  const loop=Boolean(next&&visited.includes(next));
  const discovery={visited,nextUrl:loop?null:next,exhausted:!next,entries:previous.entries+parsed.items.length,kind:parsed.kind};
  // Persist candidates in bounded transactions, then checkpoint the page last.
@@ -91,7 +104,7 @@ export async function collectCoveragePage({coverage,runId,revision,slug,url,fetc
   const updated=await coverage.queue(runId,currentRevision,items.splice(0,100));
   currentRevision=Number(updated.revision);
  }
- items.push({kind:'channel',slug,url,status:loop?'blocked':'pending',detail:'Página coletada: '+page+'. '+parsed.items.length+' itens encontrados; '+(loop?'paginação repetida; verificação manual necessária.':next?'há paginação ou feed pendente.':'confirmar janela, canais alternativos e pistas da imprensa.'),discovery});
+ items.push({kind:'channel',slug,url,status:loop||unknownWindow?'blocked':'pending',detail:'Página coletada: '+page+'. '+parsed.items.length+' itens encontrados; '+(loop?'paginação repetida; verificação manual necessária.':unknownWindow?'não foi possível determinar a janela com fuso; consultar fonte alternativa.':boundary?'limite de 72 horas alcançado; confirmar ordenação, canais alternativos e imprensa.':next?'há paginação ou feed pendente.':'confirmar janela, canais alternativos e pistas da imprensa.'),discovery});
  return coverage.queue(runId,currentRevision,items);
 }
 
@@ -100,9 +113,8 @@ export async function collectCoveragePage({coverage,runId,revision,slug,url,fetc
 export async function advanceCoveragePage({coverage,runId,revision,fetchPage=fetchFeed}){
  const run=await coverage.get(runId);
  if(run.state!=='running'||Number(run.revision)!==revision)throw new NewsroomError('CONFLICT','Rodada alterada; consulte novamente.');
- for(const company of run.snapshot.companies){
-  const channel=company.channels.find(c=>c.status==='pending'&&!c.discovery?.exhausted);
-  if(channel)return collectCoveragePage({coverage,runId,revision,slug:company.slug,url:channel.url,fetchPage});
- }
+ const queue=run.snapshot.companies.flatMap(company=>company.channels.filter(c=>c.status==='pending'&&!c.discovery?.exhausted).map(channel=>({company,channel})));
+ queue.sort((a,b)=>(a.channel.discovery?.visited?.length??0)-(b.channel.discovery?.visited?.length??0));
+ if(queue.length)return collectCoveragePage({coverage,runId,revision,slug:queue[0].company.slug,url:queue[0].channel.url,fetchPage});
  return {...run,collectionIdle:true};
 }

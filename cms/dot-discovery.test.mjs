@@ -24,7 +24,7 @@ test('coleta e retoma paginação sem repetir pauta ou inferir cobertura complet
  await assert.rejects(()=>collectCoveragePage({coverage,runId:'x',revision:3,slug:'example',url:base,fetchPage}),{code:'INVALID'});
 });
 test('página dinâmica vazia ou falha é bloqueada, não tratada como ausência de notícias',async()=>{
- for(const fetchPage of [async()=>'<html><div id="app"></div></html>',async()=>{throw Error('timeout');}]){
+ for(const fetchPage of [async()=>'<html><div id="app"></div></html>',async()=>'<a rel="next" href="/news?page=2">Próxima</a>',async()=>{throw Error('timeout');}]){
   const r=await collectCoveragePage({coverage:service(),runId:'x',revision:1,slug:'example',url:base,fetchPage});
   assert.equal(r.snapshot.companies[0].channels[0].status,'blocked');assert.equal(r.snapshot.candidates.length,0);
  }
@@ -72,4 +72,22 @@ test('paginação cíclica bloqueia canal mas preserva itens descobertos na pág
 test('título sem link não gera URL inventada',()=>{
  const p=parseDiscoveryPage('<article><h2>Notícia sem link</h2></article>',base);
  assert.equal(p.items.length,0);
+});
+test('ignora navegação e categorias sem perder anúncios',()=>{
+ const p=parseDiscoveryPage('<a href="/news?page=2">Próxima página</a><a href="/news/t/game">Categoria de jogo</a><a href="/news/announcement">Anúncio oficial novo</a>',base);
+ assert.deepEqual(p.items.map(x=>x.url),['https://example.org/news/announcement']);
+});
+test('limite de 72 horas exige datas com fuso e preserva pendência de verificação',async()=>{
+ const make=()=>{let run={state:'running',revision:1,started_at:'2026-12-28 18:00:00',snapshot:{version:2,companies:[{slug:'example',status:'pending',channels:[{url:base,status:'pending'}]}],candidates:[]}};return {get:async()=>structuredClone(run),queue:async(_id,revision,items)=>{run={...run,revision:revision+1,snapshot:applyCoverageQueue(run.snapshot,items)};return structuredClone(run);}};};
+ const page=date=>'<article><h2><a href="/news/a">Notícia anterior</a></h2><time datetime="'+date+'"></time></article><a rel="next" href="/news?page=2">Próxima</a>';
+ const old=await collectCoveragePage({coverage:make(),runId:'x',revision:1,slug:'example',url:base,fetchPage:async()=>page('2026-12-20T12:00:00Z')});
+ assert.equal(old.snapshot.companies[0].channels[0].discovery.exhausted,true);assert.equal(old.snapshot.companies[0].channels[0].status,'pending');
+ const unknown=await collectCoveragePage({coverage:make(),runId:'x',revision:1,slug:'example',url:base,fetchPage:async()=>page('2026-12-20')});
+ assert.equal(unknown.snapshot.companies[0].channels[0].discovery.nextUrl,'https://example.org/news?page=2');
+});
+test('páginas sem data verificável não percorrem arquivo indefinidamente',async()=>{
+ const coverage=service(),fetchPage=async url=>'<article><h2><a href="/news/'+(url===base?'a':'b')+'">Notícia sem data</a></h2></article><a rel="next" href="/news?page='+(url===base?'2':'3')+'">Próxima</a>';
+ const first=await collectCoveragePage({coverage,runId:'x',revision:1,slug:'example',url:base,fetchPage});assert.equal(first.snapshot.companies[0].channels[0].status,'pending');
+ const second=await collectCoveragePage({coverage,runId:'x',revision:2,slug:'example',url:base,fetchPage});
+ assert.equal(second.snapshot.companies[0].channels[0].status,'blocked');assert.equal(second.snapshot.candidates.length,2);
 });
