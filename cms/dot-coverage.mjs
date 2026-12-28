@@ -13,10 +13,11 @@ export function summarizeCoverage(snapshot){
  const count=status=>companies.filter(c=>c.status===status).length;
  if(snapshot.version===2){
   const channels=companies.flatMap(c=>c.channels), candidates=snapshot.candidates??[];
-  const unresolved=candidates.filter(c=>!['covered','outside_date','not_news','review'].includes(c.status)).length;
+  const unresolved=candidates.filter(c=>!['covered','outside_date','not_news','review'].includes(c.status)||c.mediaPending===true).length;
+  const candidateCounts=Object.fromEntries([...new Set(candidates.map(c=>c.status))].map(status=>[status,candidates.filter(c=>c.status===status).length]));
   return {total:companies.length,verified:count('verified'),blocked:count('blocked'),pending:count('pending'),
    channelsTotal:channels.length,channelsVerified:channels.filter(c=>c.status==='verified').length,
-   candidatesTotal:candidates.length,candidatesPending:unresolved,
+   candidatesTotal:candidates.length,candidatesPending:unresolved,candidateCounts,
    complete:companies.length>0&&companies.every(c=>c.status==='verified')&&unresolved===0};
  }
  return {total:companies.length,verified:count('verified'),blocked:count('blocked'),pending:count('pending'),
@@ -41,7 +42,11 @@ export function applyCoverageQueue(snapshot,items){
  if(snapshot.version!==2||!Array.isArray(items)||!items.length||items.length>100)fail('INVALID','Lote de fila inválido.');
  const next=structuredClone(snapshot),companies=new Map(next.companies.map(c=>[c.slug,c]));
  for(const item of items){
-  const company=companies.get(item?.slug);if(!company)fail('INVALID','Empresa fora da rodada.');
+  const company=companies.get(item?.slug);
+  // Independent discoveries remain auditable even when the publisher is not
+  // present in the catalog snapshot. They must not become a fictitious company.
+  const external=item?.kind==='candidate'&&item.slug==='external';
+  if(!company&&!external)fail('INVALID','Empresa fora da rodada.');
   if(item.kind==='channel'){
    const url=publicUrl(item.url);if(!url||!['verified','blocked','pending'].includes(item.status))fail('INVALID','Canal ou estado inválido.');
    if(item.status!=='pending'&&!reason(item.detail))fail('INVALID','Informe a evidência ou o motivo do bloqueio.');
@@ -49,6 +54,14 @@ export function applyCoverageQueue(snapshot,items){
    let channel=company.channels.find(c=>c.url===url);
    if(!channel){if(company.channels.length>=50)fail('INVALID','Limite de canais por empresa.');channel={url};company.channels.push(channel);}
    Object.assign(channel,{status:item.status,detail:item.detail??'',dates:item.dates??'',checkedAt:item.status==='pending'?null:new Date().toISOString()});
+   if(item.discovery!==undefined){
+    const d=item.discovery;
+    if(!d||typeof d!=='object'||!Array.isArray(d.visited)||d.visited.length>100||!d.visited.every(u=>publicUrl(u))||
+       (d.nextUrl!==null&&!publicUrl(d.nextUrl))||typeof d.exhausted!=='boolean'||!Number.isSafeInteger(d.entries)||d.entries<0)
+     fail('INVALID','Progresso de coleta inválido.');
+    channel.discovery=structuredClone(d);
+    channel.checkedAt=new Date().toISOString();
+   }
    company.audit=null;
    company.status=company.channels.some(c=>c.status==='blocked')?'blocked':'pending';
   }else if(item.kind==='company'){
@@ -62,7 +75,8 @@ export function applyCoverageQueue(snapshot,items){
    const existing=next.candidates.find(c=>c.urlHash===key.urlHash);
    if(existing&&existing.company!==item.slug)fail('CONFLICT','Pauta já registrada por outra empresa.');
    if(item.publishedAt!==undefined&&(typeof item.publishedAt!=='string'||item.publishedAt.length>100))fail('INVALID','Data original inválida.');
-   const value={company:item.slug,url:item.url,...key,title:item.title,status:item.status,detail:item.detail,publishedAt:item.publishedAt??'',articleSlug:item.articleSlug??'',updatedAt:new Date().toISOString()};
+   if(item.mediaPending!==undefined&&typeof item.mediaPending!=='boolean')fail('INVALID','Pendência de mídia inválida.');
+   const value={company:item.slug,url:item.url,...key,title:item.title,status:item.status,detail:item.detail,publishedAt:item.publishedAt??'',articleSlug:item.articleSlug??'',mediaPending:item.mediaPending??existing?.mediaPending??false,updatedAt:new Date().toISOString()};
    if(existing)Object.assign(existing,value);else{if(next.candidates.length>=5000)fail('INVALID','Limite de pautas da rodada.');next.candidates.push(value);}
   }else fail('INVALID','Tipo de item inválido.');
  }
@@ -80,7 +94,7 @@ export function createDotCoverage(pool,{siteId='gameshow'}={}){
    const [rows]=await pool.execute("SELECT slug,payload FROM gs_newsroom_record WHERE site_id=? AND kind='source' ORDER BY slug",[siteId]);
    const companies=rows.map(row=>({slug:row.slug,payload:parse(row.payload)})).filter(row=>row.payload.category==='company')
     .map(companyNewsChannels).map(row=>({slug:row.slug,name:row.payload.name,url:row.payload.url,status:'pending',sources:[],reason:'',checkedAt:null,
-     channels:(row.payload.newsChannels??[]).map(url=>({url,status:'pending',detail:'',dates:'',checkedAt:null}))}));
+     channels:[...new Set([...(row.payload.newsChannels??[]),row.payload.feedUrl,...(row.payload.archiveUrls??[]),...(row.payload.archiveIndexUrls??[])].filter(url=>publicUrl(url)))].map(url=>({url,status:'pending',detail:'',dates:'',checkedAt:null}))}));
    if(!companies.length)fail('BLOCKED','Nenhuma empresa cadastrada para a rodada.');
    const id=randomUUID(),snapshot={version:2,companies,candidates:[]};
    await pool.execute('INSERT INTO gs_dot_coverage_run(site_id,run_id,snapshot) VALUES(?,?,?)',[siteId,id,JSON.stringify(snapshot)]);
