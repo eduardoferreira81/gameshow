@@ -69,3 +69,7 @@ test('paginação cíclica bloqueia canal mas preserva itens descobertos na pág
  const result=await collectCoveragePage({coverage,runId:'x',revision:1,slug:'example',url:base,fetchPage});
  assert.equal(result.snapshot.candidates.length,1);assert.equal(result.snapshot.companies[0].channels[0].status,'blocked');
 });
+test('título sem link não gera URL inventada',()=>{
+ const p=parseDiscoveryPage('<article><h2>Notícia sem link</h2></article>',base);
+ assert.equal(p.items.length,0);
+});

@@ -26,7 +26,7 @@ export function parseDiscoveryPage(body,pageUrl){
  const children=n=>n.children??[],tag=n=>String(n.name??'').toLowerCase();
  const content=n=>n.type==='text'?(n.data??''):children(n).map(content).join(' ');
  const find=(n,p)=>{if(p(n))return n;for(const c of children(n)){const x=find(c,p);if(x)return x;}return null;};
- function absolute(raw){try{const u=new URL(raw,page);u.hash='';return u.href;}catch{return '';}}
+ function absolute(raw){if(typeof raw!=='string'||!raw.trim())return '';try{const u=new URL(raw,page);u.hash='';return u.href;}catch{return '';}}
  function walk(n){
   const name=tag(n),a=n.attribs??{},rel=String(a.rel??'').toLowerCase().split(/\s+/);
   if(name==='link'&&rel.includes('alternate')&&/rss|atom/i.test(a.type??'')){const u=absolute(a.href);if(sameOrigin(u))feeds.push(u);}
