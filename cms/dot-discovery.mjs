@@ -9,9 +9,18 @@ export function parseDiscoveryPage(body,pageUrl){
  if(typeof body!=='string'||body.length>1048576)throw Error('conteúdo inválido ou grande demais');
  const page=new URL(pageUrl),sameOrigin=u=>{try{return !!publicUrl(u)&&new URL(u).origin===page.origin;}catch{return false;}};
  if(/<(?:rss|feed)\b/i.test(body)){
-  const count=(body.match(/<(?:item|entry)\b/gi)??[]).length;
-  if(count>80)throw Error('feed excede o limite de leitura; dividir ou usar outro canal');
-  return {items:parseFeed(body).map(x=>({title:x.title,url:x.url,date:x.date})),nextUrl:null,kind:'feed'};
+  if(/<!DOCTYPE|<!ENTITY/i.test(body))throw Error('feed XML inválido');
+  const entries=[...body.matchAll(/<(item|entry)\b[^>]*>[\s\S]*?<\/\1>/gi)];
+  const items=entries.flatMap(entry=>parseFeed('<rss><channel>'+entry[0]+'</channel></rss>')).map(x=>({title:x.title,url:x.url,date:x.date}));
+  const links=htmlToDOM(body);let following=null;
+  function findNext(n){
+   const a=n.attribs??{};if(String(n.name??'').toLowerCase()==='link'&&String(a.rel??'').toLowerCase().split(/\s+/).includes('next')&&a.href){
+    try{const u=new URL(a.href,page);if(sameOrigin(u.href))following??=u.href;}catch{}
+   }
+   for(const c of n.children??[])findNext(c);
+  }
+  links.forEach(findNext);
+  return {items,nextUrl:following,kind:'feed'};
  }
  const nodes=htmlToDOM(body),items=[],fallback=[],next=[],feeds=[];
  const children=n=>n.children??[],tag=n=>String(n.name??'').toLowerCase();
@@ -71,12 +80,19 @@ export async function collectCoveragePage({coverage,runId,revision,slug,url,fetc
   const key=sourceUrlKey(found.url);if(!key||known.has(key.urlHash))continue;known.add(key.urlHash);
   items.push({kind:'candidate',slug,url:found.url,title:found.title,status:'pending',publishedAt:found.date,detail:'Descoberta em '+page+'; data, fato, duplicidade e mídia aguardam validação.'});
  }
- if(items.length>99)return coverage.queue(runId,revision,[{kind:'channel',slug,url,status:'blocked',detail:'Página tem mais de 99 pautas novas; divisão manual necessária antes de registrar o progresso.',discovery:previous}]);
  const visited=[...previous.visited,page],next=parsed.nextUrl??(page===url&&parsed.feedUrl?parsed.feedUrl:null);
  if(next&&visited.includes(next))return coverage.queue(runId,revision,[{kind:'channel',slug,url,status:'blocked',detail:'Paginação repetida; verificação manual necessária.',discovery:previous}]);
  const discovery={visited,nextUrl:next,exhausted:!next,entries:previous.entries+parsed.items.length,kind:parsed.kind};
+ // Persist candidates in bounded transactions, then checkpoint the page last.
+ // If a request is interrupted, the unchanged page cursor allows a retry;
+ // already committed candidate hashes are skipped on the next call.
+ let currentRevision=revision;
+ while(items.length>99){
+  const updated=await coverage.queue(runId,currentRevision,items.splice(0,100));
+  currentRevision=Number(updated.revision);
+ }
  items.push({kind:'channel',slug,url,status:'pending',detail:'Página coletada: '+page+'. '+parsed.items.length+' itens encontrados; '+(next?'há paginação ou feed pendente.':'confirmar janela, canais alternativos e pistas da imprensa.'),discovery});
- return coverage.queue(runId,revision,items);
+ return coverage.queue(runId,currentRevision,items);
 }
 
 // The scheduled agent can repeatedly request the next page without maintaining

@@ -51,3 +51,16 @@ test('avanço ignora canal bloqueado e prossegue até não haver página pendent
  const idle=await advanceCoveragePage({coverage,runId:'x',revision:2,fetchPage});assert.equal(idle.collectionIdle,true);
  assert.equal(idle.snapshot.companies[0].status,'blocked');
 });
+test('feed longo persiste todos os itens e retoma após interrupção entre lotes',async()=>{
+ let run={state:'running',revision:1,snapshot:{version:2,companies:[{slug:'example',status:'pending',channels:[{url:base,status:'pending'}]}],candidates:[]}},interrupt=true;
+ const coverage={get:async()=>structuredClone(run),queue:async(_id,revision,items)=>{
+  assert.equal(revision,run.revision);if(revision===2&&interrupt){interrupt=false;throw Error('interrupção');}
+  run={...run,revision:revision+1,snapshot:applyCoverageQueue(run.snapshot,items)};return structuredClone(run);
+ }};
+ const xml='<rss><channel>'+Array.from({length:115},(_,i)=>'<item><title>Notícia '+i+'</title><link>https://example.org/news/'+i+'</link><pubDate>Mon, 28 Dec 2026 12:00:00 GMT</pubDate></item>').join('')+'</channel></rss>';
+ const fetchPage=async()=>xml;
+ await assert.rejects(()=>collectCoveragePage({coverage,runId:'x',revision:1,slug:'example',url:base,fetchPage}),/interrupção/);
+ assert.equal(run.snapshot.candidates.length,100);assert.equal(run.snapshot.companies[0].channels[0].discovery,undefined);
+ const resumed=await collectCoveragePage({coverage,runId:'x',revision:2,slug:'example',url:base,fetchPage});
+ assert.equal(resumed.snapshot.candidates.length,115);assert.equal(resumed.snapshot.companies[0].channels[0].discovery.exhausted,true);
+});
