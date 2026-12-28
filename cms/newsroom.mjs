@@ -13,6 +13,7 @@ import siteMenu from '../wp-content/themes/gameshow/design-system/site-menu.js';
 import consoleNavigation from '../catalog/console-navigation.cjs';
 import enrichment from './console-preview-enrichment.json' with {type:'json'};
 import { companyDirectory } from './company-directory.mjs';
+import {companyNewsChannels,validNewsChannels} from './company-news-channels.mjs';
 import { isEditorialAsset, editorialMedia, critics, companies, games, collectionArticles } from './editorial-collection.mjs';
 import timeline from '../catalog/console-timeline.cjs';
 import { consoleSeed, isCatalogImage } from './console-seed.mjs';
@@ -646,6 +647,19 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
         WHERE a.site_id=?`+(actor.role==='contributor'?' AND m.author_id=?':'')+' ORDER BY a.updated_at DESC LIMIT 200',
         actor.role==='contributor'?[siteId,actor.id]:[siteId]);return rows;
     },
+    // Separate read-only index for editorial deduplication. No body, account secrets or media.
+    // Keep the human dashboard's existing limits untouched.
+    async dotArticleIndex(actor) {
+      actorName(actor);if(actor.role!=='agent'||actor.id!=='writer')fail('FORBIDDEN');
+      const [rows]=await pool.execute(`SELECT a.slug,a.title,a.summary,a.state,a.revision,a.updated_at,(SELECT MIN(au.occurred_at) FROM gs_newsroom_audit au WHERE au.site_id=a.site_id AND au.target=a.slug AND au.action='create') AS created_at,m.content_type,m.fact_state,m.author_id,m.actor_kind,
+        JSON_EXTRACT(m.metadata,'$.sources') AS source_index,JSON_UNQUOTE(JSON_EXTRACT(m.metadata,'$.editorialDate')) AS editorial_date
+        FROM gs_article a JOIN gs_newsroom_article m ON (a.site_id,a.slug)=(m.site_id,m.slug)
+        WHERE a.site_id=? ORDER BY a.updated_at DESC,a.slug ASC`,[siteId]);
+      return rows.map(({source_index,editorial_date,...row})=>({...row,metadata:{
+        editorialDate:editorial_date??'',
+        sources:(parse(source_index)??[]).map(({url,name,kind,publishedOn})=>({url,name,kind,publishedOn}))
+      }}));
+    },
     async publicList(type=null) {
       check(type===null||types.includes(type),'Tipo inválido.');
       const [rows]=await pool.execute(`SELECT a.slug,a.title,a.summary,a.body,a.published_at,a.updated_at,m.content_type,m.fact_state,m.metadata
@@ -699,6 +713,7 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       check(Number.isSafeInteger(offset)&&offset>=0&&offset<=10000000,'Página inválida.');
       const [rows]=await pool.execute("SELECT slug,payload,state,revision,(SELECT MAX(a.occurred_at) FROM gs_newsroom_audit a WHERE a.site_id=r.site_id AND a.target=CONCAT(r.kind,':',r.slug) AND a.action LIKE 'record:%') AS updated_at FROM gs_newsroom_record r WHERE site_id=? AND kind=?"+recordScope(kind)+' ORDER BY slug LIMIT 500 OFFSET '+offset,[siteId,storedKind(kind)]);
       const records=rows.map(r=>logicalRecord(kind,r));
+      if(kind==='source')return records.map(companyNewsChannels);
       if(kind!=='media')return records;
       return Promise.all(records.map(async r=>({...r,gameSlugs:mediaGames(r),
         imageRightsVerified:!!(r.state==='published'&&r.payload?.policyId&&r.payload?.credit&&await activeMedia(pool,siteId,r.payload))})));
@@ -885,6 +900,7 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
         payload.archiveUrls.every(u=>publicUrl(u)&&new URL(u).origin===new URL(payload.url).origin),'URLs de arquivo devem pertencer à origem da fonte.');
       if(kind==='source'&&payload.archiveIndexUrls!==undefined)check(Array.isArray(payload.archiveIndexUrls)&&payload.archiveIndexUrls.length<=30&&
         payload.archiveIndexUrls.every(u=>publicUrl(u)&&new URL(u).origin===new URL(payload.url).origin),'Índices de arquivo devem pertencer à origem da fonte.');
+      if(kind==='source'&&payload.newsChannels!==undefined)check(payload.category==='company'&&validNewsChannels(payload.newsChannels),'Canais de notícias inválidos; informe até 30 URLs HTTPS públicas e distintas.');
       if(kind==='source'&&payload.region)check(/^[a-z]{2,3}(?:-[A-Z]{2})?$/.test(payload.region),'Região inválida.');
       if(kind==='source'&&payload.independenceVerified===true)check(text(payload.independenceGroup,120),'Informe o grupo editorial independente.');
       if(kind==='source'&&payload.mediaGuidance!==undefined&&payload.mediaGuidance!==null)

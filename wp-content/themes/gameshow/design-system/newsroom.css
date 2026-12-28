@@ -759,6 +759,8 @@
  border-bottom:1px solid var(--nl-field-border);
 }
 #nr-content .nr-list.nr-company-list > .nr-item.nr-company-row[hidden] { display:none; }
+#nr-content .nr-company-row .nr-company-name { display:grid; gap:4px; min-width:0; overflow-wrap:anywhere; }
+#nr-content .nr-company-row .nr-company-name small { font-weight:400; color:var(--nr-muted); }
 #nr-content .nr-company-row .nr-permission-badge {
  justify-self:start;
  border:1px solid;

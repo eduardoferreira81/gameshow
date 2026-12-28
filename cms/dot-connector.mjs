@@ -72,10 +72,18 @@ export function createDotConnector({newsroom,tokenHash,origin,pool,fetchTestImag
           return record?send(res,200,{policy,revision:record.revision}):send(res,503,{error:'POLICY_UNAVAILABLE'});
         }
         if(op==='coverage')return coverage?send(res,200,url.searchParams.get('runId')?await coverage.get(url.searchParams.get('runId')):await coverage.latest()):send(res,503,{error:'UNAVAILABLE'});
-        if(op==='articles')return send(res,200,await newsroom.list(actor));
+        if(op==='articles')return send(res,200,await newsroom.dotArticleIndex(actor));
         if(op==='records'){
           const kind=url.searchParams.get('kind');
           if(!['source','media','game','console'].includes(kind))return send(res,400,{error:'INVALID'});
+          if(kind==='source'){
+            const items=[];
+            for(let offset=0;offset<=10000000;offset+=500){
+              const page=await newsroom.records(actor,kind,offset);items.push(...page);
+              if(page.length<500)return send(res,200,items);
+            }
+            return send(res,503,{error:'SOURCE_CATALOG_LIMIT'});
+          }
           if(kind==='media'&&await newsroom.dotImageTestMode?.()){
             const [items,authorized]=await Promise.all([newsroom.records(actor,kind,0),newsroom.publicRecords(kind)]);
             const eligible=new Set(authorized.filter(item=>item.payload?.policyId&&item.payload?.credit).map(item=>item.slug));

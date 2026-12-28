@@ -1037,7 +1037,12 @@
     row.classList.add('nr-company-row');row.dataset.name=name;row.dataset.permission=permission.key;row.dataset.state=r.state;
     const badge=node('span',permission.label,{class:'nr-permission-badge','data-permission':permission.key});
     if(g?.scope)badge.title=g.scope;
-    row.append(node('strong',name),badge);if(['admin','publisher'].includes(role))row.append(button('Editar',()=>recordForm(kind,r)));
+    const channelCount=r.payload.newsChannels?.length??0;
+    const channelBadge=node('small',channelCount?channelCount+' '+(channelCount===1?'canal de notícias':'canais de notícias'):'Sem canal de notícias');
+    const links=(r.newsChannelAudit??[]).filter(v=>v.access!=='readable').length;
+    if(links)channelBadge.title=links+' canal(is) com leitura limitada, bloqueada ou não verificada no levantamento';
+    const companyName=node('div',null,{class:'nr-company-name'});companyName.append(node('strong',name),channelBadge);
+    row.append(companyName,badge);if(['admin','publisher'].includes(role))row.append(button('Editar',()=>recordForm(kind,r)));
    }else{
     if(kind==='media')thumb(row,r.payload.assetPath,r.payload.alt);
     row.append(node('strong',r.payload.title||r.payload.name||r.slug),recordInfo(r.state,r.revision));if(['admin','publisher'].includes(role))row.append(button('Editar',()=>recordForm(kind,r)));
@@ -1296,8 +1301,18 @@
   const group=field(f,'Grupo editorial independente (fontes secundárias)','independenceGroup',p.independenceGroup??'');
   const independent=field(f,'Conferi a independência deste grupo editorial','independenceVerified','','checkbox');independent.checked=!!p.independenceVerified;
   const enabled=field(f,'Permitir consultas automáticas','enabled','','checkbox');enabled.checked=!!p.enabled;
-  let readGuidance=()=>undefined;
+  let readGuidance=()=>undefined,newsChannels=null;
   if(current==='Empresas'||p.category==='company'){
+   newsChannels=field(f,'Canais de notícias do DOT (uma URL HTTPS por linha)','newsChannels',(p.newsChannels??[]).join('\n'),'textarea');
+   f.append(node('small','Inclua páginas de notícias, imprensa, jogos e regiões oficiais. Estes canais não ativam nem alteram o worker.'));
+   if(record?.newsChannelAudit?.length){
+    const details=node('details',null);details.append(node('summary','Canais identificados e situação da última consulta'));
+    for(const item of record.newsChannelAudit){
+     const description={readable:'Página legível no levantamento',limited:'Acesso ou conteúdo limitado',blocked:'Leitura bloqueada',unchecked:'Ainda não conferido'}[item.access]??'Não conferido';
+     const row=node('div',null,{class:'nr-item'});row.append(node('a',item.title||item.url,{href:item.url,target:'_blank',rel:'noopener noreferrer'}),node('small',description+(item.checkedOn?' · '+item.checkedOn:'')));details.append(row);
+    }
+    f.append(details);
+   }
    const g=p.mediaGuidance??{};
    f.append(node('p','Condições para o DOT. A licença de cada imagem continua sendo verificada no acervo.'));
    const decision=field(f,'Uso de imagens','mediaDecision',g.decision??'review','select',
@@ -1323,7 +1338,7 @@
   const state=field(f,'Estado do cadastro','state',record?.state??'draft','select',[['draft','Rascunho'],['published','Ativo no cadastro'],['archived','Arquivado']]);
   f.append(node('button','Salvar fonte',{type:'submit'}));f.onsubmit=e=>{e.preventDefault();run(async()=>{
    await request('record',{kind:'source',slug:key.value,payload:{...p,name:name.value,url:url.value,feedUrl:feed.value,kind:kind.value,
-    ...(readGuidance()!==undefined?{mediaGuidance:readGuidance()}:{}),region:region.value.trim(),archiveUrls:archive.value.split(/\s+/).filter(Boolean),archiveIndexUrls:indexes.value.split(/\s+/).filter(Boolean),independenceGroup:group.value.trim(),independenceVerified:independent.checked,enabled:enabled.checked,category:current==='Empresas'?'company':p.category??'source'},state:state.value,revision:record?.revision??0});
+    ...(readGuidance()!==undefined?{mediaGuidance:readGuidance()}:{}),...(newsChannels?{newsChannels:[...new Set(newsChannels.value.split(/\s+/).filter(Boolean))]}:{}),region:region.value.trim(),archiveUrls:archive.value.split(/\s+/).filter(Boolean),archiveIndexUrls:indexes.value.split(/\s+/).filter(Boolean),independenceGroup:group.value.trim(),independenceVerified:independent.checked,enabled:enabled.checked,category:current==='Empresas'?'company':p.category??'source'},state:state.value,revision:record?.revision??0});
    await show(current);status('Fonte salva.');
   });};c.append(f,button('Voltar',()=>show(current)));
  }

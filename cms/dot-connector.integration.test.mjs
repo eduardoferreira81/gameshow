@@ -65,6 +65,17 @@ test('DOT creates only eligible drafts and submits its own to human review', {sk
   await assert.rejects(n.action(writer,a.slug,'publish',draft.revision),{code:'FORBIDDEN'});
   draft=await n.dotEdit(a.slug,{...a,title:'Exemplo revisado'},draft.revision,p.revision);
   assert.equal((await n.get(admin,a.slug)).title,'Exemplo revisado');
+  const index=await n.dotArticleIndex(writer);
+  const indexed=index.find(x=>x.slug===a.slug);assert.equal(indexed.state,'draft');
+  assert.equal(indexed.metadata.editorialDate,'2020-01-02');
+  assert.equal(indexed.metadata.sources[0].url,'https://example.com/announcement');
+  assert.equal(indexed.body,undefined);
+  await assert.rejects(n.dotArticleIndex(admin),{code:'FORBIDDEN'});
+  await n.saveRecord(admin,'source','company-sega',{name:'Sega',url:'https://www.sega.com/',kind:'primary',category:'company',enabled:false},0,'draft');
+  const company=(await n.records(writer,'source')).find(r=>r.slug==='company-sega');assert.ok(company.payload.newsChannels.includes('https://www.sega.jp/topics/'));assert.equal(company.payload.enabled,false);
+  await n.saveRecord(admin,'source','company-sega',{...company.payload,newsChannels:['https://www.sega.jp/topics/']},Number(company.revision),'draft');
+  const edited=(await n.records(writer,'source')).find(r=>r.slug==='company-sega');assert.deepEqual(edited.payload.newsChannels,['https://www.sega.jp/topics/']);assert.equal(edited.newsChannelOrigin,'custom');
+
   await assert.rejects(n.dotSubmit(a.slug,draft.revision,p.revision+1),{code:'CONFLICT'});
   let reused=await n.dotCreate({...a,slug:'reused-slug'},p.revision);
   await n.deleteArticle(admin,reused.slug,reused.revision,reused.slug);

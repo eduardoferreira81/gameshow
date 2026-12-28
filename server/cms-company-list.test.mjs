@@ -26,3 +26,10 @@ test('company list provides permission filters, ordering and visible status styl
  for(const value of ['Filtrar por permissão','Empresa A–Z','Empresa Z–A','permission-yes','permission-no','nr-company-list-head'])assert.ok(js.includes(value),value);
  for(const value of ['data-permission="yes"','data-permission="no"','data-permission="unverified"'])assert.ok(css.includes(value),value);
 });
+
+test('company news channels are separately editable and occupy the company name column',()=>{
+ assert.ok(js.includes("Canais de notícias do DOT"));
+ assert.ok(js.includes("row.append(companyName,badge)"));
+ assert.ok(js.includes("newsChannels.value.split"));
+ assert.ok(css.includes(".nr-company-name"));
+});

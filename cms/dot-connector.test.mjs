@@ -8,7 +8,7 @@ const token='a'.repeat(64),hash=createHash('sha256').update(token).digest('hex')
 const calls=[];
 const newsroom={
  publicRecord:async (...args)=>(calls.push(['policy',...args]),{payload:{prompt:'policy'},revision:3}),
- list:async actor=>(calls.push(['list',actor]),[]),
+ dotArticleIndex:async actor=>(calls.push(['list',actor]),[]),
  publicRecords:async kind=>(calls.push(['publicRecords',kind]),[]),
  records:async (...args)=>(calls.push(['records',...args]),[]),
  dotCreate:async (...args)=>(calls.push(['create',...args]),{state:'draft'}),
@@ -82,4 +82,14 @@ test('test mode imports candidates as pending and attaches them only to the draf
  assert.equal(res.data.state,'draft');assert.equal(res.data.mediaImport.rights,'unverified');
  assert.match(edited.metadata.media,/^discovered-/);assert.equal(edited.metadata.mediaItems.length,1);
  assert.equal(registered.proof,candidate.pageUrl);assert.notEqual(registered.verified,true);
+});
+
+test('article index includes sources for deduplication and source catalogue reads all pages',async()=>{
+ const index=[{slug:'existing',state:'review',metadata:{editorialDate:'2026-12-27',sources:[{url:'https://example.com/announcement'}]}}];
+ const page=Array.from({length:500},(_,i)=>({slug:'company-'+i,payload:{enabled:false}}));
+ const seen=[];
+ const h=createDotConnector({newsroom:{...newsroom,dotArticleIndex:async()=>index,records:async(_actor,kind,offset)=>{seen.push(offset);return offset===0?page:[{slug:'last',payload:{enabled:false}}];}},tokenHash:hash,origin:'https://example.com'});
+ assert.deepEqual((await invoke(h,'/api/cms/dot/articles')).data,index);
+ const result=await invoke(h,'/api/cms/dot/records?kind=source');
+ assert.equal(result.data.length,501);assert.deepEqual(seen,[0,500]);assert.equal(result.data[500].payload.enabled,false);
 });
