@@ -192,7 +192,7 @@ export function newsroomArticle(a,media=null,items=[],related=[],commerce={}) {
       h(Panel,{className:'gs-article-surface'},article),rail)));
 }
 export function EditorialRail({related=[],directory=false}){
-  return h('aside',{className:'gs-article-rail','aria-label':'Conteúdo complementar'},
+  return h('aside',{className:'gs-article-rail'+(directory?' gs-directory-rail':''),'aria-label':'Conteúdo complementar'},
     h(ContentCard,{title:'Leia também',className:'gs-rail-stories'},
       ...related.map(r=>h('a',{key:r.slug,href:'/materias/'+r.slug+'/',className:'gs-rail-story'},
         h('span',{className:'gs-rail-thumb'+(r.thumbnail?' gs-reference-art':''),'aria-hidden':true},
