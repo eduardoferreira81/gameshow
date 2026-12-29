@@ -438,5 +438,5 @@
 :root[data-gs-theme="next-level"] .editorial-home .gs-home-story-feed .ds-publication-group:last-child {margin-bottom:0}
 
 @media(min-width:1024px){
- :root[data-gs-theme="next-level"] .gs-directory-layout>.gs-article-rail {padding-top:36px}
+ :root[data-gs-theme="next-level"] .gs-directory-layout:has(.gs-directory-row)>.gs-directory-rail {padding-top:36px}
 }
