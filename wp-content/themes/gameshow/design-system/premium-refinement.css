@@ -79,6 +79,10 @@
  :root[data-gs-theme="next-level"] .home-premium-side {min-height:0}
  :root[data-gs-theme="next-level"] .home-premium-extra .ds-panel:has(.home-guides-card) {min-height:0}
 }
+@media(min-width:768px) and (max-width:1023px){
+ :root[data-gs-theme="next-level"] .nl-head-row>.nl-desktop-nav .ds-nav-link {display:none}
+ :root[data-gs-theme="next-level"] .nl-head-row>.nl-desktop-nav .gs-header-search {flex-basis:100%;margin-inline-start:0}
+}
 :root[data-gs-theme="next-level"] [data-ad-slot][hidden] {display:none!important}
 :root[data-gs-theme="next-level"] .home-grid--single {grid-template-columns:minmax(0,1fr)!important}
 :root[data-gs-theme="next-level"] .home-premium-primary {align-items:start;grid-template-columns:minmax(0,2.25fr) minmax(0,1fr);gap:16px}

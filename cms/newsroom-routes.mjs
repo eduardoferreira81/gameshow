@@ -51,7 +51,7 @@ export async function renderNewsroomRoute(newsroom,path,{locale='pt-BR'}={}) {
     return renderNewsroom(path,newsroomHome(rows,curation,events.map(r=>localizeRecord('event',r,locale)),{locale,releases}),'Gameshow');
   }
   if(sections[path]) {
-    const articles=await newsroom.publicList(sections[path]);
+    const articles=await newsroom.publicList(sections[path]==='special'?null:sections[path]);
     const sectionArticles=sections[path]==='special'?articles.filter(isSpecialFeature):articles;
     const translations=await localizedArticleMap(newsroom,locale);
     const localized=sectionArticles.map(a=>localizeArticle(a,locale,translations)).filter(Boolean);

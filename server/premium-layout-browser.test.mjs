@@ -52,7 +52,7 @@ test('premium live-CMS renderer: 15 items, responsive covers, nav, rail, article
       assert.equal(await page.locator('.gs-directory-row').count(),15);
       const box=await page.locator('.gs-directory-art').first().boundingBox();assert.ok(Math.abs(box.width/box.height-16/9)<.05,JSON.stringify({width,box}));
      }
-     if(path==='/lancamentos/')assert.equal(await page.locator('.gs-release-month').count(),6);
+     if(path==='/lancamentos/')assert.equal(await page.locator('.gs-release-day').count(),6);
      if(path.startsWith('/materias/')){
       assert.equal(await page.locator('.gs-rail-story').count(),4);
       assert.ok(await page.locator('.gs-article-meta').isVisible());
