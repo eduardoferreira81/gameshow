@@ -3,7 +3,7 @@ import {mergeReleaseRecords} from './release-calendar.mjs';
 import {blockReferences} from '../editor/blocks.mjs';
 import {offerKey,videoKey} from './editorial-commerce.mjs';
 import {consoleIdentity} from './console-media.mjs';
-import {profileId,sortProfiles} from './preview-profiles.mjs';
+import {profileId,sortProfiles,profileForGenre} from './preview-profiles.mjs';
 import {localizeRecord} from './record-locales.mjs';
 import {localizeArticle,localizedArticleMap} from './localized-content.mjs';
 import platformTags from '../wp-content/themes/gameshow/design-system/platform-tags.js';
@@ -12,7 +12,7 @@ import { renderNewsroom } from '../server/presentation.mjs';
 import { newsroomHome, newsroomSection, newsroomArticle, newsroomRecord, newsroomRecords } from '../server/newsroom-public.mjs';
 const h=React.createElement;
 const withIllustration=(_a,media)=>media??null;
-const sections={'/noticias/':'news','/reviews/':'review','/analises/':'analysis','/guias/':'guide','/hardware/':'hardware','/retro-lab/':'retro'};
+const sections={'/noticias/':'news','/reviews/':'review','/analises/':'analysis','/guias/':'guide','/hardware/':'hardware','/retro-lab/':'retro','/especiais/':'special'};
 export async function calendarRecords(newsroom,locale='pt-BR') {
   const [manual,games,media,articles,allArticles,translations]=await Promise.all([newsroom.publicRecords('release'),
     newsroom.publicRecords('game'),newsroom.publicRecords('media'),newsroom.publicCalendar?.()??[],
@@ -33,13 +33,13 @@ export async function directoryArticles(newsroom,articles) {
   const people=new Map(profiles.map(r=>[r.slug,r.payload]));
   const gameMap=new Map(games.map(r=>[r.slug,r.payload])),consoleMap=new Map(consoles.map(r=>[r.slug,r.payload]));
   return articles.map(a=>{
-    const m=a.metadata??{},profile=people.get(m.profile);
+    const m=a.metadata??{},game=gameMap.get(m.game),genreProfile=profileForGenre([m.genre,m.genres,m.tags,m.tagSlugs,game?.genre,game?.genres]),profileSlug=m.profile==='pixel'&&genreProfile?genreProfile:(m.profile||genreProfile),profile=people.get(profileSlug);
     const ids=[m.media,...(m.mediaItems??[]).map(v=>v.media),gameMap.get(m.game)?.imageMedia];
     const image=ids.map(id=>assets.get(id)).find(Boolean)??null;
     const console=consoleMap.get(m.console);
     const identity=!m.game&&console?consoleIdentity(m.console,console,assets.get(console.logoMedia)):null;
     const gallery=[...new Set(ids)].map(id=>assets.get(id)).filter(Boolean);
-    return {...a,...platformTags.resolve(m,consoles,settings),media:image,galleryImages:gallery,consoleIdentity:identity,profileTitle:profile?.title,profilePortrait:profile?.portrait,
+    return {...a,metadata:profileSlug&&profileSlug!==m.profile?{...m,profile:profileSlug}:m,...platformTags.resolve(m,consoles,settings),media:image,galleryImages:gallery,consoleIdentity:identity,profileTitle:profile?.title,profilePortrait:profile?.portrait,
       thumbnail:null};
   });
 }
@@ -51,9 +51,10 @@ export async function renderNewsroomRoute(newsroom,path,{locale='pt-BR'}={}) {
     return renderNewsroom(path,newsroomHome(rows,curation,events.map(r=>localizeRecord('event',r,locale)),{locale,releases}),'Gameshow');
   }
   if(sections[path]) {
-    const articles=await newsroom.publicList(sections[path]);
+    const articles=await newsroom.publicList(sections[path]==='special'?null:sections[path]);
+    const sectionArticles=sections[path]==='special'?articles.filter(isSpecialFeature):articles;
     const translations=await localizedArticleMap(newsroom,locale);
-    const localized=articles.map(a=>localizeArticle(a,locale,translations)).filter(Boolean);
+    const localized=sectionArticles.map(a=>localizeArticle(a,locale,translations)).filter(Boolean);
     return renderNewsroom(path,newsroomSection(path,await directoryArticles(newsroom,localized),locale),path.split('/')[1]);
   }
   const article=/^\/materias\/([a-z0-9-]+)\/$/.exec(path);
@@ -70,8 +71,11 @@ export async function renderNewsroomRoute(newsroom,path,{locale='pt-BR'}={}) {
 
     const [tagConsoles,tagSettings]=await Promise.all(['console','settings'].map(k=>newsroom.publicRecords(k)));
     Object.assign(a,platformTags.resolve(a.metadata,tagConsoles,tagSettings));
-    if(a.metadata.profile&&/^[a-z0-9-]+$/.test(a.metadata.profile)){
-      const profile=await newsroom.publicRecord('profile',a.metadata.profile);if(profile){a.profileTitle=profile.payload.title;a.profilePortrait=profile.payload.portrait;}
+    const relatedGame=a.metadata.game?await newsroom.publicRecord('game',a.metadata.game):null;
+    const genreProfile=profileForGenre([a.metadata.genre,a.metadata.genres,a.metadata.tags,a.metadata.tagSlugs,relatedGame?.payload?.genre,relatedGame?.payload?.genres]);
+    const profileSlug=a.metadata.profile==='pixel'&&genreProfile?genreProfile:(a.metadata.profile||genreProfile);
+    if(profileSlug&&/^[a-z0-9-]+$/.test(profileSlug)){
+      const profile=await newsroom.publicRecord('profile',profileSlug);if(profile){a.metadata={...a.metadata,profile:profileSlug};a.profileTitle=profile.payload.title;a.profilePortrait=profile.payload.portrait;}
     }
     const valid=r=>(r?.privatePreview===true||(r?.payload?.verified===true&&r.payload.proof&&r.payload.license))?r.payload:null;
     const refs=blockReferences(a.metadata.document);

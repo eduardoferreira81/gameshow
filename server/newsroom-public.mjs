@@ -16,7 +16,8 @@ import { Icon, Panel, SectionHeading, Score, Surface, Tag } from '../design-syst
 const h=React.createElement;
 const validPortrait=p=>profilePortraits.has(p)||typeof p==='string'&&/^\/assets\/next-level\/media\/critic-(racing|fighting|rpg|retro|adventure|strategy)\.webp$/.test(p);
 export function profileCards(profiles,{detailed=false}={}){
- return h('div',{className:'ds-team-grid'+(detailed?' ds-team-directory':'')},...sortProfiles(profiles).map(p=>
+ const active=profiles.filter(p=>p.payload?.active!==false);
+ return h('div',{className:'ds-team-grid'+(detailed?' ds-team-directory':'')},...sortProfiles(active).map(p=>
   h(Surface,{key:p.slug,className:'ds-team-card'},h('a',{href:profilePath(p.slug)},
    validPortrait(p.payload.portrait)&&h('img',{src:p.payload.portrait,alt:'',loading:'lazy'}),
    h('div',null,h('b',null,p.payload.title),h('small',null,p.payload.specialty??''),detailed&&h('p',null,p.payload.description??''))))));
@@ -43,7 +44,7 @@ function NewsIllustration({article:a}) {
 function Card({article:a}) {
   return h(Surface,{className:'ds-card'},h('a',{className:'ds-card__link',href:'/materias/'+a.slug+'/'},
     h('div',{className:'ds-card__media'},mediaPath(a.media?.assetPath)?h('img',{src:a.media.assetPath,alt:a.media.alt??''}):a.content_type==='news'?h(NewsIllustration,{article:a}):h(Icon,{name:'book'})),
-    h('div',{className:'ds-card__body'},h('h3',null,a.title),h('p',null,a.summary),h(ArticleTaxonomy,{article:a}),h(Tag,null,factLabels[a.fact_state]??''))));
+      h('div',{className:'ds-card__body'},h('h3',null,a.title),h('p',null,a.summary),h(ArticleTaxonomy,{article:a}),h(Tag,null,factLabels[a.fact_state]??''))));
 }
 function shell(...children){return h('main',{id:'conteudo',className:'editorial-home'},h('div',{className:'home-shell'},...children));}
 export function newsroomHome(articles,curation,events,{releases=[],locale='pt-BR'}={}) {
@@ -77,7 +78,7 @@ export function newsroomHome(articles,curation,events,{releases=[],locale='pt-BR
     releaseRows.length?h(CalendarPanel,{releases:releaseRows,title:future.length?'Próximos lançamentos':'Lançamentos recentes',limit:4,locale}):null].filter(Boolean);
   const extra=[reviewPanel('review','Reviews em Destaque','/reviews/'),reviewPanel('analysis','Análises em Destaque','/analises/'),
     feature('retro','lab','Retro Lab','/retro-lab/'),feature('hardware','chip','Hardware & Tecnologia','/hardware/'),
-    guides.length?panel('book','Guias em destaque','/guias/',h('div',{className:'home-news-cards'},...guides.map(a=>h(Card,{key:a.slug,article:a})))):null].filter(Boolean);
+    guides.length?panel('book','Guias em destaque','/guias/',h('div',{className:'home-news-cards home-guides-card'},...guides.map(a=>h(Card,{key:a.slug,article:a})))):null].filter(Boolean);
   return shell(
     hero&&h('section',{className:'home-lead'+(rest.length?'':' home-grid--single'),'aria-label':'Destaques editoriais'},
       h('article',{className:'home-hero'},h('a',{className:'home-hero__link',href:href(hero)},art(hero)&&h('div',{className:'home-hero__art'},h('img',{src:art(hero),alt:'',fetchPriority:'high',decoding:'async'})),
@@ -124,7 +125,7 @@ export function DirectoryRow({article:a,locale}) {
         h(PublicationTime,{value:a.published_at,locale})),
       h(ArticleTaxonomy,{article:a}),
       h('p',null,a.summary),
-      thumb?.source?.startsWith('https://')&&h('small',{className:'gs-directory-credit'},'Imagem de referência · ',h('a',{href:thumb.source,rel:'noopener noreferrer'},thumb.credit),' · ',thumb.license)));
+      thumb?.source?.startsWith('https://')&&h('small',{className:'gs-directory-credit'},'Imagem de referência · ',h('a',{href:thumb.source,target:'_blank',rel:'noopener noreferrer'},thumb.credit),' · ',thumb.license)));
 }
 export function newsroomSection(path,articles,locale='pt-BR',events=[]) {
   const title=labels[sectionTypes[path]]??'Matérias';
@@ -136,10 +137,7 @@ export function newsroomSection(path,articles,locale='pt-BR',events=[]) {
           h('div',{className:'gs-directory-views'},
             h(ViewSwitch),
             articles.length?h('div',{className:'gs-directory-rows ds-publication-feed'},h(PublicationGroups,{articles,locale,renderArticle:a=>h(DirectoryRow,{key:a.slug,article:a,locale})})):h('p',null,'Nenhuma matéria publicada.'),events.length>0&&h('section',{className:'gs-special-events'},h('h2',null,'Eventos'),h('ul',null,...events.map(e=>h('li',{key:e.slug},h('a',{href:'/eventos/'+e.slug+'/'},e.payload.title))))))),
-        h('aside',{className:'gs-article-rail gs-directory-rail','aria-label':'Conteúdo complementar'},
-          h(ContentCard,{title:'Explore por assunto'},
-            h('nav',{'aria-label':'Assuntos'},...Object.entries(sectionTypes).map(([href,type])=>h('a',{key:href,href},labels[type])))),
-          h('section',{className:'gs-rail-ad','data-ad-slot':'sidebar','data-ad-placeholder':'true','aria-label':'Publicidade: espaço reservado para demonstração'},h('span',null,'Publicidade'),h('strong',null,'Espaço reservado'),h('small',null,'Demonstração'))))));
+        h(EditorialRail,{related:[],directory:true}))));
 }
 export function articleDates(a) {
   function date(value,label) {
@@ -177,7 +175,7 @@ export function newsroomArticle(a,media=null,items=[],related=[],commerce={}) {
       h('span',null,'Equipe editorial · '+(a.profileTitle??profile)))),
     h(ArticleTaxonomy,{article:a}));
   const sources=h('footer',null,h('h2',null,'Fontes e créditos'),h('ul',null,...(m.sources??[]).filter(s=>/^https:\/\//.test(s.url)).map(s=>
-    h('li',{key:s.url},h('a',{href:s.url,rel:'noopener noreferrer'},s.name)))));
+        h('li',{key:s.url},h('a',{href:s.url,target:'_blank',rel:'noopener noreferrer'},s.name)))));
   const document=m.document?renderEditorialDocument(m.document,new Map(items.filter(v=>v.media).map(v=>[v.media,v.image])),{omitImages:layout!=='inline',commerce}):null;
   const article=h('article',{className:'ve-article'},header,
     m.score!==null&&m.score!==undefined&&h(Score,{value:m.score}),
@@ -193,11 +191,9 @@ export function newsroomArticle(a,media=null,items=[],related=[],commerce={}) {
     h('div',{className:'home-shell'},h('div',{className:'reading-layout gs-article-layout'},
       h(Panel,{className:'gs-article-surface'},article),rail)));
 }
-export function EditorialRail({related=[]}){
-  return h('aside',{className:'gs-article-rail','aria-label':'Conteúdo complementar'},
-    h('section',{className:'gs-rail-ad','data-ad-slot':'sidebar','data-ad-placeholder':'true','aria-label':'Publicidade: espaço reservado para demonstração'},
-      h('span',null,'Publicidade'),h('strong',null,'Espaço reservado'),h('small',null,'Demonstração')),
-    h(ContentCard,{title:related.length?'Leia também':'Explore por assunto'},
+export function EditorialRail({related=[],directory=false}){
+  return h('aside',{className:'gs-article-rail'+(directory?' gs-directory-rail':''),'aria-label':'Conteúdo complementar'},
+    h(ContentCard,{title:'Leia também',className:'gs-rail-stories'},
       ...related.map(r=>h('a',{key:r.slug,href:'/materias/'+r.slug+'/',className:'gs-rail-story'},
         h('span',{className:'gs-rail-thumb'+(r.thumbnail?' gs-reference-art':''),'aria-hidden':true},
           mediaPath(r.media?.assetPath)?h('img',{src:r.media.assetPath,alt:'',loading:'lazy'}):
@@ -208,11 +204,14 @@ export function EditorialRail({related=[]}){
       related.some(r=>r.thumbnail?.source?.startsWith('https://'))&&h('details',{className:'gs-rail-credit'},
         h('summary',null,'Créditos das imagens de referência'),
         ...[...new Map(related.filter(r=>r.thumbnail?.source?.startsWith('https://')).map(r=>[r.thumbnail.path,r.thumbnail])).values()].map(t=>
-          h('p',{key:t.path},h('a',{href:t.source,rel:'noopener noreferrer'},t.title+' · '+t.credit),' · ',t.license))),
-      related.length>0&&h('h3',{className:'gs-rail-subheading'},'Explore por assunto'),
+      h('p',{key:t.path},h('a',{href:t.source,target:'_blank',rel:'noopener noreferrer'},t.title+' · '+t.credit),' · ',t.license))),
+      related.length===0&&h('p',{className:'gs-rail-empty'},directory?'Confira as pautas recentes do portal.':'Mais matérias em breve.')),
+    h(ContentCard,{title:'Explore por assunto',className:'gs-rail-topics'},
       h('nav',{'aria-label':'Assuntos'},...[
-        ['Notícias','/noticias/'],['Reviews','/reviews/'],['Guias','/guias/'],['Retro Lab','/retro-lab/'],['Plataformas','/consoles/']
-      ].map(([name,href])=>h('a',{key:href,href},name)))));
+        ...Object.entries(sectionTypes).map(([href,type])=>[labels[type],href]),['Plataformas','/consoles/']
+      ].map(([name,href])=>h('a',{key:href,href},name)))),
+    h('section',{className:'gs-rail-ad','data-ad-slot':'sidebar','data-ad-placeholder':'true','aria-label':'Publicidade: espaço reservado para demonstração'},
+      h('span',null,'Publicidade'),h('strong',null,'Espaço reservado'),h('small',null,'Demonstração')));
 }
 export function newsroomRecord(kind,r,locale='pt-BR') {
   const p=r.payload;
@@ -226,11 +225,7 @@ export function newsroomRecord(kind,r,locale='pt-BR') {
         h(DirectoryMedia,{article:a}),h('div',{className:'gs-profile-story-copy'},
          h('small',null,labels[a.content_type]??'Matéria',a.published_at&&' · ',h(PublicationTime,{value:a.published_at,locale})),h('h3',null,h('a',{href:'/materias/'+a.slug+'/'},a.title)),
          a.summary&&h('p',null,a.summary),h('a',{className:'gs-directory-read',href:'/materias/'+a.slug+'/'},'Leia mais ›')))})):h('p',null,'Nenhuma matéria vinculada.')),
-      h('aside',{className:'gs-article-rail','aria-label':'Conteúdo complementar'},
-       h(ContentCard,{title:'Especialidade'},h('p',null,p.specialty??'Equipe editorial')),
-       h(ContentCard,{title:'Explore o portal'},h('nav',null,
-        ...[['Notícias','/noticias/'],['Guias','/guias/'],['Plataformas','/consoles/'],['Retro Lab','/retro-lab/']].map(([label,href])=>h('a',{key:href,href},label)))),
-       h('section',{className:'gs-rail-ad'},h('strong',null,'Espaço publicitário'),h('small',null,'Reservado para anúncio')))));
+      h(EditorialRail,{related:r.articles??[],directory:true})));
   return shell(h(Panel,null,h('p',null,kind==='event'?'Evento':kind==='release'?'Lançamento':kind),
     h('h1',null,p.title),p.startsAt&&h('p',null,new Date(p.startsAt).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})),
     p.date&&h('p',null,p.date),p.description&&h('p',null,p.description),

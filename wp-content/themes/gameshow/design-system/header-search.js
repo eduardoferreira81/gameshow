@@ -6,10 +6,13 @@
  const words=labels[locale]||labels['pt-BR'];
  for(const details of document.querySelectorAll('.gs-header-search')){
   const input=details.querySelector('input[type=search]'),results=details.querySelector('.gs-header-search__results');
+  const disclosure=details.tagName==='DETAILS';
   let timer,controller;
-  details.addEventListener('toggle',()=>{if(details.open)input.focus();else{clearTimeout(timer);controller?.abort();}});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&details.open){details.open=false;details.querySelector('summary').focus();}});
-  document.addEventListener('click',e=>{if(details.open&&!details.contains(e.target))details.open=false;});
+  if(disclosure){
+   details.addEventListener('toggle',()=>{if(details.open)input.focus();else{clearTimeout(timer);controller?.abort();}});
+   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&details.open){details.open=false;details.querySelector('summary').focus();}});
+   document.addEventListener('click',e=>{if(details.open&&!details.contains(e.target))details.open=false;});
+  }else input.addEventListener('keydown',e=>{if(e.key==='Escape'){input.value='';results.replaceChildren();input.blur();}});
   input.addEventListener('input',()=>{
    clearTimeout(timer);controller?.abort();results.replaceChildren();
    const q=input.value.trim();if(q.length<2)return;

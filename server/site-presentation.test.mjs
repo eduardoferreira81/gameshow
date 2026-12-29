@@ -27,6 +27,16 @@ test('translations apply only to published records returned by the newsroom',asy
  assert.equal((await localizedArticles(db,articles,'pt-BR'))[0].title,'Um');
  assert.equal(articles[0].title,'Um');
 });
+test('Next Level header keeps a visible search beside navigation and two-state circular utilities',()=>{
+ const source='<html><head></head><body><header><div class="nl-wrap nl-head-row"><a class="nl-wordmark" href="/">Gameshow</a><nav class="nl-nav nl-desktop-nav"><a href="/noticias/">Notícias</a></nav><div class="nl-head-controls"><a class="nl-search-link" href="/busca/">Busca</a><div class="gs-theme-desk"><button data-theme-choice="auto">Sistema</button><button data-theme-choice="light">Claro</button><button data-theme-choice="dark">Escuro</button></div><details class="gs-theme-menu"><summary>Tema</summary><button data-theme-choice="auto">Sistema</button></details></div></div></header><footer>© Gameshow · Portal editorial de games</footer></body></html>';
+ const html=presentSite(source,{path:'/noticias/',query:new URLSearchParams(),theme:'next-level'});
+ assert.match(html,/class="gs-theme-toggle[^>]*data-theme-toggle/);
+ assert.match(html,/class="gs-language-picker"/);
+ assert.match(html,/class="gs-header-search__panel"/);
+ assert.match(html,/class="nl-nav nl-desktop-nav">[\s\S]*class="gs-header-search"/);
+ assert.doesNotMatch(html,/class="gs-header-search"><summary/);
+ assert.match(html,/© 2026 Gameshow · Portal editorial de games/);
+});
 test('company suggestions are unique and disabled by default',()=>{
  assert.ok(companyDirectory.length>=100);
  assert.equal(new Set(companyDirectory.map(r=>r.slug)).size,companyDirectory.length);

@@ -13,6 +13,7 @@ import { newsroomSection, EditorialRail } from './newsroom-public.mjs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { isCatalogImage } from '../cms/console-seed.mjs';
 import { safeMediaPath } from '../design-system/article-media.mjs';
+import { isSpecialFeature } from './premium-editorial.mjs';
 
 const unpack=promisify(gunzip);
 let cached;
@@ -170,13 +171,14 @@ export async function fullPreviewHtml(newsroom=null,locale='pt-BR') {
   return documentFor(b,page,body,'/');
 }
 export async function approvedPublicPage(newsroom,route,locale='pt-BR') {
-  const types={'/noticias/':'news','/reviews/':'review','/analises/':'analysis','/guias/':'guide','/hardware/':'hardware','/retro-lab/':'retro'};
+  const types={'/noticias/':'news','/reviews/':'review','/analises/':'analysis','/guias/':'guide','/hardware/':'hardware','/retro-lab/':'retro','/especiais/':'special'};
   const b=await previewBundle(),page=b.pages[route];
   if(!page)return null;
   let body;
   if(types[route]){
-    const articles=await newsroom.publicList(types[route]);
-    const rows=await directoryArticles(newsroom,await localizedArticles(newsroom,articles,locale));
+    const articles=await newsroom.publicList(types[route]==='special'?null:types[route]);
+    const selected=types[route]==='special'?articles.filter(isSpecialFeature):articles;
+    const rows=await directoryArticles(newsroom,await localizedArticles(newsroom,selected,locale));
     const main=renderToStaticMarkup(newsroomSection(route,rows,locale));
     body=page.body.replace(/<main\b[\s\S]*?<\/main>/,()=>main);
   } else if(route==='/lancamentos/')body=approvedCalendar(page.body,await calendarRecords(newsroom,locale),locale);

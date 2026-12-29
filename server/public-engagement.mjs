@@ -16,7 +16,10 @@ export function engagementMarkup(html,path,locale='pt-BR',{reviewing=false,track
   const box=renderToStaticMarkup(React.createElement(SharePanel,{labels:l}));
   const article=html.search(/<article\b[^>]*class="[^"]*\bve-article\b/);
   const end=article>=0?html.indexOf('</header>',article):-1;
-  if(end>=0)html=html.slice(0,end+9)+box+html.slice(end+9);
+  if(end>=0){
+   html=html.slice(0,end+9)+box+html.slice(end+9);
+   html=html.replace(/(<section class="gs-share ds-share-panel"[\s\S]*?<\/section>)(<\/article>)/,'$1$2');
+  }
   else html=html.replace('</main>',box+'</main>');
  }
  html=html.replace('</head>','<link rel="stylesheet" href="/assets/next-level/public-engagement.css"></head>');

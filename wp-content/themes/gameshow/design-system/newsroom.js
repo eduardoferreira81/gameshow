@@ -183,6 +183,7 @@
    name==='summary'?'Resumo exibido nas listas e no início da matéria.':
    name==='body'?'Texto da matéria. Use o editor visual para formatar e inserir imagens.':
    name==='platforms'?'Separe os nomes das plataformas por vírgulas.':
+   name==='profileLink'?'A redação usa a especialidade do personagem; se ficar sem escolha, a página tenta associá-lo ao gênero da matéria ou do jogo.':
    name==='state'?'Rascunho fica no CMS. Publicado disponibiliza o cadastro no portal. Arquivado retira a versão pública.':null;
   if(hint)wrap.append(node('small',hint,{class:'nr-field-hint'}));
   form.append(wrap);return input;
@@ -1692,7 +1693,7 @@
   calendarBox.append(button('Vincular lançamento',async()=>addRelease()));
   const profiles=await request('records?kind=profile');
   const profileLink=field(form,'Integrante da equipe','profileLink',a?.metadata?.profile??'','select',
-   [['','Sem integrante'],...profiles.filter(r=>r.state==='published').map(r=>[r.slug,r.payload.title])]);
+   [['','Sem integrante'],...profiles.filter(r=>r.state==='published'&&r.payload.active!==false).map(r=>[r.slug,r.payload.title])]);
   gameLink.onchange=()=>{selectedGame=gameLink.value;cover.setGame(selectedGame);rows.forEach(r=>r.select.setGame(selectedGame));studio?.setGame(selectedGame);};
   consoleLink.onchange=()=>{studio?.setConsole(consoleLink.value);cover.refreshPlatform();rows.forEach(row=>row.select.refreshPlatform());};
   const previous=a?.metadata??{};
@@ -1824,4 +1825,5 @@
  });};
  run(session);
 })();
+
 

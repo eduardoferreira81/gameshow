@@ -42,8 +42,8 @@ export function presentSite(html,{path,query,theme='next-level',siteMenu=null}){
  if(previousConceptIds.includes(chosen))html=html.replace('</head>','<script src="/assets/next-level/game-concepts-legacy.js" defer></script></head>');
  if(conceptIds.includes(chosen))html=html.replace('</head>','<script src="/assets/next-level/game-concepts.js" defer></script></head>');
  html=applySiteMenu(localizeInterface(html,lang),siteMenu,path,lang);
- const year=new Date().getFullYear();
- html=html.replace(/© Gameshow · (?:Portal editorial de games|Video game editorial portal|Portal editorial de videojuegos)/g,label=>label.replace('© Gameshow ·','© '+year+' Gameshow ·'));
+ const year=new Date().getFullYear(),copyright=year<=2026?'© 2026':'© 2026–'+year;
+ html=html.replace(/©(?:\s+\d{4}(?:\s*[–-]\s*\d{4})?)?\s+Gameshow · (?:Portal editorial de games|Video game editorial portal|Portal editorial de videojuegos)/g,label=>label.replace(/^©(?:\s+\d{4}(?:\s*[–-]\s*\d{4})?)?\s+Gameshow/,copyright+' Gameshow'));
  const localeLinks=locales.map(l=>{
    const q=new URLSearchParams(query);q.set('lang',l);
    return '<a hreflang="'+l+'" lang="'+l+'" aria-label="'+flagNames[l]+'" title="'+flagNames[l]+'" href="'+path+'?'+q.toString().replaceAll('&','&amp;')+'"'+(l===lang?' aria-current="true"':'')+'>'+flag(l)+'</a>';
@@ -58,7 +58,12 @@ export function presentSite(html,{path,query,theme='next-level',siteMenu=null}){
      return 'href="'+(u.pathname+u.search).replaceAll('&','&amp;')+'"';
    });
  }
- const languages='<nav class="gs-language" aria-label="'+(lang==='en'?'Language':lang==='es'?'Idioma':'Idioma')+'">'+localeLinks+'</nav>';
+ const languageLabel=lang==='en'?'Language':'Idioma';
+ const selectedLocale=localeLinks.match(/<a\b(?=[^>]*aria-current="true")[^>]*>[\s\S]*?<\/a>/)?.[0]??localeLinks.slice(0,localeLinks.indexOf('</a>')+4);
+ const selectedFlag=selectedLocale.replace(/^<a\b[^>]*>([\s\S]*)<\/a>$/,'$1');
+ const languages=chosen==='next-level'
+   ?'<details class="gs-language-picker"><summary aria-label="'+languageLabel+'">'+selectedFlag+'</summary><nav class="gs-language" aria-label="'+languageLabel+'">'+localeLinks.replace(selectedLocale,'')+'</nav></details>'
+   :'<nav class="gs-language" aria-label="'+languageLabel+'">'+localeLinks+'</nav>';
  html=html.includes('<!--gs-language-->')?html.replace('<!--gs-language-->',languages):html.replace('</nav>','</nav>'+languages);
  if(conceptIds.includes(chosen))html=html.replace('<!--gx-mobile-language-->',languages);
  // On narrow screens the language selector lives with the other menu actions.
@@ -78,6 +83,18 @@ export function presentSite(html,{path,query,theme='next-level',siteMenu=null}){
    '<label>'+searchLabel+'<input name="q" type="search" maxlength="120" autocomplete="off" placeholder="'+searchLabel+'"></label>'+
    '<input type="hidden" name="lang" value="'+lang+'">'+((chosen==='next-level'||conceptIds.includes(chosen))?renderToStaticMarkup(React.createElement(Action,{type:'submit',size:'sm'},searchLabel)):'<button type="submit">'+searchLabel+'</button>')+'</form>'+
    '<div class="gs-header-search__results" aria-live="polite"></div></div></details>');
+ if(chosen==='next-level'){
+   const themeButton='<button type="button" class="gs-theme-toggle gs-icon-button" data-theme-toggle aria-label="Alternar tema" aria-pressed="false"><svg class="gs-theme-icon-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg class="gs-theme-icon-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.3A8.8 8.8 0 0 1 8.7 3.5a9 9 0 1 0 11.8 11.8Z"/></svg></button>';
+   const controlStart=html.indexOf('<div class="gs-theme-desk"'),controlEnd=controlStart>=0?html.indexOf('</details>',controlStart):-1;
+   if(controlStart>=0&&controlEnd>=0)html=html.slice(0,controlStart)+themeButton+html.slice(controlEnd+10);
+   html=html.replace(/<details class="gs-header-search"><summary[^>]*>[\s\S]*?<\/summary>/,'<div class="gs-header-search">')
+     .replace(/(<div class="gs-header-search__results"[\s\S]*?<\/div>)<\/div><\/details>/,'$1</div>');
+   const searchMatch=html.match(/<div class="gs-header-search">[\s\S]*?<div class="gs-header-search__results"[\s\S]*?<\/div><\/div>/);
+   if(searchMatch){
+     html=html.replace(searchMatch[0],'');
+     html=html.replace(/(<nav\b[^>]*class="[^"]*\bnl-desktop-nav\b[^"]*"[^>]*>[\s\S]*?)(<\/nav>)/,(_,nav,close)=>nav+searchMatch[0]+close);
+   }
+ }
  html=html.replace('</head>',(html.includes('href="/assets/next-level/portal-polish.css"')?'':'<link rel="stylesheet" href="/assets/next-level/portal-polish.css">')+'<script defer src="/assets/next-level/header-search.js"></script></head>');
  if(themeIds.includes(requested)){
    html=html.replace('</head>','<meta name="robots" content="noindex,nofollow"></head>');

@@ -195,7 +195,7 @@ test('isolated MySQL newsroom: human approval, corrections, scheduling, roles an
     await assert.rejects(n.importEditorialCollection(editor),{code:'FORBIDDEN'});
     const counts=await n.importEditorialCollection(admin);
     assert.equal(counts.consoles,consoleSeed().length);
-    assert.equal(counts.profiles,6);
+    assert.equal(counts.profiles,8);
     assert.equal(counts.companies,10);
     assert.equal(counts.articles,6);
     const linkMeta={...((await n.publicGet(a.slug)).metadata),console:'playstation-5',

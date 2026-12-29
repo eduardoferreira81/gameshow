@@ -5,6 +5,7 @@ import { collectionArticles, critics, companies, games, editorialMedia, isEditor
 import { consoleSeed, isCatalogImage } from './console-seed.mjs';
 import { publicUrl } from './newsroom.mjs';
 import { safeMediaPath } from '../design-system/article-media.mjs';
+import {profileForGenre} from './preview-profiles.mjs';
 const mediaRoot=new URL('../wp-content/themes/gameshow/design-system/media/',import.meta.url);
 test('editorial collection has unique IDs, sourced content, linked profiles and licensed assets',async()=>{
  assert.equal(new Set(collectionArticles.map(a=>a.slug)).size,collectionArticles.length);
@@ -14,6 +15,14 @@ test('editorial collection has unique IDs, sourced content, linked profiles and 
   assert.ok(critics.some(p=>p.slug===a.metadata.profile));
   if(a.metadata.media)assert.ok(editorialMedia.some(m=>m.slug===a.metadata.media));
  }
+ assert.equal(critics.length,8);
+ assert.equal(profileForGenre(['esporte','futebol']),'davi-placar');
+ assert.equal(profileForGenre(['puzzle','ritmo']),'mila-prisma');
+ assert.equal(profileForGenre(['estratégia','simulação']),'dante-moraes');
+ assert.equal(profileForGenre(['retro','luta']),'ryuji-sato');
+ assert.equal(profileForGenre(['retro']),null);
+ assert.equal(critics.find(p=>p.slug==='pixel').payload.active,false);
+ for(const profile of critics)await access(new URL(profile.payload.portrait.split('/').pop(),mediaRoot));
  for(const m of editorialMedia){
   assert.ok(isEditorialAsset(m.payload.assetPath)&&safeMediaPath(m.payload.assetPath));
   assert.ok(publicUrl(m.payload.proof)&&m.payload.license);
