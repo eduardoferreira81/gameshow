@@ -2,6 +2,7 @@ import {blockReferences,videoEmbed} from '../editor/blocks.mjs';
 import {validOffer,activeOffer,validVideoRights,offerKey,videoKey} from './editorial-commerce.mjs';
 import {policyKey,defaultPolicy,validEditorialPolicy,validDay,sourceDecision} from './editorial-policy.mjs';
 import platformTags from '../wp-content/themes/gameshow/design-system/platform-tags.js';
+import {isSpecialFeature} from '../server/premium-editorial.mjs';
 import componentCatalog from '../wp-content/themes/gameshow/design-system/component-catalog.js';
 import componentSettings from '../wp-content/themes/gameshow/design-system/site-components.js';
 import {mediaTypes} from './console-media.mjs';
@@ -33,7 +34,7 @@ const fail=(code,message)=>{throw new NewsroomError(code,message);};
 const check=(condition,message)=>{if(!condition)fail('INVALID',message);};
 const slug=s=>typeof s==='string' && s.length<=120 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s);
 const text=(s,n,empty=false)=>typeof s==='string' && s.length<=n && (empty||s.trim().length>0);
-const types=['news','review','analysis','guide','release','hardware','retro'];
+const types=['news','review','analysis','guide','release','hardware','retro','special'];
 const facts=['rumor','confirmed','official','leak','denied','updated','investigating'];
 const kinds=['source','media','event','release','console','game','profile','settings','curation','translation'];
 const parse=v=>typeof v==='string'?JSON.parse(v):v;
@@ -687,10 +688,14 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
     },
     async publicList(type=null) {
       check(type===null||types.includes(type),'Tipo inválido.');
+      // “Especiais” é uma curadoria transversal: os artigos continuam com
+      // seu tipo editorial original e recebem a marca especial nos metadados.
+      const special=type==='special';
       const [rows]=await pool.execute(`SELECT a.slug,a.title,a.summary,a.body,a.published_at,a.updated_at,m.content_type,m.fact_state,m.metadata
         FROM gs_article a JOIN gs_newsroom_article m ON (a.site_id,a.slug)=(m.site_id,m.slug)
-        WHERE a.site_id=? AND a.state='published'`+(type?' AND m.content_type=?':'')+` ORDER BY a.published_at DESC,a.slug ASC LIMIT 100`,type?[siteId,type]:[siteId]);
-      return rows.map(r=>({...r,metadata:parse(r.metadata)}));
+        WHERE a.site_id=? AND a.state='published'`+(!type?'':special?'':' AND m.content_type=?')+` ORDER BY a.published_at DESC,a.slug ASC LIMIT 100`,type&&!special?[siteId,type]:[siteId]);
+      const articles=rows.map(r=>({...r,metadata:parse(r.metadata)}));
+      return special?articles.filter(isSpecialFeature):articles;
     },
     async sitemapPaths() {
       const [articles]=await pool.execute("SELECT slug FROM gs_article WHERE site_id=? AND state='published' ORDER BY slug LIMIT 45000",[siteId]);

@@ -12,7 +12,7 @@ import { renderNewsroom } from '../server/presentation.mjs';
 import { newsroomHome, newsroomSection, newsroomArticle, newsroomRecord, newsroomRecords } from '../server/newsroom-public.mjs';
 const h=React.createElement;
 const withIllustration=(_a,media)=>media??null;
-const sections={'/noticias/':'news','/reviews/':'review','/analises/':'analysis','/guias/':'guide','/hardware/':'hardware','/retro-lab/':'retro'};
+const sections={'/noticias/':'news','/reviews/':'review','/analises/':'analysis','/guias/':'guide','/hardware/':'hardware','/retro-lab/':'retro','/especiais/':'special'};
 export async function calendarRecords(newsroom,locale='pt-BR') {
   const [manual,games,media,articles,allArticles,translations]=await Promise.all([newsroom.publicRecords('release'),
     newsroom.publicRecords('game'),newsroom.publicRecords('media'),newsroom.publicCalendar?.()??[],
@@ -52,8 +52,9 @@ export async function renderNewsroomRoute(newsroom,path,{locale='pt-BR'}={}) {
   }
   if(sections[path]) {
     const articles=await newsroom.publicList(sections[path]);
+    const sectionArticles=sections[path]==='special'?articles.filter(isSpecialFeature):articles;
     const translations=await localizedArticleMap(newsroom,locale);
-    const localized=articles.map(a=>localizeArticle(a,locale,translations)).filter(Boolean);
+    const localized=sectionArticles.map(a=>localizeArticle(a,locale,translations)).filter(Boolean);
     return renderNewsroom(path,newsroomSection(path,await directoryArticles(newsroom,localized),locale),path.split('/')[1]);
   }
   const article=/^\/materias\/([a-z0-9-]+)\/$/.exec(path);

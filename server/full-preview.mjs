@@ -170,7 +170,7 @@ export async function fullPreviewHtml(newsroom=null,locale='pt-BR') {
   return documentFor(b,page,body,'/');
 }
 export async function approvedPublicPage(newsroom,route,locale='pt-BR') {
-  const types={'/noticias/':'news','/reviews/':'review','/analises/':'analysis','/guias/':'guide','/hardware/':'hardware','/retro-lab/':'retro'};
+  const types={'/noticias/':'news','/reviews/':'review','/analises/':'analysis','/guias/':'guide','/hardware/':'hardware','/retro-lab/':'retro','/especiais/':'special'};
   const b=await previewBundle(),page=b.pages[route];
   if(!page)return null;
   let body;

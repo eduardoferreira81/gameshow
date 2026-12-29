@@ -16,7 +16,8 @@ import { Icon, Panel, SectionHeading, Score, Surface, Tag } from '../design-syst
 const h=React.createElement;
 const validPortrait=p=>profilePortraits.has(p)||typeof p==='string'&&/^\/assets\/next-level\/media\/critic-(racing|fighting|rpg|retro|adventure|strategy)\.webp$/.test(p);
 export function profileCards(profiles,{detailed=false}={}){
- return h('div',{className:'ds-team-grid'+(detailed?' ds-team-directory':'')},...sortProfiles(profiles).map(p=>
+ const active=profiles.filter(p=>p.payload?.active!==false);
+ return h('div',{className:'ds-team-grid'+(detailed?' ds-team-directory':'')},...sortProfiles(active).map(p=>
   h(Surface,{key:p.slug,className:'ds-team-card'},h('a',{href:profilePath(p.slug)},
    validPortrait(p.payload.portrait)&&h('img',{src:p.payload.portrait,alt:'',loading:'lazy'}),
    h('div',null,h('b',null,p.payload.title),h('small',null,p.payload.specialty??''),detailed&&h('p',null,p.payload.description??''))))));

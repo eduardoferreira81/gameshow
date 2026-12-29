@@ -14,7 +14,6 @@
 :root[data-gs-theme="next-level"] .gs-release-calendar-mini__days span {min-height:22px;display:grid;place-items:center;border-radius:4px;color:var(--ed-muted);font-size:11px}
 :root[data-gs-theme="next-level"] .gs-release-calendar-mini__days .weekday {font-weight:800;color:var(--ed-ink)}
 :root[data-gs-theme="next-level"] .gs-release-calendar-mini__days .has-release {background:#b9f51c;color:#17210b;font-weight:800}
-:root[data-gs-theme="next-level"] .gs-platform-showcase {grid-template-columns:repeat(2,minmax(0,1fr))}
 :root[data-gs-theme="next-level"] .gs-article-rail {grid-template-columns:minmax(0,1fr);gap:12px;align-content:start}
 :root[data-gs-theme="next-level"] .gs-article-rail>.ds-content-card {display:block;min-width:0}
 :root[data-gs-theme="next-level"] .gs-article-rail .ds-content-card__body {padding-top:8px}
