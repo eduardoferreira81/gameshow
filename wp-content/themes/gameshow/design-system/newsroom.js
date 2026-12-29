@@ -183,6 +183,7 @@
    name==='summary'?'Resumo exibido nas listas e no início da matéria.':
    name==='body'?'Texto da matéria. Use o editor visual para formatar e inserir imagens.':
    name==='platforms'?'Separe os nomes das plataformas por vírgulas.':
+   name==='profileLink'?'A redação usa a especialidade do personagem; se ficar sem escolha, a página tenta associá-lo ao gênero da matéria ou do jogo.':
    name==='state'?'Rascunho fica no CMS. Publicado disponibiliza o cadastro no portal. Arquivado retira a versão pública.':null;
   if(hint)wrap.append(node('small',hint,{class:'nr-field-hint'}));
   form.append(wrap);return input;
@@ -1824,4 +1825,5 @@
  });};
  run(session);
 })();
+
 

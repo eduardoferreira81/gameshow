@@ -29,7 +29,7 @@ test('calendar preserves dates, groups in Brazilian civil time and rejects impos
  assert.equal(releaseGroups(records,new Date('2026-12-25T02:59:00Z')).future[0].slug,'release-1');
  const b=await previewBundle(),html=approvedCalendar(b.pages['/lancamentos/'].body,records,'pt-BR',now);
  assert.equal(all(main(html),n=>cls(n,'gs-release-period')).length,2);
- assert.equal(all(main(html),n=>cls(n,'gs-release-month')).length,3);
+ assert.equal(all(main(html),n=>cls(n,'gs-release-day')).length,3);
  assert.match(html,/Rumor/);assert.doesNotMatch(html,/2027-02-31|ds-calendar-release__platforms/);
  assert.ok(html.indexOf('2026-12-25')<html.indexOf('2026-12-24'));
 });

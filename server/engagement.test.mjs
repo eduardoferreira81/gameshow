@@ -35,6 +35,7 @@ test('sharing is localized and restricted to public detail pages',()=>{
  const html='<html><head></head><body><main><article class="ve-article"><header>Title</header></article></main></body></html>';
  const out=engagementMarkup(html,'/materias/teste/','es',{tracking:true});
  assert.match(out,/Compartir/);assert.match(out,/data-share="whatsapp"/);assert.match(out,/data-track="yes"/);
+ assert.ok(out.indexOf('</header>')<out.indexOf('class="gs-share ds-share-panel"'));
  assert.doesNotMatch(engagementMarkup(html,'/','en'),/class="gs-share"/);
  assert.doesNotMatch(engagementMarkup(html,'/redacao/','en'),/public-engagement/);
 });

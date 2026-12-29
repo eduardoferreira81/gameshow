@@ -26,5 +26,7 @@ test('gallery exposes zoom links and accessible navigation',()=>{
 });
 test('profile uses the editorial rail and linked story cards',()=>{
  const html=renderToStaticMarkup(newsroomRecord('profile',{payload:{title:'Theo',specialty:'Estratégia'},articles:[{slug:'factorio',title:'Factorio',content_type:'review'}]}));
- assert.match(html,/gs-article-rail/);assert.match(html,/Especialidade/);assert.match(html,/\/materias\/factorio\//);
+ assert.match(html,/gs-article-rail/);assert.match(html,/Leia também/);assert.match(html,/Explore por assunto/);assert.match(html,/\/materias\/factorio\//);
+ assert.ok(html.indexOf('Leia também')<html.indexOf('Explore por assunto'));
+ assert.ok(html.indexOf('Explore por assunto')<html.indexOf('gs-rail-ad'));
 });

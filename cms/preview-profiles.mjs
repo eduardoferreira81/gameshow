@@ -24,10 +24,18 @@ const rows=[
  ['dante-moraes','Dante Moraes','strategy','Estratégia e simulação','Sistemas de gestão, mapas e planejamento.','theo-tatico','Theo Tático','Estratégia e simulação',
   'Theo se interessou por jogos em que uma pequena decisão transforma uma cidade ou uma fábrica. Suas pautas investigam cadeias de produção, economia e planejamento em sistemas complexos.',
   ['Strategy and simulation','Theo investigates strategy and simulation games through production chains, economies and planning, and how small decisions transform cities or factories.'],
-  ['Estrategia y simulación','Theo investiga juegos de estrategia y simulación a través de cadenas de producción, economía y planificación, y cómo pequeñas decisiones transforman ciudades o fábricas.']]
+  ['Estrategia y simulación','Theo investiga juegos de estrategia y simulación a través de cadenas de producción, economía y planificación, y cómo pequeñas decisiones transforman ciudades o fábricas.']],
+ ['davi-placar',null,null,null,null,'davi-placar','Davi Placar','Esportes',
+  'Davi acompanha jogos esportivos com atenção ao ritmo das partidas, às licenças, aos modos de carreira e às escolhas que fazem cada temporada parecer viva.',
+  ['Sports','Davi covers sports games, leagues and career modes, focusing on match flow, licenses and the details that make each season feel alive.'],
+  ['Deportes','Davi cubre juegos deportivos, ligas y modos de carrera, con atención al ritmo, las licencias y los detalles que hacen viva cada temporada.']],
+ ['mila-prisma',null,null,null,null,'mila-prisma','Mila Prisma','Casual, puzzle e ritmo',
+  'Mila gosta de jogos que transformam poucos comandos em ideias marcantes. Ela escreve sobre quebra-cabeças, experiências casuais e jogos de ritmo, observando clareza, acessibilidade e expressão.',
+  ['Casual, puzzle and rhythm','Mila covers casual games, puzzles and rhythm experiences, looking at clarity, accessibility and how a few simple inputs become memorable ideas.'],
+  ['Casual, puzles y ritmo','Mila cubre juegos casuales, rompecabezas y experiencias de ritmo, con atención a la claridad, la accesibilidad y la expresión.']]
 ];
 export const previewProfiles=rows.map(([id,oldTitle,oldPortrait,oldSpecialty,oldDescription,slug,title,specialty,description,en,es])=>({
- id,slug,old:{title:oldTitle,specialty:oldSpecialty,description:oldDescription,portrait:'/assets/next-level/media/critic-'+oldPortrait+'.webp'},
+ id,slug,seedIfMissing:!oldTitle,old:oldTitle?{title:oldTitle,specialty:oldSpecialty,description:oldDescription,portrait:'/assets/next-level/media/critic-'+oldPortrait+'.webp'}:null,
  payload:{title,specialty,description,specialties:[specialty],portrait:'/assets/next-level/media/critic-'+slug+'.webp',
   localizations:{en:{title,specialty:en[0],description:en[1]},es:{title,specialty:es[0],description:es[1]}}}
 }));
@@ -36,6 +44,16 @@ export const profileBySlug=new Map(previewProfiles.map(p=>[p.slug,p]));
 export const profilePath=id=>'/equipe/'+(profileById.get(id)?.slug??id)+'/';
 export const profileId=slug=>profileBySlug.get(slug)?.id??slug;
 export const profilePortraits=new Set(previewProfiles.map(p=>p.payload.portrait));
+const genreProfiles=[
+ [/sport|football|soccer|futebol|esporte|basketball|basquete|baseball|tennis|corrida de carro/i,'davi-placar'],
+ [/casual|puzzle|puz[zl]|quebra.cabe|rhythm|ritmo|música|musical/i,'mila-prisma'],
+ [/racing|corrida|race/i,'lia-vetor'],[/fight|luta|combate/i,'ryuji-sato'],[/rpg|jrpg/i,'kika-alvor'],
+ [/retro|clássico|classic/i,'pixel'],[/adventure|aventura|platform|plataforma/i,'nina-vale'],[/strategy|estratégia|simulation|simulação/i,'dante-moraes']
+];
+export function profileForGenre(value){
+ const terms=(Array.isArray(value)?value:[value]).filter(v=>typeof v==='string').join(' ');
+ return genreProfiles.find(([pattern])=>pattern.test(terms))?.[1]??null;
+}
 export function sortProfiles(records){
  const rank=id=>{const i=previewProfiles.findIndex(p=>p.id===id);return i<0?999:i;};
  return [...records].sort((a,b)=>rank(a.slug)-rank(b.slug)||a.slug.localeCompare(b.slug));
@@ -47,7 +65,13 @@ export async function syncPreviewProfiles(pool,siteId='gameshow'){
   await c.beginTransaction();
   for(const p of previewProfiles){
    const [rows]=await c.execute("SELECT payload,revision FROM gs_newsroom_record WHERE site_id=? AND kind='profile' AND slug=? FOR UPDATE",[siteId,p.id]);
-   if(!rows.length)continue;
+   if(!rows.length){
+    if(!p.seedIfMissing)continue;
+    await c.execute("INSERT INTO gs_newsroom_record(site_id,kind,slug,payload,state) VALUES(?,'profile',?,?,'published')",[siteId,p.id,JSON.stringify(p.payload)]);
+    await c.execute("INSERT INTO gs_newsroom_audit(site_id,actor,action,target,detail) VALUES(?,?,?,?,?)",[siteId,'system:preview-roster','profile-seed','profile:'+p.id,JSON.stringify({title:p.payload.title,specialty:p.payload.specialty})]);
+    updated++;continue;
+   }
+   if(!p.old)continue;
    const old=typeof rows[0].payload==='string'?JSON.parse(rows[0].payload):rows[0].payload;
    if(!Object.entries(p.old).every(([k,v])=>old[k]===v))continue;
    const next={...old,...p.payload};

@@ -194,7 +194,7 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
  if(showcase){
    const samples=all(showcase,n=>cls(n,'ds-console-showcase-card'));
    const original=new Map(samples.map(n=>[n.attribs.href?.match(/\/plataformas\/([^/]+)/)?.[1]??n.attribs.href?.match(/\/consoles\/([^/]+)/)?.[1],n]));
-   const rows=consoles.filter(r=>validSlug(r.slug)).sort((a,b)=>String(b.payload.firstRelease??b.payload.year??'').localeCompare(String(a.payload.firstRelease??a.payload.year??''))).slice(0,1);
+   const rows=consoles.filter(r=>validSlug(r.slug)).sort((a,b)=>String(b.payload.firstRelease??b.payload.year??'').localeCompare(String(a.payload.firstRelease??a.payload.year??''))).slice(0,2);
    if(rows.length&&samples.length)replaceChildren(showcase,rows.map(r=>{
      const n=copy(original.get(r.slug)??samples[0]),p=r.payload;
      attr(n,'href','/consoles/'+r.slug+'/ficha/');
@@ -209,6 +209,7 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
  // remain unchanged; no empty containers or duplicated stories.
  const shell=by(root,'home-shell'),calendarPanel=by(root,'ds-calendar-panel'),platformPanel=panel(root,'Plataformas em destaque');
  const ad=by(root,'home-ad');
+ if(platformPanel){const heading=tag(platformPanel,'h2');if(heading)set(heading,'Plataformas');attr(platformPanel,'class',(platformPanel.attribs.class??'')+' home-platforms');}
  if(calendarPanel){set(tag(calendarPanel,'h2'),future.length?'Próximos lançamentos':'Lançamentos recentes');}
  const filledNews=by(news??{},'home-news-cards')?.children?.length;
  const filledGuides=by(guides??{},'home-news-cards')?.children?.length;
@@ -277,11 +278,11 @@ export function approvedCalendar(body,releases,locale='pt-BR',now=new Date()) {
  for(const [label,records] of [['Próximos lançamentos',future],['Lançamentos recentes',past]]){
    if(!records.length)continue;
    const section=parse('<section class="gs-release-period"><h2></h2></section>')[0];set(tag(section,'h2'),label);
-   const months=new Map();
-   for(const record of records){const month=record.payload.date.slice(0,7);if(!months.has(month))months.set(month,[]);months.get(month).push(record);}
-   for(const [month,items] of months){
-     const group=parse('<section class="gs-release-month"><h3></h3><div class="gs-release-month-items"></div></section>')[0];
-     set(tag(group,'h3'),new Intl.DateTimeFormat(locale,{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(month+'-01T12:00:00Z')));
+   const days=new Map();
+   for(const record of records){const day=record.payload.date;if(!days.has(day))days.set(day,[]);days.get(day).push(record);}
+   for(const [day,items] of days){
+     const group=parse('<section class="gs-release-day"><div class="gs-release-month-items"></div></section>')[0];
+     group.children.unshift(...parse(renderToStaticMarkup(React.createElement(PublicationDay,{day,locale}))));
      replaceChildren(by(group,'gs-release-month-items'),items.map(row));section.children.push(group);
    }
    sections.push(section);
