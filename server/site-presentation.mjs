@@ -61,7 +61,9 @@ export function presentSite(html,{path,query,theme='next-level',siteMenu=null}){
  const languageLabel=lang==='en'?'Language':'Idioma';
  const selectedLocale=localeLinks.match(/<a\b(?=[^>]*aria-current="true")[^>]*>[\s\S]*?<\/a>/)?.[0]??localeLinks.slice(0,localeLinks.indexOf('</a>')+4);
  const selectedFlag=selectedLocale.replace(/^<a\b[^>]*>([\s\S]*)<\/a>$/,'$1');
- const languages='<details class="gs-language-picker"><summary aria-label="'+languageLabel+'">'+selectedFlag+'</summary><nav class="gs-language" aria-label="'+languageLabel+'">'+localeLinks.replace(selectedLocale,'')+'</nav></details>';
+ const languages=chosen==='next-level'
+   ?'<details class="gs-language-picker"><summary aria-label="'+languageLabel+'">'+selectedFlag+'</summary><nav class="gs-language" aria-label="'+languageLabel+'">'+localeLinks.replace(selectedLocale,'')+'</nav></details>'
+   :'<nav class="gs-language" aria-label="'+languageLabel+'">'+localeLinks+'</nav>';
  html=html.includes('<!--gs-language-->')?html.replace('<!--gs-language-->',languages):html.replace('</nav>','</nav>'+languages);
  if(conceptIds.includes(chosen))html=html.replace('<!--gx-mobile-language-->',languages);
  // On narrow screens the language selector lives with the other menu actions.
