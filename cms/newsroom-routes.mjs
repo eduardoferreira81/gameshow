@@ -33,13 +33,13 @@ export async function directoryArticles(newsroom,articles) {
   const people=new Map(profiles.map(r=>[r.slug,r.payload]));
   const gameMap=new Map(games.map(r=>[r.slug,r.payload])),consoleMap=new Map(consoles.map(r=>[r.slug,r.payload]));
   return articles.map(a=>{
-    const m=a.metadata??{},game=gameMap.get(m.game),profileSlug=m.profile||profileForGenre([m.genre,m.genres,m.tags,m.tagSlugs,game?.genre,game?.genres]),profile=people.get(profileSlug);
+    const m=a.metadata??{},game=gameMap.get(m.game),genreProfile=profileForGenre([m.genre,m.genres,m.tags,m.tagSlugs,game?.genre,game?.genres]),profileSlug=m.profile==='pixel'&&genreProfile?genreProfile:(m.profile||genreProfile),profile=people.get(profileSlug);
     const ids=[m.media,...(m.mediaItems??[]).map(v=>v.media),gameMap.get(m.game)?.imageMedia];
     const image=ids.map(id=>assets.get(id)).find(Boolean)??null;
     const console=consoleMap.get(m.console);
     const identity=!m.game&&console?consoleIdentity(m.console,console,assets.get(console.logoMedia)):null;
     const gallery=[...new Set(ids)].map(id=>assets.get(id)).filter(Boolean);
-    return {...a,metadata:profileSlug&&!m.profile?{...m,profile:profileSlug}:m,...platformTags.resolve(m,consoles,settings),media:image,galleryImages:gallery,consoleIdentity:identity,profileTitle:profile?.title,profilePortrait:profile?.portrait,
+    return {...a,metadata:profileSlug&&profileSlug!==m.profile?{...m,profile:profileSlug}:m,...platformTags.resolve(m,consoles,settings),media:image,galleryImages:gallery,consoleIdentity:identity,profileTitle:profile?.title,profilePortrait:profile?.portrait,
       thumbnail:null};
   });
 }
@@ -71,7 +71,8 @@ export async function renderNewsroomRoute(newsroom,path,{locale='pt-BR'}={}) {
     const [tagConsoles,tagSettings]=await Promise.all(['console','settings'].map(k=>newsroom.publicRecords(k)));
     Object.assign(a,platformTags.resolve(a.metadata,tagConsoles,tagSettings));
     const relatedGame=a.metadata.game?await newsroom.publicRecord('game',a.metadata.game):null;
-    const profileSlug=a.metadata.profile||profileForGenre([a.metadata.genre,a.metadata.genres,a.metadata.tags,a.metadata.tagSlugs,relatedGame?.payload?.genre,relatedGame?.payload?.genres]);
+    const genreProfile=profileForGenre([a.metadata.genre,a.metadata.genres,a.metadata.tags,a.metadata.tagSlugs,relatedGame?.payload?.genre,relatedGame?.payload?.genres]);
+    const profileSlug=a.metadata.profile==='pixel'&&genreProfile?genreProfile:(a.metadata.profile||genreProfile);
     if(profileSlug&&/^[a-z0-9-]+$/.test(profileSlug)){
       const profile=await newsroom.publicRecord('profile',profileSlug);if(profile){a.metadata={...a.metadata,profile:profileSlug};a.profileTitle=profile.payload.title;a.profilePortrait=profile.payload.portrait;}
     }

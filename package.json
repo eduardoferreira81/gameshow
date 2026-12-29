@@ -8,7 +8,7 @@
   "scripts": {
     "test:preview": "node scripts/test-next-level.cjs",
     "start": "node server/index.mjs",
-    "test": "node --test server/*.test.mjs catalog/*.test.mjs",
+    "test": "node --test server/*.test.mjs catalog/*.test.mjs cms/editorial-collection.test.mjs cms/preview-profiles.test.mjs",
     "build": "npm run build:editor && node scripts/check-node-build.mjs",
     "build:editor": "node scripts/build-editor.mjs",
     "version:build": "node scripts/version.mjs"

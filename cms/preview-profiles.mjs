@@ -36,7 +36,7 @@ const rows=[
 ];
 export const previewProfiles=rows.map(([id,oldTitle,oldPortrait,oldSpecialty,oldDescription,slug,title,specialty,description,en,es])=>({
  id,slug,seedIfMissing:!oldTitle,old:oldTitle?{title:oldTitle,specialty:oldSpecialty,description:oldDescription,portrait:'/assets/next-level/media/critic-'+oldPortrait+'.webp'}:null,
- payload:{title,specialty,description,specialties:[specialty],portrait:'/assets/next-level/media/critic-'+slug+'.webp',
+ payload:{title,specialty,description,specialties:[specialty],...(id==='pixel'?{active:false}:{}),portrait:'/assets/next-level/media/critic-'+slug+'.webp',
   localizations:{en:{title,specialty:en[0],description:en[1]},es:{title,specialty:es[0],description:es[1]}}}
 }));
 export const profileById=new Map(previewProfiles.map(p=>[p.id,p]));
@@ -48,7 +48,7 @@ const genreProfiles=[
  [/sport|football|soccer|futebol|esporte|basketball|basquete|baseball|tennis|corrida de carro/i,'davi-placar'],
  [/casual|puzzle|puz[zl]|quebra.cabe|rhythm|ritmo|música|musical/i,'mila-prisma'],
  [/racing|corrida|race/i,'lia-vetor'],[/fight|luta|combate/i,'ryuji-sato'],[/rpg|jrpg/i,'kika-alvor'],
- [/retro|clássico|classic/i,'pixel'],[/adventure|aventura|platform|plataforma/i,'nina-vale'],[/strategy|estratégia|simulation|simulação/i,'dante-moraes']
+ [/adventure|aventura|platform|plataforma/i,'nina-vale'],[/strategy|estratégia|simulation|simulação/i,'dante-moraes']
 ];
 export function profileForGenre(value){
  const terms=(Array.isArray(value)?value:[value]).filter(v=>typeof v==='string').join(' ');
@@ -71,8 +71,15 @@ export async function syncPreviewProfiles(pool,siteId='gameshow'){
     await c.execute("INSERT INTO gs_newsroom_audit(site_id,actor,action,target,detail) VALUES(?,?,?,?,?)",[siteId,'system:preview-roster','profile-seed','profile:'+p.id,JSON.stringify({title:p.payload.title,specialty:p.payload.specialty})]);
     updated++;continue;
    }
+   const current=typeof rows[0].payload==='string'?JSON.parse(rows[0].payload):rows[0].payload;
+   if(p.payload.active===false&&current.active===undefined){
+    const next={...current,active:false};
+    await c.execute("UPDATE gs_newsroom_record SET payload=?,revision=revision+1 WHERE site_id=? AND kind='profile' AND slug=?",[JSON.stringify(next),siteId,p.id]);
+    await c.execute("INSERT INTO gs_newsroom_audit(site_id,actor,action,target,detail) VALUES(?,?,?,?,?)",[siteId,'system:preview-roster','profile-retire-from-active-roster','profile:'+p.id,JSON.stringify({revision:rows[0].revision+1})]);
+    updated++;continue;
+   }
    if(!p.old)continue;
-   const old=typeof rows[0].payload==='string'?JSON.parse(rows[0].payload):rows[0].payload;
+   const old=current;
    if(!Object.entries(p.old).every(([k,v])=>old[k]===v))continue;
    const next={...old,...p.payload};
    await c.execute("UPDATE gs_newsroom_record SET payload=?,revision=revision+1 WHERE site_id=? AND kind='profile' AND slug=?",[JSON.stringify(next),siteId,p.id]);

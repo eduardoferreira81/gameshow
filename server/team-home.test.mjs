@@ -27,10 +27,11 @@ test('Redação and Equipe render published CMS profiles instead of the legacy d
    const response=await fetch('http://127.0.0.1:'+server.address().port+path);
    assert.equal(response.status,200);
    const html=await response.text(),main=html.match(/<main\b[\s\S]*?<\/main>/)?.[0]??'';
-   for(const p of previewProfiles){
+   for(const p of previewProfiles.filter(p=>p.payload.active!==false)){
     assert.ok(main.includes(p.payload.title),path+' '+p.payload.title);
     assert.ok(main.includes(p.payload.portrait),path+' '+p.payload.portrait);
    }
+   assert.doesNotMatch(main,/Nico Pixel/);
    assert.doesNotMatch(main,/>Kika<|>Ryuji<|>Pixel<|>Byte</);
   }
  }finally{server.close();}

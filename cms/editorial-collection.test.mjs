@@ -20,6 +20,8 @@ test('editorial collection has unique IDs, sourced content, linked profiles and 
  assert.equal(profileForGenre(['puzzle','ritmo']),'mila-prisma');
  assert.equal(profileForGenre(['estratégia','simulação']),'dante-moraes');
  assert.equal(profileForGenre(['retro','luta']),'ryuji-sato');
+ assert.equal(profileForGenre(['retro']),null);
+ assert.equal(critics.find(p=>p.slug==='pixel').payload.active,false);
  for(const profile of critics)await access(new URL(profile.payload.portrait.split('/').pop(),mediaRoot));
  for(const m of editorialMedia){
   assert.ok(isEditorialAsset(m.payload.assetPath)&&safeMediaPath(m.payload.assetPath));
