@@ -9,10 +9,10 @@ const rows=[
   'Caio cresceu acompanhando partidas de fliperama e se interessa pelo espaço entre reflexos, leitura do adversário e domínio de movimentos. Sua cobertura acompanha sistemas de combate e cenas competitivas.',
   ['Fighting','Caio follows arcade fighting games, combat systems and competitive scenes, with an interest in reactions, reading opponents and mastering moves.'],
   ['Lucha','Caio sigue los juegos de lucha de arcade, sus sistemas de combate y la escena competitiva. Le interesan los reflejos, la lectura del rival y el dominio de movimientos.']],
- ['kika-alvor','Kika Alvor','rpg','RPG e JRPG','Narrativas, sistemas e progressão em RPGs.','luna-rune','Luna Rune','RPG e JRPG',
+ ['kika-alvor','Luna Rune','luna-rune','RPG e JRPG','Narrativas, sistemas e progressão em RPGs.','aki-hoshino','Aki Hoshino','RPG e JRPG',
   'Luna tem fascínio por mundos extensos, fichas de personagens e histórias que mudam com as escolhas. Seu olhar editorial aproxima narrativa, sistemas de progressão e desenho de encontros.',
-  ['RPG and JRPG','Luna explores expansive worlds, character sheets and stories shaped by choices, connecting narrative with progression systems and encounter design.'],
-  ['RPG y JRPG','Luna explora mundos extensos, fichas de personajes e historias que cambian con las decisiones, conectando narrativa, progresión y diseño de encuentros.']],
+  ['RPG and JRPG','Aki Hoshino is methodical, curious and quietly witty. She reads RPGs as systems of choice, tracing how combat, progression and story support one another and whether decisions truly shape the journey. She values depth and pacing over sheer hours of content.'],
+  ['RPG y JRPG','Aki Hoshino es metódica, curiosa y de humor discreto. Lee los RPG como sistemas de decisiones: observa cómo se sostienen el combate, la progresión y la narrativa, y si las elecciones transforman de verdad el viaje. Valora la profundidad y el ritmo por encima de las horas de contenido.']],
  ['pixel','Pixel','retro','Retrogames','História dos consoles e jogos clássicos.','nico-pixel','Nico Pixel','Retrogames',
   'Nico coleciona memórias de locadoras e cartuchos e gosta de investigar como máquinas antigas resolviam limites técnicos. Escreve sobre a história dos consoles, suas bibliotecas e a preservação dos jogos.',
   ['Retro games','Nico writes about console history, game libraries and preservation, exploring how older machines worked within technical limits.'],
@@ -29,10 +29,10 @@ const rows=[
   'Davi acompanha jogos esportivos com atenção ao ritmo das partidas, às licenças, aos modos de carreira e às escolhas que fazem cada temporada parecer viva.',
   ['Sports','Davi covers sports games, leagues and career modes, focusing on match flow, licenses and the details that make each season feel alive.'],
   ['Deportes','Davi cubre juegos deportivos, ligas y modos de carrera, con atención al ritmo, las licencias y los detalles que hacen viva cada temporada.']],
- ['mila-prisma',null,null,null,null,'mila-prisma','Mila Prisma','Casual, puzzle e ritmo',
-  'Mila gosta de jogos que transformam poucos comandos em ideias marcantes. Ela escreve sobre quebra-cabeças, experiências casuais e jogos de ritmo, observando clareza, acessibilidade e expressão.',
-  ['Casual, puzzle and rhythm','Mila covers casual games, puzzles and rhythm experiences, looking at clarity, accessibility and how a few simple inputs become memorable ideas.'],
-  ['Casual, puzles y ritmo','Mila cubre juegos casuales, rompecabezas y experiencias de ritmo, con atención a la claridad, la accesibilidad y la expresión.']]
+ ['mila-prisma','Mila Prisma','mila-prisma','Casual, puzzle e ritmo','Mila gosta de jogos que transformam poucos comandos em ideias marcantes. Ela escreve sobre quebra-cabeças, experiências casuais e jogos de ritmo, observando clareza, acessibilidade e expressão.','mila-prisma','Mila Prisma','Casual, puzzle e ritmo',
+  'Mila é espontânea, inventiva e atenta aos pequenos detalhes. Antes de chamar um jogo de fácil ou difícil, pergunta se suas regras foram bem explicadas. Ela observa como comandos, ritmo, feedback e acessibilidade transformam uma ideia simples em algo marcante e que dá vontade de revisitar.',
+  ['Casual, puzzle and rhythm','Mila is spontaneous, inventive and alert to small details. Before calling a game easy or hard, she asks whether its rules are explained well. She explores how controls, rhythm, feedback and accessibility turn a simple idea into something memorable and worth revisiting.'],
+  ['Casual, puzles y ritmo','Mila es espontánea, ingeniosa y atenta a los pequeños detalles. Antes de llamar fácil o difícil a un juego, pregunta si sus reglas se explican bien. Observa cómo los controles, el ritmo, la respuesta y la accesibilidad convierten una idea sencilla en algo memorable y que invita a volver.']]
 ];
 export const previewProfiles=rows.map(([id,oldTitle,oldPortrait,oldSpecialty,oldDescription,slug,title,specialty,description,en,es])=>({
  id,slug,seedIfMissing:!oldTitle,old:oldTitle?{title:oldTitle,specialty:oldSpecialty,description:oldDescription,portrait:'/assets/next-level/media/critic-'+oldPortrait+'.webp'}:null,
@@ -41,6 +41,8 @@ export const previewProfiles=rows.map(([id,oldTitle,oldPortrait,oldSpecialty,old
 }));
 export const profileById=new Map(previewProfiles.map(p=>[p.id,p]));
 export const profileBySlug=new Map(previewProfiles.map(p=>[p.slug,p]));
+// Preserve the previous public RPG profile URL while its identity changes.
+profileBySlug.set('luna-rune',profileById.get('kika-alvor'));
 export const profilePath=id=>'/equipe/'+(profileById.get(id)?.slug??id)+'/';
 export const profileId=slug=>profileBySlug.get(slug)?.id??slug;
 export const profilePortraits=new Set(previewProfiles.map(p=>p.payload.portrait));
