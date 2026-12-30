@@ -118,7 +118,7 @@
 :root[data-gs-theme="next-level"] .gs-article-meta .ds-article-dates {margin:0}
 :root[data-gs-theme="next-level"] .gs-article-meta .ds-article-author {margin:0;min-height:36px}
 :root[data-gs-theme="next-level"] .gs-article-surface .ds-article-head {padding-bottom:8px;margin-bottom:10px}
-:root[data-gs-theme="next-level"] .gs-article-surface .entry-content {max-width:68ch;margin-inline:auto;font-size:17px;line-height:1.7}
+:root[data-gs-theme="next-level"] .gs-article-surface .entry-content {max-width:none;margin-inline:0;font-size:17px;line-height:1.7}
 :root[data-gs-theme="next-level"] .gs-article-surface .entry-content p {line-height:1.7}
 :root[data-gs-theme="next-level"] .gs-article-surface .ds-share-panel {padding:6px 0;margin:8px 0 14px;border:0;background:transparent;gap:8px}
 :root[data-gs-theme="next-level"] .gs-share-panel button {min-width:44px;min-height:44px}
