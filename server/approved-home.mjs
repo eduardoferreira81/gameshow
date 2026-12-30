@@ -190,7 +190,7 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
    }));
    const calendarItems=(future.length?future:past).filter(record=>{
      const date=record.payload?.date;
-     if(typeof date!=='string'||!/^\\d{4}-\\d{2}-\\d{2}$/.test(date))return false;
+     if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date))return false;
      const parsed=new Date(date+'T12:00:00Z');
      return Number.isFinite(parsed.getTime())&&parsed.toISOString().slice(0,10)===date;
    });
