@@ -54,7 +54,7 @@
 :root[data-gs-theme="next-level"] .gs-language-picker>summary::-webkit-details-marker {display:none}
 :root[data-gs-theme="next-level"] .gs-language-picker:is([open],:hover)>summary {background:var(--ed-accent);border-color:var(--ed-accent);color:#17210b}
 :root[data-gs-theme="next-level"] .gs-language-picker>summary>a {display:grid;place-items:center;width:28px;height:28px;padding:0!important;border:0!important;background:transparent!important}
-:root[data-gs-theme="next-level"] .gs-language-picker .gs-language {position:absolute;inset-block-start:calc(100% + 8px);inset-inline-end:0;display:none;min-width:44px;padding:5px;background:var(--ed-surface);border:1px solid var(--ed-line);border-radius:22px;box-shadow:0 8px 24px #0005}
+:root[data-gs-theme="next-level"] .gs-language-picker .gs-language {position:absolute;inset-block-start:calc(100% + 8px);inset-inline-end:0;margin:0;display:none;min-width:44px;padding:5px;background:var(--ed-surface);border:1px solid var(--ed-line);border-radius:22px;box-shadow:0 8px 24px #0005}
 :root[data-gs-theme="next-level"] .gs-language-picker[open] .gs-language {display:grid}
 :root[data-gs-theme="next-level"] .gs-language-picker .gs-language a {width:32px;height:32px;border-radius:50%}
 :root[data-gs-theme="next-level"] .gs-language-picker .gs-language a:after {display:none}
