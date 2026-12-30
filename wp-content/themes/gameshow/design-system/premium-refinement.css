@@ -41,7 +41,7 @@
 
 :root[data-gs-theme="next-level"] .nl-head-row>.nl-head-controls {grid-row:1;grid-column:3}
 :root[data-gs-theme="next-level"] .nl-head-row>.nl-desktop-nav {grid-row:2;grid-column:1/-1;display:flex;align-items:center;min-width:0;gap:clamp(4px,.7vw,12px);padding-block:7px}
-:root[data-gs-theme="next-level"] .nl-head-row>.nl-desktop-nav .gs-header-search {display:flex;align-items:center;flex:1 1 220px;min-width:150px;margin-inline-start:auto}
+:root[data-gs-theme="next-level"] .nl-head-row>.nl-desktop-nav .gs-header-search {display:flex;align-items:center;flex:0 1 clamp(210px,22vw,300px);min-width:210px;max-width:300px;margin-inline-start:auto}
 :root[data-gs-theme="next-level"] .gs-header-search__panel {position:static;display:block;width:100%;padding:0;border:0;background:transparent;box-shadow:none}
 :root[data-gs-theme="next-level"] .gs-header-search__panel form {width:100%;align-items:center;flex-wrap:nowrap}
 :root[data-gs-theme="next-level"] .gs-header-search__panel label {display:block;min-width:0;font-size:0}
