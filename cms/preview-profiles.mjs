@@ -36,7 +36,7 @@ const rows=[
 ];
 export const previewProfiles=rows.map(([id,oldTitle,oldPortrait,oldSpecialty,oldDescription,slug,title,specialty,description,en,es])=>({
  id,slug,seedIfMissing:!oldTitle,old:oldTitle?{title:oldTitle,specialty:oldSpecialty,description:oldDescription,portrait:'/assets/next-level/media/critic-'+oldPortrait+'.webp'}:null,
- payload:{title,specialty,description,specialties:[specialty],...(id==='pixel'?{active:false}:{}),portrait:'/assets/next-level/media/critic-'+slug+'.webp',
+ payload:{title,specialty,description,specialties:[specialty],...(id==='kika-alvor'||id==='mila-prisma'?{designRevision:2}:{}),...(id==='pixel'?{active:false}:{}),portrait:'/assets/next-level/media/critic-'+slug+'.webp',
   localizations:{en:{title,specialty:en[0],description:en[1]},es:{title,specialty:es[0],description:es[1]}}}
 }));
 export const profileById=new Map(previewProfiles.map(p=>[p.id,p]));
@@ -74,6 +74,13 @@ export async function syncPreviewProfiles(pool,siteId='gameshow'){
     updated++;continue;
    }
    const current=typeof rows[0].payload==='string'?JSON.parse(rows[0].payload):rows[0].payload;
+   if(p.payload.designRevision&&current.designRevision!==p.payload.designRevision){
+    const next={...current,...p.payload};
+    await c.execute("UPDATE gs_newsroom_record SET payload=?,revision=revision+1 WHERE site_id=? AND kind='profile' AND slug=?",[JSON.stringify(next),siteId,p.id]);
+    await c.execute("INSERT INTO gs_newsroom_audit(site_id,actor,action,target,detail) VALUES(?,?,?,?,?)",
+     [siteId,'system:preview-roster','profile-design-refresh','profile:'+p.id,JSON.stringify({designRevision:next.designRevision,previousTitle:current.title,title:next.title,revision:rows[0].revision+1})]);
+    updated++;continue;
+   }
    if(p.payload.active===false&&current.active===undefined){
     const next={...current,active:false};
     await c.execute("UPDATE gs_newsroom_record SET payload=?,revision=revision+1 WHERE site_id=? AND kind='profile' AND slug=?",[JSON.stringify(next),siteId,p.id]);
