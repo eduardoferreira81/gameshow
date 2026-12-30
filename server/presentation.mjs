@@ -317,7 +317,10 @@ export function renderPublishedNews(articles) {
   return render(h(SecureDocument,{raw:trusted.get('/'),main,title:'Notícias',path:'/noticias/'}));
 }
 
-export function renderHome(articles){return render(h(SecureDocument,{raw:trusted.get('/'),main:h(HomeEditorial,{assets:nextLevelAssets,published:articles}),path:'/'}));}
+export function renderHome(articles){
+ const raw=trusted.get('/').replace('</head>','<link rel="stylesheet" href="/assets/next-level/hero-rail.css"></head>');
+ return render(h(SecureDocument,{raw,main:h(HomeEditorial,{assets:nextLevelAssets,published:articles}),path:'/'}));
+}
 
 // Newsroom content is rendered as escaped React children.
 export function renderNewsroom(path,main,title,options={}) {
