@@ -9,8 +9,8 @@ const rows=[
   'Caio cresceu acompanhando partidas de fliperama e se interessa pelo espaço entre reflexos, leitura do adversário e domínio de movimentos. Sua cobertura acompanha sistemas de combate e cenas competitivas.',
   ['Fighting','Caio follows arcade fighting games, combat systems and competitive scenes, with an interest in reactions, reading opponents and mastering moves.'],
   ['Lucha','Caio sigue los juegos de lucha de arcade, sus sistemas de combate y la escena competitiva. Le interesan los reflejos, la lectura del rival y el dominio de movimientos.']],
- ['kika-alvor','Luna Rune','luna-rune','RPG e JRPG','Narrativas, sistemas e progressão em RPGs.','aki-hoshino','Aki Hoshino','RPG e JRPG',
-  'Luna tem fascínio por mundos extensos, fichas de personagens e histórias que mudam com as escolhas. Seu olhar editorial aproxima narrativa, sistemas de progressão e desenho de encontros.',
+ ['kika-alvor','Luna Rune','luna-rune','RPG e JRPG','Luna tem fascínio por mundos extensos, fichas de personagens e histórias que mudam com as escolhas. Seu olhar editorial aproxima narrativa, sistemas de progressão e desenho de encontros.','aki-hoshino','Aki Hoshino','RPG e JRPG',
+  'Aki Hoshino é metódica, curiosa e dona de um humor discreto. Ela lê RPGs como sistemas de escolhas: observa se combate, progressão e narrativa se sustentam e se as decisões realmente transformam a jornada. Valoriza profundidade e ritmo, sem medir um jogo apenas pelas horas de conteúdo.',
   ['RPG and JRPG','Aki Hoshino is methodical, curious and quietly witty. She reads RPGs as systems of choice, tracing how combat, progression and story support one another and whether decisions truly shape the journey. She values depth and pacing over sheer hours of content.'],
   ['RPG y JRPG','Aki Hoshino es metódica, curiosa y de humor discreto. Lee los RPG como sistemas de decisiones: observa cómo se sostienen el combate, la progresión y la narrativa, y si las elecciones transforman de verdad el viaje. Valora la profundidad y el ritmo por encima de las horas de contenido.']],
  ['pixel','Pixel','retro','Retrogames','História dos consoles e jogos clássicos.','nico-pixel','Nico Pixel','Retrogames',
@@ -36,7 +36,7 @@ const rows=[
 ];
 export const previewProfiles=rows.map(([id,oldTitle,oldPortrait,oldSpecialty,oldDescription,slug,title,specialty,description,en,es])=>({
  id,slug,seedIfMissing:!oldTitle||id==='mila-prisma',old:oldTitle?{title:oldTitle,specialty:oldSpecialty,description:oldDescription,portrait:'/assets/next-level/media/critic-'+oldPortrait+'.webp'}:null,
- payload:{title,specialty,description,specialties:[specialty],...(id==='kika-alvor'||id==='mila-prisma'?{designRevision:2}:{}),...(id==='pixel'?{active:false}:{}),portrait:'/assets/next-level/media/critic-'+slug+'.webp',
+ payload:{title,specialty,description,specialties:[specialty],...(id==='kika-alvor'?{designRevision:3}:id==='mila-prisma'?{designRevision:2}:{}),...(id==='pixel'?{active:false}:{}),portrait:'/assets/next-level/media/critic-'+slug+'.webp',
   localizations:{en:{title,specialty:en[0],description:en[1]},es:{title,specialty:es[0],description:es[1]}}}
 }));
 export const profileById=new Map(previewProfiles.map(p=>[p.id,p]));
