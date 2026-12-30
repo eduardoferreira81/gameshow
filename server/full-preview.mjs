@@ -136,10 +136,10 @@ function normalize(body,route){
 }
 function documentFor(b,page,body,route){
   const scripts=page.js.map(k=>Object.keys(b.scripts).indexOf(k)).filter(i=>i>=0);
-  const theme=scripts.shift();
+  scripts.shift();
   return '<!doctype html><html lang="pt-BR" data-direction="next-level" data-default-theme="dark"><head>'+
     '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
-    '<title>Gameshow</title><script src="/assets/approved-script/'+theme+'.js"></script>'+
+    '<title>Gameshow</title><script src="/assets/next-level/theme.js"></script>'+
     '<link rel="stylesheet" href="/assets/full-preview.css?route='+encodeURIComponent(route)+'">'+
     '<link rel="stylesheet" href="/assets/next-level/view-switch.css"><link rel="stylesheet" href="/assets/next-level/portal-polish.css"></head>'+
     '<body class="'+page.bodyClass+'">'+normalize(body,route)+
