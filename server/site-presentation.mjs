@@ -64,7 +64,14 @@ export function presentSite(html,{path,query,theme='next-level',siteMenu=null}){
  const languages=chosen==='next-level'
    ?'<details class="gs-language-picker"><summary aria-label="'+languageLabel+'">'+selectedFlag+'</summary><nav class="gs-language" aria-label="'+languageLabel+'">'+localeLinks.replace(selectedLocale,'')+'</nav></details>'
    :'<nav class="gs-language" aria-label="'+languageLabel+'">'+localeLinks+'</nav>';
- html=html.includes('<!--gs-language-->')?html.replace('<!--gs-language-->',languages):html.replace('</nav>','</nav>'+languages);
+ if(chosen==='next-level'){
+   const controls='<div class="nl-head-controls">';
+   html=html.includes(controls)?html.replace(controls,controls+languages)
+     :html.includes('<!--gs-language-->')?html.replace('<!--gs-language-->',languages)
+     :html.replace('</nav>','</nav>'+languages);
+ } else {
+   html=html.includes('<!--gs-language-->')?html.replace('<!--gs-language-->',languages):html.replace('</nav>','</nav>'+languages);
+ }
  if(conceptIds.includes(chosen))html=html.replace('<!--gx-mobile-language-->',languages);
  // On narrow screens the language selector lives with the other menu actions.
  if(chosen==='next-level'){
