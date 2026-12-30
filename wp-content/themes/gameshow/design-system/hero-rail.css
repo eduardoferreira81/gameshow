@@ -1,0 +1,38 @@
+/* Keep compact hero highlights aligned with the lead hero's image-overlay structure. */
+:root[data-gs-theme="next-level"] .editorial-home .home-rail>a.home-hero--compact {
+ position:relative!important;display:flex!important;flex-direction:column!important;
+ justify-content:flex-end!important;align-items:stretch!important;
+ width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+ grid-template-columns:none!important;overflow:hidden!important;clip-path:none!important;
+ padding:0!important;color:#fff!important;text-decoration:none!important;
+}
+:root[data-gs-theme="next-level"] .editorial-home .home-rail>a.home-hero--compact>.home-hero__art {
+ position:absolute!important;inset:0!important;width:auto!important;height:auto!important;
+ flex:none!important;clip-path:none!important;overflow:hidden!important;
+}
+:root[data-gs-theme="next-level"] .editorial-home .home-rail>a.home-hero--compact>.home-hero__art img {
+ position:absolute!important;inset:0!important;display:block;width:100%!important;height:100%!important;
+ object-fit:cover!important;object-position:center!important;opacity:1!important;filter:none!important;
+}
+:root[data-gs-theme="next-level"] .editorial-home .home-rail>a.home-hero--compact>.home-hero__art::after {
+ content:"";position:absolute;inset:0;
+ background:linear-gradient(0deg,#0c102ff5 0%,#0c102fcc 56%,#0c102f20 100%)!important;
+}
+:root[data-gs-theme="next-level"] .editorial-home .home-rail>a.home-hero--compact>.home-hero__copy {
+ position:relative!important;z-index:1;display:flex!important;flex:0 1 auto!important;
+ flex-direction:column;justify-content:flex-end;width:100%!important;max-width:none!important;
+ min-width:0;min-height:0!important;margin-top:auto;padding:12px 14px!important;
+ color:#fff!important;background:transparent!important;
+}
+:root[data-gs-theme="next-level"] .editorial-home .home-rail>a.home-hero--compact h2 {
+ display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
+ width:100%;max-width:none;margin:8px 0 0;
+ font:800 clamp(15px,1.3vw,19px)/1.18 var(--ed-heading);
+ letter-spacing:-.02em;overflow-wrap:anywhere;white-space:normal;
+}
+@media(max-width:760px){
+ :root[data-gs-theme="next-level"] .editorial-home .home-rail {grid-auto-rows:140px}
+ :root[data-gs-theme="next-level"] .editorial-home .home-rail>a.home-hero--compact {
+  height:140px!important;min-height:140px!important;
+ }
+}
