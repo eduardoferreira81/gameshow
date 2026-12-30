@@ -42,8 +42,12 @@ export function HomeEditorial({assets,published=[]}){
      h('p',{className:'home-hero__description'},'Descubra por que este RPG está conquistando jogadores em todo o mundo.'),
      h('span',{className:'home-hero__dots','aria-hidden':true},h('i'),h('i'),h('i')))));
  const rail=h('aside',{className:'home-rail','aria-label':'Mais destaques'},...highlights.map(([tag,title,image,href])=>
-   h(Surface,{as:'a',className:'ds-rail-card',href,key:tag},media(image),
-     h('div',null,h('span',{className:'ds-badge','data-tone':tag==='Hardware'?'lime':'violet'},tag),h('b',null,title)),h(Icon,{name:'arrow'}))));
+   h('article',{className:'home-hero home-hero--compact',key:tag},
+     h('a',{className:'home-hero__link',href},
+       group('home-hero__art',media(image)),
+       group('home-hero__copy',
+         h('span',{className:'ds-badge','data-tone':tag==='Hardware'?'lime':'violet'},tag),
+         h('h2',null,title))))));
  const stories=published.length?published.slice(0,3).map((a,i)=>({title:a.title,href:'/noticias/'+encodeURIComponent(a.slug)+'/',image:null,meta:'Publicada',tag:'Notícia'})):
    news.map(([title,image,href,meta],i)=>({title,image,href,meta,tag:['Notícia','Update','Indie'][i]}));
  const newsPanel=panel(heading('bolt','Últimas Notícias','/noticias/'),
