@@ -241,3 +241,6 @@
   font-size:14px;
  }
 }
+
+/* Keep section descriptions centered with their heading, above the divider. */
+:root[data-gs-theme="next-level"] main[data-ds-page-kind="section"] .ds-page-header:has(> p) {padding-block-end:0}
