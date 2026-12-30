@@ -76,7 +76,7 @@
   }
   const title=id=>id?gameName(id):'Sem jogo vinculado';
   const consoleName=id=>id?(platformNames.get(id)||readable(id)):'Sem console';
-  const typeNames={'game-art':'Arte de jogo','console-photo':'Foto de console','console-logo':'Logo de console','console-edition':'Edição de console',other:'Outra mídia'};
+  const typeNames={'game-art':'Arte de jogo','console-photo':'Foto de console','console-logo':'Logo de console','console-edition':'Edição de console','profile-portrait':'Retrato editorial',other:'Outra mídia'};
   const typeName=id=>typeNames[id]||id;
   const normalize=id=>id==='__none'?'':id;
   const matches=(r,field,select)=>!select.value||r[field]===normalize(select.value);
@@ -1378,7 +1378,7 @@
   const [gameRecords,org]=await Promise.all([fetchGames(),fetchOrganization()]);
   const selectedGame=p.gameSlug??(record?.gameSlugs??[])[0]??'';
   const assetType=field(f,'Tipo de mídia','assetType',p.assetType??'game-art','select',
-   [['game-art','Arte ou captura de jogo'],['console-photo','Foto de console'],['console-logo','Logo de console'],['console-edition','Edição de console'],['other','Outra mídia']]);
+   [['game-art','Arte ou captura de jogo'],['console-photo','Foto de console'],['console-logo','Logo de console'],['console-edition','Edição de console'],['profile-portrait','Retrato editorial'],['other','Outra mídia']]);
   const originKind=field(f,'Origem comprovada da imagem','originKind',p.originKind??'unknown','select',
    [['unknown','Não informada'],['press-material','Material oficial para imprensa'],['own-gameplay','Captura própria de gameplay'],['other','Outra origem']]);
   const consoleRecord=field(f,'Console da imagem','consoleSlug',p.consoleSlug??'','select',
@@ -1423,13 +1423,19 @@
    await show('Mídia');status('Imagem salva.');
   });};actions.append(button('Voltar',()=>show('Mídia')));c.append(f);
  }
- function profileForm(record=null) {
+ async function profileForm(record=null) {
   const c=content(record?'Editar integrante':'Novo integrante'),f=node('form',null),p=record?.payload??{};
   const key=field(f,'Identificador','slug',record?.slug??'');if(record)key.readOnly=true;
   const title=field(f,'Nome editorial','title',p.title??'');
   const specialty=field(f,'Especialidade','specialty',p.specialty??'');
   const description=field(f,'Descrição','description',p.description??'','textarea');
-  const portrait=field(f,'Retrato','portrait',p.portrait??'','select',[['','Sem retrato'],...['maya-apex','caio-punho','luna-rune','nico-pixel','iris-quest','theo-tatico','racing','fighting','rpg','retro','adventure','strategy'].map(k=>['/assets/next-level/media/critic-'+k+'.webp',k])]);
+  const uploadedPortraits=(await fetchMedia()).filter(r=>r.state==='published'&&r.payload?.assetType==='profile-portrait'&&r.imageRightsVerified);
+  const portraitChoices=[['','Sem retrato'],...['maya-apex','caio-punho','luna-rune','nico-pixel','iris-quest','theo-tatico','racing','fighting','rpg','retro','adventure','strategy'].map(k=>['/assets/next-level/media/critic-'+k+'.webp',k]),...uploadedPortraits.map(r=>[r.payload.assetPath,r.payload.title||r.slug])];
+  if(p.portrait&&!portraitChoices.some(([value])=>value===p.portrait))portraitChoices.push([p.portrait,'Retrato atual']);
+  const portrait=field(f,'Retrato','portrait',p.portrait??'','select',portraitChoices);
+  const portraitPreview=node('div',null,{class:'nr-profile-portrait-preview'}),updatePortraitPreview=()=>{portraitPreview.replaceChildren();thumb(portraitPreview,portrait.value,'Prévia do retrato selecionado');};
+  updatePortraitPreview();portrait.addEventListener('change',updatePortraitPreview);f.append(portraitPreview);
+  f.append(node('p','Para usar outra arte, envie-a em Outras mídias como “Retrato editorial”, registre crédito e comprovação, e publique o cadastro. Ela aparecerá aqui para seleção.',{class:'nr-field-help'}));
   const readLocales=recordTranslations(f,p.localizations??{},['title','specialty','description']);
   const state=field(f,'Estado','state',record?.state??'draft','select',[['draft','Rascunho'],['published','Publicado'],['archived','Arquivado']]);
   f.append(node('button','Salvar integrante',{type:'submit'}));f.onsubmit=e=>{e.preventDefault();run(async()=>{

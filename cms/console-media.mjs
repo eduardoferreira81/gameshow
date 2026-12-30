@@ -1,7 +1,7 @@
 import {platformLogos} from '../design-system/platform-logos.mjs';
 import timeline from '../catalog/console-timeline.cjs';
 
-export const mediaTypes=['game-art','console-photo','console-logo','console-edition','other'];
+export const mediaTypes=['game-art','console-photo','console-logo','console-edition','profile-portrait','other'];
 // The approved calendar wordmarks are editorial identifiers for these platforms.
 const previewMarks={
  'nintendo-switch-2':'Nintendo Switch 2','nintendo-switch':'Nintendo Switch',

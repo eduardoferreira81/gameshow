@@ -486,8 +486,12 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
         const [records]=await c.execute("SELECT kind,slug,payload FROM gs_newsroom_record WHERE site_id=? AND kind IN ('game','console','release')",[siteId]);
         const [proposals]=await c.execute("SELECT slug,payload FROM gs_newsroom_proposal WHERE site_id=? AND state='pending'",[siteId]);
         const usesArticle=m=>m&&(m.media===key||(m.mediaItems??[]).some(v=>v.media===key));
-        const linked=articles.some(r=>usesArticle(parse(r.metadata)))||proposals.some(r=>usesArticle(parse(r.payload)?.metadata))||
+        let linked=articles.some(r=>usesArticle(parse(r.metadata)))||proposals.some(r=>usesArticle(parse(r.payload)?.metadata))||
           records.some(r=>{const p=parse(r.payload);return p.imageMedia===key||p.logoMedia===key||(p.galleryMedia??[]).includes(key)||(p.variants??[]).some(v=>v.imageMedia===key);});
+        if(media.assetType==='profile-portrait'){
+          const [profiles]=await c.execute("SELECT slug FROM gs_newsroom_record WHERE site_id=? AND kind='profile' AND state='published' AND JSON_UNQUOTE(JSON_EXTRACT(payload,'$.portrait'))=? LIMIT 1",[siteId,media.assetPath]);
+          linked=linked||profiles.length>0;
+        }
         if(linked)fail('BLOCKED','Imagem vinculada a matérias, propostas, jogos, consoles ou lançamentos. Remova os vínculos primeiro.');
         const [shared]=await c.execute("SELECT slug FROM gs_newsroom_record WHERE site_id=? AND kind='media' AND slug<>? AND JSON_UNQUOTE(JSON_EXTRACT(payload,'$.assetPath'))=?",[siteId,key,media.assetPath]);
         await c.execute("DELETE FROM gs_newsroom_record WHERE site_id=? AND kind='media' AND slug=?",[siteId,key]);
@@ -746,7 +750,7 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       if(kind==='source')return records.map(companyNewsChannels);
       if(kind!=='media')return records;
       return Promise.all(records.map(async r=>({...r,gameSlugs:mediaGames(r),
-        imageRightsVerified:!!(r.state==='published'&&r.payload?.policyId&&r.payload?.credit&&await activeMedia(pool,siteId,r.payload))})));
+        imageRightsVerified:!!(r.state==='published'&&r.payload?.credit&&await activeMedia(pool,siteId,r.payload))})));
     },
     async publicRecords(kind) {
       check(kinds.includes(kind),'Tipo inválido.');
@@ -966,6 +970,9 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
         payload.platformSlugs.every(v=>typeof v==='string'&&slug(v))&&new Set(payload.platformSlugs).size===payload.platformSlugs.length,'Plataformas do jogo inválidas.');
       if(kind==='media')check(text(payload.assetPath,200)&&(/^\/cms-media\/[a-f0-9]{64}\.(png|jpg|webp|avif)$/.test(payload.assetPath)||isEditorialAsset(payload.assetPath)||isCatalogImage(payload.assetPath))&&
         text(payload.credit,240)&&text(payload.license,240)&&text(payload.proof,1000)&&text(payload.alt,220)&&typeof payload.verified==='boolean','Mídia inválida.');
+      if(kind==='profile')check(payload.portrait===undefined||payload.portrait===''||
+        /^\/assets\/next-level\/media\/critic-[a-z0-9-]+\.webp$/.test(payload.portrait)||
+        /^\/cms-media\/[a-f0-9]{64}\.(png|jpg|webp|avif)$/.test(payload.portrait),'Retrato inválido.');
       if(kind==='event')check(text(payload.title,200)&&Number.isFinite(Date.parse(payload.startsAt))&&
         /(?:Z|[+-]\d\d:\d\d)$/.test(payload.startsAt)&&(!payload.url||publicUrl(payload.url)),'Evento inválido.');
       if(kind==='release')check(text(payload.title,200)&&/^\d{4}-\d{2}-\d{2}$/.test(payload.date??'')&&
@@ -1016,6 +1023,15 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       if(kind==='curation')check(Array.isArray(payload.slugs)&&payload.slugs.length<=20&&payload.slugs.every(slug),'Curadoria inválida.');
       check(Number.isSafeInteger(n)&&n>=0,'Revisão inválida.');
       return transaction(async c=>{
+        if(kind==='media'&&payload.assetType==='profile-portrait'&&state!=='published'){
+          const [profiles]=await c.execute("SELECT slug FROM gs_newsroom_record WHERE site_id=? AND kind='profile' AND state='published' AND JSON_UNQUOTE(JSON_EXTRACT(payload,'$.portrait'))=? LIMIT 1",[siteId,payload.assetPath]);
+          check(!profiles.length,'Este retrato está vinculado a um perfil publicado. Troque o retrato no perfil antes de arquivar ou excluir a imagem.');
+        }
+        if(kind==='profile'&&state==='published'&&payload.portrait?.startsWith('/cms-media/')){
+          const [rows]=await c.execute("SELECT payload FROM gs_newsroom_record WHERE site_id=? AND kind='media' AND state='published' AND JSON_UNQUOTE(JSON_EXTRACT(payload,'$.assetPath'))=? LIMIT 1",[siteId,payload.portrait]);
+          const portrait=rows[0]&&parse(rows[0].payload);
+          check(portrait?.assetType==='profile-portrait'&&await activeMedia(c,siteId,portrait),'Publique o retrato editorial e confirme seus direitos antes de vinculá-lo ao perfil.');
+        }
         if(kind==='console'&&state==='published'){
           for(const id of payload.galleryMedia??[]){
             const [rows]=await c.execute("SELECT payload FROM gs_newsroom_record WHERE site_id=? AND kind='media' AND slug=? AND state='published'",[siteId,id]);

@@ -14,7 +14,7 @@ import React from 'react';
 import { Action } from '../design-system/action.mjs';
 import { Icon, Panel, SectionHeading, Score, Surface, Tag } from '../design-system/editorial-ui.mjs';
 const h=React.createElement;
-const validPortrait=p=>profilePortraits.has(p)||typeof p==='string'&&/^\/assets\/next-level\/media\/critic-(racing|fighting|rpg|retro|adventure|strategy)\.webp$/.test(p);
+const validPortrait=p=>profilePortraits.has(p)||typeof p==='string'&&(/^\/assets\/next-level\/media\/critic-[a-z0-9-]+\.webp$/.test(p)||/^\/cms-media\/[a-f0-9]{64}\.(png|jpg|webp|avif)$/.test(p));
 export function profileCards(profiles,{detailed=false}={}){
  const active=profiles.filter(p=>p.payload?.active!==false);
  return h('div',{className:'ds-team-grid'+(detailed?' ds-team-directory':'')},...sortProfiles(active).map(p=>

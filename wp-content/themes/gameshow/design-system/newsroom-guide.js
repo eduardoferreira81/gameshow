@@ -76,7 +76,7 @@
    ['Publicado significa disponível para uso público. Versão 1 é a primeira gravação; cada edição aumenta o número.','Published means available for public use. Version 1 is the first save; each edit increases the number.','Publicado significa disponible para uso público. La versión 1 es el primer guardado; cada edición aumenta el número.']],
   'Equipe':[
    ['Gerencie os perfis dos críticos editoriais.','Manage editorial critic profiles.','Gestiona perfiles de críticos editoriales.'],
-   ['Edite nome, especialidade, retrato, descrição e versões traduzidas.','Edit names, specialties, portraits, descriptions and translations.','Edita nombre, especialidad, retrato, descripción y traducciones.'],
+   ['Edite nome, especialidade, retrato, descrição e versões traduzidas. Retratos personalizados são cadastrados em Outras mídias como “Retrato editorial”.','Edit names, specialties, portraits, descriptions and translations. Add custom portraits in Other media as “Editorial portrait”.','Edita nombre, especialidad, retrato, descripción y traducciones. Registra retratos personalizados en Otras imágenes como “Retrato editorial”.'],
    ['Perfis publicados podem ser vinculados às matérias. A equipe tem página própria no portal.','Published profiles can be linked to articles. The team has its own site page.','Los perfiles publicados se pueden vincular a artículos. El equipo tiene su propia página.']],
   'Empresas':[
    ['Diretório de fabricantes, estúdios e distribuidoras.','Directory of manufacturers, studios and distributors.','Directorio de fabricantes, estudios y distribuidoras.'],
