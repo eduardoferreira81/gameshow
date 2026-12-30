@@ -1,0 +1,58 @@
+# Integração editorial MCP do Grok
+
+## Endpoint e transporte
+
+O endpoint é `https://<origem pública do Gameshow>/mcp/grok` e usa MCP Streamable HTTP. O servidor só é montado junto do CMS editorial já autenticado e habilitado. Em produção, a conexão precisa chegar ao Node como HTTPS, diretamente ou com `X-Forwarded-Proto: https` definido pelo proxy TLS confiável.
+
+O endpoint exige `Authorization: Bearer <token>` com token exclusivo do Grok. O CMS guarda somente o SHA-256 do token. Não há autenticação por conta humana, pelo token do conector DOT nem por chave da API xAI.
+
+## Ferramentas expostas
+
+- `get_editorial_policy`: lê a política ativa e sua revisão.
+- `search_catalog`: consulta registros publicados de fontes, mídias com direitos ativos, jogos, plataformas e integrantes da equipe.
+- `find_articles`: consulta títulos, estados, fontes e datas para identificar cobertura duplicada.
+- `create_draft` e `edit_draft`: criam e editam exclusivamente rascunhos cuja autoria é `agent:grok`, usando as validações atuais do CMS.
+- `submit_for_review`: encaminha um rascunho próprio ao fluxo de revisão humana.
+- `publish_eligible`: pede publicação. Em cada chamada, o CMS verifica a permissão global, a autoria, a versão da política, fontes, conteúdo, mídia e todas as validações existentes. Modo de teste ou direitos de imagem pendentes sempre bloqueiam.
+
+Nenhuma ferramenta de administração, consulta SQL ou publicação genérica é exposta.
+
+## Token e permissão no CMS
+
+Na área autenticada do CMS, abra **Configurações → Integração MCP do Grok**.
+
+1. **Gerar token** cria uma credencial. O valor aparece uma vez na tela para copiar; o servidor não consegue recuperá-lo depois.
+2. **Rotacionar token** invalida a credencial anterior imediatamente e mostra o novo valor uma vez.
+3. **Revogar token** encerra o acesso.
+4. **Ligar publicação autônoma** altera uma configuração persistente, global e auditada. O valor padrão é desligado. Com a opção desligada, o CMS recusa `publish_eligible` e preserva o rascunho ou a revisão.
+
+Somente administradores autenticados podem usar esses controles. A tabela `gs_grok_mcp`, criada pela migração aditiva `011-grok-mcp.sql`, tem `autonomous_publish DEFAULT 0` e armazena o hash do token, nunca o token em claro.
+
+## Configurar o Grok
+
+No Grok web, adicione um conector MCP personalizado em **Connectors** com a URL acima e autenticação por cabeçalho estático:
+
+```text
+Authorization: Bearer <token copiado do CMS>
+```
+
+No Grok CLI, pode-se configurar o mesmo endpoint em `~/.grok/config.toml`:
+
+```toml
+[mcp_servers.gameshow]
+url = "https://<origem pública do Gameshow>/mcp/grok"
+headers = { Authorization = "Bearer ${GAMESHOW_GROK_MCP_TOKEN}" }
+enabled = true
+```
+
+Defina `GAMESHOW_GROK_MCP_TOKEN` no ambiente seguro usado pelo Grok CLI, não no repositório. Para a xAI Responses API, use `type: "mcp"`, `server_url`, `server_label`, `authorization` e `allowed_tools` com os nomes acima. A documentação do Grok confirma Streamable HTTP/SSE e suporte a bearer estático; consulte [Remote MCP tools](https://docs.grok.com/developers/tools/remote-mcp) e [MCP support](https://docs.grok.com/grok-bot/mcp).
+
+A assinatura do Grok não fornece a credencial de acesso do servidor Gameshow. A API xAI, quando usada, também pode exigir uma chave própria da xAI; ela é distinta do token MCP do Gameshow.
+
+## Configuração operacional pendente
+
+O projeto mantém as condições atuais de montagem do CMS: `GAMESHOW_MODE=editorial`, `GAMESHOW_CMS_ENABLED=yes` e `GAMESHOW_CMS_ORIGIN` HTTPS. A migração de schema `011-grok-mcp.sql` é aditiva e aplicada pelo inicializador editorial quando as migrações pendentes forem compatíveis. A política editorial ativa precisa receber a atualização versionada v1 por `node --env-file-if-exists=.env scripts/migrate-grok-editorial-policy-v1.mjs --apply` depois de confirmar a política existente; sem `--apply`, o comando só exibe o plano.
+
+Na Hostinger, configure a origem HTTPS pública, o encaminhamento confiável de `X-Forwarded-Proto: https` e as condições de execução do CMS já aprovadas pelo operador. Depois, um administrador autorizado gera e copia o token no CMS e cadastra o conector no Grok. Não ative o CMS administrativo quando ele estiver intencionalmente desativado; nesse estado, a integração e seus controles permanecem indisponíveis até que a operação autorizada do CMS esteja habilitada.
+
+Publicação autônoma permanece desligada até um administrador mudar essa opção no CMS.

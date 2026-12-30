@@ -46,7 +46,7 @@
  background:linear-gradient(to right,var(--ds-heading-stripe) 0 63%,transparent 63% 82%,var(--ds-heading-stripe-fine) 82% 100%);
 }
 :root:is([data-gs-theme="next-level"],[data-gs-concept]) main[data-ds-page-kind="section"] .ds-page-header::after {
- content:"";position:absolute;bottom:-1px;left:0;width:clamp(55px,16%,180px);height:2px;
+ content:"";position:absolute;bottom:-1px;left:0;z-index:1;width:clamp(55px,16%,180px);height:2px;
  background:var(--ds-heading-art);clip-path:polygon(0 0,97% 0,100% 100%,0 100%);pointer-events:none;
 }
 /* The selector sits beside the endmark, never across its diagonal. */

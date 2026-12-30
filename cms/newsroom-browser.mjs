@@ -1,4 +1,5 @@
 import { createDotConnector } from './dot-connector.mjs';
+import { createGrokMcp } from './grok-mcp.mjs';
 import {createDotCoverage} from './dot-coverage.mjs';
 import { guidanceSeedFor } from './company-media-guidance.mjs';
 import {buildInfo} from '../server/build-info.mjs';
@@ -57,6 +58,7 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
   if(!auth||!newsroom||!authBrowser||new URL(origin).origin!==origin||!origin.startsWith('https://')||
     !Buffer.isBuffer(csrfKey)||csrfKey.length<32)throw Error('Configuração inválida.');
   const dotConnector=createDotConnector({newsroom,tokenHash:dotTokenHash,origin,pool});
+  const grokMcp=createGrokMcp({newsroom,origin});
   const version=buildInfo();
   const press=createPressDesk(pool);
   const csrf=token=>createHmac('sha256',csrfKey).update(token).digest('hex');
@@ -70,6 +72,7 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
   };
   return async (req,res,path,{decoratePreview=null}={})=>{
     if(await dotConnector(req,res,path))return true;
+    if(await grokMcp(req,res,path))return true;
     if(path==='/api/cms/auth/login'&&req.method==='POST') {
       if(req.headers.origin!==origin)return send(res,403,{error:'ORIGIN'});
       try {
@@ -173,7 +176,7 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
         }
         const data=op==='press'?await press.dashboard(who):op==='articles'?await newsroom.list(who):op==='article'?await newsroom.workspaceArticle(who,key):
           op==='records'?await newsroom.records(who,kind,Number(url.searchParams.get('offset')??0)):op==='audit'?await newsroom.auditLog(who):
-          op==='editorial-policy'?await newsroom.editorialPolicy(who):op==='dot-access'?await newsroom.dotConnectorStatus(who):op==='dot-image-test'?await newsroom.dotImageTestStatus(who):op==='discoveries'?await newsroom.discoveries(who):op==='tasks'?await newsroom.tasks(who):
+          op==='editorial-policy'?await newsroom.editorialPolicy(who):op==='dot-access'?await newsroom.dotConnectorStatus(who):op==='dot-image-test'?await newsroom.dotImageTestStatus(who):op==='grok-mcp'?await newsroom.grokMcpStatus(who):op==='discoveries'?await newsroom.discoveries(who):op==='tasks'?await newsroom.tasks(who):
           op==='proposals'?await newsroom.proposals(who):op==='accounts'?await newsroom.accounts(who):
           op==='history'?await newsroom.history(who,key):op==='operations'?await newsroom.operations(who):op==='company-directory'?companyDirectory:null;
         return data===null?send(res,404,{error:'NOT_FOUND'}):send(res,200,data);
@@ -184,6 +187,12 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
       let result;
       if(op==='dot-image-test'){
         result=await newsroom.setDotImageTestMode(who,b.enabled);
+      }
+      else if(op==='grok-mcp'){
+        if(!['rotate-token','revoke-token','set-autonomous'].includes(b.action))throw new NewsroomError('INVALID');
+        if(b.action==='rotate-token')result=await newsroom.rotateGrokMcpToken(who);
+        else if(b.action==='revoke-token')result=await newsroom.revokeGrokMcpToken(who);
+        else result=await newsroom.setGrokAutonomousPublish(who,b.enabled);
       }
       else if(op==='dot-access'){
         if(!['connect','revoke'].includes(b.action))throw new NewsroomError('INVALID');

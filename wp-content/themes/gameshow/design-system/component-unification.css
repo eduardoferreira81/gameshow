@@ -5,7 +5,7 @@
  box-shadow:var(--gs-card-shadow,0 4px 12px #14153924)!important;
 }
 :root[data-gs-theme="next-level"] :is(.gs-console-card,.gs-rail-ad,.gs-rail-stories,.gs-rail-topics,.gs-profile-story) {padding:var(--gs-card-padding,16px)!important}
-:root[data-gs-theme="next-level"] :is(.gs-console-name,.gs-rail-copy b,.gs-rail-topics h2,.gs-rail-stories h2,.gs-rail-ad strong) {
+:root[data-gs-theme="next-level"] :is(.gs-console-name,.gs-rail-copy b,.gs-rail-ad strong) {
  font-family:var(--font-sans,system-ui,sans-serif)!important;font-size:var(--gs-card-title,16px)!important;font-weight:700!important;line-height:1.35!important;
 }
 :root[data-gs-theme="next-level"] :is(.gs-console-maker,.gs-rail-copy small) {font-size:var(--gs-card-meta,13px)!important}

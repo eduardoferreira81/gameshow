@@ -6,7 +6,6 @@ import React from 'react';
 import { consoleCatalog } from './console-presentation.mjs';
 import { filterPreviewConsoles } from '../catalog/console-query.mjs';
 import { Action } from '../design-system/action.mjs';
-import { isCatalogImage } from '../cms/console-seed.mjs';
 import timeline from '../catalog/console-timeline.cjs';
 import { consoleFacts, consoleVariants } from './console-facts.mjs';
 const h=React.createElement;
@@ -25,13 +24,13 @@ export async function cmsConsoleItems(newsroom,locale='pt-BR',records=null) {
     const raw=media?.payload?.verified&&media.payload.proof&&media.payload.license?
       {path:media.payload.assetPath,credit:media.payload.credit,license:media.payload.license,source:media.payload.sourceUrl}:p.image;
     const img=raw;
-    const path=img&&(isCatalogImage(img.path)||safeUpload(img.path))?img.path:null;
+    const path=img&&safeUpload(img.path)?img.path:null;
     const logo=await optionalMedia(newsroom,p.logoMedia);
     const identity=consoleIdentity(r.slug,p,logo?.payload);
     const variants=await Promise.all((Array.isArray(p.variants)?p.variants:[]).map(async v=>{
       const media=await optionalMedia(newsroom,v.imageMedia);
       const m=media?.payload;
-      return {...v,assetPath:m?.verified&&m.proof&&m.license&&(safeUpload(m.assetPath)||isCatalogImage(m.assetPath))?m.assetPath:null,
+      return {...v,assetPath:m?.verified&&m.proof&&m.license&&safeUpload(m.assetPath)?m.assetPath:null,
         imageCredit:m?.credit,sourceUrl:m?.sourceUrl,license:m?.license};
     }));
     const gallery=await Promise.all((p.galleryMedia??[]).map(id=>optionalMedia(newsroom,id)));
@@ -51,8 +50,7 @@ export function cmsConsoleDetail(item,path,articles=[],items=[],query=new URLSea
     h('div',{key:k},h('dt',null,k),h('dd',null,v))));
   const config=consoleNavigation.navigation(settings);
   const view=['brand','generation'].includes(query.get('view'))?query.get('view'):config.defaultView;
-  const nav=timeline.neighbors(items,item,view,config),markKey=Object.hasOwn(item,'logoKey')?item.logoKey:item.id;
-  const mark=Object.hasOwn(timeline.marks,markKey)?timeline.marks[markKey]:null;
+  const nav=timeline.neighbors(items,item,view,config);
   const step=(entry,previous)=>entry&&h('a',{
     href:'/consoles/'+entry.id+'/ficha/?view='+view+'&type='+nav.type,
     'aria-label':(previous?'Anterior: ':'Próximo: ')+entry.name+' · '+entry.generation+'ª geração'
@@ -73,9 +71,9 @@ export function cmsConsoleDetail(item,path,articles=[],items=[],query=new URLSea
       h('a',{href:base+'ficha/?lang=pt-BR'},query.get('lang')==='es'?'Leer el original':'Read the original')),
     h('div',{className:'console-profile-layout'},h('div',{className:'console-profile-main'},
       h('a',{href:'/consoles/'},'Todos os consoles'),
-      (item.identity?.src||mark)&&h('div',{className:'console-timeline-mark'},
-        h('img',{src:item.identity?.src||'/assets/next-level/media/marks/'+mark.file,alt:item.identity?.name||mark.label}),
-        item.identity?.source||mark?.source?link(item.identity?.source||mark.source,'Fonte da marca'):null),
+      item.identity?.src&&h('div',{className:'console-timeline-mark'},
+        h('img',{src:item.identity.src,alt:item.identity.name}),
+        item.identity.source?link(item.identity.source,'Fonte da marca'):null),
       h('h1',{className:'nl-heading'},item.name),
       h('ul',{className:'gs-tags console-generation-tag','aria-label':'Identificação da plataforma'},
         item.generation&&h('li',null,item.generation+'ª geração'),

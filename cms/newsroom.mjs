@@ -1,6 +1,6 @@
 import {blockReferences,videoEmbed} from '../editor/blocks.mjs';
 import {validOffer,activeOffer,validVideoRights,offerKey,videoKey} from './editorial-commerce.mjs';
-import {policyKey,defaultPolicy,validEditorialPolicy,validDay,sourceDecision} from './editorial-policy.mjs';
+import {policyKey,defaultPolicy,validEditorialPolicy,validDay,sourceDecision,permitsGrokAutonomousPublication} from './editorial-policy.mjs';
 import platformTags from '../wp-content/themes/gameshow/design-system/platform-tags.js';
 import {isSpecialFeature} from '../server/premium-editorial.mjs';
 import componentCatalog from '../wp-content/themes/gameshow/design-system/component-catalog.js';
@@ -17,8 +17,8 @@ import { companyDirectory } from './company-directory.mjs';
 import {companyNewsChannels,validNewsChannels} from './company-news-channels.mjs';
 import { isEditorialAsset, editorialMedia, critics, companies, games, collectionArticles } from './editorial-collection.mjs';
 import timeline from '../catalog/console-timeline.cjs';
-import { consoleSeed, isCatalogImage } from './console-seed.mjs';
-import { createHash } from 'node:crypto';
+import { consoleSeed } from './console-seed.mjs';
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { hashAdminPassword } from './admin-auth.mjs';
 import { validPolicy, coversMedia, activeMedia } from './media-rights.mjs';
 import { validCompanyGuidance, guidanceSeedFor } from './company-media-guidance.mjs';
@@ -149,7 +149,7 @@ function actorName(actor) {
   return actor.role+':'+actor.id;
 }
 function human(actor) {actorName(actor);if(actor.role!=='admin'&&actor.role!=='publisher')fail('FORBIDDEN','Aprovação exclusiva do editor-chefe.');}
-function writer(actor) {actorName(actor);if(actor.role==='agent'&&actor.id!=='writer')fail('FORBIDDEN');}
+function writer(actor) {actorName(actor);if(actor.role==='agent'&&!['writer','grok'].includes(actor.id))fail('FORBIDDEN');}
 function revision(n) {check(Number.isSafeInteger(n)&&n>=1&&n<4294967294,'Revisão inválida.');}
 
 export function createNewsroom(pool,{siteId='gameshow'}={}) {
@@ -269,9 +269,9 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
     const match=duplicateOrigin({slug:a.slug,type:a.type,origin},prior);
     if(match)fail('CONFLICT','Origem editorial já coberta pela matéria '+match.slug+' ('+match.state+'), em '+origin.date+'.');
   }
-  async function checkDotOwnership(c,key) {
+  async function checkDotOwnership(c,key,expected='agent:writer') {
     const [created]=await c.execute("SELECT actor,detail FROM gs_newsroom_audit WHERE site_id=? AND target=? AND action='create' ORDER BY id DESC LIMIT 1",[siteId,key]);
-    if(created[0]?.actor!=='agent:writer'||parse(created[0]?.detail)?.connector!==true)
+    if(created[0]?.actor!==expected||parse(created[0]?.detail)?.connector!==true)
       fail('FORBIDDEN','O conector só pode alterar seus próprios rascunhos.');
   }
   // Human account IDs remain stable when their role changes.
@@ -344,8 +344,9 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
         return {slug:a.slug,revision:1,state:'draft'};
       });
     },
-    async dotCreate(input,policyRevision) {
-      const actor={role:'agent',id:'writer'},a=articleInput(input);
+    async dotCreate(input,policyRevision,botId='writer') {
+      check(['writer','grok'].includes(botId),'Identidade do conector inválida.');
+      const actor={role:'agent',id:botId},a=articleInput(input);
       a.metadata.mediaCandidates=a.metadata.mediaCandidates.map(v=>({...v,rights:'unverified'}));
       return transaction(async c=>{
         await checkDotArticle(c,a,policyRevision);
@@ -360,13 +361,14 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
         return {slug:a.slug,revision:1,state:'draft'};
       });
     },
-    async dotEdit(key,input,n,policyRevision) {
-      const actor={role:'agent',id:'writer'},a=articleInput({...input,slug:key});revision(n);
+    async dotEdit(key,input,n,policyRevision,botId='writer') {
+      check(['writer','grok'].includes(botId),'Identidade do conector inválida.');
+      const actor={role:'agent',id:botId},a=articleInput({...input,slug:key});revision(n);
       a.metadata.mediaCandidates=a.metadata.mediaCandidates.map(v=>({...v,rights:'unverified'}));
       return transaction(async c=>{
         const r=await load(c,key,true);editable(r,actor);sameRevision(r,n);
         if(r.state!=='draft')fail('CONFLICT','Somente rascunhos podem ser editados.');
-        await checkDotOwnership(c,key);await checkDotArticle(c,a,policyRevision);
+        await checkDotOwnership(c,key,'agent:'+botId);await checkDotArticle(c,a,policyRevision);
         const priorOrigin=articleOrigin(r.metadata),nextOrigin=a.metadata.origin;
         if(priorOrigin?.urlHash!==nextOrigin?.urlHash||priorOrigin?.date!==nextOrigin?.date||priorOrigin?.basis!==nextOrigin?.basis)await checkDotOrigin(c,a);
         await c.execute('UPDATE gs_article SET title=?,summary=?,body=?,revision=revision+1 WHERE site_id=? AND slug=?',[a.title,a.summary,a.body,siteId,key]);
@@ -376,18 +378,92 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
         return {slug:key,state:'draft',revision:n+1};
       });
     },
-    async dotSubmit(key,n,policyRevision) {
-      const actor={role:'agent',id:'writer'};revision(n);
+    async dotSubmit(key,n,policyRevision,botId='writer') {
+      check(['writer','grok'].includes(botId),'Identidade do conector inválida.');
+      const actor={role:'agent',id:botId};revision(n);
       return transaction(async c=>{
         const r=await load(c,key,true);editable(r,actor);sameRevision(r,n);
         if(r.state!=='draft')fail('CONFLICT','Somente rascunhos podem ser enviados à revisão.');
-        await checkDotOwnership(c,key);
+        await checkDotOwnership(c,key,'agent:'+botId);
         await checkDotArticle(c,r,policyRevision);
         await c.execute("UPDATE gs_article SET state='review',revision=revision+1 WHERE site_id=? AND slug=?",[siteId,key]);
         await snapshot(c,key,n+1,{...r,state:'review',action:'submit',actor:actorName(actor)});
         await audit(c,actor,'submit',key,{revision:n+1,policyRevision,connector:true});
         return {slug:key,state:'review',revision:n+1};
       });
+    },
+    async ensureGrokMcpConfig() {
+      await pool.execute('INSERT IGNORE INTO gs_grok_mcp(site_id,autonomous_publish) VALUES(?,0)',[siteId]);
+      return true;
+    },
+    async grokMcpStatus(actor) {
+      accountAdmin(actor);
+      const [rows]=await pool.execute('SELECT token_hash IS NOT NULL AS token_configured,autonomous_publish,publication_changed_by,publication_changed_at FROM gs_grok_mcp WHERE site_id=?',[siteId]);
+      const policy=await this.publicRecord('settings',policyKey),row=rows[0];return {tokenConfigured:!!Number(row?.token_configured),autonomousPublish:!!Number(row?.autonomous_publish),
+        policyReady:permitsGrokAutonomousPublication(policy?.payload),
+        publicationChangedBy:row?.publication_changed_by??null,publicationChangedAt:row?.publication_changed_at??null};
+    },
+    async rotateGrokMcpToken(actor) {
+      accountAdmin(actor);const token=randomBytes(32).toString('hex'),digest=createHash('sha256').update(token).digest('hex');
+      await this.ensureGrokMcpConfig();
+      return transaction(async c=>{
+        await c.execute('UPDATE gs_grok_mcp SET token_hash=?,token_changed_by=?,token_changed_at=UTC_TIMESTAMP(6) WHERE site_id=?',[digest,actorName(actor),siteId]);
+        await audit(c,actor,'grok-mcp-token:rotated','grok-mcp-token');
+        return {token};
+      });
+    },
+    async revokeGrokMcpToken(actor) {
+      accountAdmin(actor);await this.ensureGrokMcpConfig();
+      return transaction(async c=>{
+        await c.execute('UPDATE gs_grok_mcp SET token_hash=NULL,token_changed_by=?,token_changed_at=UTC_TIMESTAMP(6) WHERE site_id=?',[actorName(actor),siteId]);
+        await audit(c,actor,'grok-mcp-token:revoked','grok-mcp-token');return {tokenConfigured:false};
+      });
+    },
+    async setGrokAutonomousPublish(actor,enabled) {
+      accountAdmin(actor);check(typeof enabled==='boolean','Estado de publicação inválido.');await this.ensureGrokMcpConfig();
+      if(enabled){const policy=await this.publicRecord('settings',policyKey);if(!permitsGrokAutonomousPublication(policy?.payload))fail('BLOCKED','Aplique a atualização versionada da política editorial antes de ligar a publicação autônoma.');}
+      return transaction(async c=>{
+        await c.execute('UPDATE gs_grok_mcp SET autonomous_publish=?,publication_changed_by=?,publication_changed_at=UTC_TIMESTAMP(6) WHERE site_id=?',[enabled?1:0,actorName(actor),siteId]);
+        await audit(c,actor,'grok-autonomous-publication:changed','grok-autonomous-publication',{enabled});
+        return {autonomousPublish:enabled};
+      });
+    },
+    async verifyGrokMcpToken(token) {
+      if(typeof token!=='string'||!/^[a-f0-9]{64}$/.test(token))return false;
+      const [rows]=await pool.execute('SELECT token_hash FROM gs_grok_mcp WHERE site_id=?',[siteId]);
+      const stored=rows[0]?.token_hash;if(typeof stored!=='string'||!/^[a-f0-9]{64}$/.test(stored))return false;
+      const actual=Buffer.from(createHash('sha256').update(token).digest('hex'),'hex');
+      return timingSafeEqual(actual,Buffer.from(stored,'hex'));
+    },
+    async grokPublish(key,n,policyRevision) {
+      const actor={role:'agent',id:'grok'};
+      try {
+        revision(n);
+        return await transaction(async c=>{
+          const [setting]=await c.execute('SELECT autonomous_publish FROM gs_grok_mcp WHERE site_id=? FOR UPDATE',[siteId]);
+          if(!setting[0]||Number(setting[0].autonomous_publish)!==1)fail('BLOCKED','Publicação autônoma do Grok está desligada nas configurações do CMS. O rascunho não foi publicado.');
+          const [policyRows]=await c.execute("SELECT payload FROM gs_newsroom_record WHERE site_id=? AND kind='settings' AND slug=? AND state='published' FOR UPDATE",[siteId,policyKey]);
+          if(!permitsGrokAutonomousPublication(policyRows[0]&&parse(policyRows[0].payload)))fail('BLOCKED','A política editorial ativa ainda não autoriza publicação autônoma condicional.');
+          if(await imageTestMode(c))fail('BLOCKED','O modo de teste de imagens está ativo. Desligue-o e confirme os direitos antes de publicar.');
+          const r=await load(c,key,true);sameRevision(r,n);await checkDotOwnership(c,key,'agent:grok');
+          if(!['draft','review','approved'].includes(r.state))fail('CONFLICT','A matéria não está disponível para publicação.');
+          await checkDotArticle(c,r,policyRevision);
+          const now=new Date().toISOString(),next=n+1;
+          const review={passed:true,notes:'Publicação autônoma do Grok autorizada pelo CMS após validação editorial.',
+            actor:'agent:grok',at:now,autonomous:true};
+          await c.execute("UPDATE gs_article SET state='published',revision=revision+1,published_at=COALESCE(published_at,UTC_TIMESTAMP(6)) WHERE site_id=? AND slug=?",[siteId,key]);
+          await c.execute('UPDATE gs_newsroom_article SET review=?,approved_revision=NULL,scheduled_at=NULL WHERE site_id=? AND slug=?',[json(review),siteId,key]);
+          await snapshot(c,key,next,{...r,state:'published',review,approved:null,action:'grok-publish',actor:actorName(actor)});
+          await audit(c,actor,'grok-publish-attempt',key,{result:'published',revision:next,policyRevision});
+          await audit(c,actor,'grok-published',key,{revision:next,policyRevision});
+          return {slug:key,state:'published',revision:next};
+        });
+      } catch(error) {
+        try {await pool.execute('INSERT INTO gs_newsroom_audit(site_id,actor,action,target,detail) VALUES(?,?,?,?,?)',
+          [siteId,actorName(actor),'grok-publish-blocked',slug(key)?key:'grok-publication',json({result:'blocked',reason:error instanceof NewsroomError?error.code:'UNAVAILABLE',message:error instanceof NewsroomError?error.message:'Serviço indisponível.'})]);}
+        catch {}
+        throw error;
+      }
     },
     async edit(actor,key,input,n) {
       const a=articleInput({...input,slug:key});
@@ -575,7 +651,7 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
           Array.isArray(payload.games)&&payload.games.every(v=>v&&text(v.name,200))&&
           text(payload.sales,3000)&&Array.isArray(payload.sources)&&payload.sources.length>0&&
           payload.sources.every(v=>Array.isArray(v)&&v.length===2&&text(v[0],200)&&publicUrl(v[1]))&&
-          (isCatalogImage(payload.image?.path)&&text(payload.image.credit,240)&&text(payload.image.license,120)&&publicUrl(payload.image.source)||slug(payload.imageMedia)),
+          (/^\/cms-media\/[a-f0-9]{64}\.(png|jpg|webp|avif)$/.test(payload.image?.path??'')&&slug(payload.imageMedia)),
           'Ficha de console incompleta ou imagem sem origem autorizada.');
       }
       if(kind==='event')check(Number.isFinite(Date.parse(payload.startsAt))&&publicUrl(payload.url),'Evento inválido.');
@@ -680,7 +756,7 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
     // Separate read-only index for editorial deduplication. No body, account secrets or media.
     // Keep the human dashboard's existing limits untouched.
     async dotArticleIndex(actor) {
-      actorName(actor);if(actor.role!=='agent'||actor.id!=='writer')fail('FORBIDDEN');
+      actorName(actor);if(actor.role!=='agent'||!['writer','grok'].includes(actor.id))fail('FORBIDDEN');
       const [rows]=await pool.execute(`SELECT a.slug,a.title,a.summary,a.state,a.revision,a.updated_at,(SELECT MIN(au.occurred_at) FROM gs_newsroom_audit au WHERE au.site_id=a.site_id AND au.target=a.slug AND au.action='create') AS created_at,m.content_type,m.fact_state,m.author_id,m.actor_kind,
         JSON_EXTRACT(m.metadata,'$.sources') AS source_index,JSON_UNQUOTE(JSON_EXTRACT(m.metadata,'$.editorialDate')) AS editorial_date,
         JSON_UNQUOTE(JSON_EXTRACT(m.metadata,'$.originUrl')) AS origin_url
@@ -968,7 +1044,7 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       if(kind==='game'&&payload.companySlug)check(slug(payload.companySlug),'Empresa do jogo inválida.');
       if(kind==='game'&&payload.platformSlugs!==undefined)check(Array.isArray(payload.platformSlugs)&&payload.platformSlugs.length<=60&&
         payload.platformSlugs.every(v=>typeof v==='string'&&slug(v))&&new Set(payload.platformSlugs).size===payload.platformSlugs.length,'Plataformas do jogo inválidas.');
-      if(kind==='media')check(text(payload.assetPath,200)&&(/^\/cms-media\/[a-f0-9]{64}\.(png|jpg|webp|avif)$/.test(payload.assetPath)||isEditorialAsset(payload.assetPath)||isCatalogImage(payload.assetPath))&&
+      if(kind==='media')check(text(payload.assetPath,200)&&/^\/cms-media\/[a-f0-9]{64}\.(png|jpg|webp|avif)$/.test(payload.assetPath)&&
         text(payload.credit,240)&&text(payload.license,240)&&text(payload.proof,1000)&&text(payload.alt,220)&&typeof payload.verified==='boolean','Mídia inválida.');
       if(kind==='profile')check(payload.portrait===undefined||payload.portrait===''||
         /^\/assets\/next-level\/media\/critic-[a-z0-9-]+\.webp$/.test(payload.portrait)||

@@ -10,7 +10,7 @@
   const buttons={};
   function setValue(v){for(const [key,b] of Object.entries(buttons))b.setAttribute('aria-pressed',String(key===v));}
   for(const [key,label] of [['list','Lista'],['grid','Grade']]){
-   const b=document.createElement('button');b.type='button';b.title=label;b.setAttribute('aria-label',label);b.append(icon(key));b.onclick=()=>{setValue(key);onChange(key);};buttons[key]=b;group.append(b);
+   const b=document.createElement('button'),content=document.createElement('span');b.type='button';b.className='ds-action';b.dataset.size='sm';b.dataset.variant='neutral';b.dataset.dsToggle='true';b.title=label;b.setAttribute('aria-label',label);content.className='ds-action__content';content.append(icon(key));b.append(content);b.onclick=()=>{setValue(key);onChange(key);};buttons[key]=b;group.append(b);
   }
   setValue(value);group.setValue=setValue;return group;
  }

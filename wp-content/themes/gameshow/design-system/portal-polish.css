@@ -82,21 +82,29 @@
  gap:6px;text-align:center;border-style:dashed;color:inherit;
 }
 .gs-rail-ad span,.gs-rail-story small {font-size:12px;letter-spacing:.04em;text-transform:uppercase;opacity:.8}
-.gs-rail-stories h2 {font-size:20px;margin:0 0 10px}
 .gs-rail-story {
  display:flex;align-items:center;gap:10px;padding:10px 0;color:inherit;text-decoration:none;
  border-top:1px solid #78839c44;line-height:1.3;
 }
-.gs-rail-story img {width:74px;aspect-ratio:16/10;object-fit:cover;border-radius:7px;flex:none}
+.gs-rail-story:first-of-type {border-top:0}
+.gs-rail-story img {width:100%;height:100%;aspect-ratio:16/10;object-fit:cover;border-radius:7px;flex:none}
 .gs-rail-copy {display:grid;gap:4px;min-width:0}
+.gs-rail-copy>.ds-badge {width:max-content;max-width:100%;justify-self:start}
+.gs-rail-copy>.ds-badge[data-tone="lime"] {background:#536022;color:#ecf5c1}
+.gs-rail-copy>.ds-badge[data-tone="violet"] {background:#54427f;color:#ede4ff}
+.gs-rail-copy>.ds-badge[data-tone="teal"] {background:#2a5e58;color:#d9f3ee}
+.gs-rail-copy>.ds-badge[data-tone="gold"] {background:#615322;color:#f3e8c2}
+.gs-rail-copy>.ds-badge[data-tone="rose"] {background:#673a4d;color:#f7e1e9}
+.gs-rail-copy>.ds-badge[data-tone="copper"] {background:#654335;color:#f1ddd3}
+.gs-rail-copy>.ds-badge[data-tone="blue"] {background:#344f70;color:#deeafe}
+.gs-rail-copy>.ds-badge[data-tone="pink"] {background:#663854;color:#f6e3ef}
 .gs-rail-thumb {
- display:grid;place-items:center;width:74px;aspect-ratio:16/10;flex:none;overflow:hidden;
+ display:grid;place-items:center;width:clamp(104px,34cqi,132px);aspect-ratio:16/10;flex:none;overflow:hidden;
  border-radius:7px;background:linear-gradient(135deg,#39427b,#22284c);
 }
 .gs-rail-thumb img {width:100%;height:100%;object-fit:cover}
 .gs-rail-thumb svg {width:23px;height:23px;color:#c5f333}
 .gs-rail-topics {border:1px solid #78839c55;border-radius:14px;padding:16px;background:var(--card-fill,var(--ed-glass))}
-.gs-rail-topics h2 {font-size:19px;margin:0 0 10px}
 .gs-rail-topics nav {display:flex;flex-wrap:wrap;gap:7px}
 .gs-rail-topics a {padding:7px 10px;border-radius:7px;background:#78839c25;color:inherit;text-decoration:none;font-size:13px}
 .gs-rail-topics a:is(:hover,:focus-visible) {background:#b9f51c;color:#17210b}
@@ -157,11 +165,11 @@
   scrollbar-width:thin;scrollbar-color:#78839c66 transparent;
  }
 }
-:root:is([data-gs-theme="next-level"],[data-gs-concept]) .gs-rail-stories h2,
-:root:is([data-gs-theme="next-level"],[data-gs-concept]) .gs-rail-topics h2 {font-size:21px;font-weight:750}
 :root:is([data-gs-theme="next-level"],[data-gs-concept]) .gs-rail-story {padding:12px 0;gap:12px}
 :root:is([data-gs-theme="next-level"],[data-gs-concept]) .gs-rail-story:last-of-type {padding-bottom:2px}
-:root:is([data-gs-theme="next-level"],[data-gs-concept]) .gs-rail-copy b {font-size:15px;line-height:1.35}
+:root:is([data-gs-theme="next-level"],[data-gs-concept]) .gs-rail-stories {--gs-card-title:13px}
+:root:is([data-gs-theme="next-level"],[data-gs-concept]) .gs-rail-copy b {font-size:var(--gs-card-title,14px);line-height:1.35}
+:root[data-gs-theme="next-level"] .nl-nav .ds-nav-link {font-size:clamp(14px,.95vw,16px)!important}
 :root:is([data-gs-theme="next-level"],[data-gs-concept]) .gs-directory-layout {
  display:grid;grid-template-columns:minmax(0,1fr) var(--portal-rail-width);
  gap:var(--portal-space);align-items:start;
@@ -261,19 +269,22 @@ main:has(#directory-grid:checked) .gs-directory-views .gs-directory-art {width:1
 
 /* Editorial thumbnails reach the card edges in list and grid views. */
 :root:is([data-gs-theme="next-level"],[data-gs-concept]) .gs-directory-row {
- padding:0;gap:0;align-items:stretch;overflow:hidden;
+ display:flex;height:100%;min-height:0;padding:0;gap:0;align-items:stretch;overflow:hidden;
 }
 :root:is([data-gs-theme="next-level"],[data-gs-concept]) .gs-directory-copy {
- padding:clamp(14px,1.5vw,24px);
+ min-height:0;padding:clamp(12px,1.35vw,18px);
 }
-:root:is([data-gs-theme="next-level"],[data-gs-concept]) .gs-directory-art {
- width:100%;height:100%;min-height:0;aspect-ratio:auto;border-radius:0;
- overflow:hidden;position:relative;
+:root:is([data-gs-theme="next-level"],[data-gs-concept]) .gs-directory-row > .gs-directory-art {
+ display:block;position:relative;flex:0 0 40%;width:40%;height:100%;min-height:0;aspect-ratio:auto;align-self:stretch;
+ border-radius:0;overflow:hidden;
 }
-:root:is([data-gs-theme="next-level"],[data-gs-concept]) .gs-directory-art > img {
- display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
- object-position:var(--image-focus,center);
+:root:is([data-gs-theme="next-level"],[data-gs-concept]) .gs-directory-row > .gs-directory-art > img {
+ display:block;position:relative;z-index:1;width:100%;height:100%;max-width:100%;object-fit:cover;object-position:center;
 }
+:root:is([data-gs-theme="next-level"],[data-gs-concept]) .gs-directory-row > .gs-directory-art > img[data-cover-focus="top"] {object-position:center top}
+:root:is([data-gs-theme="next-level"],[data-gs-concept]) .gs-directory-row > .gs-directory-art > img[data-cover-focus="bottom"] {object-position:center bottom}
+:root:is([data-gs-theme="next-level"],[data-gs-concept]) .gs-directory-row > .gs-directory-art > img[data-cover-focus="left"] {object-position:left center}
+:root:is([data-gs-theme="next-level"],[data-gs-concept]) .gs-directory-row > .gs-directory-art > img[data-cover-focus="right"] {object-position:right center}
 :root:is([data-gs-theme="next-level"],[data-gs-concept]) .gs-reference-art > img {object-fit:contain}
 .gs-directory-gallery {position:relative;min-width:0;min-height:150px;overflow:hidden}
 .gs-directory-gallery > .gs-directory-art {display:block}
@@ -290,26 +301,36 @@ main:has(#directory-grid:checked) .gs-directory-views .gs-directory-art {width:1
 .gs-directory-gallery-controls button:focus-visible {outline:2px solid white;outline-offset:2px}
 main:has(#directory-grid:checked) .gs-directory-views .gs-directory-gallery,
 main:has(#directory-grid:checked) .gs-directory-views .gs-directory-art {
- width:100%;aspect-ratio:16/9;height:auto;
+ width:100%;aspect-ratio:auto;height:auto;
 }
 @media(max-width:540px) {
  :root:is([data-gs-theme="next-level"],[data-gs-concept]) .gs-directory-art,
  :root:is([data-gs-theme="next-level"],[data-gs-concept]) .gs-directory-gallery {width:100%;aspect-ratio:16/9;height:auto;min-height:0}
+ :root:is([data-gs-theme="next-level"],[data-gs-concept]) .gs-directory-art {width:100%;aspect-ratio:auto;height:auto;min-height:0}
 }
 
 
 /* Keep directory cards aligned across both views. */
-.gs-directory-rows {grid-auto-rows:1fr}
-:root:is([data-gs-theme="next-level"],[data-gs-concept]) .gs-directory-row {min-width:0;min-height:clamp(180px,15vw,230px)}
+:root:is([data-gs-theme="next-level"],[data-gs-concept]) .gs-directory-rows .ds-publication-items {grid-auto-rows:auto;align-content:start}
+:root:is([data-gs-theme="next-level"],[data-gs-concept]) .gs-directory-rows {container-type:inline-size;grid-auto-rows:clamp(180px,22.5cqw,260px);align-content:start}
+:root:is([data-gs-theme="next-level"],[data-gs-concept]) .gs-directory-rows .ds-publication-items {grid-auto-rows:clamp(180px,22.5cqw,260px)}
+:root:is([data-gs-theme="next-level"],[data-gs-concept]) .gs-directory-row {min-width:0;min-height:0}
 .gs-directory-copy {display:flex;flex-direction:column;justify-content:center;min-width:0;overflow:hidden}
 .gs-directory-copy h2,.gs-directory-copy p {display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
 .gs-directory-copy h2 {-webkit-line-clamp:2}
-.gs-directory-copy p {-webkit-line-clamp:3}
+.gs-directory-copy p {-webkit-line-clamp:2}
 .gs-directory-meta {flex-wrap:nowrap;overflow:hidden}
 main:has(#directory-grid:checked) .gs-directory-views .gs-directory-row {min-height:0}
-:root:is([data-gs-theme="next-level"],[data-gs-concept]) main:has(#directory-grid:checked) .gs-directory-views .gs-directory-art {height:auto;aspect-ratio:16/9}
+:root:is([data-gs-theme="next-level"],[data-gs-concept]) main:has(#directory-grid:checked) .gs-directory-views .gs-directory-art {height:auto;aspect-ratio:auto}
 @media(max-width:540px) {
- :root:is([data-gs-theme="next-level"],[data-gs-concept]) .gs-directory-row {min-height:0}
+ :root:is([data-gs-theme="next-level"],[data-gs-concept]) .gs-directory-row {
+  display:grid;grid-template-columns:minmax(0,1fr);height:auto;min-height:0;
+ }
+ :root:is([data-gs-theme="next-level"],[data-gs-concept]) .gs-directory-rows,
+ :root:is([data-gs-theme="next-level"],[data-gs-concept]) .gs-directory-rows .ds-publication-items {grid-auto-rows:auto}
+ :root:is([data-gs-theme="next-level"],[data-gs-concept]) .gs-directory-row > .gs-directory-art {width:100%;height:auto;aspect-ratio:auto}
+ :root:is([data-gs-theme="next-level"],[data-gs-concept]) .gs-directory-row > .gs-directory-art > img {width:100%;height:auto;max-width:100%}
+ :root:is([data-gs-theme="next-level"],[data-gs-concept]) .gs-directory-art > img {width:100%;height:auto;max-width:100%}
  .gs-directory-meta {flex-wrap:wrap}
 }
 
@@ -473,14 +494,19 @@ main:has(#directory-grid:checked) .gs-directory-views .gs-directory-row {min-hei
  :root[data-direction="next-level"] .gs-directory-views .gs-directory-row {
   display:grid!important;
   grid-template-columns:minmax(0,1fr)!important;
-  min-height:0!important;
-  gap:12px;
-  padding:12px;
+  height:auto!important;min-height:0!important;
+  gap:0;
+  padding:0;
  }
- :root[data-direction="next-level"] .gs-directory-views :is(.gs-directory-art,.gs-directory-gallery) {
+ :root[data-direction="next-level"] .gs-directory-views .gs-directory-rows,
+ :root[data-direction="next-level"] .gs-directory-views .ds-publication-items {grid-auto-rows:auto!important}
+ :root[data-direction="next-level"] .gs-directory-views .gs-directory-gallery {
   width:100%!important;
   height:auto!important;
   aspect-ratio:16/9!important;
+ }
+ :root[data-direction="next-level"] .gs-directory-views .gs-directory-art {
+  width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:auto!important;
  }
  :root[data-direction="next-level"] .gs-directory-meta {flex-wrap:wrap}
  :root[data-direction="next-level"] .gs-directory-copy :is(h2,p) {

@@ -57,7 +57,7 @@ export function decoratePublicPage(html,{path,query,theme='next-level',siteMenu=
   return engagementMarkup(presentSite(html,{path,query,theme,siteMenu}),path,locale,{reviewing,tracking});
 }
 
-export function createGameshow({fullPreview=false,publicSiteOrigin=null,editorial=null,qaWrites=false,revision=null,admin=null,analytics=null,commerce=null,consoleArticles=null,consoleLibrary=null,newsroom=null}={}) {
+export function createGameshow({fullPreview=false,publicSiteOrigin=null,editorial=null,qaWrites=false,revision=null,admin=null,analytics=null,commerce=null,consoleArticles=null,consoleLibrary=null,newsroom=null,mediaReader=null}={}) {
   if (revision !== null && !/^[a-f0-9]{40}$/.test(revision)) throw Error('Revisão inválida');
   return createServer(async (req,res)=>{
     let siteTheme='next-level',siteMenu=null,url,locale='pt-BR',reviewing=false,publicPath;
@@ -167,6 +167,14 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
         return asset?send(200,asset.type,asset.body):send(404,'text/plain','Arquivo não encontrado.');
       }
       if (path==='/healthz') return send(200,'application/json',JSON.stringify({status:'ok',renderer:'react-ssr',...(revision ? {revision} : {})}));
+      const mediaPath=/^\/cms-media\/([a-f0-9]{64}\.(?:png|jpg|webp|avif))$/.exec(path);
+      if(mediaPath&&mediaReader) {
+        if(!['GET','HEAD'].includes(req.method))return send(405,'text/plain; charset=utf-8','Método não permitido.');
+        const bytes=await mediaReader(mediaPath[1]);
+        if(!bytes)return send(404,'text/plain; charset=utf-8','Arquivo não encontrado.');
+        const type={png:'image/png',jpg:'image/jpeg',webp:'image/webp',avif:'image/avif'}[mediaPath[1].split('.').pop()];
+        return send(200,type,bytes,{'Content-Length':String(bytes.length)});
+      }
       const indexOrigin=!reviewing&&newsroom&&publicOrigin(publicSiteOrigin);
       if(indexOrigin&&path==='/sitemap.xml') {
         const paths=await newsroom.sitemapPaths();
@@ -278,7 +286,10 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
         try { filters=parseConsoleQuery(url.searchParams); }
         catch { return send(400,'text/plain; charset=utf-8','Filtros inválidos.'); }
         const rows=consoleLibrary ? await consoleLibrary.list(sqlConsoleFilters(filters)) : undefined;
-        const catalog=rows && {...rows,items:rows.items.map(consoleTileFromSql)};
+        const consoleMedia=new Map((newsroom?await newsroom.publicRecords('media'):[])
+          .filter(r=>r.payload?.assetType==='console-photo'&&r.payload?.consoleSlug)
+          .map(r=>[r.payload.consoleSlug,r.payload]));
+        const catalog=rows && {...rows,items:rows.items.map(row=>consoleTileFromSql({...row,asset_path:consoleMedia.get(row.slug)?.assetPath}))};
         return send(200,'text/html; charset=utf-8',renderConsoleCatalog(filters,catalog));
       }
       const libraryRoute=consoleLibrary && /^\/consoles\/([a-z0-9-]+)\/(ficha\/)?$/.exec(path);
@@ -286,6 +297,14 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
         if(libraryRoute[1].length>120) return send(404,'text/plain; charset=utf-8','Página não encontrada.');
         const record=await consoleLibrary.get(libraryRoute[1]);
         if(!record) return send(404,'text/plain; charset=utf-8','Página não encontrada.');
+        if(newsroom){
+          const consoleMedia=(await newsroom.publicRecords('media')).filter(r=>r.payload?.assetType==='console-photo'&&r.payload?.consoleSlug===record.slug);
+          const bySlot=new Map(consoleMedia.map(r=>[r.payload.slot??'main',r.payload]));
+          record.images=record.images.map(image=>({...image,asset_path:bySlot.get(image.slot)?.assetPath??null,
+            credit:bySlot.get(image.slot)?.credit??image.credit,license:bySlot.get(image.slot)?.license??image.license,
+            source_url:bySlot.get(image.slot)?.sourceUrl??image.source_url}));
+          if(record.images[0])record.asset_path=record.images.find(image=>image.slot==='main')?.asset_path??null;
+        }
         const linked=!libraryRoute[2] && consoleArticles && consoleById.has(record.slug)
           ? await consoleArticles.listPublished(record.slug) : [];
         return send(200,'text/html; charset=utf-8',renderLibraryRecord(path,record,linked));

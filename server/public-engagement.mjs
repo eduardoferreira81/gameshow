@@ -17,8 +17,7 @@ export function engagementMarkup(html,path,locale='pt-BR',{reviewing=false,track
   const article=html.search(/<article\b[^>]*class="[^"]*\bve-article\b/);
   const end=article>=0?html.indexOf('</header>',article):-1;
   if(end>=0){
-   html=html.slice(0,end+9)+box+html.slice(end+9);
-   html=html.replace(/(<section class="gs-share ds-share-panel"[\s\S]*?<\/section>)(<\/article>)/,'$1$2');
+   html=html.slice(0,end)+box+html.slice(end);
   }
   else html=html.replace('</main>',box+'</main>');
  }

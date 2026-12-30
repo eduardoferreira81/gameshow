@@ -1,7 +1,6 @@
 import React from 'react';
-import {isCatalogImage} from '../cms/console-seed.mjs';
 const h=React.createElement;
-export const safeMediaPath=value=>typeof value==='string'&&(/^\/cms-media\/[a-f0-9]{64}\.(png|jpg|webp|avif)$/.test(value)||(/^\/assets\/next-level\/media\/[a-z0-9-]+\.webp$/.test(value)&&(/^\/assets\/next-level\/media\/game-(stk|stk2|0ad|supertux|freeciv|openttd|factorio-(14|19|21))\.webp$/.test(value)||isCatalogImage(value))))?value:null;
+export const safeMediaPath=value=>typeof value==='string'&&/^\/cms-media\/[a-f0-9]{64}\.(png|jpg|webp|avif)$/.test(value)?value:null;
 export function mediaLayoutFor(type,layout,count) {
   if(count<1)return 'cover';
   if(layout==='inline')return 'inline';
@@ -11,7 +10,7 @@ export function mediaLayoutFor(type,layout,count) {
 }
 export function ArticleImage({image,priority=false}) {
   if(!safeMediaPath(image?.assetPath))return null;
-  return h('figure',{className:'ds-article-image'+(isCatalogImage(image.assetPath)?' ds-article-image--console':'')},
+  return h('figure',{className:'ds-article-image'+(image.assetType==='console-photo'?' ds-article-image--console':'')},
     h('a',{href:image.assetPath,'data-image-zoom':'','aria-label':'Ampliar imagem: '+(image.alt||'Imagem')},
       h('img',{src:image.assetPath,alt:image.alt??'',loading:priority?'eager':'lazy',decoding:'async'})),
     (image.caption||image.credit)&&h('figcaption',null,image.caption&&h('span',null,image.caption+' · '),image.sourceUrl&&/^https:\/\//.test(image.sourceUrl)?h('a',{href:image.sourceUrl,rel:'noopener noreferrer'},image.credit):image.credit, image.licenseUrl&&/^https:\/\//.test(image.licenseUrl)&&h('a',{href:image.licenseUrl,rel:'noopener noreferrer'},' · Licença')));

@@ -41,3 +41,15 @@ export function relatedStories(article,candidates,gameRecords=[],limit=4){
  };
  return candidates.filter(a=>a.slug!==article.slug).sort((a,b)=>score(b)-score(a)||String(b.published_at??'').localeCompare(String(a.published_at??''))).slice(0,limit);
 }
+
+// Pick the newest available story from each section, excluding the section
+// the reader is already browsing. Input order is preserved for ranked lists.
+export function onePerOtherSection(currentType,candidates){
+ const selected=[],seen=new Set();
+ for(const article of candidates){
+  const type=article.railSection??article.content_type;
+  if(!type||(currentType==='special'?isSpecialFeature(article):type===currentType)||seen.has(type))continue;
+  seen.add(type);selected.push(article);
+ }
+ return selected;
+}

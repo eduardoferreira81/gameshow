@@ -8,12 +8,11 @@ import { readFile } from 'node:fs/promises';
 import { gunzip } from 'node:zlib';
 import { promisify } from 'node:util';
 import { approvedHome, approvedDirectory, approvedCalendar, approvedConsoleDirectory } from './approved-home.mjs';
-import { calendarRecords, directoryArticles } from '../cms/newsroom-routes.mjs';
+import { calendarRecords, directoryArticles, railCandidateArticles } from '../cms/newsroom-routes.mjs';
 import { newsroomSection, EditorialRail } from './newsroom-public.mjs';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { isCatalogImage } from '../cms/console-seed.mjs';
 import { safeMediaPath } from '../design-system/article-media.mjs';
-import { isSpecialFeature } from './premium-editorial.mjs';
+import { isSpecialFeature, onePerOtherSection } from './premium-editorial.mjs';
 
 const unpack=promisify(gunzip);
 let cached;
@@ -95,7 +94,7 @@ function upgradeBreadcrumbs(body) {
 function upgradeViewSwitches(body){
  const icon=key=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+switchApi.paths[key]+'"/></svg>';
  return body.replace(/<div class="directory-display"[^>]*>[\s\S]*?<\/div>/g,()=>'<div class="directory-display gs-view-switch" role="group" aria-label="Visualização">'+
-  [['list','Lista'],['grid','Grade']].map(([key,label])=>'<button type="button" data-display-choice="'+key+'" aria-label="'+label+'" title="'+label+'" aria-pressed="'+(key==='list')+'">'+icon(key)+'</button>').join('')+'</div>');
+  [['list','Lista'],['grid','Grade']].map(([key,label])=>'<button type="button" class="ds-action" data-size="sm" data-variant="neutral" data-ds-toggle="true" data-display-choice="'+key+'" aria-label="'+label+'" title="'+label+'" aria-pressed="'+(key==='list')+'"><span class="ds-action__content">'+icon(key)+'</span></button>').join('')+'</div>');
 }
 function withRail(body,related){
  const rail=renderToStaticMarkup(React.createElement(EditorialRail,{related}));
@@ -167,29 +166,32 @@ export async function fullPreviewHtml(newsroom=null,locale='pt-BR') {
     return {...r,payload:{...r.payload,coverPath:coverPath??null}};
   });
   const body=approvedHome(page.body,{articles:await directoryArticles(newsroom,localized),
-    curation,releases:homeReleases,events:events.map(r=>localizeRecord('event',r,locale)),locale,consoles:consoles.map(r=>({...r,payload:{...r.payload,coverPath:safeMediaPath(assets.get(r.payload.imageMedia)?.assetPath)??(isCatalogImage(r.payload.image?.path)?r.payload.image.path:null)}}))});
+    curation,releases:homeReleases,events:events.map(r=>localizeRecord('event',r,locale)),locale,consoles:consoles.map(r=>({...r,payload:{...r.payload,coverPath:safeMediaPath(assets.get(r.payload.imageMedia)?.assetPath)}}))});
   return documentFor(b,page,body,'/');
 }
 export async function approvedPublicPage(newsroom,route,locale='pt-BR') {
   const types={'/noticias/':'news','/reviews/':'review','/analises/':'analysis','/guias/':'guide','/hardware/':'hardware','/retro-lab/':'retro','/especiais/':'special'};
   const b=await previewBundle(),page=b.pages[route];
   if(!page)return null;
+  const railStories=async(currentType=null,excludedSlugs=[])=>{
+    const candidates=await railCandidateArticles(newsroom,locale);
+    return directoryArticles(newsroom,onePerOtherSection(currentType,candidates.filter(a=>!excludedSlugs.includes(a.slug))));
+  };
   let body;
   if(types[route]){
     const articles=await newsroom.publicList(types[route]==='special'?null:types[route]);
     const selected=types[route]==='special'?articles.filter(isSpecialFeature):articles;
     const rows=await directoryArticles(newsroom,await localizedArticles(newsroom,selected,locale));
-    const main=renderToStaticMarkup(newsroomSection(route,rows,locale));
+    const main=renderToStaticMarkup(newsroomSection(route,rows,locale,[],await railStories(types[route],selected.map(a=>a.slug))));
     body=page.body.replace(/<main\b[\s\S]*?<\/main>/,()=>main);
   } else if(route==='/lancamentos/')body=approvedCalendar(page.body,await calendarRecords(newsroom,locale),locale);
   else if(route==='/consoles/'){
     const [records,media,navigation]=await Promise.all([newsroom.publicRecords('console'),newsroom.publicRecords('media'),newsroom.publicRecord('settings','console-navigation')]);
     const assets=new Map(media.filter(m=>m.payload.verified&&m.payload.proof&&m.payload.license).map(m=>[m.slug,m.payload]));
-    body=approvedConsoleDirectory(page.body,records.map(r=>({...r,payload:{...r.payload,coverPath:safeMediaPath(assets.get(r.payload.imageMedia)?.assetPath)??(isCatalogImage(r.payload.image?.path)?r.payload.image.path:null)}})),navigation?.payload);
+    body=approvedConsoleDirectory(page.body,records.map(r=>({...r,payload:{...r.payload,coverPath:safeMediaPath(assets.get(r.payload.imageMedia)?.assetPath)}})),navigation?.payload);
   }
   if(body&&['/lancamentos/','/consoles/'].includes(route)){
-    const related=await directoryArticles(newsroom,(await localizedArticles(newsroom,await newsroom.publicList(),locale)).slice(0,4));
-    body=withRail(body,related);
+    body=withRail(body,await railStories(route==='/lancamentos/'?'release':null));
   }
   return body?documentFor(b,page,body,route):null;
 }

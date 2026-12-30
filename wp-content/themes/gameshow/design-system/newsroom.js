@@ -711,6 +711,12 @@
   });};
   c.append(f,button('Voltar',()=>show('Matérias')));
  }
+ function showGrokTokenOnce(token){
+  const d=document.createElement('dialog'),f=document.createElement('form'),heading=node('h2','Token do MCP do Grok'),description=node('p','Copie e guarde este token agora. Ele não poderá ser consultado novamente; uma nova rotação invalida o anterior.'),input=document.createElement('input'),actions=document.createElement('div');
+  d.className='gs-ui-dialog';d.setAttribute('aria-label','Token do MCP do Grok');input.type='password';input.readOnly=true;input.value=token;input.autocomplete='off';input.setAttribute('aria-label','Token de acesso');input.onfocus=()=>input.select();
+  actions.className='nr-actions';const copy=node('button','Copiar token',{type:'button'}),close=node('button','Fechar',{type:'submit'});copy.onclick=async()=>{try{await navigator.clipboard.writeText(token);status('Token copiado. Guarde-o em local seguro.');}catch{input.type='text';input.select();status('Selecione e copie o token exibido.');}};
+  f.append(heading,description,input);actions.append(copy,close);f.append(actions);d.append(f);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});f.onsubmit=e=>{e.preventDefault();d.close();};d.showModal();input.focus();input.select();
+ }
  async function show(m,options={}) {
   current=m;nav();const c=content(m);
   if(m==='Configurações'&&role==='admin'){
@@ -731,6 +737,26 @@
     await request('dot-access',{action:'revoke'});await show(m);status('Acesso do DOT invalidado.');
    }));
    section.append(dotActions);c.append(section);
+   const grok=await request('grok-mcp'),grokSection=node('section',null,{class:'nr-stat'}),grokActions=node('div',null,{class:'nr-actions'}),enabled=!!grok.autonomousPublish;
+   grokSection.append(node('h2','Integração MCP do Grok'),
+    node('p','Endpoint: '+location.origin+'/mcp/grok. Autenticação por token exclusivo armazenado somente como hash no servidor.'),
+    node('p',grok.tokenConfigured?'Token configurado. A rotação invalida o token anterior.':'Nenhum token configurado.'),
+    node('p',enabled?'Publicação autônoma LIGADA: o Grok ainda precisa passar por todas as validações editoriais e de direitos do CMS.':'Publicação autônoma DESLIGADA: tentativas de publicação serão recusadas no servidor; o Grok pode criar/editar rascunhos próprios e enviá-los à revisão.'),
+    !grok.policyReady&&node('p','A política ativa ainda precisa da atualização versionada v1. Até lá, o CMS impede ligar e usar publicação autônoma.'));
+   grokActions.append(button(grok.tokenConfigured?'Rotacionar token':'Gerar token',async()=>{
+    if(grok.tokenConfigured&&!await GSDialog.confirm('Rotacionar o token? O token atual será invalidado imediatamente.'))return;
+    const result=await request('grok-mcp',{action:'rotate-token'});showGrokTokenOnce(result.token);await show(m);status('Token do MCP do Grok rotacionado.');
+   }));
+   if(grok.tokenConfigured)grokActions.append(button('Revogar token',async()=>{
+    if(!await GSDialog.confirm('Revogar o token do Grok? A integração perderá acesso imediatamente.'))return;
+    await request('grok-mcp',{action:'revoke-token'});await show(m);status('Token do Grok revogado.');
+   }));
+   grokActions.append(button(enabled?'Desligar publicação autônoma':'Ligar publicação autônoma',async()=>{
+    const message=enabled?'Desligar a publicação autônoma do Grok? As próximas tentativas serão recusadas.':'Ligar a publicação autônoma do Grok? O CMS ainda bloqueará qualquer matéria que não passe pelas validações editoriais e de direitos.';
+    if(!await GSDialog.confirm(message))return;
+    await request('grok-mcp',{action:'set-autonomous',enabled:!enabled});await show(m);status('Permissão de publicação autônoma atualizada.');
+   }));
+   grokSection.append(grokActions);c.append(grokSection);
    const diagnostics=node('details',null,{class:'nr-diagnostics'}),actions=node('div',null,{class:'nr-actions'});
    diagnostics.append(node('summary','Diagnóstico técnico'));
    actions.append(button('Testar armazenamento',async()=>{

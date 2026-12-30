@@ -7,12 +7,10 @@ const h=React.createElement;
 const hub=console=>'/consoles/'+console.id+'/';
 const fact=console=>hub(console)+'ficha/';
 const photo=(item,assetPath,eager=false)=>{
-  const src=item.assetPath ?? (item.image ? assetPath+'media/'+item.image : null);
+  const src=typeof item.assetPath==='string'&&/^\/cms-media\/[a-f0-9]{64}\.(png|jpg|webp|avif)$/.test(item.assetPath)?item.assetPath:null;
   if(!src)return h('div',{className:'gs-console-photo gs-console-photo--missing'},'Imagem em verificação');
-  const small=item.image ? assetPath+'media/'+item.image.replace(/\.webp$/,'-450.webp') : null;
   return h('div',{className:'gs-console-photo'},
     h('img',{src,alt:item.alt ?? item.name,width:item.width??900,height:item.photoHeight??500,
-      ...(small?{srcSet:small+' 450w, '+src+' 900w',sizes:eager?'(max-width: 767px) 100vw, 720px':'(max-width: 767px) 48vw, (max-width: 1439px) 32vw, 450px'}:{}),
       loading:eager?'eager':'lazy',decoding:'async'}));
 };
 const textLink=(href,label,cls='gs-editorial-link')=>h('a',{href,className:cls},label);
@@ -33,7 +31,7 @@ function tiles(items,assets){
 
 export function consoleTileFromSql(row){
   const path=row.asset_path;
-  const assetPath=typeof path==='string' && /^\/assets\/next-level\/media\/[a-z0-9-]+\.webp$/.test(path) ? path : null;
+  const assetPath=typeof path==='string' && /^\/cms-media\/[a-f0-9]{64}\.(png|jpg|webp|avif)$/.test(path) ? path : null;
   return {id:row.slug,name:row.name,maker:row.manufacturer,generationLabel:row.generation,
     year:row.first_release_year,kind:row.kind,summary:row.summary,profile:true,assetPath,
     alt:row.alt_text,width:row.intrinsic_width,photoHeight:row.intrinsic_height};
