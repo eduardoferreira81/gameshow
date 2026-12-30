@@ -188,7 +188,29 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
      attr(a,'title',releaseDetails(p));
      return n;
    }));
-
+   const calendarItems=(future.length?future:past).filter(record=>{
+     const date=record.payload?.date;
+     if(typeof date!=='string'||!/^\\d{4}-\\d{2}-\\d{2}$/.test(date))return false;
+     const parsed=new Date(date+'T12:00:00Z');
+     return Number.isFinite(parsed.getTime())&&parsed.toISOString().slice(0,10)===date;
+   });
+   const miniHost=calendar.parent;
+   if(calendarItems.length>0&&calendarItems.length<=4&&miniHost&&!by(miniHost,'gs-release-calendar-mini')){
+     const firstDate=calendarItems[0].payload.date,monthStart=new Date(firstDate.slice(0,7)+'-01T12:00:00Z');
+     const month=firstDate.slice(0,7),offset=(monthStart.getUTCDay()+6)%7,days=new Date(Date.UTC(monthStart.getUTCFullYear(),monthStart.getUTCMonth()+1,0)).getUTCDate();
+     const highlighted=new Set(calendarItems.filter(record=>record.payload.date.startsWith(month)).map(record=>String(Number(record.payload.date.slice(8)))));
+     const mini=parse('<section class="gs-release-calendar-mini" aria-label="Calendário mensal de lançamentos"><div class="gs-release-calendar-mini__head"><b></b><a href="/lancamentos/">Ver calendário</a></div><div class="gs-release-calendar-mini__days" aria-hidden="true"></div></section>')[0];
+     set(tag(by(mini,'gs-release-calendar-mini__head'),'b'),new Intl.DateTimeFormat(locale,{month:'long',year:'numeric',timeZone:'UTC'}).format(monthStart));
+     const dayGrid=by(mini,'gs-release-calendar-mini__days');
+     const weekdayLabels=['S','T','Q','Q','S','S','D'];
+     replaceChildren(dayGrid,[
+       ...weekdayLabels.map(label=>{const cell=parse('<span class="weekday"></span>')[0];set(cell,label);return cell;}),
+       ...Array.from({length:offset},()=>parse('<span></span>')[0]),
+       ...Array.from({length:days},(_,index)=>{const value=String(index+1),cell=parse('<span></span>')[0];if(highlighted.has(value))attr(cell,'class','has-release');set(cell,value);return cell;})
+     ]);
+     const position=miniHost.children.indexOf(calendar);
+     miniHost.children.splice(position+1,0,mini);
+   }
  }
  const showcase=by(root,'ds-console-showcase');
  if(showcase){
