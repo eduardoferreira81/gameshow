@@ -42,7 +42,7 @@ export function HomeEditorial({assets,published=[]}){
      h('p',{className:'home-hero__description'},'Descubra por que este RPG está conquistando jogadores em todo o mundo.'),
      h('span',{className:'home-hero__dots','aria-hidden':true},h('i'),h('i'),h('i')))));
  const rail=h('aside',{className:'home-rail','aria-label':'Mais destaques'},...highlights.map(([tag,title,image,href])=>
-   h('article',{className:'home-hero home-hero--compact',key:tag},
+   h('article',{className:'home-hero home-hero--compact ds-rail-card',key:tag},
      h('a',{className:'home-hero__link',href},
        group('home-hero__art',media(image)),
        group('home-hero__copy',
