@@ -23,7 +23,7 @@ const flagArt={
  es:'<path fill="#aa151b" d="M0 0h30v20H0z"/><path fill="#f1bf00" d="M0 5h30v10H0z"/><path fill="#aa151b" d="M9 8h3v5H9z"/><path fill="#eee" d="M9 8h3v2H9z"/>'
 };
 const flagNames={'pt-BR':'Português (Brasil)',en:'English',es:'Español'};
-function flag(l){return '<svg class="gs-language-flag" viewBox="0 0 30 20" aria-hidden="true" focusable="false">'+flagArt[l]+'</svg><span class="gs-language-code">'+({'pt-BR':'PT',en:'EN',es:'ES'}[l])+'</span>';}
+function flag(l){return '<svg class="gs-language-flag" viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" style="width:24px;height:24px;clip-path:circle(50%)" aria-hidden="true" focusable="false">'+flagArt[l]+'</svg><span class="gs-language-code">'+({'pt-BR':'PT',en:'EN',es:'ES'}[l])+'</span>';}
 export function presentSite(html,{path,query,theme='next-level',siteMenu=null}){
  if(path==='/'&&query.get('comparar-layouts')==='1')return gameConceptGallery();
  if(!html.includes('</head>')||/^\/(?:redacao\/admin|api|homologacao)(\/|$)/.test(path))return html;
