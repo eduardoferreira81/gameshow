@@ -35,7 +35,7 @@ const rows=[
   ['Casual, puzles y ritmo','Mila es espontánea, ingeniosa y atenta a los pequeños detalles. Antes de llamar fácil o difícil a un juego, pregunta si sus reglas se explican bien. Observa cómo los controles, el ritmo, la respuesta y la accesibilidad convierten una idea sencilla en algo memorable y que invita a volver.']]
 ];
 export const previewProfiles=rows.map(([id,oldTitle,oldPortrait,oldSpecialty,oldDescription,slug,title,specialty,description,en,es])=>({
- id,slug,seedIfMissing:!oldTitle,old:oldTitle?{title:oldTitle,specialty:oldSpecialty,description:oldDescription,portrait:'/assets/next-level/media/critic-'+oldPortrait+'.webp'}:null,
+ id,slug,seedIfMissing:!oldTitle||id==='mila-prisma',old:oldTitle?{title:oldTitle,specialty:oldSpecialty,description:oldDescription,portrait:'/assets/next-level/media/critic-'+oldPortrait+'.webp'}:null,
  payload:{title,specialty,description,specialties:[specialty],...(id==='kika-alvor'||id==='mila-prisma'?{designRevision:2}:{}),...(id==='pixel'?{active:false}:{}),portrait:'/assets/next-level/media/critic-'+slug+'.webp',
   localizations:{en:{title,specialty:en[0],description:en[1]},es:{title,specialty:es[0],description:es[1]}}}
 }));
