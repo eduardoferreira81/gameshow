@@ -482,3 +482,9 @@
  :root[data-gs-theme="next-level"] .editorial-home .home-rail {grid-auto-rows:140px}
  :root[data-gs-theme="next-level"] .editorial-home .home-rail>.home-hero--compact {height:140px!important}
 }
+
+/* Let each compact hero be a single full-width card before layering its link. */
+:root[data-gs-theme="next-level"] .editorial-home .home-rail>.home-hero--compact {
+ display:block!important;grid-template-columns:minmax(0,1fr)!important;
+ clip-path:none!important;
+}
