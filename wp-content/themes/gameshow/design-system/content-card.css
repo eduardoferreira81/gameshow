@@ -144,7 +144,7 @@
  display:flex;align-items:center;gap:10px;
 }
 :root[data-gs-theme="next-level"] .home-content-card > .ds-content-card__header h2 {
- font:italic 800 clamp(1rem,6cqi,1.5rem)/1.1 var(--ed-display,Barlow,system-ui,sans-serif)!important;
+ font:italic 800 clamp(1.125rem,1.55vw,1.375rem)/1.1 var(--ed-display,Barlow,system-ui,sans-serif)!important;
  text-transform:uppercase;letter-spacing:-.035em;margin:0;min-width:0;flex:1;
  padding-inline-end:calc(var(--ds-heading-mark-width,24px) + 16px);
 }

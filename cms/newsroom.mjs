@@ -1096,7 +1096,15 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
         if(payload.paused!==undefined)check(typeof payload.paused==='boolean','Configuração inválida.');
         if(payload.autoDraft!==undefined)check(typeof payload.autoDraft==='boolean','Configuração inválida.');
       }
-      if(kind==='curation')check(Array.isArray(payload.slugs)&&payload.slugs.length<=20&&payload.slugs.every(slug),'Curadoria inválida.');
+      if(kind==='curation'){
+        check(Array.isArray(payload.slugs)&&payload.slugs.length<=20&&payload.slugs.every(slug),'Curadoria inválida.');
+        if(payload.sectionTitles!==undefined){
+          const titleKeys=['news','launches','reviews','analysis','retro','hardware','guides','platforms','events'];
+          check(payload.sectionTitles&&typeof payload.sectionTitles==='object'&&!Array.isArray(payload.sectionTitles)&&
+            Object.entries(payload.sectionTitles).every(([key,value])=>titleKeys.includes(key)&&text(value,80)),
+            'Títulos das seções inválidos.');
+        }
+      }
       check(Number.isSafeInteger(n)&&n>=0,'Revisão inválida.');
       return transaction(async c=>{
         if(kind==='media'&&payload.assetType==='profile-portrait'&&state!=='published'){

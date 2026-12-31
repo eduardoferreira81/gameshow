@@ -205,7 +205,7 @@
   console:{title:'',description:'',history:'',specifications:{},sales:[],games:[],sources:[]},
   game:{title:'',description:'',platforms:[],sources:[]},
   profile:{title:'',description:'',specialties:[]},
-  curation:{slugs:[]},
+  curation:{slugs:[],sectionTitles:{news:'Últimas Notícias',launches:'Lançamentos',reviews:'Reviews em Destaque',analysis:'Análises em Destaque',retro:'Retro',hardware:'Hardware',guides:'Guias em destaque',platforms:'Plataformas',events:'Próximos eventos'}},
   settings:{autoDraft:false,priorities:[],allowedSources:[],blockedSources:[],maxDailyTopics:10}
  };
  const guide=window.GSAdminGuide??{entries:{},states:{}};
@@ -1488,6 +1488,12 @@
    fields[k]=field(f,label+(arrays.has(k)?' (separados por vírgula)':''),k,value,type,options);
    if(type==='checkbox')fields[k].checked=!!p[k];
   }
+  const sectionTitleFields={};
+  if(kind==='curation'){
+   const sectionTitles=p.sectionTitles??{};
+   for(const [key,label,fallback] of [['news','Últimas notícias','Últimas Notícias'],['launches','Lançamentos','Lançamentos'],['reviews','Reviews em destaque','Reviews em Destaque'],['analysis','Análises em destaque','Análises em Destaque'],['retro','Retro','Retro'],['hardware','Hardware','Hardware'],['guides','Guias em destaque','Guias em destaque'],['platforms','Plataformas','Plataformas'],['events','Eventos','Próximos eventos']])
+    sectionTitleFields[key]=field(f,'Título da seção · '+label,'sectionTitle-'+key,sectionTitles[key]??fallback);
+  }
   let cover=null,company=null;
   if(kind==='game'){
    const org=await fetchOrganization();
@@ -1529,6 +1535,7 @@
   f.append(node('button','Salvar registro',{type:'submit'}));f.onsubmit=e=>{e.preventDefault();run(async()=>{
    const payload={...p};
    for(const [k,v] of Object.entries(fields))payload[k]=arrays.has(k)?v.value.split(',').map(x=>x.trim()).filter(Boolean):v.type==='checkbox'?v.checked:v.type==='number'?Number(v.value):v.value;
+   if(kind==='curation')payload.sectionTitles=Object.fromEntries(Object.entries(sectionTitleFields).map(([key,input])=>[key,input.value.trim()]));
    if(platforms)payload.platforms=platforms.value.split(',').map(x=>x.trim()).filter(Boolean);
    if(readPlatforms)Object.assign(payload,readPlatforms());
    if(cover)payload.imageMedia=cover.value;

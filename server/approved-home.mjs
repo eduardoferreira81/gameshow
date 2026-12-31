@@ -146,6 +146,8 @@ function cards(container,selector,items,bind,{chronological=false,homeRows=false
 export function approvedHome(body,{articles=[],curation=null,releases=[],consoles=[],events=[],locale='pt-BR',now=new Date()}={}){
  const root=parse(body).find(n=>n.name==='main');
  if(!root)throw Error('Prévia sem conteúdo principal.');
+ const cmsTitles=curation?.payload?.sectionTitles??{};
+ const title=(key,fallback)=>typeof cmsTitles[key]==='string'&&cmsTitles[key].trim()?cmsTitles[key].trim():fallback;
  const order=curation?.payload?.slugs??[];
  const ranked=articles.filter(a=>validSlug(a.slug)).sort((a,b)=>{
    const ai=order.indexOf(a.slug),bi=order.indexOf(b.slug);
@@ -160,7 +162,7 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
    cards(rail,'ds-rail-card',highlights.slice(1),(n,a)=>bindArticle(n,a,'rail'));
    for(const card of all(rail,n=>n.name==='a'&&cls(n,'ds-rail-card')))compactHeroCard(card);
  } else if(lead)replaceChildren(lead,parse('<div><h1>Gameshow</h1><p>Nenhuma matéria publicada.</p></div>'));
- const news=panel(root,'Últimas Notícias'),reviews=panel(root,'Análises em Destaque'),guides=all(root,n=>n.name==='section'&&cls(n,'home-guides'))[0];
+ const news=panel(root,title('news','Últimas Notícias')),reviews=panel(root,title('analysis','Análises em Destaque')),guides=all(root,n=>n.name==='section'&&cls(n,'home-guides'))[0];
  const cardFeedSample=by(news??{},'home-news-cards')?copy(by(news,'home-news-cards')):null;
  cards(by(news??{},'home-news-cards'),'ds-card',remaining.filter(a=>a.content_type==='news'),(n,a)=>bindArticle(n,a,'card'),{homeRows:true,locale});
  const scored=sectionPool.filter(a=>a.content_type==='review');
@@ -169,12 +171,12 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
  const analysisPanel=scored.length&&analysisItems.length&&reviews?copy(reviews):null;
  cards(by(reviews??{},'home-reviews'),'ds-review-card',reviewItems,(n,a)=>bindArticle(n,a,'review'),{homeRows:true,locale});
  if(analysisPanel)cards(by(analysisPanel,'home-reviews'),'ds-review-card',analysisItems,(n,a)=>bindArticle(n,a,'review'),{homeRows:true,locale});
- if(scored.length){set(tag(reviews,'h2'),'Reviews em Destaque');attr(by(reviews,'ds-text-link'),'href','/reviews/')}
+ if(scored.length){set(tag(reviews,'h2'),title('reviews','Reviews em Destaque'));attr(by(reviews,'ds-text-link'),'href','/reviews/')}
  cards(by(guides??{},'home-news-cards'),'ds-card',sectionPool.filter(a=>a.content_type==='guide'),(n,a)=>bindArticle(n,a,'card'),{homeRows:true,locale});
- const retro=panel(root,'Retro Lab'),feature=by(retro??{},'ds-feature-card'),retroItems=sectionPool.filter(a=>a.content_type==='retro'),r=retroItems[0];
+ const retro=panel(root,title('retro','Retro')),feature=by(retro??{},'ds-feature-card'),retroItems=sectionPool.filter(a=>a.content_type==='retro'),r=retroItems[0];
  const hardwareItems=sectionPool.filter(a=>a.content_type==='hardware'),hardware=hardwareItems[0],hardwarePanel=hardware&&retro?copy(retro):null;
  if(hardwarePanel){
-   set(tag(hardwarePanel,'h2'),'Hardware');attr(by(hardwarePanel,'ds-text-link'),'href','/hardware/');
+   set(tag(hardwarePanel,'h2'),title('hardware','Hardware'));attr(by(hardwarePanel,'ds-text-link'),'href','/hardware/');
    const hw=by(hardwarePanel,'ds-feature-card');
    if(hw&&cardFeedSample){const sample=copy(cardFeedSample);attr(hw,'class','home-news-cards gs-home-hardware-feed');replaceChildren(hw,sample.children);cards(hw,'ds-card',hardwareItems,(n,a)=>bindArticle(n,a,'card'),{homeRows:true,locale});}
  }
@@ -246,14 +248,15 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
  // remain unchanged; no empty containers or duplicated stories.
  const shell=by(root,'home-shell'),calendarPanel=by(root,'ds-calendar-panel'),platformPanel=panel(root,'Plataformas em destaque');
  const ad=by(root,'home-ad');
- if(platformPanel){const heading=tag(platformPanel,'h2');if(heading)set(heading,'Plataformas');attr(platformPanel,'class',(platformPanel.attribs.class??'')+' home-platforms');}
- if(calendarPanel){set(tag(calendarPanel,'h2'),future.length?'Próximos lançamentos':'Lançamentos recentes');}
+ if(platformPanel){const heading=tag(platformPanel,'h2');if(heading)set(heading,title('platforms','Plataformas'));attr(platformPanel,'class',(platformPanel.attribs.class??'')+' home-platforms');}
+ if(calendarPanel){set(tag(calendarPanel,'h2'),title('launches','Lançamentos'));}
  const filledNews=by(news??{},'home-news-cards')?.children?.length;
  const filledGuides=by(guides??{},'home-news-cards')?.children?.length;
  const grid=(className,children)=>{const n=parse('<div></div>')[0];attr(n,'class',className+(children.length===1?' home-grid--single':''));n.children=children;return n;};
  if(shell){
    const upcoming=events.filter(e=>validSlug(e.slug)&&e.payload?.title&&Number.isFinite(Date.parse(e.payload.startsAt))&&Date.parse(e.payload.startsAt)>=now.getTime()).sort((a,b)=>Date.parse(a.payload.startsAt)-Date.parse(b.payload.startsAt)).slice(0,4);
-   const eventPanel=upcoming.length?parse('<section class="ds-panel gs-home-events"><div class="ds-section-heading"><h2>Próximos eventos</h2><a class="ds-text-link" href="/eventos/">Ver todos</a></div><ul></ul></section>')[0]:null;
+   const eventPanel=upcoming.length?parse('<section class="ds-panel gs-home-events"><div class="ds-section-heading"><h2></h2><a class="ds-text-link" href="/eventos/">Ver todos</a></div><ul></ul></section>')[0]:null;
+   if(eventPanel)set(tag(eventPanel,'h2'),title('events','Próximos eventos'));
    if(eventPanel)replaceChildren(tag(eventPanel,'ul'),upcoming.map(e=>{
      const node=parse('<li><a><time></time><b></b></a></li>')[0],link=tag(node,'a'),time=tag(node,'time');
      attr(link,'href','/eventos/'+e.slug+'/');attr(time,'datetime',e.payload.startsAt);
