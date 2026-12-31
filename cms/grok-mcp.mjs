@@ -46,7 +46,7 @@ export function createGrokMcp({newsroom,origin,pool,fetchTestImage,production=pr
       const imageTestMode=await newsroom.dotImageTestMode?.()??false;
       return {revision:record.revision,policy:{...record.payload,imageTestMode}};
     });
-    register('search_catalog','Consulta registros publicados de fontes, mídia autorizada, jogos, plataformas e equipe.',
+    register('search_catalog','Consulta registros publicados de fontes, mídia autorizada, jogos, plataformas e equipe. Para associar editor, use o slug de um perfil ativo retornado aqui em article.metadata.profile.',
       {kind:z.enum(['source','media','game','console','profile']),...queryShape},async({kind,query=''})=>{
         const records=await newsroom.publicRecords(kind),needle=query.trim().toLocaleLowerCase('pt-BR');
         const matches=records.filter(record=>!needle||JSON.stringify([record.slug,record.payload]).toLocaleLowerCase('pt-BR').includes(needle));
@@ -61,15 +61,31 @@ export function createGrokMcp({newsroom,origin,pool,fetchTestImage,production=pr
             type:item.content_type,factState:item.fact_state,createdAt:item.created_at,updatedAt:item.updated_at,
             editorialDate:item.metadata?.editorialDate,origin:item.metadata?.origin}));
       });
-    register('create_draft','Cria um rascunho. Com imageTestMode=true, envie metadata.mediaCandidates [{url,pageUrl,alt}]; o CMS importa e associa as candidatas ao rascunho, com direitos pendentes, e retorna mediaImport.',
+    const editorialAssignment=async slug=>{
+      const article=await newsroom.get(bot,slug),profileSlug=String(article.metadata?.profile??'').trim();
+      if(!profileSlug)return {status:'missing',field:'metadata.profile'};
+      const profile=(await newsroom.publicRecords('profile')).find(item=>item.slug===profileSlug);
+      if(!profile||profile.payload?.active===false)return {status:'invalid',profile:profileSlug};
+      return {status:'assigned',profile:profileSlug,title:profile.payload?.title??profileSlug};
+    };
+    const confirmDraft=async value=>({...value,editorialAssignment:await editorialAssignment(value.slug)});
+    register('create_draft','Cria um rascunho. Defina article.metadata.profile com o slug de um perfil ativo da equipe. Para imageTestMode=true, envie metadata.mediaCandidates [{url,pageUrl,alt}] e confira mediaImport; não diga que imagem ou editor foi associado sem status confirmado.',
       {article:z.record(z.string(),z.unknown()),policyRevision:z.number().int().positive()},
-      async({article,policyRevision})=>importPendingMedia(await newsroom.dotCreate(article,policyRevision,'grok'),policyRevision));
-    register('edit_draft','Edita somente rascunho Grok. Com imageTestMode=true, metadata.mediaCandidates [{url,pageUrl,alt}] são importadas e associadas com direitos pendentes; confira mediaImport e use a revisão retornada.',
+      async({article,policyRevision})=>confirmDraft(await importPendingMedia(await newsroom.dotCreate(article,policyRevision,'grok'),policyRevision)));
+    register('edit_draft','Edita somente rascunho Grok. Defina article.metadata.profile com o slug de um perfil ativo da equipe. Com imageTestMode=true, metadata.mediaCandidates [{url,pageUrl,alt}] são importadas e associadas com direitos pendentes; confira mediaImport e editorialAssignment e use a revisão retornada.',
       {slug:z.string().min(1).max(120),article:z.record(z.string(),z.unknown()),revision:z.number().int().positive(),policyRevision:z.number().int().positive()},
-      async({slug,article,revision,policyRevision})=>importPendingMedia(await newsroom.dotEdit(slug,article,revision,policyRevision,'grok'),policyRevision));
-    register('submit_for_review','Envia somente rascunho próprio para revisão humana.',
+      async({slug,article,revision,policyRevision})=>confirmDraft(await importPendingMedia(await newsroom.dotEdit(slug,article,revision,policyRevision,'grok'),policyRevision)));
+    register('submit_for_review','Envia somente rascunho próprio para revisão humana; bloqueia se metadata.profile não apontar para perfil ativo da equipe.',
       {slug:z.string().min(1).max(120),revision:z.number().int().positive(),policyRevision:z.number().int().positive()},
-      ({slug,revision,policyRevision})=>newsroom.dotSubmit(slug,revision,policyRevision,'grok'));
+      async({slug,revision,policyRevision})=>{
+        const assignment=await editorialAssignment(slug);
+        if(assignment.status!=='assigned'){
+          const availableProfiles=(await newsroom.publicRecords('profile')).filter(item=>item.payload?.active!==false)
+            .map(item=>({slug:item.slug,title:item.payload?.title??item.slug,specialty:item.payload?.specialty??''}));
+          return {slug,submitted:false,blocked:'EDITOR_PROFILE_REQUIRED',editorialAssignment:assignment,availableProfiles};
+        }
+        return newsroom.dotSubmit(slug,revision,policyRevision,'grok');
+      });
     register('publish_eligible','Solicita publicação autônoma. O CMS confere a permissão global e valida a matéria a cada chamada.',
       {slug:z.string().min(1).max(120),revision:z.number().int().positive(),policyRevision:z.number().int().positive()},
       ({slug,revision,policyRevision})=>newsroom.grokPublish(slug,revision,policyRevision));
