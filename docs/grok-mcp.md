@@ -9,9 +9,9 @@ O endpoint exige `Authorization: Bearer <token>` com token exclusivo do Grok. O 
 ## Ferramentas expostas
 
 - `get_editorial_policy`: lê a política ativa e sua revisão.
-- `search_catalog`: consulta registros publicados de fontes, mídias com direitos ativos, jogos, plataformas e integrantes da equipe.
+- `search_catalog`: consulta registros publicados de fontes, mídias com direitos ativos, jogos, plataformas e integrantes da equipe. O slug do perfil editorial vai em `article.metadata.profile`.
 - `find_articles`: consulta títulos, estados, fontes e datas para identificar cobertura duplicada.
-- `create_draft` e `edit_draft`: criam/editam exclusivamente rascunhos `agent:grok`. Com `imageTestMode=true`, importam `metadata.mediaCandidates` e associam as imagens ao rascunho; a resposta informa `mediaImport`, os slugs e falhas.
+- `create_draft` e `edit_draft`: criam/editam exclusivamente rascunhos `agent:grok`. Exigem que o artigo informe `metadata.profile` com um perfil ativo; a resposta retorna `editorialAssignment` para confirmar. Com `imageTestMode=true`, importam `metadata.mediaCandidates` e associam as imagens ao rascunho; a resposta informa `mediaImport`, os slugs e falhas. `submit_for_review` bloqueia a ausência de um perfil ativo.
 - `submit_for_review`: encaminha um rascunho próprio ao fluxo de revisão humana.
 - `publish_eligible`: pede publicação. Em cada chamada, o CMS verifica a permissão global, a autoria, a versão da política, fontes, conteúdo, mídia e todas as validações existentes. Modo de teste ou direitos de imagem pendentes sempre bloqueiam.
 
@@ -19,7 +19,11 @@ Nenhuma ferramenta de administração, consulta SQL ou publicação genérica é
 
 ## Imagens candidatas em modo de teste
 
-Quando `get_editorial_policy` retornar `imageTestMode: true`, inclua no artigo `metadata.mediaCandidates` como uma lista de objetos com `url` HTTPS direta, `pageUrl` HTTPS da origem e `alt` descritivo. Após criar ou editar, o MCP baixa e valida cada imagem, grava o arquivo na biblioteca privada e cria um registro de mídia em rascunho com licença e estado pendentes. Ele associa a primeira imagem válida à capa se a capa estiver vazia e adiciona as demais a `metadata.mediaItems` e ao documento editorial quando disponível. Confira `mediaImport.imported`, `mediaImport.associated`, `mediaImport.slugs` e `mediaImport.failed`; só informe cadastro/associação confirmados pelos campos retornados. Mídia pendente pode aparecer no rascunho/revisão privada, mas nunca é autorizada por esse fluxo e bloqueia qualquer publicação. Com `imageTestMode: false`, use somente mídia autorizada já cadastrada.
+Quando `get_editorial_policy` retornar `imageTestMode: true`, inclua no artigo `metadata.mediaCandidates` como uma lista de objetos com `url` HTTPS direta, `pageUrl` HTTPS da origem e `alt` descritivo. Após criar ou editar, o MCP baixa e valida cada imagem, grava o arquivo na biblioteca privada e cria um registro de mídia em rascunho com licença e estado pendentes. Ele associa a primeira imagem válida à capa se a capa estiver vazia e adiciona as demais a `metadata.mediaItems` e ao documento editorial quando disponível. Confira `mediaImport.status`, `mediaImport.imported`, `mediaImport.associated`, `mediaImport.slugs` e `mediaImport.failed`. `status: no_candidates` significa que o Grok não enviou candidatas ao CMS; `disabled` indica que o modo de teste está desligado. Só informe cadastro/associação confirmados pelos campos retornados. Mídia pendente pode aparecer no rascunho/revisão privada, mas nunca é autorizada por esse fluxo e bloqueia qualquer publicação. Com `imageTestMode: false`, use somente mídia autorizada já cadastrada.
+
+## Vínculo de editor
+
+Antes de criar ou enviar uma matéria à revisão, consulte `search_catalog` com `kind: profile`, escolha um perfil ativo cuja especialidade combine com o assunto principal e grave seu `slug` em `article.metadata.profile`. Para pauta de vários gêneros, escolha pelo foco principal da matéria. Não deixe o campo vazio: `submit_for_review` recusará o envio e devolverá a lista de perfis ativos se o vínculo estiver ausente ou inválido.
 
 ## Token e permissão no CMS
 
