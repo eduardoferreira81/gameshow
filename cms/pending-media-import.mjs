@@ -13,10 +13,13 @@ export function createPendingTestMediaImporter({newsroom,pool,actor,fetchMedia=f
   if(!newsroom||!actor||!Number.isInteger(maxCandidates)||maxCandidates<1||maxCandidates>24)
     throw Error('Configuração de importação de mídia inválida.');
   return async function importPendingMedia(result,policyRevision) {
-    if(!pool||!result?.slug||!await newsroom.dotImageTestMode?.())return result;
+    if(!result?.slug)return result;
+    const response=(status,extra={})=>({...result,mediaImport:{status,imported:0,associated:0,failed:[],rights:'unverified',...extra}});
+    if(!await newsroom.dotImageTestMode?.())return response('disabled');
+    if(!pool)return response('unavailable');
     const article=await newsroom.get(actor,result.slug);
     const candidates=(article.metadata.mediaCandidates??[]).slice(0,maxCandidates);
-    if(!candidates.length)return result;
+    if(!candidates.length)return response('no_candidates');
     const records=[];
     for(let offset=0;offset<=10000000;offset+=500) {
       const page=await newsroom.records(actor,'media',offset);
@@ -50,7 +53,7 @@ export function createPendingTestMediaImporter({newsroom,pool,actor,fetchMedia=f
         failed.push({url:candidate.url,code:safeFailureCode(error)});
       }
     }
-    if(!attached.length)return {...result,mediaImport:{imported:0,associated:0,failed,rights:'unverified'}};
+    if(!attached.length)return {...result,mediaImport:{status:'failed',imported:0,associated:0,failed,rights:'unverified',pending:true}};
     const items=[...(article.metadata.mediaItems??[])];
     for(const item of attached)if(!items.some(existing=>existing.media===item.media)&&items.length<12)items.push(item);
     const cover=article.metadata.media||attached[0]?.media||'';
@@ -69,7 +72,7 @@ export function createPendingTestMediaImporter({newsroom,pool,actor,fetchMedia=f
     const updated=await newsroom.dotEdit(result.slug,{
       ...article,metadata:{...article.metadata,...(document?{document}:{}),media:cover,mediaLayout:'inline',mediaItems:items}
     },result.revision,policyRevision,actor.id);
-    return {...updated,mediaImport:{imported,associated:attached.length,slugs:attached.map(item=>item.media),
+    return {...updated,mediaImport:{status:failed.length?'partial':'imported',imported,associated:attached.length,slugs:attached.map(item=>item.media),
       failed,rights:'unverified',pending:true}};
   };
 }
