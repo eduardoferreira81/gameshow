@@ -11,11 +11,15 @@ O endpoint exige `Authorization: Bearer <token>` com token exclusivo do Grok. O 
 - `get_editorial_policy`: lê a política ativa e sua revisão.
 - `search_catalog`: consulta registros publicados de fontes, mídias com direitos ativos, jogos, plataformas e integrantes da equipe.
 - `find_articles`: consulta títulos, estados, fontes e datas para identificar cobertura duplicada.
-- `create_draft` e `edit_draft`: criam e editam exclusivamente rascunhos cuja autoria é `agent:grok`, usando as validações atuais do CMS.
+- `create_draft` e `edit_draft`: criam/editam exclusivamente rascunhos `agent:grok`. Com `imageTestMode=true`, importam `metadata.mediaCandidates` e associam as imagens ao rascunho; a resposta informa `mediaImport`, os slugs e falhas.
 - `submit_for_review`: encaminha um rascunho próprio ao fluxo de revisão humana.
 - `publish_eligible`: pede publicação. Em cada chamada, o CMS verifica a permissão global, a autoria, a versão da política, fontes, conteúdo, mídia e todas as validações existentes. Modo de teste ou direitos de imagem pendentes sempre bloqueiam.
 
 Nenhuma ferramenta de administração, consulta SQL ou publicação genérica é exposta.
+
+## Imagens candidatas em modo de teste
+
+Quando `get_editorial_policy` retornar `imageTestMode: true`, inclua no artigo `metadata.mediaCandidates` como uma lista de objetos com `url` HTTPS direta, `pageUrl` HTTPS da origem e `alt` descritivo. Após criar ou editar, o MCP baixa e valida cada imagem, grava o arquivo na biblioteca privada e cria um registro de mídia em rascunho com licença e estado pendentes. Ele associa a primeira imagem válida à capa se a capa estiver vazia e adiciona as demais a `metadata.mediaItems` e ao documento editorial quando disponível. Confira `mediaImport.imported`, `mediaImport.associated`, `mediaImport.slugs` e `mediaImport.failed`; só informe cadastro/associação confirmados pelos campos retornados. Mídia pendente pode aparecer no rascunho/revisão privada, mas nunca é autorizada por esse fluxo e bloqueia qualquer publicação. Com `imageTestMode: false`, use somente mídia autorizada já cadastrada.
 
 ## Token e permissão no CMS
 
