@@ -58,7 +58,7 @@ export function createNewsroomBrowser({auth,newsroom,origin,csrfKey,authBrowser,
   if(!auth||!newsroom||!authBrowser||new URL(origin).origin!==origin||!origin.startsWith('https://')||
     !Buffer.isBuffer(csrfKey)||csrfKey.length<32)throw Error('Configuração inválida.');
   const dotConnector=createDotConnector({newsroom,tokenHash:dotTokenHash,origin,pool});
-  const grokMcp=createGrokMcp({newsroom,origin});
+  const grokMcp=createGrokMcp({newsroom,origin,pool});
   const version=buildInfo();
   const press=createPressDesk(pool);
   const csrf=token=>createHmac('sha256',csrfKey).update(token).digest('hex');

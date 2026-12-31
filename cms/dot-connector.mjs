@@ -1,53 +1,14 @@
 import {createHash,timingSafeEqual} from 'node:crypto';
 import {NewsroomError} from './newsroom.mjs';
-import {fetchImage,imageDimensions} from './dot-test-image-fetch.mjs';
-import {storeDatabaseMedia} from './media-storage.mjs';
+import {fetchImage} from './dot-test-image-fetch.mjs';
+import {createPendingTestMediaImporter} from './pending-media-import.mjs';
 import {createDotCoverage} from './dot-coverage.mjs';
 
 // Disabled unless a 256-bit token hash is explicitly provisioned in hosting.
 export function createDotConnector({newsroom,tokenHash,origin,pool,fetchTestImage=fetchImage,coverageService,collectPage}) {
   const actor={role:'agent',id:'writer'};
   const coverage=coverageService??(pool?createDotCoverage(pool):null);
-  async function importTestMedia(result,policyRevision) {
-    if(!pool||!result.slug||!await newsroom.dotImageTestMode?.())return result;
-    const article=await newsroom.get(actor,result.slug);
-    const candidates=(article.metadata.mediaCandidates??[]).slice(0,6);
-    if(!candidates.length)return result;
-    const all=[];
-    for(let offset=0;offset<=10000000;offset+=500){const page=await newsroom.records(actor,'media',offset);all.push(...page);if(page.length<500)break;}
-    const byUrl=new Map(all.filter(r=>r.state!=='archived'&&r.payload?.sourceUrl).map(r=>[r.payload.sourceUrl,r]));
-    const attached=[],failed=[];
-    for(const candidate of candidates){
-      try {
-        let item=byUrl.get(candidate.url);
-        if(!item){
-          const {bytes,ext}=await fetchTestImage(candidate.url),dimensions=imageDimensions(bytes,ext);
-          const assetPath=await storeDatabaseMedia(pool,bytes,ext);
-          const slug='discovered-'+createHash('sha256').update(candidate.url).digest('hex').slice(0,40);
-          await newsroom.registerDiscoveredMedia(actor,slug,{title:(candidate.alt||article.title).slice(0,180),assetPath,
-            sourceUrl:candidate.url,proof:candidate.pageUrl,credit:'Fonte: '+new URL(candidate.pageUrl).hostname,
-            alt:(candidate.alt||article.title).slice(0,220),imageWidth:dimensions.width,imageHeight:dimensions.height,sizeBytes:bytes.length});
-          item={slug,payload:{assetPath},state:'draft'};byUrl.set(candidate.url,item);
-        }
-        attached.push({media:item.slug,caption:'Fonte: '+new URL(candidate.pageUrl).hostname,alt:candidate.alt||article.title,after:null});
-      } catch {failed.push(candidate.url);}
-    }
-    if(!attached.length)return {...result,mediaImport:{imported:0,failed,rights:'unverified'}};
-    const items=[...(article.metadata.mediaItems??[])];
-    for(const item of attached)if(!items.some(v=>v.media===item.media)&&items.length<12)items.push(item);
-    const cover=article.metadata.media||attached[0].media;
-    let document=article.metadata.document;
-    if(document?.content){
-      const existing=new Set(document.content.filter(n=>n.type==='editorialImage').map(n=>n.attrs.media));
-      const inserts=attached.filter(i=>i.media!==cover&&!existing.has(i.media)).map(i=>({type:'editorialImage',attrs:{media:i.media,caption:i.caption,alt:i.alt}}));
-      const content=[...document.content];
-      for(const [index,image] of inserts.entries())content.splice(Math.min(content.length,Math.ceil((index+1)*content.length/(inserts.length+1))),0,image);
-      document={...document,content};
-    }
-    const updated=await newsroom.dotEdit(result.slug,{...article,metadata:{...article.metadata,
-      ...(document?{document}:{}),media:cover,mediaLayout:'inline',mediaItems:items}},result.revision,policyRevision);
-    return {...updated,mediaImport:{imported:attached.length,failed,rights:'unverified'}};
-  }
+  const importTestMedia=createPendingTestMediaImporter({newsroom,pool,actor,fetchMedia:fetchTestImage});
   const send=(res,status,body)=>{
     res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
     res.end(JSON.stringify(body));return true;
