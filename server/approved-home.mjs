@@ -174,6 +174,7 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
  if(scored.length){set(tag(reviews,'h2'),title('reviews','Reviews em Destaque'));attr(by(reviews,'ds-text-link'),'href','/reviews/')}
  cards(by(guides??{},'home-news-cards'),'ds-card',sectionPool.filter(a=>a.content_type==='guide'),(n,a)=>bindArticle(n,a,'card'),{homeRows:true,locale});
  const retro=panel(root,title('retro','Retro')),feature=by(retro??{},'ds-feature-card'),retroItems=sectionPool.filter(a=>a.content_type==='retro'),r=retroItems[0];
+ if(retro)set(tag(retro,'h2'),title('retro','Retro'));
  const hardwareItems=sectionPool.filter(a=>a.content_type==='hardware'),hardware=hardwareItems[0],hardwarePanel=hardware&&retro?copy(retro):null;
  if(hardwarePanel){
    set(tag(hardwarePanel,'h2'),title('hardware','Hardware'));attr(by(hardwarePanel,'ds-text-link'),'href','/hardware/');
