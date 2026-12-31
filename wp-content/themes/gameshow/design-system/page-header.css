@@ -244,3 +244,17 @@
 
 /* Keep section descriptions centered with their heading, above the divider. */
 :root[data-gs-theme="next-level"] main[data-ds-page-kind="section"] .ds-page-header:has(> p) {padding-block-end:0}
+/* Editorial directory pagination */
+.gs-directory-toolbar {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:16px 0}
+.gs-directory-toolbar .gs-view-switch {margin:0}
+.gs-directory-page-controls {position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:22px 0 4px}
+.gs-directory-page-controls:has(.gs-choice__trigger[aria-expanded="true"]) {z-index:100}
+.gs-directory-page-size {display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin:0}
+.gs-directory-page-size label {display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;font-weight:700}
+.gs-directory-pagination {display:flex;align-items:center;justify-content:center;gap:8px;margin:0}
+.gs-directory-pagination__current {display:grid;place-items:center;min-width:36px;min-height:36px;padding:0 10px;border-radius:var(--radius-s,8px);background:var(--action,#b9f51c);color:var(--on-action,#17210b);font-weight:800}
+@media (max-width:560px) {
+ .gs-directory-toolbar {align-items:flex-start}
+ .gs-directory-page-controls {align-items:center;justify-content:center}
+ .gs-directory-page-size {width:auto;justify-content:center}
+}

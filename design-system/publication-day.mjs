@@ -33,6 +33,13 @@ export function PublicationDay({day,locale='pt-BR'}){
  const month=new Intl.DateTimeFormat(lang,{month:'short',timeZone:'UTC'}).format(date).replace(/\./g,'').toUpperCase();
  return h('div',{className:'ds-publication-day'},h('time',{dateTime:day},day.slice(8)+' '+month+' '+day.slice(0,4)));
 }
+export function PublicationMonth({month,locale='pt-BR'}){
+ if(!/^\d{4}-\d{2}$/.test(month??''))return null;
+ const date=new Date(month+'-01T12:00:00Z'),lang=localeFor(locale);
+ const parts=new Intl.DateTimeFormat(lang,{month:'long',year:'numeric',timeZone:'UTC'}).formatToParts(date);
+ const label=[parts.find(part=>part.type==='month')?.value,parts.find(part=>part.type==='year')?.value].filter(Boolean).join(' ').toLocaleUpperCase(lang);
+ return h('div',{className:'ds-publication-day ds-publication-month'},h('time',{dateTime:month+'-01'},label));
+}
 export function PublicationTime({value,locale='pt-BR'}){
  const d=publicationInstant(value);if(!d)return null;
  const lang=localeFor(locale);

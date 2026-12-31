@@ -777,6 +777,21 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       const articles=rows.map(r=>({...r,metadata:parse(r.metadata)}));
       return special?articles.filter(isSpecialFeature):articles;
     },
+    async publicPage(type=null,{page=1,size=20}={}) {
+      check(type===null||types.includes(type),'Tipo inválido.');
+      check(Number.isSafeInteger(page)&&page>=1&&page<=100000&&[10,20,50].includes(size),'Paginação inválida.');
+      if(type==='special') {
+        const all=await this.publicList('special');
+        const total=all.length,start=(page-1)*size;
+        return {items:all.slice(start,start+size),total,page,size};
+      }
+      const condition=type?' AND m.content_type=?':'';
+      const params=type?[siteId,type]:[siteId];
+      const [countRows]=await pool.execute(`SELECT COUNT(*) AS total FROM gs_article a JOIN gs_newsroom_article m ON (a.site_id,a.slug)=(m.site_id,m.slug) WHERE a.site_id=? AND a.state='published'${condition}`,params);
+      const total=Number(countRows[0]?.total??0),currentPage=Math.min(page,Math.max(1,Math.ceil(total/size)));
+      const [rows]=await pool.execute(`SELECT a.slug,a.title,a.summary,a.body,a.published_at,a.updated_at,m.content_type,m.fact_state,m.metadata FROM gs_article a JOIN gs_newsroom_article m ON (a.site_id,a.slug)=(m.site_id,m.slug) WHERE a.site_id=? AND a.state='published'${condition} ORDER BY a.published_at DESC,a.slug ASC LIMIT ? OFFSET ?`,[...params,size,(currentPage-1)*size]);
+      return {items:rows.map(r=>({...r,metadata:parse(r.metadata)})),total,page:currentPage,size};
+    },
     async sitemapPaths() {
       const [articles]=await pool.execute("SELECT slug FROM gs_article WHERE site_id=? AND state='published' ORDER BY slug LIMIT 45000",[siteId]);
       const [records]=await pool.execute("SELECT kind,slug FROM gs_newsroom_record WHERE site_id=? AND state='published' AND kind IN ('event','console') ORDER BY kind,slug LIMIT 4000",[siteId]);

@@ -193,7 +193,7 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
         return send(200,'text/html; charset=utf-8',await previewPublicShell(html,path),{'Content-Security-Policy':fullPreviewCsp});
       }
       if(fullPreview&&newsroom){
-        const approved=await approvedPublicPage(newsroom,path,locale);
+        const approved=await approvedPublicPage(newsroom,path,locale,url.searchParams);
         if(approved){
           const origin=indexOrigin;
           return send(200,'text/html; charset=utf-8',origin?indexableHtml(approved,origin,path):approved,
@@ -252,7 +252,7 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
         }
       }
       if(newsroom && (req.method==='GET'||req.method==='HEAD')) {
-        const page=await renderNewsroomRoute(newsroom,path,{locale:locales.includes(url.searchParams.get('lang'))?url.searchParams.get('lang'):'pt-BR'});
+        const page=await renderNewsroomRoute(newsroom,path,{locale:locales.includes(url.searchParams.get('lang'))?url.searchParams.get('lang'):'pt-BR',searchParams:url.searchParams});
         if(page!==null){
           const presented=fullPreview?await previewPublicShell(page,path):page;
           return send(200,'text/html; charset=utf-8',indexOrigin?indexableHtml(presented,indexOrigin,path):presented,

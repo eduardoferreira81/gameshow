@@ -13,17 +13,28 @@ import { newsroomHome, newsroomSection, newsroomArticle, newsroomRecord, newsroo
 const h=React.createElement;
 const withIllustration=(_a,media)=>media??null;
 const sections={'/noticias/':'news','/reviews/':'review','/analises/':'analysis','/guias/':'guide','/hardware/':'hardware','/retro-lab/':'retro','/especiais/':'special'};
+export async function sectionPage(newsroom,type,searchParams=new URLSearchParams()) {
+  const rawPage=Number(searchParams.get('pagina')??1),rawSize=Number(searchParams.get('por-pagina')??20);
+  const page=Number.isSafeInteger(rawPage)&&rawPage>0?Math.min(rawPage,100000):1;
+  const size=[10,20,50].includes(rawSize)?rawSize:20;
+  if(newsroom.publicPage)return newsroom.publicPage(type,{page,size});
+  const rows=await newsroom.publicList(type),total=rows.length,currentPage=Math.min(page,Math.max(1,Math.ceil(total/size)));
+  const start=(currentPage-1)*size;
+  return {items:rows.slice(start,start+size),total,page:currentPage,size};
+}
 export async function calendarRecords(newsroom,locale='pt-BR') {
-  const [manual,games,media,articles,allArticles,translations]=await Promise.all([newsroom.publicRecords('release'),
+  const [manual,games,media,articles,allArticles,translations,consoles,settings]=await Promise.all([newsroom.publicRecords('release'),
     newsroom.publicRecords('game'),newsroom.publicRecords('media'),newsroom.publicCalendar?.()??[],
-    ['en','es'].includes(locale)?newsroom.publicList():[],localizedArticleMap(newsroom,locale)]);
+    ['en','es'].includes(locale)?newsroom.publicList():[],localizedArticleMap(newsroom,locale),newsroom.publicRecords('console'),newsroom.publicRecords('settings')]);
   const articleMap=new Map(allArticles.map(a=>[a.slug,a]));
   const gameMap=new Map(games.map(r=>[r.slug,localizeRecord('game',r,locale).payload])),assets=new Map(media.filter(r=>r.payload.verified&&r.payload.proof&&r.payload.license).map(r=>[r.slug,r.payload]));
   return mergeReleaseRecords([...manual,...articles]).map(r=>{
     const game=gameMap.get(r.payload.gameSlug),image=assets.get(r.payload.imageMedia)??assets.get(game?.imageMedia);
     const localized=localizeRecord('release',r,locale),article=articleMap.get(r.payload.articleSlug);
     const translationMissing=Boolean(['en','es'].includes(locale)&&!game&&article&&!localizeArticle(article,locale,translations));
-    return {...localized,payload:{...localized.payload,gameSlug:game?r.payload.gameSlug:null,gameTitle:game?.title??null,coverPath:image?.assetPath??null,translationMissing}};
+    const platformInput={...r.payload,platforms:(r.payload.platforms??[]).map(value=>String(value).split(';',1)[0].trim()).filter(Boolean)};
+    return {...localized,payload:{...localized.payload,gameSlug:game?r.payload.gameSlug:null,gameTitle:game?.title??null,coverPath:image?.assetPath??null,translationMissing,
+      platformTags:platformTags.resolve(platformInput,consoles,settings).platformTags}};
   }).sort((a,b)=>a.payload.date.localeCompare(b.payload.date));
 }
 // Resolve only published, verified media and published editorial profiles.
@@ -54,7 +65,7 @@ export async function railCandidateArticles(newsroom,locale='pt-BR'){
     .map(a=>localizeArticle(a,locale,translations)).filter(Boolean)
     .sort((a,b)=>String(b.published_at??'').localeCompare(String(a.published_at??'')));
 }
-export async function renderNewsroomRoute(newsroom,path,{locale='pt-BR'}={}) {
+export async function renderNewsroomRoute(newsroom,path,{locale='pt-BR',searchParams=new URLSearchParams()}={}) {
   if(!newsroom)return null;
   const railStories=async(currentType=null,excludedSlugs=[])=>{
     const candidates=await railCandidateArticles(newsroom,locale);
@@ -66,11 +77,11 @@ export async function renderNewsroomRoute(newsroom,path,{locale='pt-BR'}={}) {
     return renderNewsroom(path,newsroomHome(rows,curation,events.map(r=>localizeRecord('event',r,locale)),{locale,releases}),'Gameshow');
   }
   if(sections[path]) {
-    const articles=await newsroom.publicList(sections[path]==='special'?null:sections[path]);
-    const sectionArticles=sections[path]==='special'?articles.filter(isSpecialFeature):articles;
+    const result=await sectionPage(newsroom,sections[path],searchParams);
+    const sectionArticles=result.items;
     const translations=await localizedArticleMap(newsroom,locale);
     const localized=sectionArticles.map(a=>localizeArticle(a,locale,translations)).filter(Boolean);
-    return renderNewsroom(path,newsroomSection(path,await directoryArticles(newsroom,localized),locale,[],await railStories(sections[path],localized.map(a=>a.slug))),path.split('/')[1]);
+    return renderNewsroom(path,newsroomSection(path,await directoryArticles(newsroom,localized),locale,[],await railStories(sections[path],localized.map(a=>a.slug)),result),path.split('/')[1]);
   }
   const article=/^\/materias\/([a-z0-9-]+)\/$/.exec(path);
   if(article) {

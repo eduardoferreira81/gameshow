@@ -12,6 +12,7 @@ const paths={
  calendar:'M3 6h18v15H3zM7 3v6m10-6v6M3 11h18m-14 4h3m4 0h3',
  lab:'M9 3h6m-5 0v7L4 20h16l-6-10V3M7 15h10',
  chip:'M6 6h12v12H6zM9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4',
+ history:'M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5m4-2v5l4 2',
  team:'M15 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM2 21c0-5 3-8 9-8s9 3 9 8m-2-17c4 0 5 6 1 8',
  layers:'m12 3 10 6-10 6L2 9l10-6Zm-10 11 10 6 10-6',
  book:'M3 4h7c2 0 2 2 2 2v15s-1-2-4-2H3zM21 4h-7c-2 0-2 2-2 2v15s1-2 4-2h5z',

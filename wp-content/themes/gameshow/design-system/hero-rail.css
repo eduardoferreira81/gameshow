@@ -48,3 +48,19 @@
   height:140px!important;min-height:140px!important;
  }
 }
+/* Compact cards echo the lead hero: artwork on the right, copy over a soft dark fade. */
+:root[data-gs-theme="next-level"] .editorial-home .home-rail>a.home-hero--compact>.home-hero__art {
+ inset:0!important;right:0!important;width:100%!important;
+}
+:root[data-gs-theme="next-level"] .editorial-home .home-rail>a.home-hero--compact>.home-hero__art::after {
+ inset:0;background:linear-gradient(90deg,#0c102fe8 0%,#0c102fc9 28%,#0c102f75 54%,transparent 82%)!important;
+}
+:root[data-gs-theme="next-level"] .editorial-home .home-rail>a.home-hero--compact>.home-hero__art img[data-console-photo="true"] {object-position:right center!important}
+:root[data-gs-theme="next-level"] .editorial-home .home-rail>a.home-hero--compact>.home-hero__copy {
+ width:49%!important;margin:0!important;padding:12px 14px!important;gap:8px;justify-content:center;background:transparent!important;
+}
+:root[data-gs-theme="next-level"] .editorial-home .home-rail>a.home-hero--compact>.home-hero__copy>.ds-badge {flex:none;margin:0}
+:root[data-gs-theme="next-level"] .editorial-home .home-rail>a.home-hero--compact h2 {
+ margin:0;display:block;overflow:visible;
+ font-size:clamp(15px,1.25vw,18px);line-height:1.2;text-wrap:pretty;overflow-wrap:anywhere;
+}

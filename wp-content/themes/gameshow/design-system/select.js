@@ -7,6 +7,7 @@
     // Deliberately leave advanced or validated inputs with their native UI.
     if (native.multiple || native.size > 1 || native.required || native.querySelector('optgroup') || !native.options.length) return;
     const label = native.labels?.[0];
+    const directoryPagination = native.closest('.gs-directory-page-controls');
     const nested = label?.contains(native);
     const labelText = native.getAttribute('aria-label') || (nested
       ? ([...label.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim() || label.querySelector('span')?.textContent.trim())
@@ -75,18 +76,41 @@
     function close() {
       list.hidden = true;
       trigger.setAttribute('aria-expanded','false');
+      if (directoryPagination) {
+        wrapper.append(list);
+        list.removeAttribute('style');
+      }
       focusOption(-1);
       prefix = '';
       document.removeEventListener('pointerdown',outside);
       window.removeEventListener('resize',place);
+      window.removeEventListener('scroll',place,true);
       if (dismissOpen === close) dismissOpen = undefined;
     }
-    function outside(event) { if (!wrapper.contains(event.target)) close(); }
+    function outside(event) { if (!wrapper.contains(event.target) && !list.contains(event.target)) close(); }
     function place() {
       const bounds = trigger.getBoundingClientRect();
+      if (directoryPagination) {
+        const gap = 8;
+        const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
+        const below = Math.max(0, viewportHeight - bounds.bottom - gap);
+        const above = Math.max(0, bounds.top - gap);
+        const opensUp = list.offsetHeight > below && above > below;
+        const available = opensUp ? above : below;
+        list.style.position = 'fixed';
+        list.style.zIndex = '10000';
+        list.style.insetInlineStart = `${bounds.left}px`;
+        list.style.insetInlineEnd = 'auto';
+        list.style.inlineSize = `${bounds.width}px`;
+        list.style.insetBlockStart = `${opensUp ? Math.max(gap, bounds.top - Math.min(list.offsetHeight, available) - gap) : bounds.bottom + gap}px`;
+        list.style.insetBlockEnd = 'auto';
+        list.style.maxBlockSize = `${Math.max(96, available - gap)}px`;
+        wrapper.classList.toggle('gs-choice--up', opensUp);
+        return;
+      }
       const viewport = window.visualViewport;
       const above = bounds.top - (viewport?.offsetTop ?? 0);
-      const below = (viewport?.height ?? window.innerHeight) + (viewport?.offsetTop ?? 0) - bounds.bottom;
+      let below = (viewport?.height ?? window.innerHeight) + (viewport?.offsetTop ?? 0) - bounds.bottom;
       wrapper.classList.toggle('gs-choice--up', list.offsetHeight > below && above > below);
     }
     function open(index = native.selectedIndex) {
@@ -94,12 +118,14 @@
       dismissOpen?.();
       sync();
       list.hidden = false;
+      if (directoryPagination) document.body.append(list);
       trigger.setAttribute('aria-expanded','true');
       place();
       focusOption(available.includes(index) ? index : available[0]);
       dismissOpen = close;
       document.addEventListener('pointerdown',outside);
       window.addEventListener('resize',place);
+      window.addEventListener('scroll',place,true);
     }
     function choose(index) {
       if (!available.includes(index) || native.matches(':disabled')) { close(); return; }
@@ -172,6 +198,61 @@
       {childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:['disabled','label','selected']});
   }
   document.querySelectorAll('select[data-gs-select]').forEach(enhance);
+  let directoryRequest = 0;
+  async function loadDirectory(url, historyMode = 'push') {
+      const target = new URL(url, location.href);
+      if (target.origin !== location.origin) return false;
+      const currentMain = document.querySelector('main.editorial-home');
+      const currentRows = currentMain?.querySelector('.gs-directory-rows');
+      const currentControls = currentMain?.querySelector('.gs-directory-page-controls');
+      if (!currentMain || !currentRows || !currentControls) return false;
+      const requestId = ++directoryRequest;
+      currentMain.setAttribute('aria-busy','true');
+      try {
+        const response = await fetch(target, {credentials:'same-origin',headers:{Accept:'text/html','X-Requested-With':'fetch'}});
+        if (!response.ok) throw new Error('Não foi possível carregar esta página.');
+        const page = new DOMParser().parseFromString(await response.text(),'text/html');
+        if (requestId !== directoryRequest) return true;
+        const nextMain = page.querySelector('main.editorial-home');
+        const nextRows = nextMain?.querySelector('.gs-directory-rows');
+        const nextControls = nextMain?.querySelector('.gs-directory-page-controls');
+        const currentHeader = currentMain.querySelector('.gs-directory-head');
+        const nextHeader = nextMain?.querySelector('.gs-directory-head');
+        if (!nextRows || !nextControls || !currentControls.isConnected) throw new Error('Resposta de paginação inválida.');
+        dismissOpen?.();
+        currentRows.replaceWith(nextRows);
+        currentControls.replaceWith(nextControls);
+        if (currentHeader && nextHeader) currentHeader.replaceWith(nextHeader);
+        nextControls.querySelectorAll('select[data-gs-select]').forEach(enhance);
+        currentMain.removeAttribute('aria-busy');
+        if (historyMode === 'push') history.pushState({directoryPage:true},'',target.pathname+target.search+target.hash);
+        const focusTarget = nextRows.querySelector('h2 a') || nextRows;
+        if (!focusTarget.hasAttribute('tabindex') && focusTarget === nextRows) focusTarget.setAttribute('tabindex','-1');
+        focusTarget.focus({preventScroll:true});
+        nextRows.scrollIntoView({behavior:'smooth',block:'start'});
+        return true;
+      } catch {
+        currentMain.removeAttribute('aria-busy');
+        if (historyMode === 'pop') location.reload();
+        else location.assign(target.href);
+        return false;
+      }
+  }
+  document.addEventListener('change', event => {
+      const select = event.target.closest('select[data-gs-select]');
+      if (!select?.closest('.gs-directory-page-size')) return;
+      const target = new URL(location.href);
+      target.searchParams.set('por-pagina',select.value);
+      target.searchParams.delete('pagina');
+      loadDirectory(target,'push');
+  });
+  document.addEventListener('click', event => {
+      const link = event.target.closest('.gs-directory-pagination a[href]');
+      if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target || link.hasAttribute('download')) return;
+      event.preventDefault();
+      loadDirectory(link.href,'push');
+  });
+  window.addEventListener('popstate',() => loadDirectory(location.href,'pop'));
   if (document.body.classList.contains('newsroom')) {
     const scan = root => {
       if (root.nodeType !== 1) return;

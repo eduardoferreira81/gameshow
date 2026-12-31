@@ -11,10 +11,45 @@ export function releaseGroups(records,now=new Date()){
  return {future,past};
 }
 
-export function homeHighlights(ranked){
- // Reserve space for the feed when editorial inventory is small.
- const distinct=[...new Map(ranked.map(a=>[a.slug,a])).values()];
- return distinct.slice(0,Math.min(4,Math.max(1,distinct.length-3)));
+const publishedAt=a=>{
+  const value=Date.parse(a.published_at??'');
+  return Number.isFinite(value)?value:-Infinity;
+};
+const hasApprovedImage=a=>Boolean(a.media?.assetPath);
+const canonicalHomeTitles=new Map([
+ ['analysis',new Set(['análises em destaque'])],
+ ['guides',new Set(['guias em destaque'])],
+]);
+export function homeSectionTitle(key,value,fallback){
+ const title=typeof value==='string'?value.trim():'';
+ if(canonicalHomeTitles.get(key)?.has(title.toLocaleLowerCase('pt-BR')))return key==='analysis'?'Análises':'Guias';
+ return title||fallback;
+}
+
+// Automated homepage selection: newest approved image leads; fresh news gets a
+// rail slot when it is among the six newest illustrated stories, then sections vary.
+export function selectHomeStories(articles,limit=3){
+ const distinct=[...new Map(articles.filter(a=>typeof a.slug==='string').map(a=>[a.slug,a])).values()];
+ const ordered=distinct.map((article,index)=>({article,index})).sort((a,b)=>
+  publishedAt(b.article)-publishedAt(a.article)||a.index-b.index
+ ).map(({article})=>article);
+ const hero=ordered.find(hasApprovedImage)??ordered[0]??null;
+ const candidates=ordered.filter(a=>a.slug!==hero?.slug);
+ const rail=[],usedSlugs=new Set(hero?[hero.slug]:[]),usedTypes=new Set(hero?.content_type?[hero.content_type]:[]);
+ const news=candidates.find(a=>a.content_type==='news'&&hasApprovedImage(a));
+ const newsRank=news?ordered.findIndex(a=>a.slug===news.slug):-1;
+ if(news&&newsRank>=0&&newsRank<6&&rail.length<limit){rail.push(news);usedSlugs.add(news.slug);usedTypes.add(news.content_type);}
+ for(const article of candidates){
+  if(rail.length>=limit)break;
+  if(usedSlugs.has(article.slug)||!hasApprovedImage(article)||usedTypes.has(article.content_type))continue;
+  rail.push(article);usedSlugs.add(article.slug);usedTypes.add(article.content_type);
+ }
+ for(const article of candidates){
+  if(rail.length>=limit)break;
+  if(usedSlugs.has(article.slug))continue;
+  rail.push(article);usedSlugs.add(article.slug);
+ }
+ return {hero,rail};
 }
 
 const values=(a,key)=>Array.isArray(a?.metadata?.[key])?a.metadata[key]:[];

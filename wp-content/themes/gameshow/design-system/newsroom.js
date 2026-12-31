@@ -205,7 +205,7 @@
   console:{title:'',description:'',history:'',specifications:{},sales:[],games:[],sources:[]},
   game:{title:'',description:'',platforms:[],sources:[]},
   profile:{title:'',description:'',specialties:[]},
-  curation:{slugs:[],sectionTitles:{news:'Últimas Notícias',launches:'Lançamentos',reviews:'Reviews em Destaque',analysis:'Análises em Destaque',retro:'Retro',hardware:'Hardware',guides:'Guias em destaque',platforms:'Plataformas',events:'Próximos eventos'}},
+  curation:{slugs:[],sectionTitles:{news:'Últimas Notícias',launches:'Lançamentos',reviews:'Reviews em Destaque',analysis:'Análises',retro:'Retro',hardware:'Hardware',guides:'Guias',platforms:'Plataformas',events:'Próximos eventos'}},
   settings:{autoDraft:false,priorities:[],allowedSources:[],blockedSources:[],maxDailyTopics:10}
  };
  const guide=window.GSAdminGuide??{entries:{},states:{}};
@@ -1491,8 +1491,12 @@
   const sectionTitleFields={};
   if(kind==='curation'){
    const sectionTitles=p.sectionTitles??{};
-   for(const [key,label,fallback] of [['news','Últimas notícias','Últimas Notícias'],['launches','Lançamentos','Lançamentos'],['reviews','Reviews em destaque','Reviews em Destaque'],['analysis','Análises em destaque','Análises em Destaque'],['retro','Retro','Retro'],['hardware','Hardware','Hardware'],['guides','Guias em destaque','Guias em destaque'],['platforms','Plataformas','Plataformas'],['events','Eventos','Próximos eventos']])
-    sectionTitleFields[key]=field(f,'Título da seção · '+label,'sectionTitle-'+key,sectionTitles[key]??fallback);
+   for(const [key,label,fallback] of [['news','Últimas notícias','Últimas Notícias'],['launches','Lançamentos','Lançamentos'],['reviews','Reviews em destaque','Reviews em Destaque'],['analysis','Análises','Análises'],['retro','Retro','Retro'],['hardware','Hardware','Hardware'],['guides','Guias','Guias'],['platforms','Plataformas','Plataformas'],['events','Eventos','Próximos eventos']]){
+    let value=sectionTitles[key]??fallback;
+    if(key==='analysis'&&value.trim().toLocaleLowerCase('pt-BR')==='análises em destaque')value='Análises';
+    if(key==='guides'&&value.trim().toLocaleLowerCase('pt-BR')==='guias em destaque')value='Guias';
+    sectionTitleFields[key]=field(f,'Título da seção · '+label,'sectionTitle-'+key,value);
+   }
   }
   let cover=null,company=null;
   if(kind==='game'){

@@ -8,11 +8,11 @@ import { readFile } from 'node:fs/promises';
 import { gunzip } from 'node:zlib';
 import { promisify } from 'node:util';
 import { approvedHome, approvedDirectory, approvedCalendar, approvedConsoleDirectory } from './approved-home.mjs';
-import { calendarRecords, directoryArticles, railCandidateArticles } from '../cms/newsroom-routes.mjs';
+import { calendarRecords, directoryArticles, railCandidateArticles, sectionPage } from '../cms/newsroom-routes.mjs';
 import { newsroomSection, EditorialRail } from './newsroom-public.mjs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { safeMediaPath } from '../design-system/article-media.mjs';
-import { isSpecialFeature, onePerOtherSection } from './premium-editorial.mjs';
+import { onePerOtherSection } from './premium-editorial.mjs';
 
 const unpack=promisify(gunzip);
 let cached;
@@ -75,6 +75,9 @@ export async function previewAsset(kind,index) {
     return m?{type:m[1],body:Buffer.from(m[2],'base64')}:null;
   }
   const key=Object.keys(b.scripts)[Number(index)];
+  if(key?.endsWith('/next-level/select.js')){
+    return {type:'text/javascript; charset=utf-8',body:await readFile(new URL('../wp-content/themes/gameshow/design-system/select.js',import.meta.url),'utf8')};
+  }
   return key?{type:'text/javascript; charset=utf-8',body:b.scripts[key]}:null;
 }
 const controllerMark='<svg class="gs-controller-mark" viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 7c-5 0-8 4-10 11L2.8 29c-.8 4 2.5 6.6 5.7 4.1l8-6.5h15l8 6.5c3.2 2.5 6.5-.1 5.7-4.1L43 18c-2-7-5-11-10-11l-5 2h-8z"/><path d="M12 13v9m-4.5-4.5h9M20 20h2m4 0h2"/><circle cx="34" cy="14" r="1.5"/><circle cx="39" cy="18.5" r="1.5"/><path d="m18 11 3 2h6l3-2"/></svg>';
@@ -140,7 +143,7 @@ function documentFor(b,page,body,route){
     '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
     '<title>Gameshow</title><script src="/assets/next-level/theme.js"></script>'+
     '<link rel="stylesheet" href="/assets/full-preview.css?route='+encodeURIComponent(route)+'">'+
-    '<link rel="stylesheet" href="/assets/next-level/view-switch.css"><link rel="stylesheet" href="/assets/next-level/portal-polish.css"></head>'+
+    '<link rel="stylesheet" href="/assets/next-level/select.css"><link rel="stylesheet" href="/assets/next-level/view-switch.css"><link rel="stylesheet" href="/assets/next-level/portal-polish.css"></head>'+
     '<body class="'+page.bodyClass+'">'+normalize(body,route)+
     scripts.map(i=>'<script defer src="/assets/approved-script/'+i+'.js"></script>').join('')+'</body></html>';
 }
@@ -169,7 +172,7 @@ export async function fullPreviewHtml(newsroom=null,locale='pt-BR') {
     curation,releases:homeReleases,events:events.map(r=>localizeRecord('event',r,locale)),locale,consoles:consoles.map(r=>({...r,payload:{...r.payload,coverPath:safeMediaPath(assets.get(r.payload.imageMedia)?.assetPath)}}))});
   return documentFor(b,page,body,'/');
 }
-export async function approvedPublicPage(newsroom,route,locale='pt-BR') {
+export async function approvedPublicPage(newsroom,route,locale='pt-BR',searchParams=new URLSearchParams()) {
   const types={'/noticias/':'news','/reviews/':'review','/analises/':'analysis','/guias/':'guide','/hardware/':'hardware','/retro-lab/':'retro','/especiais/':'special'};
   const b=await previewBundle(),page=b.pages[route];
   if(!page)return null;
@@ -179,10 +182,10 @@ export async function approvedPublicPage(newsroom,route,locale='pt-BR') {
   };
   let body;
   if(types[route]){
-    const articles=await newsroom.publicList(types[route]==='special'?null:types[route]);
-    const selected=types[route]==='special'?articles.filter(isSpecialFeature):articles;
+    const result=await sectionPage(newsroom,types[route],searchParams);
+    const selected=result.items;
     const rows=await directoryArticles(newsroom,await localizedArticles(newsroom,selected,locale));
-    const main=renderToStaticMarkup(newsroomSection(route,rows,locale,[],await railStories(types[route],selected.map(a=>a.slug))));
+    const main=renderToStaticMarkup(newsroomSection(route,rows,locale,[],await railStories(types[route],selected.map(a=>a.slug)),result));
     body=page.body.replace(/<main\b[\s\S]*?<\/main>/,()=>main);
   } else if(route==='/lancamentos/')body=approvedCalendar(page.body,await calendarRecords(newsroom,locale),locale);
   else if(route==='/consoles/'){

@@ -230,6 +230,22 @@
 :root[data-direction="next-level"] :is(.ds-home-release-compact,.ds-calendar-list__row,.ds-calendar-release) time {
  min-width:0;box-sizing:border-box;padding:6px;white-space:nowrap;
 }
+:root[data-direction="next-level"] .ds-date-badge {
+ --ds-action-fill:var(--ed-accent);--ds-action-edge:var(--ed-edge);--ds-action-ink:var(--ed-accent-ink);
+ position:relative;isolation:isolate;display:flex!important;flex-direction:column;align-items:center;justify-content:center;
+ inline-size:100%;aspect-ratio:1;gap:2px;padding:4px!important;border:0!important;border-radius:8px!important;
+ background:none!important;color:var(--ds-action-ink);text-align:center;white-space:nowrap;
+ font-family:var(--ds-action-display,var(--ed-display));
+}
+:root[data-direction="next-level"] .ds-date-badge::before,
+:root[data-direction="next-level"] .ds-date-badge::after {
+ content:"";position:absolute;inset:0;z-index:-1;border-radius:7px;transform:skew(-9deg);pointer-events:none;
+}
+:root[data-direction="next-level"] .ds-date-badge::before {inset-block-start:3px;background:var(--ds-action-edge)}
+:root[data-direction="next-level"] .ds-date-badge::after {inset-block-end:3px;background:var(--ds-action-fill)}
+:root[data-direction="next-level"] .ds-date-badge > * {position:relative;z-index:1}
+:root[data-direction="next-level"] .ds-date-badge b {font-size:18px;line-height:1;font-weight:800}
+:root[data-direction="next-level"] .ds-date-badge small {font-family:var(--ds-action-body,var(--ed-body));font-size:10px;line-height:1.15;letter-spacing:0;font-weight:800}
 :root[data-direction="next-level"] :is(.home-release-art,.ds-calendar-list__art,.ds-calendar-release__art) {
  display:grid;place-items:center;width:100%;min-width:0;aspect-ratio:16/9!important;overflow:hidden;
  border-radius:var(--gs-card-radius,2px);background:var(--ds-card-item-fill);
@@ -243,6 +259,44 @@
 }
 :root[data-direction="next-level"] .ds-release-grid .ds-calendar-release {
  grid-template-columns:minmax(60px,auto) clamp(80px,19%,144px) minmax(0,1fr)!important;
+}
+:root[data-direction="next-level"] .ds-release-feature-card {
+ display:grid;grid-template-columns:clamp(64px,6.5vw,76px) minmax(200px,26%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+ align-items:stretch;column-gap:clamp(12px,1.5vw,20px);padding:0;min-width:0;box-sizing:border-box;overflow:hidden;
+ border:1px solid var(--ed-line);border-radius:var(--gs-card-radius,2px);
+ background:var(--card-fill,linear-gradient(145deg,#252d52 0%,#171e3d 70%));color:var(--ed-ink);text-decoration:none;box-shadow:none;
+ transition:none;transform:none;
+}
+:root[data-direction="next-level"] .ds-release-feature-card:is(:hover,:focus-visible,:focus-within) {box-shadow:none;transform:none}
+:root[data-direction="next-level"] .ds-release-feature-card:focus-visible {outline:2px solid var(--ed-accent);outline-offset:3px}
+:root[data-direction="next-level"] .ds-release-feature-card__date {
+ grid-column:1;grid-row:1;justify-self:stretch;align-self:stretch;inline-size:100%!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;
+ box-sizing:border-box;border-right:1px solid var(--ed-line)!important;border-radius:0!important;padding:12px!important;
+ background:linear-gradient(90deg,rgba(255,255,255,.015),rgba(255,255,255,.045))!important;color:var(--ed-accent);
+}
+:root[data-direction="next-level"] .ds-release-feature-card__date::before,
+:root[data-direction="next-level"] .ds-release-feature-card__date::after {display:none!important}
+:root[data-direction="next-level"] .ds-release-feature-card__date small {display:none!important}
+:root[data-direction="next-level"] .ds-release-feature-card__date b {font-size:clamp(30px,3.2vw,38px);line-height:1;font-weight:800}
+:root[data-direction="next-level"] .ds-release-feature-card--released .ds-release-feature-card__date {color:var(--ed-muted)}
+:root[data-direction="next-level"] .ds-release-feature-card__status {display:block;margin-top:5px;color:var(--ed-muted);font:800 8px/1 var(--ds-action-body,var(--ed-body));letter-spacing:.08em}
+:root[data-direction="next-level"] .ds-release-feature-card__art {grid-column:2;grid-row:1;display:grid;place-items:center;width:100%;min-width:0;aspect-ratio:16/9;align-self:stretch;overflow:hidden;border-radius:var(--gs-card-radius,2px);background:var(--ed-surface)}
+:root[data-direction="next-level"] .ds-release-feature-card__art img {display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+:root[data-direction="next-level"] .ds-release-feature-card__content {grid-column:3;grid-row:1;display:flex;flex-direction:column;align-self:center;justify-content:center;gap:14px;min-width:0;box-sizing:border-box;padding-block:clamp(14px,2vw,24px);padding-inline-end:clamp(16px,2vw,24px)}
+:root[data-direction="next-level"] .ds-release-feature-card__copy {min-width:0;overflow-wrap:anywhere;line-height:1.25}
+:root[data-direction="next-level"] .ds-release-feature-card__copy>b {margin:0;color:var(--alt);font:800 clamp(18px,2vw,24px)/1.22 var(--ed-heading)}
+:root[data-direction="next-level"] .ds-release-feature-card__platforms {display:flex;flex-wrap:wrap;align-items:center;align-self:flex-start;width:auto;max-width:none;gap:6px;overflow:visible}
+:root[data-direction="next-level"] .ds-release-feature-card__platforms .gs-platform-tag {flex:0 1 auto;min-width:0;height:auto;padding:4px 9px;font-size:12px}
+@media(max-width:760px) {
+ :root[data-direction="next-level"] .ds-release-feature-card {grid-template-columns:clamp(56px,9vw,68px) minmax(140px,34%) minmax(0,1fr)}
+ :root[data-direction="next-level"] .ds-release-feature-card__date b {font-size:clamp(26px,4vw,32px)}
+}
+@media(max-width:480px) {
+ :root[data-direction="next-level"] .ds-release-feature-card {grid-template-columns:clamp(48px,12vw,56px) minmax(96px,34%) minmax(0,1fr);column-gap:8px}
+ :root[data-direction="next-level"] .ds-release-feature-card__platforms {gap:5px}
+ :root[data-direction="next-level"] .ds-release-feature-card__content {gap:9px;padding-block:10px}
+ :root[data-direction="next-level"] .ds-release-feature-card__date {padding:8px 4px!important}
+ :root[data-direction="next-level"] .ds-release-feature-card__date b {font-size:26px}
 }
 :root[data-direction="next-level"] :is(.ds-calendar-list__platforms,.ds-calendar-release__platforms,.home-release-copy > small) {display:none!important}
 :root[data-gs-theme="next-level"] .home-content-card .home-release-row .card-arrow {display:none!important}
