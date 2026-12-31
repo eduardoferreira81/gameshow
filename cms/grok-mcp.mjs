@@ -2,6 +2,7 @@ import {McpServer} from '@modelcontextprotocol/sdk/server/mcp.js';
 import {StreamableHTTPServerTransport} from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import {z} from 'zod';
 import {NewsroomError} from './newsroom.mjs';
+import {createPendingTestMediaImporter} from './pending-media-import.mjs';
 
 const bot={role:'agent',id:'grok'};
 const send=(res,status,body)=>{
@@ -20,8 +21,9 @@ const catalogFields={
   profile:['title','specialty','specialties','description','active'],
 };
 
-export function createGrokMcp({newsroom,origin,production=process.env.NODE_ENV==='production'||process.env.GAMESHOW_CMS_ENABLED==='yes'}){
+export function createGrokMcp({newsroom,origin,pool,fetchTestImage,production=process.env.NODE_ENV==='production'||process.env.GAMESHOW_CMS_ENABLED==='yes'}){
   if(!newsroom||!/^https:\/\//.test(origin??''))throw Error('Configuração MCP do Grok inválida.');
+  const importPendingMedia=createPendingTestMediaImporter({newsroom,pool,actor:bot,...(fetchTestImage?{fetchMedia:fetchTestImage}:{})});
   return async(req,res,path)=>{
     if(path!=='/mcp/grok')return false;
     if(production){
@@ -41,7 +43,8 @@ export function createGrokMcp({newsroom,origin,production=process.env.NODE_ENV==
     register('get_editorial_policy','Lê a política editorial ativa e sua revisão.',{},async()=>{
       const record=await newsroom.publicRecord('settings','editorial-policy');
       if(!record)throw Error('Política editorial indisponível.');
-      return {revision:record.revision,policy:record.payload};
+      const imageTestMode=await newsroom.dotImageTestMode?.()??false;
+      return {revision:record.revision,policy:{...record.payload,imageTestMode}};
     });
     register('search_catalog','Consulta registros publicados de fontes, mídia autorizada, jogos, plataformas e equipe.',
       {kind:z.enum(['source','media','game','console','profile']),...queryShape},async({kind,query=''})=>{
@@ -58,12 +61,12 @@ export function createGrokMcp({newsroom,origin,production=process.env.NODE_ENV==
             type:item.content_type,factState:item.fact_state,createdAt:item.created_at,updatedAt:item.updated_at,
             editorialDate:item.metadata?.editorialDate,origin:item.metadata?.origin}));
       });
-    register('create_draft','Cria um rascunho com a validação editorial existente do CMS.',
+    register('create_draft','Cria um rascunho. Com imageTestMode=true, envie metadata.mediaCandidates [{url,pageUrl,alt}]; o CMS importa e associa as candidatas ao rascunho, com direitos pendentes, e retorna mediaImport.',
       {article:z.record(z.string(),z.unknown()),policyRevision:z.number().int().positive()},
-      ({article,policyRevision})=>newsroom.dotCreate(article,policyRevision,'grok'));
-    register('edit_draft','Edita somente rascunho criado por esta identidade Grok.',
+      async({article,policyRevision})=>importPendingMedia(await newsroom.dotCreate(article,policyRevision,'grok'),policyRevision));
+    register('edit_draft','Edita somente rascunho Grok. Com imageTestMode=true, metadata.mediaCandidates [{url,pageUrl,alt}] são importadas e associadas com direitos pendentes; confira mediaImport e use a revisão retornada.',
       {slug:z.string().min(1).max(120),article:z.record(z.string(),z.unknown()),revision:z.number().int().positive(),policyRevision:z.number().int().positive()},
-      ({slug,article,revision,policyRevision})=>newsroom.dotEdit(slug,article,revision,policyRevision,'grok'));
+      async({slug,article,revision,policyRevision})=>importPendingMedia(await newsroom.dotEdit(slug,article,revision,policyRevision,'grok'),policyRevision));
     register('submit_for_review','Envia somente rascunho próprio para revisão humana.',
       {slug:z.string().min(1).max(120),revision:z.number().int().positive(),policyRevision:z.number().int().positive()},
       ({slug,revision,policyRevision})=>newsroom.dotSubmit(slug,revision,policyRevision,'grok'));
