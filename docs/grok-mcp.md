@@ -23,7 +23,7 @@ Quando `get_editorial_policy` retornar `imageTestMode: true`, inclua no artigo `
 
 ## Vínculo de editor
 
-Antes de criar ou enviar uma matéria à revisão, consulte `search_catalog` com `kind: profile`, escolha um perfil ativo cuja especialidade combine com o assunto principal e grave seu `slug` em `article.metadata.profile`. Para pauta de vários gêneros, escolha pelo foco principal da matéria. Não deixe o campo vazio: `submit_for_review` recusará o envio e devolverá a lista de perfis ativos se o vínculo estiver ausente ou inválido.
+Antes de criar ou enviar uma matéria à revisão, consulte `search_catalog` com `kind: profile`, escolha um perfil ativo cuja especialidade combine com o assunto principal e grave seu `slug` em `article.metadata.profile`. Para pauta de vários gêneros, escolha o perfil ativo mais próximo do foco principal da matéria, priorizando serviço/plataforma quando esse for o assunto central. Não deixe o campo vazio: `submit_for_review` recusará o envio e devolverá a lista de perfis ativos se o vínculo estiver ausente ou inválido.
 
 ## Token e permissão no CMS
 
