@@ -45,7 +45,7 @@ export function createGrokMcp({newsroom,origin,pool,fetchTestImage,production=pr
       const record=await newsroom.publicRecord('settings','editorial-policy');
       if(!record)throw Error('Política editorial indisponível.');
       const imageTestMode=await newsroom.dotImageTestMode?.()??false;
-      return {revision:record.revision,policy:{...record.payload,prompt:record.payload.prompt+'\\n\\n'+grokProfileRule,imageTestMode}};
+      return {revision:record.revision,policy:{...record.payload,prompt:record.payload.prompt+'\n\n'+grokProfileRule,imageTestMode}};
     });
     register('search_catalog','Consulta registros publicados de fontes, mídia autorizada, jogos, plataformas e equipe. Para associar editor, use o slug de um perfil ativo retornado aqui em article.metadata.profile.',
       {kind:z.enum(['source','media','game','console','profile']),...queryShape},async({kind,query=''})=>{
