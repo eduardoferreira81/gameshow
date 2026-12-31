@@ -5,6 +5,7 @@ import {NewsroomError} from './newsroom.mjs';
 import {createPendingTestMediaImporter} from './pending-media-import.mjs';
 
 const bot={role:'agent',id:'grok'};
+const grokProfileRule='VÍNCULO DE EDITOR DO GROK: todo rascunho deve definir metadata.profile com o slug de um perfil ativo. Escolha o perfil mais próximo do foco editorial central; em listas de gêneros mistos, priorize a pauta de serviço/plataforma e não deixe o campo vazio só por não haver especialidade exata. Se não houver nenhum perfil ativo, mantenha o rascunho sem enviar à revisão e informe a pendência.';
 const send=(res,status,body)=>{
   res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',
     'X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex, nofollow'});
@@ -44,7 +45,7 @@ export function createGrokMcp({newsroom,origin,pool,fetchTestImage,production=pr
       const record=await newsroom.publicRecord('settings','editorial-policy');
       if(!record)throw Error('Política editorial indisponível.');
       const imageTestMode=await newsroom.dotImageTestMode?.()??false;
-      return {revision:record.revision,policy:{...record.payload,imageTestMode}};
+      return {revision:record.revision,policy:{...record.payload,prompt:record.payload.prompt+'\\n\\n'+grokProfileRule,imageTestMode}};
     });
     register('search_catalog','Consulta registros publicados de fontes, mídia autorizada, jogos, plataformas e equipe. Para associar editor, use o slug de um perfil ativo retornado aqui em article.metadata.profile.',
       {kind:z.enum(['source','media','game','console','profile']),...queryShape},async({kind,query=''})=>{
