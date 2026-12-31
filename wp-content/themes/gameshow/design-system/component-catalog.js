@@ -13,7 +13,7 @@
   viewSwitch:['Lista e grade','.gs-view-switch button'],
   filter:['Filtro','.console-toolbar .ds-action'],
   pageHeader:['Cabeçalho de página','.ds-page-header h1'],
-  publicationDay:['Separador de data','.ds-publication-day'],
+  publicationDay:['Separador de data','.ds-publication-day,.ds-editorial-divider'],
   input:['Campo de formulário','.gs-console-filter input,.gs-console-filter select'],
   footer:['Rodapé','.gs-site-footer'],
   breadcrumb:['Trilha de navegação','.ds-breadcrumb'],

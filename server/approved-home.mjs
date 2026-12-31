@@ -8,6 +8,8 @@ import { Icon, Score, SectionHeading } from '../design-system/editorial-ui.mjs';
 import { ReleaseFeatureCard } from '../design-system/calendar.mjs';
 import { releaseDisplayTitle, releaseDetails, releaseNotes } from '../design-system/release-title.mjs';
 import { safeMediaPath } from '../design-system/article-media.mjs';
+import { Tag, tagFamily } from '../design-system/platform-tag.mjs';
+import platformTags from '../wp-content/themes/gameshow/design-system/platform-tags.js';
 import { selectHomeStories, homeSectionTitle, releaseGroups,displayHeadline,coverFocus } from './premium-editorial.mjs';
 const consoleImage=value=>safeMediaPath(value);
 
@@ -22,13 +24,10 @@ const setSectionIcon=(n,name)=>{if(n)replaceChildren(by(n,'ds-section-icon'),par
 const replaceChildren=(n,children)=>{if(n)n.children=children};
 function companyMeta(n,maker,extra){
  if(!n)return;
- const badge=parse('<span class="gs-company-badge"><span class="gs-company-badge__name"></span><span class="gs-company-badge__meta"></span></span>')[0];
- attr(badge,'data-company',String(maker??'').toLowerCase());
- set(by(badge,'gs-company-badge__name'),maker);
  const meta=Array.isArray(extra)?extra.filter(Boolean).join(' · '):extra;
- set(by(badge,'gs-company-badge__meta'),meta);
- if(!meta)attr(by(badge,'gs-company-badge__meta'),'hidden','');
- n.children=maker?[badge]:[{type:'text',data:String(meta??'')}];
+ const badge=maker?parse(renderToStaticMarkup(React.createElement(Tag,{label:String(maker),color:tagFamily(String(maker).toLowerCase()),fill:'gradient'})))[0]:null;
+ const year=meta?parse(renderToStaticMarkup(React.createElement(Tag,{label:String(meta),color:'default',fill:'gradient'})))[0]:null;
+ n.children=[badge,year].filter(Boolean);
 }
 
 const attr=(n,k,v)=>{if(n){n.attribs??={};if(v==null)delete n.attribs[k];else n.attribs[k]=String(v)}};
@@ -368,12 +367,24 @@ export function approvedConsoleDirectory(body,records,settings) {
      const entries=[...buckets];
      if(view==='generation')entries.sort((a,b)=>((parseInt(b[0])||0)-(parseInt(a[0])||0))*(nav.generationOrder==='ascending'?-1:1));
      replaceChildren(section,entries.map(([label,items])=>{
-       const g=copy(template);set(tag(g,'h2'),label);set(tag(by(g,'console-group-head'),'span'),items.length);
+       const g=copy(template),head=by(g,'console-group-head'),count=tag(head,'span');set(tag(g,'h2'),label);
+       if(count&&view==='generation')head.children=head.children.filter(child=>child!==count);
+       else if(count)set(count,items.length);
+       attr(head,'class',`${head?.attribs?.class??''} ds-editorial-divider`.trim());
        const grid=by(g,'ds-console-showcase');
        replaceChildren(grid,items.map(r=>{
          const n=copy(originals.get(r.slug)??originalCards[0]),p=r.payload;
          attr(n,'href','/consoles/'+r.slug+'/ficha/?view='+(view==='brand'?'brand':'generation')+'&type='+type);
-         set(tag(n,'b'),p.title);companyMeta(tag(n,'small'),p.manufacturer??p.maker,p.year);
+         const titleTag=tag(n,'b');
+         let platformTag=null;
+         if(titleTag?.parent){
+           set(titleTag,p.title);
+           const tagStyle=platformTags.style(r.slug,p);
+           platformTag=parse(renderToStaticMarkup(React.createElement(Tag,{label:p.title,color:tagFamily(r.slug,tagStyle),fill:'gradient',tagStyle})))[0];
+           attr(platformTag,'data-console-platform','true');
+         } else if(titleTag)set(titleTag,p.title);
+         const makerMeta=tag(n,'small');attr(makerMeta,'class','gs-console-meta');companyMeta(makerMeta,p.manufacturer??p.maker,p.year);
+         if(platformTag&&makerMeta){platformTag.parent=makerMeta;makerMeta.children.splice(Math.min(1,makerMeta.children.length),0,platformTag)}
          const img=tag(n,'img'),src=consoleImage(p.coverPath);
          if(src&&img){attr(img,'src',src);attr(img,'hidden',null)}
          else if(img){attr(img,'src',null);attr(img,'hidden','')}

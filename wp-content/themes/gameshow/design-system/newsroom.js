@@ -1094,7 +1094,7 @@
    await show('Usuários');status('Conta salva.');});};c.append(f,button('Voltar',()=>show('Usuários')));
  }
  function tagPreview(title,slug,payload){
-  const badge=node('span',title,{class:'gs-platform-tag'});
+  const badge=node('span',String(title??'').toLocaleUpperCase('pt-BR'),{class:'gs-platform-tag'});
   for(const [key,value] of Object.entries(GSPlatformTags.style(slug,payload)))badge.style.setProperty(key,value);
   return badge;
  }
@@ -1124,7 +1124,7 @@
    const row=node('div',null,{class:'nr-item'});row.append(tagPreview(r.payload.title,r.slug,r.payload),node('small','Plataforma · '+stateText(r.state)));if(['admin','publisher'].includes(role))row.append(button('Editar plataforma e cores',()=>consoleForm(r)));list.append(row);
   }
   for(const r of settings.filter(r=>r.slug.startsWith(GSPlatformTags.prefix)&&r.state!=='archived')){
-   const row=node('div',null,{class:'nr-item'});row.append(tagPreview(r.payload.title,'',r.payload),node('small','Tag editorial · '+stateText(r.state)));if(['admin','publisher'].includes(role))row.append(button('Editar tag',()=>tagForm(r)));list.append(row);
+    const row=node('div',null,{class:'nr-item'});row.append(tagPreview(r.payload.title,'',r.payload),node('small','Tag editorial · '+stateText(r.state)));if(['admin','publisher'].includes(role))row.append(button('Editar tag',()=>tagForm(r)));list.append(row);
   }
  }
  function tagForm(record=null){
@@ -1150,7 +1150,8 @@
     const id=key==='tagSlugs'?r.slug.slice(GSPlatformTags.prefix.length):r.slug;
     const item=node('label',null),input=node('input',null,{type:'checkbox'});
     input.checked=(previous[key]??[]).includes(id)||(key==='platformSlugs'&&(previous.platforms??[]).some(v=>GSPlatformTags.matchesPlatform(r,v)));
-    item.append(input,tagPreview(r.payload.title,key==='platformSlugs'?id:'',r.payload));grid.append(item);options.push({id,input,name:r.payload.title});
+    const label=r.payload.title;
+    item.append(input,tagPreview(label,key==='platformSlugs'?id:'',r.payload));grid.append(item);options.push({id,input,name:label});
    }
    if(['admin','publisher'].includes(role))box.append(button(key==='platformSlugs'?'Cadastrar plataforma':'Cadastrar tag editorial',()=>key==='platformSlugs'?consoleForm():tagForm()));
    const preserved=(previous[key]??[]).filter(id=>!options.some(o=>o.id===id));
@@ -1164,7 +1165,7 @@
   const c=content(record?'Editar console':'Novo console'),form=node('form',null),p=record?.payload??{};
   const key=field(form,'Identificador','slug',record?.slug??'');if(record)key.readOnly=true;
   const fields={};
-  for(const [k,label,type] of [['title','Nome','text'],['description','Resumo','textarea'],['maker','Fabricante','text'],
+  for(const [k,label,type] of [['title','Nome completo','text'],['description','Resumo','textarea'],['maker','Fabricante','text'],
    ['makerId','Identificador do fabricante','text'],['year','Ano de estreia (se não houver datas regionais)','number'],['generation','Geração','number'],['sales','Vendas e remessas','textarea']])
    fields[k]=field(form,label,k,p[k]??'',type);
   fields.kind=field(form,'Tipo','kind',p.kind??'home','select',[['home','Doméstico'],['handheld','Portátil'],['hybrid','Híbrido'],['microconsole','Microconsole'],['special','Especial']]);

@@ -29,7 +29,7 @@
  function style(slug,payload){const c=colors(slug,payload);return {'--gs-tag-base':c.base,'--gs-tag-accent':c.accent,'--gs-tag-ink':ink(c.base)};}
  const prefix='editorial-tag-';
  function tagRecord(r){return r?.state==='published'&&r.slug?.startsWith(prefix);}
- const aliases={'ps5':'playstation-5','ps4':'playstation-4','ps3':'playstation-3','switch 2':'nintendo-switch-2','switch':'nintendo-switch'};
+ const aliases={'ps5':'playstation-5','ps4':'playstation-4','ps3':'playstation-3','switch 2':'nintendo-switch-2','switch':'nintendo-switch','sega master system':'master-system'};
  const normalize=v=>String(v??'').normalize('NFKC').trim().toLowerCase();
  const compact=v=>normalize(v).replace(/[^a-z0-9]+/g,'');
  function expandPlatforms(names=[]){
@@ -43,13 +43,20 @@
   const ids=new Set([...(metadata.platformSlugs??[]),metadata.console].filter(Boolean));
   const platforms=consoles.filter(r=>ids.has(r.slug)||names.some(name=>matchesPlatform(r,name)));
   const known=platforms.map(r=>({slug:r.slug,title:r.payload.title,style:style(r.slug,r.payload)}));
-  // Retain explicitly recorded labels without a console record (e.g. PC or
-  // Xbox Series S). Do not infer extra platforms from title, article or game.
+  // Some explicitly recorded platforms (e.g. PC and Xbox Series S) do not
+  // have console ficha records. Their public label and colors still come
+  // from the shared CMS tag catalog.
+  const genericRecords=settings.filter(tagRecord);
+  const genericByName=new Map(genericRecords.flatMap(r=>[
+   [compact(r.payload?.title),r],
+   [compact(r.slug.slice(prefix.length)),r]
+  ]).filter(([name])=>name));
   const seen=new Set();
   const custom=names.filter(name=>!platforms.some(r=>matchesPlatform(r,name))).filter(name=>{
     const k=normalize(name);if(seen.has(k))return false;seen.add(k);return true;
-  }).map(title=>({slug:normalize(title),title,style:style(normalize(title))}));
-  const generic=new Map(settings.filter(tagRecord).map(r=>[r.slug.slice(prefix.length),r]));
+  }).map(name=>genericByName.get(compact(name))).filter(Boolean)
+   .map(r=>({slug:r.slug.slice(prefix.length),title:r.payload.title,style:style('',r.payload)}));
+  const generic=new Map(genericRecords.map(r=>[r.slug.slice(prefix.length),r]));
   return {platformTags:[...known,...custom],
    editorialTags:[...new Set(metadata.tagSlugs??[])].map(id=>generic.get(id)).filter(Boolean).map(r=>({slug:r.slug.slice(prefix.length),title:r.payload.title,style:style('',r.payload)}))};
  }

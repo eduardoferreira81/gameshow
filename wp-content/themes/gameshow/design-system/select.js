@@ -226,6 +226,7 @@
         nextControls.querySelectorAll('select[data-gs-select]').forEach(enhance);
         currentMain.removeAttribute('aria-busy');
         if (historyMode === 'push') history.pushState({directoryPage:true},'',target.pathname+target.search+target.hash);
+        else if (historyMode === 'replace') history.replaceState({directoryPage:true},'',target.pathname+target.search+target.hash);
         const focusTarget = nextRows.querySelector('h2 a') || nextRows;
         if (!focusTarget.hasAttribute('tabindex') && focusTarget === nextRows) focusTarget.setAttribute('tabindex','-1');
         focusTarget.focus({preventScroll:true});
@@ -241,11 +242,28 @@
   document.addEventListener('change', event => {
       const select = event.target.closest('select[data-gs-select]');
       if (!select?.closest('.gs-directory-page-size')) return;
+      try { localStorage.setItem('gs-directory-page-size',select.value); } catch {}
       const target = new URL(location.href);
       target.searchParams.set('por-pagina',select.value);
       target.searchParams.delete('pagina');
       loadDirectory(target,'push');
   });
+  const pageSizeSelect = document.querySelector('.gs-directory-page-size select[data-gs-select]');
+  if (pageSizeSelect) {
+    const currentUrl = new URL(location.href);
+    const currentSize = currentUrl.searchParams.get('por-pagina');
+    if (['10','20','50'].includes(currentSize)) {
+      try { localStorage.setItem('gs-directory-page-size',currentSize); } catch {}
+    } else {
+      let savedSize = null;
+      try { savedSize = localStorage.getItem('gs-directory-page-size'); } catch {}
+      if (['10','20','50'].includes(savedSize) && pageSizeSelect.value !== savedSize) {
+        currentUrl.searchParams.set('por-pagina',savedSize);
+        currentUrl.searchParams.delete('pagina');
+        loadDirectory(currentUrl,'replace');
+      }
+    }
+  }
   document.addEventListener('click', event => {
       const link = event.target.closest('.gs-directory-pagination a[href]');
       if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target || link.hasAttribute('download')) return;

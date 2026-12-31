@@ -317,7 +317,7 @@
 .gx-site .gx-inner{max-width:min(1500px,100%);min-width:0}
 .gx-site .gx-inner :is(.gs-directory-row,.gs-rail-topics,.gs-rail-ad,.gs-rail-stories,.gs-profile-story){background:var(--surface)!important;color:var(--ink)!important;border-color:var(--line)!important}
 .gx-site .gx-inner .ds-page-header{--ds-heading-art:var(--accent)}
-.gx-site .gx-inner .ds-publication-day{color:var(--accent)}
+.gx-site .gx-inner :is(.ds-publication-day,.ds-editorial-divider){color:var(--accent)}
 .gx-date{display:flex;align-items:center;gap:10px;color:var(--accent);font-size:13px;font-weight:800;grid-column:1/-1}
 .gx-date::before{content:"";height:14px;width:3px;background:currentColor;transform:skew(-9deg)}
 .gx-date::after{content:"";height:1px;flex:1;background:var(--line)}

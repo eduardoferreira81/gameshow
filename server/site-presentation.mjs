@@ -33,7 +33,7 @@ export function presentSite(html,{path,query,theme='next-level',siteMenu=null}){
  html=html.replace(/<html\b([^>]*)>/i,(_,attrs)=>'<html lang="'+lang+'"'+attrs.replace(/\s(?:lang|data-gs-theme)="[^"]*"/g,'')+' data-gs-theme="'+chosen+'"'+(conceptIds.includes(chosen)?' data-gs-concept="true"':'')+'>');
  html=html.replace(/(<a[^>]*class="ve-signature"[^>]*>)<svg[\s\S]*?<\/svg>/g,'$1'+controllerMark);
  html=html.replace(/(<a\b[^>]*class="footer-word"[^>]*>)(?:<svg[\s\S]*?<\/svg>)?/g,'$1'+controllerMark);
- html=html.replace('</head>','<link rel="stylesheet" href="/assets/next-level/'+(previousConceptIds.includes(chosen)?'game-concepts-legacy.css':conceptIds.includes(chosen)?'game-concepts.css':chosen==='next-level'?'premium-themes.css':'premium-concepts.css')+'">'+(conceptIds.includes(chosen)&&path==='/'?'':'<link rel="stylesheet" href="/assets/next-level/mobile-width.css">')+'</head>');
+ html=html.replace('</head>','<script src="/assets/next-level/preferences.js"></script><link rel="stylesheet" href="/assets/next-level/'+(previousConceptIds.includes(chosen)?'game-concepts-legacy.css':conceptIds.includes(chosen)?'game-concepts.css':chosen==='next-level'?'premium-themes.css':'premium-concepts.css')+'">'+(conceptIds.includes(chosen)&&path==='/'?'':'<link rel="stylesheet" href="/assets/next-level/mobile-width.css">')+'</head>');
  if(conceptIds.includes(chosen)&&path==='/'){
    // The new home compositions own their complete visual system.
    html=html.replace(/<link\b[^>]*rel="stylesheet"[^>]*>/gi,tag=>tag.includes('game-concepts.css')?tag:'')

@@ -2,7 +2,7 @@ import React from 'react';
 import { Icon, Panel, SectionHeading } from './editorial-ui.mjs';
 import { safeMediaPath } from './article-media.mjs';
 import { releaseGameTitle, releaseDisplayTitle, releaseDetails, releaseNotes } from './release-title.mjs';
-import { PlatformTag } from './platform-tag.mjs';
+import { Tag, tagFamily } from './platform-tag.mjs';
 const h=React.createElement;
 export function calendarDate(value) {
   if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return null;
@@ -29,7 +29,7 @@ export function ReleaseFeatureCard({record:r,released=false}) {
     h('span',{className:'ds-release-feature-card__art'+(image?'':' ds-release-feature-card__art--placeholder'), 'aria-hidden':true},image?h('img',{src:image,alt:'',loading:'lazy',decoding:'async'}):h(Icon,{name:'gamepad'})),
     h('span',{className:'ds-release-feature-card__content'},
       h('span',{className:'ds-release-feature-card__copy'},h('b',null,releaseDisplayTitle(p))),
-      platforms.length?h('span',{className:'ds-release-feature-card__platforms','aria-label':'Plataformas'},...platforms.map((platform,i)=>h(PlatformTag,{key:platform.slug+'-'+i,tag:platform}))):null));
+      platforms.length?h('span',{className:'ds-release-feature-card__platforms','aria-label':'Plataformas'},...platforms.map((platform,i)=>h(Tag,{key:platform.slug+'-'+i,label:platform.title,color:tagFamily(platform.slug,platform.style),fill:'gradient',tagStyle:platform.style}))):null));
 }
 export function CalendarPanel({releases=[],recentReleases=[],title='Calendário de Lançamentos',limit=3,locale='pt-BR'}) {
   const denseReleases=releases.length>limit;

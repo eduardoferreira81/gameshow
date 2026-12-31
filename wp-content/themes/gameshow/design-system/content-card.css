@@ -189,6 +189,66 @@
  border:0!important;box-shadow:var(--ds-card-hover-glow)!important;
  transform:translateY(-2px)!important;
 }
+/* Platform rows reuse the editorial item surface and compact metadata rhythm. */
+:root[data-gs-theme="next-level"][data-direction="next-level"] .console-browse .ds-console-showcase-card {
+ border:1px solid var(--card-edge,var(--ed-line,#363d60))!important;border-radius:0!important;
+ background:var(--card-fill,linear-gradient(145deg,#252d52 0%,#171e3d 70%))!important;box-shadow:none!important;
+ transition:border-color .18s ease,background-color .18s ease!important;text-decoration:none!important;
+}
+:root[data-gs-theme="next-level"][data-direction="next-level"] .console-browse .ds-console-showcase-card:is(:hover,:focus-visible,:focus-within) {
+ border-color:var(--card-edge,var(--ed-line,#363d60))!important;
+ background:var(--card-fill,linear-gradient(145deg,#252d52 0%,#171e3d 70%))!important;
+ box-shadow:none!important;transform:none!important;
+}
+:root[data-gs-theme="next-level"][data-direction="next-level"] .console-browse .ds-console-showcase-card > small.gs-console-meta {
+ display:flex;align-items:center;justify-self:start;gap:8px;min-width:0;max-width:100%;margin:0;
+}
+/* In grid view, align manufacturer, platform and year as one compact tag row. */
+:root[data-gs-theme="next-level"][data-direction="next-level"] main[data-directory-display="grid"] .console-browse .ds-console-showcase-card {
+ display:flex!important;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;
+ min-width:0;max-width:100%;overflow:hidden;
+}
+:root[data-gs-theme="next-level"][data-direction="next-level"] main[data-directory-display="grid"] .console-browse .ds-console-showcase-card > .console-catalog-image {
+ display:block;width:100%;min-width:0;max-width:100%;align-self:stretch;box-sizing:border-box;overflow:hidden;
+}
+:root[data-gs-theme="next-level"][data-direction="next-level"] main[data-directory-display="grid"] .console-browse .ds-console-showcase-card > b {display:none!important}
+:root[data-gs-theme="next-level"][data-direction="next-level"] main[data-directory-display="grid"] .console-browse .ds-console-showcase-card > .console-catalog-image img {
+ display:block;width:100%!important;height:100%!important;min-width:0;max-width:100%;max-height:100%;object-fit:contain!important;
+}
+:root[data-gs-theme="next-level"][data-direction="next-level"] main[data-directory-display="grid"] .console-browse .ds-console-showcase-card > small.gs-console-meta {
+ display:flex!important;flex:0 0 auto;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;
+ gap:6px;min-width:0;max-width:100%;width:100%;margin:0;box-sizing:border-box;
+}
+:root[data-gs-theme="next-level"][data-direction="next-level"] main[data-directory-display="grid"] .console-browse .ds-console-showcase-card > small.gs-console-meta > .gs-platform-tag {
+ padding:3px 6px;font-size:11px!important;line-height:1.2;white-space:nowrap;
+}
+:root[data-gs-theme="next-level"] main[data-directory-display="list"] .console-browse .ds-console-showcase-card > small.gs-console-meta > [data-console-platform="true"] {
+ display:none!important;
+}
+/* Give list rows a balanced image and copy column; leave the grid view untouched. */
+@media(min-width:701px){
+ :root[data-gs-theme="next-level"][data-direction="next-level"] main[data-directory-display="list"] .console-browse .ds-console-showcase-card {
+  display:grid!important;grid-template-columns:minmax(220px,34%) minmax(0,1fr) minmax(124px,max-content);grid-template-rows:1fr;
+  align-items:center;gap:0 20px;padding:8px 12px;min-height:100px;
+ }
+ :root[data-gs-theme="next-level"][data-direction="next-level"] main[data-directory-display="list"] .console-browse .ds-console-showcase-card > .console-catalog-image {
+  position:relative;grid-column:1;grid-row:1;display:grid!important;place-items:center;width:100%!important;height:100%!important;min-height:84px;aspect-ratio:auto!important;
+  padding:6px;box-sizing:border-box;overflow:hidden;border-radius:0;background:transparent;
+ }
+ :root[data-gs-theme="next-level"][data-direction="next-level"] main[data-directory-display="list"] .console-browse .ds-console-showcase-card > .console-catalog-image img {
+  position:absolute;inset:6px;display:block;width:calc(100% - 12px)!important;height:calc(100% - 12px)!important;
+  max-width:calc(100% - 12px);max-height:calc(100% - 12px);object-fit:contain;
+ }
+ :root[data-gs-theme="next-level"][data-direction="next-level"] main[data-directory-display="list"] .console-browse .ds-console-showcase-card > .gs-platform-tag {display:none!important}
+ :root[data-gs-theme="next-level"][data-direction="next-level"] main[data-directory-display="list"] .console-browse .ds-console-showcase-card > b {
+  grid-column:2;grid-row:1;align-self:center;min-width:0;line-height:1.3;
+  font-size:clamp(17px,1.3vw,20px)!important;
+ }
+ :root[data-gs-theme="next-level"][data-direction="next-level"] main[data-directory-display="list"] .console-browse .ds-console-showcase-card > small.gs-console-meta {
+  grid-column:3;grid-row:1;align-self:stretch;justify-self:stretch;flex-direction:column;justify-content:center;align-items:flex-start;
+  gap:7px;padding-inline-start:16px;border-inline-start:1px solid var(--ed-line,#363d60);align-items:center;text-align:center;
+ }
+}
 :root[data-gs-theme="next-level"] .editorial-home .home-content-card .ds-calendar-list {
  width:100%;min-width:0;box-sizing:border-box;padding:0!important;margin:0!important;
  align-items:stretch!important;list-style:none;

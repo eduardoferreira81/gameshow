@@ -30,7 +30,7 @@
 :root[data-gs-theme="next-level"][data-theme="light"] .gs-directory-art {background:linear-gradient(145deg,#eeeaff,#f9f8ff)}
 :root[data-gs-theme="next-level"][data-theme="light"] .gs-rail-topics h2 {color:#182751}
 :root[data-gs-theme="next-level"][data-theme="light"] .gs-rail-topics a {background:#eeeaff;color:#472694}
-:root[data-gs-theme="next-level"][data-theme="light"] .ds-publication-day {color:#486709}
+:root[data-gs-theme="next-level"][data-theme="light"] :is(.ds-publication-day,.ds-editorial-divider) {color:#486709}
 :root[data-gs-theme="next-level"][data-theme="light"] :is(.gs-site-footer,.nl-footer) {background:var(--nl-light-shell)!important;color:#f7f6ff!important;border-color:#6257a5!important;border-top:3px solid #b8f51c!important}
 
 @media(prefers-color-scheme:light){
@@ -65,7 +65,7 @@
 :root[data-gs-theme="next-level"]:not([data-theme]) .gs-directory-art {background:linear-gradient(145deg,#eeeaff,#f9f8ff)}
 :root[data-gs-theme="next-level"]:not([data-theme]) .gs-rail-topics h2 {color:#182751}
 :root[data-gs-theme="next-level"]:not([data-theme]) .gs-rail-topics a {background:#eeeaff;color:#472694}
-:root[data-gs-theme="next-level"]:not([data-theme]) .ds-publication-day {color:#486709}
+:root[data-gs-theme="next-level"]:not([data-theme]) :is(.ds-publication-day,.ds-editorial-divider) {color:#486709}
 :root[data-gs-theme="next-level"]:not([data-theme]) :is(.gs-site-footer,.nl-footer) {background:var(--nl-light-shell)!important;color:#f7f6ff!important;border-color:#6257a5!important;border-top:3px solid #b8f51c!important}
 }
 
