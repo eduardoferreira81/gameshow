@@ -51,7 +51,7 @@ test('a shared section heading precedes both columns without a view selector',as
 
 test('only the platform catalog retains a view selector; calendar remains a list',async()=>{
  const {normalizePageHeader}=await import('../design-system/page-header.mjs');
- const markup='<main data-directory-display="grid"><div class="home-shell"><div class="gs-article-layout"><section><header class="ds-directory-head"><h1>Seção</h1></header><div class="directory-display gs-view-switch"><button data-display-choice="list">Lista</button><button data-display-choice="grid">Grade</button></div></section><aside>Publicidade</aside></div></div></main>';
+ const markup='<main data-directory-display="grid"><div class="home-shell"><div class="gs-directory-layout"><section class="gs-directory-surface"><header class="ds-directory-head"><h1>Seção</h1></header><div class="directory-display gs-view-switch"><button data-display-choice="list">Lista</button><button data-display-choice="grid">Grade</button></div></section><aside>Publicidade</aside></div></div></main>';
  const platforms=normalizePageHeader(markup,'/plataformas/');
  assert.match(platforms,/ds-page-header--with-view/);
  assert.match(platforms,/data-display-choice="grid"/);
