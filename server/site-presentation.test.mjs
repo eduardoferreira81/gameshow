@@ -35,7 +35,7 @@ test('Next Level header keeps a visible search beside navigation and two-state c
  assert.match(html,/class="gs-header-search__panel"/);
  assert.match(html,/class="nl-nav nl-desktop-nav">[\s\S]*class="gs-header-search"/);
  assert.doesNotMatch(html,/class="gs-header-search"><summary/);
- assert.match(html,/© 2026 Gameshow · Portal editorial de games/);
+ assert.match(html,/© 2026–2027 Gameshow · Portal editorial de games/);
 });
 test('company suggestions are unique and disabled by default',()=>{
  assert.ok(companyDirectory.length>=100);
