@@ -187,19 +187,29 @@ export function localizeConsole(item,lang){
  if(!['en','es'].includes(lang))return item;
  const override=item.localizations?.[lang]??{},base=seeds.get(item.id??item.slug);
  const hist=localizedConsoleHistory(item.id??item.slug,item.history,lang);
- const defaultDescription=base&&item.description===base.description&&hist?hist.paragraphs[0]:'';
- const specs=(item.specs??[]).map(([k,v])=>[technicalText(k,lang),technicalText(v,lang)]).filter(([k,v])=>k&&v);
- const games=(item.games??[]).map(g=>({name:g.name,reason:gameLocales[g.reason]?.[lang]??''}));
- const variants=(item.variants??[]).map(v=>({...v,name:hardwareName(v.name,lang),description:hardwareText(v.description,lang)??''}));
- const revisions=(item.revisions??[]).map(([k,v])=>[hardwareName(k,lang),hardwareText(v,lang)??'']).filter(([,v])=>v);
- const accessories=(item.accessories??[]).map(([k,v])=>[hardwareName(k,lang),hardwareText(v,lang)??'']).filter(([,v])=>v);
+ const defaultDescription=base&&item.description===base.description&&hist?hist.paragraphs[0]:null;
+ const specs=(item.specs??[]).map(([k,v])=>[technicalText(k,lang)??k,technicalText(v,lang)??v]);
+ const games=(item.games??[]).map(g=>({name:g.name,reason:gameLocales[g.reason]?.[lang]??g.reason}));
+ const variants=(item.variants??[]).map(v=>({...v,name:hardwareName(v.name,lang)??v.name,description:hardwareText(v.description,lang)??v.description}));
+ const revisions=(item.revisions??[]).map(([k,v])=>[hardwareName(k,lang)??k,hardwareText(v,lang)??v]);
+ const accessories=(item.accessories??[]).map(([k,v])=>[hardwareName(k,lang)??k,hardwareText(v,lang)??v]);
  const sources=(item.sources??[]).map((r,i)=>[lang==='en'?'Source '+(i+1):'Fuente '+(i+1),r[1]]);
  const releaseDates=(item.releaseDates??[]).map(r=>({...r,region:technicalText(r.region,lang)??r.region,
-   launchPrice:technicalText(r.launchPrice,lang)??''}));
- return {...item,description:defaultDescription,history:hist?.paragraphs??[],specs,games,sources,
-   sales:salesMap.get(item.sales)?.[lang]??'',
-   variants,revisions,accessories,releaseDates,...override,
-   translationPartial:!hist||!defaultDescription||specs.length!==(item.specs??[]).length||
-    games.some(g=>!g.reason)||variants.some(v=>!v.description)||revisions.length!==(item.revisions??[]).length||
-    accessories.length!==(item.accessories??[]).length||Boolean(item.sales&&!salesMap.has(item.sales))};
+   launchPrice:technicalText(r.launchPrice,lang)??r.launchPrice}));
+ const translated={...item,...override,
+   description:override.description??defaultDescription??item.description,
+   history:override.history??hist?.paragraphs??item.history,
+   specs:override.specs??specs,games:override.games??games,sources:override.sources??sources,
+   sales:override.sales??salesMap.get(item.sales)?.[lang]??item.sales,
+   variants:override.variants??variants,revisions:override.revisions??revisions,
+   accessories:override.accessories??accessories,releaseDates:override.releaseDates??releaseDates};
+ const incomplete=Boolean(item.description&&!defaultDescription&&!override.description)||
+   Boolean(item.history?.length&&!hist&&!override.history)||
+   specs.some(([k,v],i)=>k===(item.specs??[])[i]?.[0]||v===(item.specs??[])[i]?.[1])||
+   games.some((g,i)=>g.reason===(item.games??[])[i]?.reason)||
+   variants.some((v,i)=>v.description===(item.variants??[])[i]?.description)||
+   revisions.some(([k,v],i)=>k===(item.revisions??[])[i]?.[0]||v===(item.revisions??[])[i]?.[1])||
+   accessories.some(([k,v],i)=>k===(item.accessories??[])[i]?.[0]||v===(item.accessories??[])[i]?.[1])||
+   Boolean(item.sales&&!salesMap.has(item.sales)&&!override.sales);
+ return {...translated,translationPartial:incomplete};
 }
