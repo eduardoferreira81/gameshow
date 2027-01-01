@@ -9,12 +9,13 @@
   xbox:{base:'#237c32',accent:'#91df91'},
   nintendo:{base:'#b82030',accent:'#ff9aa4'},
   sega:{base:'#0077b6',accent:'#81d4fa'},
+  atari:{base:'#8a4b2d',accent:'#dfad92'},
   pc:{base:'#4c477b',accent:'#c6b8ff'},
   default:{base:'#46536d',accent:'#bdccec'}
  };
  function colors(slug='',payload={}){
   const name=(slug+' '+(payload.makerId??'')+' '+(payload.maker??'')).toLowerCase();
-  const family=/playstation|sony|\bps[1-9]/.test(name)?'playstation':/xbox|microsoft/.test(name)?'xbox':/nintendo|switch/.test(name)?'nintendo':/sega/.test(name)?'sega':/\bpc\b|windows/.test(name)?'pc':'default';
+  const family=/playstation|sony|\bps[1-9]/.test(name)?'playstation':/xbox|microsoft/.test(name)?'xbox':/nintendo|switch/.test(name)?'nintendo':/sega/.test(name)?'sega':/atari/.test(name)?'atari':/\bpc\b|windows/.test(name)?'pc':'default';
   const custom=payload.tagStyle??{};
   // Older SEGA console records copied the PlayStation default into tagStyle.
   const legacySegaBlue=family==='sega'&&custom.base===families.playstation.base&&custom.accent===families.playstation.accent;
