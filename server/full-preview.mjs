@@ -96,8 +96,13 @@ function upgradeBreadcrumbs(body) {
 }
 function upgradeViewSwitches(body){
  const icon=key=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+switchApi.paths[key]+'"/></svg>';
- return body.replace(/<div class="directory-display"[^>]*>[\s\S]*?<\/div>/g,()=>'<div class="directory-display gs-view-switch" role="group" aria-label="Visualização">'+
-  [['list','Lista'],['grid','Grade']].map(([key,label])=>'<button type="button" class="ds-action" data-size="sm" data-variant="neutral" data-ds-toggle="true" data-display-choice="'+key+'" aria-label="'+label+'" title="'+label+'" aria-pressed="'+(key==='list')+'"><span class="ds-action__content">'+icon(key)+'</span></button>').join('')+'</div>');
+ const control='<div class="directory-display gs-view-switch" role="group" aria-label="Visualização">'+
+  [['list','Lista'],['grid','Grade']].map(([key,label])=>'<button type="button" class="ds-action" data-size="sm" data-variant="neutral" data-ds-toggle="true" data-display-choice="'+key+'" aria-label="'+label+'" title="'+label+'" aria-pressed="'+(key==='list')+'"><span class="ds-action__content">'+icon(key)+'</span></button>').join('')+'</div>';
+ if(/<div class="directory-display"[^>]*>[\s\S]*?<\/div>/.test(body))
+  return body.replace(/<div class="directory-display"[^>]*>[\s\S]*?<\/div>/g,control);
+ if(/class="console-toolbar"/.test(body)&&!/data-display-choice=/.test(body))
+  return body.replace(/(<div class="console-view-switch"[^>]*>[\s\S]*?<\/div>)/, '$1'+control);
+ return body;
 }
 function withRail(body,related){
  const rail=renderToStaticMarkup(React.createElement(EditorialRail,{related}));
