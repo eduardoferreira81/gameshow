@@ -271,7 +271,7 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
  if(calendarPanel){set(tag(calendarPanel,'h2'),title('launches','Lançamentos'));}
  const filledNews=by(news??{},'home-news-cards')?.children?.length;
  const filledGuides=by(guides??{},'home-news-cards')?.children?.length;
- const grid=(className,children)=>{const n=parse('<div></div>')[0];attr(n,'class',className+(children.length===1?' home-grid--single':''));n.children=children;return n;};
+ const grid=(className,children)=>{const n=parse('<div></div>')[0];attr(n,'class',className);n.children=children;return n;};
  if(shell){
    const upcoming=events.filter(e=>validSlug(e.slug)&&e.payload?.title&&Number.isFinite(Date.parse(e.payload.startsAt))&&Date.parse(e.payload.startsAt)>=now.getTime()).sort((a,b)=>Date.parse(a.payload.startsAt)-Date.parse(b.payload.startsAt)).slice(0,4);
    const eventPanel=upcoming.length?parse('<section class="ds-panel gs-home-events"><div class="ds-section-heading"><h2></h2><a class="ds-text-link" href="/eventos/">Ver todos</a></div><ul></ul></section>')[0]:null;
@@ -294,7 +294,7 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
    for(const remaining of [eventsCard,hardware,platforms].filter(Boolean))addRow(remaining,null);
    const sideItems=[(future.length||past.length)?calendarPanel:null].filter(Boolean);
    const primary=[filledNews?news:null,sideItems.length?grid('home-premium-side',sideItems):null].filter(Boolean);
-   if(rail&&!railArticles.length){lead.children=lead.children.filter(c=>c!==rail);attr(lead,'class','home-lead home-grid--single');}
+   if(rail&&!railArticles.length){lead.children=lead.children.filter(c=>c!==rail);attr(lead,'class','home-lead');}
    if(ad){attr(ad,'hidden',null);attr(ad,'data-ad-slot','home-banner');attr(ad,'data-ad-placeholder','true');attr(ad,'aria-label','Publicidade: espaço reservado para demonstração');replaceChildren(ad,parse('<div><small>Publicidade</small><b>Espaço reservado</b></div>'));}
    shell.children=[lead,...(primary.length?[grid('home-news-grid home-premium-primary',primary)]:[]),
      ...(ad?[ad]:[]),...(rows.length?[grid('home-feature-grid home-premium-extra',rows)]:[])].filter(Boolean);
