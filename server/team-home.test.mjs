@@ -19,7 +19,7 @@ test('Redação and Equipe render published CMS profiles instead of the legacy d
  const {createGameshow}=await import('./app.mjs');
  const {previewProfiles}=await import('../cms/preview-profiles.mjs');
  const profiles=previewProfiles.map(p=>({slug:p.id,payload:p.payload}));
- const newsroom={publicRecords:async kind=>kind==='profile'?profiles:[],publicRecord:async()=>null};
+ const newsroom={publicList:async()=>[],publicRecords:async kind=>kind==='profile'?profiles:[],publicRecord:async()=>null};
  const server=createGameshow({fullPreview:true,newsroom}).listen(0,'127.0.0.1');
  await new Promise(r=>server.once('listening',r));
  try{
