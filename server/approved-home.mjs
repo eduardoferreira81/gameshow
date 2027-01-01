@@ -11,7 +11,7 @@ import { safeMediaPath } from '../design-system/article-media.mjs';
 import { Tag, tagFamily } from '../design-system/platform-tag.mjs';
 import viewSwitch from '../wp-content/themes/gameshow/design-system/view-switch.js';
 import platformTags from '../wp-content/themes/gameshow/design-system/platform-tags.js';
-import { selectHomeStories, homeSectionTitle, releaseGroups,displayHeadline,coverFocus } from './premium-editorial.mjs';
+import { selectHomeStories, homeSectionTitle, releaseGroups,displayHeadline,coverFocus,isSpecialFeature } from './premium-editorial.mjs';
 const consoleImage=value=>safeMediaPath(value);
 
 const parse=s=>htmlToDOM(s,{lowerCaseAttributeNames:false});
@@ -196,7 +196,7 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
  cards(by(reviews??{},'home-reviews'),'ds-review-card',reviewItems,(n,a)=>bindArticle(n,a,'review'),{homeRows:true,locale});
  if(!reviewItems.length&&reviews)replaceChildren(by(reviews,'home-reviews'),parse('<p class="gs-home-empty-state">'+(locale==='en'?'No analysis or review stories are available in this language.':locale==='es'?'No hay análisis ni reseñas disponibles en este idioma.':'Nenhuma análise ou review disponível neste idioma.')+'</p>'));
  if(analysisPanel){cards(by(analysisPanel,'home-reviews'),'ds-review-card',analysisItems,(n,a)=>bindArticle(n,a,'review'),{homeRows:true,locale});if(!analysisItems.length)replaceChildren(by(analysisPanel,'home-reviews'),parse('<p class="gs-home-empty-state">'+(locale==='en'?'No analysis stories are available in this language.':locale==='es'?'No hay análisis disponibles en este idioma.':'Nenhuma análise disponível neste idioma.')+'</p>'));}
- if(scored.length){set(tag(reviews,'h2'),title('reviews','Reviews'));attr(by(reviews,'ds-text-link'),'href','/reviews/')}
+ if(scored.length){set(tag(reviews,'h2'),'Reviews');attr(by(reviews,'ds-text-link'),'href','/reviews/')}
  else if(reviews)set(tag(reviews,'h2'),title('analysis','Análises'));
   if(guides)set(tag(guides,'h2'),title('guides','Guias'));
   cards(by(guides??{},'home-news-cards'),'ds-card',sectionPool.filter(a=>a.content_type==='guide'),(n,a)=>bindArticle(n,a,'card'),{homeRows:true,locale});
@@ -309,10 +309,24 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
    const retroSlot=r&&retro?retro:emptyPanel('history','retro','Retro','/retro-lab/');
    const hardwareSlot=hardwareItems.length&&hardwarePanel?hardwarePanel:emptyPanel('chip','hardware','Hardware & Tecnologia','/hardware/');
    const guidesSlot=filledGuides&&guides?guides:emptyPanel('book','guides','Guias','/guias/');
+ const specialItems=sectionPool.filter(isSpecialFeature);
+ const specialTitle=title('specials','Especiais');
+ let specialPanel=panel(root,specialTitle);
+ if(!specialPanel){
+  const heading=React.createElement(SectionHeading,{icon:'star',title:specialTitle,href:'/especiais/',linkText:locale==='en'?'View all':locale==='es'?'Ver todas':'Ver todas'});
+  specialPanel=parse(renderToStaticMarkup(React.createElement(Panel,{className:'home-content-card home-specials'},heading)))[0];
+ }
+ const specialFeed=cardFeedSample?copy(cardFeedSample):parse('<div class="home-news-cards"></div>')[0];
+ attr(specialFeed,'class','home-news-cards gs-home-story-feed gs-home-specials-feed');
+ const existingSpecialFeed=by(specialPanel,'home-news-cards');
+ if(existingSpecialFeed)replaceChildren(existingSpecialFeed,specialFeed.children);else specialPanel.children.push(specialFeed);
+ cards(by(specialPanel,'home-news-cards'),'ds-card',specialItems,(n,a)=>bindArticle(n,a,'card'),{homeRows:true,locale});
+ if(!specialItems.length)replaceChildren(by(specialPanel,'home-news-cards'),parse('<p class="gs-home-empty-state">'+(locale==='en'?'No special features are available in this language.':locale==='es'?'No hay especiales disponibles en este idioma.':'Nenhum especial disponível neste idioma.')+'</p>'));
    const rows=[
      grid('home-premium-row',[analysisSlot,platformSlot]),
      grid('home-premium-row',[reviewSlot,hardwareSlot]),
-     grid('home-premium-row',[retroSlot,guidesSlot])
+     grid('home-premium-row',[retroSlot,guidesSlot]),
+     grid('home-premium-row home-grid--single',[specialPanel])
    ];
    if(eventPanel)rows.push(grid('home-premium-row',[eventPanel,parse('<aside class="gs-home-side-ad" data-ad-slot="home-sidebar" data-ad-placeholder="true" aria-label="'+adLabel+'"><small>'+adTitle+'</small><b>'+adCopy+'</b></aside>')[0]]));
    const sideItems=[(future.length||past.length)?calendarPanel:null].filter(Boolean);
