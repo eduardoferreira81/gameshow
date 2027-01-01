@@ -39,6 +39,12 @@ export function StoryCard({title,href,image,assets,meta,tag,variant='story'}){
 }
 
 
+export function Skeleton({variant='line',animate=true,className='',...props}={}) {
+ const variants=new Set(['line','media','block','avatar']);
+ if(!variants.has(variant))throw new TypeError('Unknown skeleton variant');
+ return h('span',{...props,className:['ds-skeleton','ds-skeleton--'+variant,animate?'':'ds-skeleton--static',className].filter(Boolean).join(' '),'aria-hidden':'true'});
+}
+
 export function Tag({children}) {
  return h('span',{className:'ds-tag'},children);
 }
