@@ -18,6 +18,7 @@ import {companyNewsChannels,validNewsChannels} from './company-news-channels.mjs
 import { isEditorialAsset, editorialMedia, critics, companies, games, collectionArticles } from './editorial-collection.mjs';
 import timeline from '../catalog/console-timeline.cjs';
 import { consoleSeed } from './console-seed.mjs';
+import {legacyCompanyTagColors,legacyGenericTagColors,neutralCompanyTagStyle} from './platform-tag-color-migration.mjs';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { hashAdminPassword } from './admin-auth.mjs';
 import { validPolicy, coversMedia, activeMedia } from './media-rights.mjs';
@@ -941,7 +942,7 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
     },
     async importConsoleCatalog(actor) {
       human(actor);
-      let created=0,updated=0;
+      let created=0,updated=0,companyColorsCreated=0,genericTagsCreated=0;
       for(const entry of consoleSeed()){
         const [existing]=await pool.execute("SELECT slug,payload,revision,state FROM gs_newsroom_record WHERE site_id=? AND kind='console' AND slug=?",[siteId,entry.slug]);
         if(existing.length){
@@ -962,7 +963,28 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
         try{await this.saveRecord(actor,'console',entry.slug,entry.payload,0,'published');created++;}
         catch(e){if(e.code!=='CONFLICT')throw e;}
       }
-      return {created,updated};
+      const [rows]=await pool.execute("SELECT payload FROM gs_newsroom_record WHERE site_id=? AND kind='console' AND state<>'archived'",[siteId]);
+      const companies=new Map();
+      for(const row of rows){
+        const payload=parse(row.payload),id=platformTags.companyKey(payload);
+        if(id&&!companies.has(id))companies.set(id,payload.maker||payload.makerId||id);
+      }
+      for(const [id,title] of companies){
+        const key=platformTags.companyPrefix+id;
+        const [existing]=await pool.execute("SELECT slug FROM gs_newsroom_record WHERE site_id=? AND kind='settings' AND slug=?",[siteId,key]);
+        if(existing.length)continue;
+        const tagStyle=legacyCompanyTagColors[id]?.tagStyle??neutralCompanyTagStyle;
+        try{await this.saveRecord(actor,'settings',key,{title,tagStyle},0,'published');companyColorsCreated++;}
+        catch(e){if(e.code!=='CONFLICT')throw e;}
+      }
+      for(const entry of legacyGenericTagColors){
+        const key=platformTags.prefix+entry.slug;
+        const [existing]=await pool.execute("SELECT slug FROM gs_newsroom_record WHERE site_id=? AND kind='settings' AND slug=?",[siteId,key]);
+        if(existing.length)continue;
+        try{await this.saveRecord(actor,'settings',key,{title:entry.title,tagStyle:entry.tagStyle},0,'published');genericTagsCreated++;}
+        catch(e){if(e.code!=='CONFLICT')throw e;}
+      }
+      return {created,updated,companyColorsCreated,genericTagsCreated};
     },
     async importEditorialLocalizations(actor) {
       human(actor);
@@ -1011,10 +1033,14 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
           check(articles.length===1,'A matéria original precisa estar publicada.');
         }
       }
-      if((kind==='console'||kind==='settings'&&key.startsWith(platformTags.prefix))&&payload.tagStyle!==undefined)
+      const editorialTagSetting=kind==='settings'&&key.startsWith(platformTags.prefix);
+      const companyTagSetting=kind==='settings'&&key.startsWith(platformTags.companyPrefix);
+      if((kind==='console'||editorialTagSetting||companyTagSetting)&&payload.tagStyle!==undefined)
         check(platformTags.validStyle(payload.tagStyle),'Cores da tag inválidas.');
-      if(kind==='settings'&&key.startsWith(platformTags.prefix))
+      if(editorialTagSetting)
         check(slug(key.slice(platformTags.prefix.length))&&text(payload.title,100),'Tag inválida.');
+      if(companyTagSetting)
+        check(slug(key.slice(platformTags.companyPrefix.length))&&text(payload.title,100)&&platformTags.validStyle(payload.tagStyle),'Cor da empresa inválida.');
       if(kind==='settings'&&key===policyKey)check(state==='published'&&validEditorialPolicy(payload),'Política editorial inválida.');
       if(kind==='settings'&&key==='console-navigation')check(consoleNavigation.validNavigation(payload),'Regras de navegação inválidas.');
       if(kind==='settings'&&key==='site-menu')check(state==='published'&&siteMenu.valid(payload),'Menu inválido. Confira nomes, links HTTPS ou caminhos públicos e submenus.');
