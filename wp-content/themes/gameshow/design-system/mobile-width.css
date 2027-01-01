@@ -116,3 +116,65 @@
     grid-template-columns: minmax(0, 1fr) !important;
   }
 }
+
+
+/* The platform catalog switches to a single readable row before mobile cards
+   become too narrow for the console name and CMS tags. */
+@media (max-width: 760px) {
+  html[data-direction="next-level"] main:has(.console-browse) .ds-console-showcase {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  html[data-direction="next-level"] main[data-directory-display="list"] .console-browse .ds-console-showcase-card {
+    display: grid !important;
+    grid-template-columns: minmax(120px, 34%) minmax(0, 1fr) minmax(112px, max-content);
+    grid-template-rows: minmax(84px, auto);
+    align-items: center;
+    gap: 0 12px;
+    min-width: 0;
+    padding: 8px 10px;
+  }
+  html[data-direction="next-level"] main[data-directory-display="list"] .console-browse .ds-console-showcase-card > .console-catalog-image {
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 72px;
+    aspect-ratio: auto !important;
+  }
+  html[data-direction="next-level"] main[data-directory-display="list"] .console-browse .ds-console-showcase-card > b {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    line-height: 1.25;
+  }
+  html[data-direction="next-level"] main[data-directory-display="list"] .console-browse .ds-console-showcase-card > small.gs-console-meta {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: stretch;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding-inline-start: 10px;
+    border-inline-start: 1px solid var(--ed-line, #363d60);
+    text-align: center;
+  }
+}
+@media (max-width: 540px) {
+  html[data-direction="next-level"] main[data-directory-display="list"] .console-browse .ds-console-showcase-card {
+    grid-template-columns: minmax(92px, 34%) minmax(0, 1fr);
+    grid-template-rows: minmax(72px, auto) auto;
+    gap: 6px 10px;
+  }
+  html[data-direction="next-level"] main[data-directory-display="list"] .console-browse .ds-console-showcase-card > .console-catalog-image,
+  html[data-direction="next-level"] main[data-directory-display="list"] .console-browse .ds-console-showcase-card > b {
+    grid-row: 1;
+  }
+  html[data-direction="next-level"] main[data-directory-display="list"] .console-browse .ds-console-showcase-card > small.gs-console-meta {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: flex-start;
+    padding: 7px 0 0;
+    border-inline-start: 0;
+    border-top: 1px solid var(--ed-line, #363d60);
+    text-align: start;
+  }
+}
