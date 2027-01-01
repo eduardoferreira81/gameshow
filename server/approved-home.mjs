@@ -4,7 +4,7 @@ import {PublicationDay,PublicationMonth,publicationGroups} from '../design-syste
 import consoleNavigation from '../catalog/console-navigation.cjs';
 import { htmlToDOM } from 'html-react-parser';
 import render from 'dom-serializer';
-import { Icon, Panel, Score, SectionHeading } from '../design-system/editorial-ui.mjs';
+import { Icon, Panel, Score, SectionHeading, Skeleton } from '../design-system/editorial-ui.mjs';
 import { ReleaseFeatureCard } from '../design-system/calendar.mjs';
 import { releaseDisplayTitle, releaseDetails, releaseNotes } from '../design-system/release-title.mjs';
 import { safeMediaPath } from '../design-system/article-media.mjs';
@@ -168,7 +168,18 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
    bindArticle(hero,heroArticle,'hero');
    cards(rail,'ds-rail-card',railArticles,(n,a)=>bindArticle(n,a,'rail'));
    for(const card of all(rail,n=>n.name==='a'&&cls(n,'ds-rail-card')))compactHeroCard(card);
- } else if(lead)replaceChildren(lead,parse('<div><h1>Gameshow</h1><p>'+(locale==='en'?'No published stories.':locale==='es'?'No hay artículos publicados.':'Nenhuma matéria publicada.')+'</p></div>'));
+ } else if(lead){
+   const emptyStoryMessage=locale==='en'?'No published stories.':locale==='es'?'No hay artículos publicados.':'Nenhuma matéria publicada.';
+   const emptyHero=React.createElement(Panel,{className:'home-empty-hero home-content-card'},
+     React.createElement(SectionHeading,{icon:'gamepad',title:locale==='en'?'Featured story':locale==='es'?'Destacado':'Destaque'}),
+     React.createElement('div',{className:'home-empty-hero__body'},
+       React.createElement(Skeleton,{variant:'media',animate:false,className:'home-empty-hero__art'}),
+       React.createElement('div',{className:'home-empty-hero__copy'},
+         React.createElement(Skeleton,{variant:'line',animate:false,className:'home-empty-hero__title'}),
+         React.createElement(Skeleton,{variant:'line',animate:false,className:'home-empty-hero__summary'}),
+         React.createElement('p',{role:'status'},emptyStoryMessage))));
+   replaceChildren(lead,parse(renderToStaticMarkup(emptyHero)));
+ }
  const news=panel(root,title('news','Últimas Notícias')),reviews=panel(root,title('analysis','Análises')),guides=all(root,n=>n.name==='section'&&cls(n,'home-guides'))[0];
  const cardFeedSample=by(news??{},'home-news-cards')?copy(by(news,'home-news-cards')):null;
  cards(by(news??{},'home-news-cards'),'ds-card',remaining.filter(a=>a.content_type==='news'),(n,a)=>bindArticle(n,a,'card'),{homeRows:true,locale});
@@ -275,8 +286,9 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
  if(platformPanel){const heading=tag(platformPanel,'h2');if(heading)set(heading,title('platforms','Plataformas'));setSectionIcon(platformPanel,'gamepad');attr(platformPanel,'class',(platformPanel.attribs.class??'')+' home-platforms');}
  if(calendarPanel){set(tag(calendarPanel,'h2'),title('launches','Lançamentos'));}
  const filledNews=by(news??{},'home-news-cards')?.children?.length;
- const emptyNews=filledNews?null:parse('<section class="ds-panel home-content-card gs-home-empty"><div class="ds-section-heading"><h2></h2><a class="ds-text-link" href="/noticias/"></a></div><p></p></section>')[0];
- if(emptyNews){set(tag(emptyNews,'h2'),title('news','Últimas Notícias'));set(tag(emptyNews,'a'),locale==='en'?'View all':locale==='es'?'Ver todas':'Ver todas');set(tag(emptyNews,'p'),locale==='en'?'No news is available in this language.':locale==='es'?'No hay noticias disponibles en este idioma.':'Nenhuma notícia disponível neste idioma.');}
+ const emptyNews=filledNews?null:parse(renderToStaticMarkup(React.createElement(Panel,{className:'home-content-card gs-home-empty'},
+   React.createElement(SectionHeading,{icon:'book',title:title('news','Últimas Notícias'),href:'/noticias/',linkText:locale==='en'?'View all':locale==='es'?'Ver todas':'Ver todas'}),
+   React.createElement('p',{className:'gs-home-empty-state'},locale==='en'?'No news is available in this language.':locale==='es'?'No hay noticias disponibles en este idioma.':'Nenhuma notícia disponível neste idioma.'))))[0];
  const grid=(className,children)=>{const n=parse('<div></div>')[0];attr(n,'class',className);n.children=children;return n;};
  if(shell){
    const upcoming=events.filter(e=>validSlug(e.slug)&&e.payload?.title&&Number.isFinite(Date.parse(e.payload.startsAt))&&Date.parse(e.payload.startsAt)>=now.getTime()).sort((a,b)=>Date.parse(a.payload.startsAt)-Date.parse(b.payload.startsAt)).slice(0,4);
