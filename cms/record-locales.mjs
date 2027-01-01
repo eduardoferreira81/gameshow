@@ -21,7 +21,10 @@ function mergeLocalized(source,localized){
   const original=source[key],next=localized[key];
   const originalHas=Array.isArray(original)?original.length>0:original&&typeof original==='object'?Object.keys(original).length>0:hasText(original);
   const translatedHas=Array.isArray(next)?next.length>0:next&&typeof next==='object'?Object.keys(next).length>0:hasText(next);
-  if(originalHas&&!translatedHas){out[key]=original;partial=true;}
+  if(originalHas&&!translatedHas){
+   out[key]=Array.isArray(original)?[]:original&&typeof original==='object'?'':'';
+   partial=true;
+  }
  }
  if(source.specialty&&localized.specialty)out.specialties=[localized.specialty];
  if(partial)out.translationPartial=true;
@@ -37,8 +40,8 @@ export function localizeRecord(kind,row,locale){
  }
  if(kind==='game'){
   const t=titles.get(locale+'-'+gameArticles[row.slug]);
-  if(t)return {...row,payload:{...p,description:t.summary,genre:profiles[p.profile]?.[locale==='en'?0:2]??p.genre}};
+  if(t)return {...row,payload:{...p,description:t.summary,genre:profiles[p.profile]?.[locale==='en'?0:2]??''}};
  }
- // Retain the source data so a missing translation never removes content from the page.
- return {...row,payload:{...p,translationPartial:true}};
+ // Keep proper names, but clear prose that has no translation.
+ return {...row,payload:{...p,description:'',history:[],announcements:[],genre:'',specialty:'',specialties:[],specifications:{},translationPartial:true}};
 }
