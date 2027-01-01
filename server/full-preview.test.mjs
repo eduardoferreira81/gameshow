@@ -28,7 +28,7 @@ test('review routes use published CMS data and remain read-only',async t=>{
  const base='http://127.0.0.1:'+server.address().port;
  const r=await fetch(base+'/homologacao/plataformas/');const html=await r.text();
  assert.equal(r.status,200);assert.match(r.headers.get('x-robots-tag'),/noindex/);
- assert.match(html,/Console do CMS/);assert.match(html,/href="\/homologacao\/consoles\/test-console/);
+ assert.match(html,/Console do CMS/);assert.match(html,/href="\/homologacao\/plataformas\/test-console/);
  const detail=await fetch(base+'/homologacao/plataformas/test-console/ficha/');
  assert.equal(detail.status,200);assert.match(await detail.text(),/História real/);
  assert.equal((await fetch(base+'/homologacao/api/cms',{method:'POST'})).status,404);
