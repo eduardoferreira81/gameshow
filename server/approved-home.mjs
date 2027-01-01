@@ -196,7 +196,7 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
  cards(by(reviews??{},'home-reviews'),'ds-review-card',reviewItems,(n,a)=>bindArticle(n,a,'review'),{homeRows:true,locale});
  if(!reviewItems.length&&reviews)replaceChildren(by(reviews,'home-reviews'),parse('<p class="gs-home-empty-state">'+(locale==='en'?'No analysis or review stories are available in this language.':locale==='es'?'No hay análisis ni reseñas disponibles en este idioma.':'Nenhuma análise ou review disponível neste idioma.')+'</p>'));
  if(analysisPanel){cards(by(analysisPanel,'home-reviews'),'ds-review-card',analysisItems,(n,a)=>bindArticle(n,a,'review'),{homeRows:true,locale});if(!analysisItems.length)replaceChildren(by(analysisPanel,'home-reviews'),parse('<p class="gs-home-empty-state">'+(locale==='en'?'No analysis stories are available in this language.':locale==='es'?'No hay análisis disponibles en este idioma.':'Nenhuma análise disponível neste idioma.')+'</p>'));}
- if(scored.length){set(tag(reviews,'h2'),title('reviews','Reviews em Destaque'));attr(by(reviews,'ds-text-link'),'href','/reviews/')}
+ if(scored.length){set(tag(reviews,'h2'),title('reviews','Reviews'));attr(by(reviews,'ds-text-link'),'href','/reviews/')}
  else if(reviews)set(tag(reviews,'h2'),title('analysis','Análises'));
   if(guides)set(tag(guides,'h2'),title('guides','Guias'));
   cards(by(guides??{},'home-news-cards'),'ds-card',sectionPool.filter(a=>a.content_type==='guide'),(n,a)=>bindArticle(n,a,'card'),{homeRows:true,locale});
@@ -238,24 +238,14 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
      attr(a,'title',releaseDetails(p));
      return n;
    };
-   const upcomingRows=future.slice(0,4),recentRows=past.slice(0,4);
+   const upcomingRows=future.slice(0,2),recentRows=past.slice(0,2);
    if(sample)replaceChildren(calendar,upcomingRows.length?upcomingRows.map(r=>makeReleaseRow(r)):past.slice(0,4).map(r=>makeReleaseRow(r,true)));
-   if(sample&&upcomingRows.length&&recentRows.length){
-     const recent=parse('<section class="gs-home-recent-releases"><h3>Lançamentos recentes</h3><ol></ol></section>')[0];
-     replaceChildren(tag(recent,'ol'),recentRows.map(r=>makeReleaseRow(r,true)));
-     const insertAt=calendar.parent.children.indexOf(calendar)+1;
-     calendar.parent.children.splice(insertAt,0,recent);
-   }
+   const noRelease=locale==='en'?'No launches scheduled.':locale==='es'?'No hay lanzamientos programados.':'Nenhum lançamento programado.';
+   if(sample&&!calendar.children.length){const empty=parse('<li class="gs-home-release-empty"></li>')[0];set(empty,noRelease);replaceChildren(calendar,[empty]);}
    const miniHost=calendar.parent;
    if(miniHost){
      const recent=by(miniHost,'gs-home-recent-releases');
-     const anchor=recent??calendar;
-     const adLabel=locale==='en'?'Advertising space':locale==='es'?'Espacio publicitario':'Espaço para publicidade';
-     const adTitle=locale==='en'?'Advertising':locale==='es'?'Publicidad':'Publicidade';
-     const adCopy=locale==='en'?'Reserved space':locale==='es'?'Espacio reservado':'Espaço reservado';
-     const ad=parse('<aside class="gs-home-side-ad gs-home-release-ad" data-ad-slot="home-releases" data-ad-placeholder="true" aria-label="'+adLabel+'"><small>'+adTitle+'</small><b>'+adCopy+'</b></aside>')[0];
-     const position=miniHost.children.indexOf(anchor);
-     miniHost.children.splice(position+1,0,ad);
+     if(recent)miniHost.children=miniHost.children.filter(child=>child!==recent);
    }
  }
  const showcase=by(root,'ds-console-showcase');
