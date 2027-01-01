@@ -22,10 +22,11 @@ const copy=n=>parse(render(n))[0];
 const set=(n,s)=>{if(n)n.children=[{type:'text',data:String(s??'')}]};
 const setSectionIcon=(n,name)=>{if(n)replaceChildren(by(n,'ds-section-icon'),parse(renderToStaticMarkup(React.createElement(Icon,{name}))));};
 const replaceChildren=(n,children)=>{if(n)n.children=children};
-function companyMeta(n,maker,extra){
+function companyMeta(n,maker,extra,tagSettings=[]){
  if(!n)return;
  const meta=Array.isArray(extra)?extra.filter(Boolean).join(' · '):extra;
- const badge=maker?parse(renderToStaticMarkup(React.createElement(Tag,{label:String(maker),color:tagFamily(String(maker).toLowerCase()),fill:'gradient'})))[0]:null;
+ const style=maker?platformTags.style('',{maker},tagSettings):undefined;
+ const badge=maker?parse(renderToStaticMarkup(React.createElement(Tag,{label:String(maker),color:tagFamily(String(maker).toLowerCase(),style),fill:'gradient',tagStyle:style})))[0]:null;
  const year=meta?parse(renderToStaticMarkup(React.createElement(Tag,{label:String(meta),color:'default',fill:'gradient'})))[0]:null;
  n.children=[badge,year].filter(Boolean);
 }
@@ -338,7 +339,7 @@ export function approvedCalendar(body,releases,locale='pt-BR',now=new Date()) {
  return body.replace(/<main\b[\s\S]*?<\/main>/,()=>render(root));
 }
 
-export function approvedConsoleDirectory(body,records,settings) {
+export function approvedConsoleDirectory(body,records,settings,tagSettings=[]) {
  const nav=consoleNavigation.navigation(settings);
  const root=parse(body).find(n=>n.name==='main'),browse=by(root,'console-browse');
  if(!browse)return null;
@@ -379,11 +380,11 @@ export function approvedConsoleDirectory(body,records,settings) {
          let platformTag=null;
          if(titleTag?.parent){
            set(titleTag,p.title);
-           const tagStyle=platformTags.style(r.slug,p);
+           const tagStyle=platformTags.style(r.slug,p,tagSettings);
            platformTag=parse(renderToStaticMarkup(React.createElement(Tag,{label:p.title,color:tagFamily(r.slug,tagStyle),fill:'gradient',tagStyle})))[0];
            attr(platformTag,'data-console-platform','true');
          } else if(titleTag)set(titleTag,p.title);
-         const makerMeta=tag(n,'small');attr(makerMeta,'class','gs-console-meta');companyMeta(makerMeta,p.manufacturer??p.maker,p.year);
+         const makerMeta=tag(n,'small');attr(makerMeta,'class','gs-console-meta');companyMeta(makerMeta,p.manufacturer??p.maker,p.year,tagSettings);
          if(platformTag&&makerMeta){platformTag.parent=makerMeta;makerMeta.children.splice(Math.min(1,makerMeta.children.length),0,platformTag)}
          const img=tag(n,'img'),src=consoleImage(p.coverPath);
          if(src&&img){attr(img,'src',src);attr(img,'hidden',null)}
