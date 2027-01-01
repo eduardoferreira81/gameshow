@@ -301,7 +301,8 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
    const analysis=scored.length?analysisPanel:(reviewItems.length?reviews:null),review=scored.length?reviews:null;
    const platformSlot=showcase?.children?.length&&platformPanel?platformPanel:emptyPanel('gamepad','platforms','Plataformas','/plataformas/');
    const analysisSlot=analysis??emptyPanel('book','analysis','Análises','/analises/');
-   const reviewSlot=review??emptyPanel('star','reviews','Reviews em Destaque','/reviews/');
+   const reviewSlot=review??emptyPanel('star','reviews','Reviews','/reviews/');
+   if(!review)set(tag(reviewSlot,'h2'),'Reviews');
    const retroSlot=r&&retro?retro:emptyPanel('history','retro','Retro','/retro-lab/');
    const hardwareSlot=hardwareItems.length&&hardwarePanel?hardwarePanel:emptyPanel('chip','hardware','Hardware & Tecnologia','/hardware/');
    const guidesSlot=filledGuides&&guides?guides:emptyPanel('book','guides','Guias','/guias/');
