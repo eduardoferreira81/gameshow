@@ -32,10 +32,20 @@ test('editor preserves archived and unresolved records while allowing deselectio
  assert(!after.platforms.includes('Xbox Series X|S'));
  assert(after.tagSlugs.includes('review'));
 });
-test('Sega and Sony remain distinct including historical defaults',()=>{assert.notDeepEqual(tags.colors('sega-saturn'),tags.colors('playstation-5'));assert.deepEqual(tags.colors('sega-saturn',{tagStyle:tags.colors('playstation-5')}),tags.colors('sega-saturn'));});
+test('company settings override console defaults and keep Sega and Sony distinct',()=>{
+ const settings=[
+  {slug:'company-tag-sega',state:'published',payload:{title:'Sega',tagStyle:{base:'#0066aa',accent:'#99ddff'}}},
+  {slug:'company-tag-sony',state:'published',payload:{title:'Sony',tagStyle:{base:'#2255aa',accent:'#aaccff'}}}
+ ];
+ const sega={slug:'sega-saturn',payload:{title:'Sega Saturn',makerId:'sega',tagStyle:{base:'#111111',accent:'#eeeeee'}}};
+ const sony={slug:'playstation-5',payload:{title:'PlayStation 5',makerId:'sony'}};
+ assert.notDeepEqual(tags.colors(sega.slug,sega.payload,settings),tags.colors(sony.slug,sony.payload,settings));
+ assert.deepEqual(tags.colors(sega.slug,sega.payload,settings),{base:'#0066aa',accent:'#99ddff'});
+});
 
 test('unknown labels and explicit console links survive public resolution',()=>{
- const tagsOut=tags.resolve({console:'playstation-5',platforms:['PC','Xbox Series X|S']},records.filter(r=>r.slug!=='xbox-series-s')).platformTags;
+ const settings=['pc','xbox-series-s'].map(id=>({slug:'editorial-tag-'+id,state:'published',payload:{title:id==='pc'?'PC':'Xbox Series S',tagStyle:{base:'#4c477b',accent:'#c6b8ff'}}}));
+ const tagsOut=tags.resolve({console:'playstation-5',platforms:['PC','Xbox Series X|S']},records.filter(r=>r.slug!=='xbox-series-s'),settings).platformTags;
  assert.deepEqual(tagsOut.map(r=>r.title),['playstation 5','xbox series x','PC','Xbox Series S']);
  assert.equal(tags.resolve({platforms:['Switch 2']},records).platformTags[0].slug,'nintendo-switch-2');
 });
