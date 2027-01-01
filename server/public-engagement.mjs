@@ -8,11 +8,12 @@ const labels={
  es:['Compartir','WhatsApp','Telegram','Facebook','X','Copiar enlace','Compartir desde el dispositivo','Enlace copiado']
 };
 export function engagementMarkup(html,path,locale='pt-BR',{reviewing=false,tracking=false}={}){
- if(!validAnalyticsPath(path)||!html.includes('</body>'))return html;
+ if(!html.includes('</body>'))return html;
+ const analyticsEnabled=validAnalyticsPath(path);
  const l=labels[locale]??labels['pt-BR'];
  const detail=/^\/(?:materias|noticias|jogos|eventos|equipe)\/[a-z0-9-]+\/$/.test(path)||
    /^\/consoles\/[a-z0-9-]+\/(?:ficha\/)?$/.test(path);
- if(detail&&html.includes('</main>')&&!html.includes('data-no-share="true"')){
+ if(analyticsEnabled&&detail&&html.includes('</main>')&&!html.includes('data-no-share="true"')){
   const box=renderToStaticMarkup(React.createElement(SharePanel,{labels:l}));
   const article=html.search(/<article\b[^>]*class="[^"]*\bve-article\b/);
   const end=article>=0?html.indexOf('</header>',article):-1;
@@ -21,7 +22,9 @@ export function engagementMarkup(html,path,locale='pt-BR',{reviewing=false,track
   }
   else html=html.replace('</main>',box+'</main>');
  }
- html=html.replace('</head>','<link rel="stylesheet" href="/assets/next-level/public-engagement.css"></head>');
- return html.replace('</body>','<script defer src="/assets/next-level/public-engagement.js" data-review="'+
-   (reviewing?'yes':'no')+'" data-path="'+path+'" data-track="'+(tracking?'yes':'no')+'"></script></body>');
+ html=html.replace('</head>','<link rel="stylesheet" href="/assets/next-level/public-engagement.css"><link rel="stylesheet" href="/wp-content/themes/gameshow/design-system/loading-state.css"></head>');
+ const loading='<script defer src="/wp-content/themes/gameshow/design-system/loading-state.js"></script>';
+ const analytics=analyticsEnabled?'<script defer src="/assets/next-level/public-engagement.js" data-review="'+
+   (reviewing?'yes':'no')+'" data-path="'+path+'" data-track="'+(tracking?'yes':'no')+'"></script>':'';
+ return html.replace('</body>',loading+analytics+'</body>');
 }
