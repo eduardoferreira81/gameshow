@@ -168,7 +168,7 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
    bindArticle(hero,heroArticle,'hero');
    cards(rail,'ds-rail-card',railArticles,(n,a)=>bindArticle(n,a,'rail'));
    for(const card of all(rail,n=>n.name==='a'&&cls(n,'ds-rail-card')))compactHeroCard(card);
- } else if(lead)replaceChildren(lead,parse('<div><h1>Gameshow</h1><p>Nenhuma matéria publicada.</p></div>'));
+ } else if(lead)replaceChildren(lead,parse('<div><h1>Gameshow</h1><p>'+(locale==='en'?'No published stories.':locale==='es'?'No hay artículos publicados.':'Nenhuma matéria publicada.')+'</p></div>'));
  const news=panel(root,title('news','Últimas Notícias')),reviews=panel(root,title('analysis','Análises')),guides=all(root,n=>n.name==='section'&&cls(n,'home-guides'))[0];
  const cardFeedSample=by(news??{},'home-news-cards')?copy(by(news,'home-news-cards')):null;
  cards(by(news??{},'home-news-cards'),'ds-card',remaining.filter(a=>a.content_type==='news'),(n,a)=>bindArticle(n,a,'card'),{homeRows:true,locale});
