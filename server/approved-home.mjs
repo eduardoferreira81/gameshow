@@ -181,9 +181,9 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
  if(analysisPanel){cards(by(analysisPanel,'home-reviews'),'ds-review-card',analysisItems,(n,a)=>bindArticle(n,a,'review'),{homeRows:true,locale});if(!analysisItems.length)replaceChildren(by(analysisPanel,'home-reviews'),parse('<p class="gs-home-empty-state">'+(locale==='en'?'No analysis stories are available in this language.':locale==='es'?'No hay análisis disponibles en este idioma.':'Nenhuma análise disponível neste idioma.')+'</p>'));}
  if(scored.length){set(tag(reviews,'h2'),title('reviews','Reviews em Destaque'));attr(by(reviews,'ds-text-link'),'href','/reviews/')}
  else if(reviews)set(tag(reviews,'h2'),title('analysis','Análises'));
- const filledGuides=by(guides??{},'home-news-cards')?.children?.length;
   if(guides)set(tag(guides,'h2'),title('guides','Guias'));
   cards(by(guides??{},'home-news-cards'),'ds-card',sectionPool.filter(a=>a.content_type==='guide'),(n,a)=>bindArticle(n,a,'card'),{homeRows:true,locale});
+ const filledGuides=by(guides??{},'home-news-cards')?.children?.length;
   if(!filledGuides&&guides)replaceChildren(by(guides,'home-news-cards'),parse('<p class="gs-home-empty-state">'+(locale==='en'?'No guide stories are available in this language.':locale==='es'?'No hay guías disponibles en este idioma.':'Nenhuma matéria de guia disponível neste idioma.')+'</p>'));
  const retro=panel(root,title('retro','Retro')),feature=by(retro??{},'ds-feature-card'),retroItems=sectionPool.filter(a=>a.content_type==='retro'),r=retroItems[0];
  if(retro){set(tag(retro,'h2'),title('retro','Retro'));setSectionIcon(retro,'history');}
@@ -287,10 +287,16 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
      attr(link,'href','/eventos/'+e.slug+'/');attr(time,'datetime',e.payload.startsAt);
      set(time,new Intl.DateTimeFormat(locale,{day:'2-digit',month:'short',year:'numeric',timeZone:'America/Sao_Paulo'}).format(new Date(e.payload.startsAt)));set(tag(node,'b'),e.payload.title);return node;
    }));
-   const emptyMessage=(name)=>locale==='en'?'No '+name.toLowerCase()+' is available in this language.':locale==='es'?'No hay contenido de '+name.toLowerCase()+' disponible en este idioma.':'Nenhum conteúdo disponível nesta seção.';
+   const emptyMessage=(key)=>{
+     const names={analysis:'analysis',reviews:'review',retro:'Retro Lab',hardware:'hardware',guides:'guide',platforms:'platform'};
+     const name=names[key]??'content';
+     if(locale==='en')return key==='platforms'?'No platforms are available in this language.':'No '+name+' stories are available in this language.';
+     if(locale==='es')return key==='platforms'?'No hay plataformas disponibles en este idioma.':'No hay contenido de '+({analysis:'análisis',reviews:'reseñas',retro:'Retro Lab',hardware:'hardware',guides:'guías'}[key]??'esta sección')+' disponible en este idioma.';
+     return 'Nenhuma matéria disponível nesta seção.';
+   };
    const emptyPanel=(icon,key,fallback,href)=>parse(renderToStaticMarkup(React.createElement(Panel,null,
      React.createElement(SectionHeading,{icon,title:title(key,fallback),href,linkText:locale==='en'?'View all':locale==='es'?'Ver todas':'Ver todas'}),
-     React.createElement('p',{className:'gs-home-empty-state'},emptyMessage(fallback)))))[0];
+     React.createElement('p',{className:'gs-home-empty-state'},emptyMessage(key)))))[0];
    const analysis=scored.length?analysisPanel:(reviewItems.length?reviews:null),review=scored.length?reviews:null;
    const platformSlot=showcase?.children?.length&&platformPanel?platformPanel:emptyPanel('gamepad','platforms','Plataformas','/plataformas/');
    const analysisSlot=analysis??emptyPanel('book','analysis','Análises','/analises/');
