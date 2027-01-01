@@ -22,7 +22,7 @@ function mergeLocalized(source,localized){
   const originalHas=Array.isArray(original)?original.length>0:original&&typeof original==='object'?Object.keys(original).length>0:hasText(original);
   const translatedHas=Array.isArray(next)?next.length>0:next&&typeof next==='object'?Object.keys(next).length>0:hasText(next);
   if(originalHas&&!translatedHas){
-   out[key]=Array.isArray(original)?[]:original&&typeof original==='object'?'':'';
+   out[key]=Array.isArray(original)?[]:original&&typeof original==='object'?{}:'';
    partial=true;
   }
  }
