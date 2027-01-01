@@ -194,7 +194,7 @@ export function localizeConsole(item,lang){
  const revisions=(item.revisions??[]).map(([k,v])=>[hardwareName(k,lang),hardwareText(v,lang)??'']).filter(([,v])=>v);
  const accessories=(item.accessories??[]).map(([k,v])=>[hardwareName(k,lang),hardwareText(v,lang)??'']).filter(([,v])=>v);
  const sources=(item.sources??[]).map((r,i)=>[lang==='en'?'Source '+(i+1):'Fuente '+(i+1),r[1]]);
- const releaseDates=(item.releaseDates??[]).map(r=>({...r,region:technicalText(r.region,lang)??r.region,
+ const releaseDates=(item.releaseDates??[]).map(r=>({...r,region:technicalText(r.region,lang)??'',
    launchPrice:technicalText(r.launchPrice,lang)??''}));
  return {...item,description:defaultDescription,history:hist?.paragraphs??[],specs,games,sources,
    sales:salesMap.get(item.sales)?.[lang]??'',
