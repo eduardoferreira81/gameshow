@@ -267,7 +267,7 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
  if(calendarPanel){set(tag(calendarPanel,'h2'),title('launches','Lançamentos'));}
  const filledNews=by(news??{},'home-news-cards')?.children?.length;
  const emptyNews=filledNews?null:parse(renderToStaticMarkup(React.createElement(Panel,{className:'home-content-card gs-home-empty gs-home-empty--news'},
-   React.createElement(SectionHeading,{icon:'book',title:title('news','Últimas Notícias'),href:'/noticias/',linkText:locale==='en'?'View all':locale==='es'?'Ver todas':'Ver todas'}),
+   React.createElement(SectionHeading,{icon:'bolt',title:title('news','Últimas Notícias'),href:'/noticias/',linkText:locale==='en'?'View all':locale==='es'?'Ver todas':'Ver todas'}),
    React.createElement('div',{className:'home-empty-news-skeleton','aria-hidden':'true'},
      Array.from({length:6},(_,index)=>React.createElement('article',{className:'ds-card home-empty-news-skeleton__card',key:index},
        React.createElement('div',{className:'ds-card__media'},React.createElement(Skeleton,{variant:'media'})),
@@ -320,6 +320,8 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
  if(existingSpecialFeed)replaceChildren(existingSpecialFeed,specialFeed.children);else specialPanel.children.push(specialFeed);
  cards(by(specialPanel,'home-news-cards'),'ds-card',specialItems,(n,a)=>bindArticle(n,a,'card'),{homeRows:true,locale});
  if(!specialItems.length)replaceChildren(by(specialPanel,'home-news-cards'),parse('<p class="gs-home-empty-state">'+(locale==='en'?'No special features are available in this language.':locale==='es'?'No hay especiales disponibles en este idioma.':'Nenhum especial disponível neste idioma.')+'</p>'));
+   const iconAssignments=[[news,'bolt'],[emptyNews,'bolt'],[calendarPanel,'calendar'],[analysisSlot,'book'],[reviewSlot,'star'],[platformSlot,'gamepad'],[hardwareSlot,'chip'],[retroSlot,'history'],[guidesSlot,'list'],[specialPanel,'layers']];
+   for(const [section,icon] of iconAssignments)setSectionIcon(section,icon);
    const rows=[
      grid('home-premium-row',[analysisSlot,platformSlot]),
      grid('home-premium-row',[reviewSlot,hardwareSlot]),
