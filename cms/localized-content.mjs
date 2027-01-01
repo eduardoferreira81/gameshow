@@ -17,8 +17,8 @@ export function localizeArticle(a,locale,translations=new Map()){
  const seed=seeds.get(locale+'-'+a.slug);
  if(seed&&seed.source?.title===a.title&&seed.source?.body===a.body&&translated(seed))
   return {...a,title:seed.title,summary:seed.summary,body:seed.body,metadata:{...a.metadata,headline:undefined,document:null,seoTitle:seed.title,seoDescription:seed.summary}};
- // Keep the Portuguese source visible when this article has no current translation.
- return {...a,languageFallback:true,sourceLocale:'pt-BR'};
+ // Do not mix source-language copy into translated pages.
+ return null;
 }
 export async function localizedArticleMap(newsroom,locale){
  if(!['en','es'].includes(locale))return new Map();
