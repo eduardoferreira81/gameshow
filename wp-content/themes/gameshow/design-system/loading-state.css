@@ -46,3 +46,49 @@ img.gs-media-skeleton--failed { animation: none; background: linear-gradient(135
 @media (prefers-reduced-motion: reduce) {
   .ds-skeleton, img.gs-media-skeleton { animation: none; }
 }
+/* Empty states keep the same grid footprint as the populated hero and latest news. */
+.home-empty-hero { min-height: 410px; height: 100%; }
+.home-empty-hero__body { flex: 1 1 auto; min-height: 0; }
+.home-empty-rail { height: 410px; min-height: 0; align-self: stretch; grid-auto-rows: minmax(0, 1fr); }
+.home-empty-rail__card {
+  display: grid !important;
+  grid-template-columns: minmax(0, 42%) minmax(0, 1fr) !important;
+  align-items: stretch;
+  min-height: 0 !important;
+  height: 100%;
+  overflow: hidden;
+  padding: 0 !important;
+  gap: 0 !important;
+}
+.home-empty-rail__media { min-width: 0; display: grid; align-items: stretch; }
+.home-empty-rail__media .ds-skeleton--media { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
+.home-empty-rail__copy { display: grid; align-content: center; gap: 10px; padding: 12px; min-width: 0; }
+.home-empty-rail__line { width: 90%; height: .8em; }
+.home-empty-rail__line--short { width: 58%; }
+
+.home-premium-primary>.gs-home-empty--news { min-height: 345px; height: 100%; box-sizing: border-box; }
+.home-empty-news-skeleton {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 12px;
+  margin-block: 14px;
+}
+.home-empty-news-skeleton__card { min-width: 0; overflow: hidden; display: grid; grid-template-rows: auto 1fr; }
+.home-empty-news-skeleton__card .ds-card__media { aspect-ratio: 16 / 9; width: 100%; }
+.home-empty-news-skeleton__card .ds-card__media .ds-skeleton--media { width: 100%; height: 100%; border-radius: 0; }
+.home-empty-news-skeleton__card .ds-card__body { display: grid; align-content: start; gap: 9px; padding: 12px; }
+.home-empty-news-skeleton__line--short { width: 64%; }
+
+@media (max-width: 900px) {
+  .home-empty-hero { min-height: 285px; }
+  .home-empty-rail { height: auto; grid-auto-rows: minmax(80px, auto); }
+  .home-empty-rail__card { min-height: 80px !important; }
+  .home-empty-news-skeleton { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-premium-primary>.gs-home-empty--news { min-height: 0; height: auto; }
+}
+@media (max-width: 560px) {
+  .home-empty-hero { min-height: 0; }
+  .home-empty-hero__body { grid-template-columns: minmax(0, 1fr); }
+  .home-empty-news-skeleton { grid-template-columns: minmax(0, 1fr); }
+}
