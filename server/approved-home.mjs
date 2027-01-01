@@ -9,6 +9,7 @@ import { ReleaseFeatureCard } from '../design-system/calendar.mjs';
 import { releaseDisplayTitle, releaseDetails, releaseNotes } from '../design-system/release-title.mjs';
 import { safeMediaPath } from '../design-system/article-media.mjs';
 import { Tag, tagFamily } from '../design-system/platform-tag.mjs';
+import viewSwitch from '../wp-content/themes/gameshow/design-system/view-switch.js';
 import platformTags from '../wp-content/themes/gameshow/design-system/platform-tags.js';
 import { selectHomeStories, homeSectionTitle, releaseGroups,displayHeadline,coverFocus } from './premium-editorial.mjs';
 const consoleImage=value=>safeMediaPath(value);
@@ -343,6 +344,15 @@ export function approvedConsoleDirectory(body,records,settings,tagSettings=[]) {
  const nav=consoleNavigation.navigation(settings);
  const root=parse(body).find(n=>n.name==='main'),browse=by(root,'console-browse');
  if(!browse)return null;
+ const toolbar=by(browse,'console-toolbar'),ordering=by(toolbar??{},'console-view-switch');
+ if(toolbar&&ordering&&!all(toolbar,n=>Boolean(n.attribs?.['data-display-choice'])).length){
+   const selected=root.attribs?.['data-directory-display']==='grid'?'grid':'list';
+   const icons={list:'M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1',grid:'M3 3h8v8H3zM14 3h7v8h-7zM3 14h8v7H3zM14 14h7v7h-7z'};
+   const controls=parse('<div class="directory-display gs-view-switch" role="group" aria-label="Visualização">'+
+     [['list','Lista'],['grid','Grade']].map(([key,label])=>'<button type="button" class="ds-action" data-size="sm" data-variant="neutral" data-ds-toggle="true" data-display-choice="'+key+'" aria-label="'+label+'" title="'+label+'" aria-pressed="'+(selected===key)+'"><span class="ds-action__content"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[key]+'"></path></svg></span></button>').join('')+'</div>');
+   const orderIndex=toolbar.children.indexOf(ordering);
+   toolbar.children.splice(orderIndex+1,0,...controls);
+ }
  const groups=all(browse,n=>n.attribs?.['data-console-group']);
  const originalCards=all(browse,n=>cls(n,'ds-console-showcase-card'));
  if(!groups.length||!originalCards.length)return null;
