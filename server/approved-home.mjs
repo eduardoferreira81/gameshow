@@ -181,6 +181,7 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
  if(analysisPanel){cards(by(analysisPanel,'home-reviews'),'ds-review-card',analysisItems,(n,a)=>bindArticle(n,a,'review'),{homeRows:true,locale});if(!analysisItems.length)replaceChildren(by(analysisPanel,'home-reviews'),parse('<p class="gs-home-empty-state">'+(locale==='en'?'No analysis stories are available in this language.':locale==='es'?'No hay análisis disponibles en este idioma.':'Nenhuma análise disponível neste idioma.')+'</p>'));}
  if(scored.length){set(tag(reviews,'h2'),title('reviews','Reviews em Destaque'));attr(by(reviews,'ds-text-link'),'href','/reviews/')}
  else if(reviews)set(tag(reviews,'h2'),title('analysis','Análises'));
+ const filledGuides=by(guides??{},'home-news-cards')?.children?.length;
   if(guides)set(tag(guides,'h2'),title('guides','Guias'));
   cards(by(guides??{},'home-news-cards'),'ds-card',sectionPool.filter(a=>a.content_type==='guide'),(n,a)=>bindArticle(n,a,'card'),{homeRows:true,locale});
   if(!filledGuides&&guides)replaceChildren(by(guides,'home-news-cards'),parse('<p class="gs-home-empty-state">'+(locale==='en'?'No guide stories are available in this language.':locale==='es'?'No hay guías disponibles en este idioma.':'Nenhuma matéria de guia disponível neste idioma.')+'</p>'));
@@ -276,7 +277,6 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
  const filledNews=by(news??{},'home-news-cards')?.children?.length;
  const emptyNews=filledNews?null:parse('<section class="ds-panel home-content-card gs-home-empty"><div class="ds-section-heading"><h2></h2><a class="ds-text-link" href="/noticias/"></a></div><p></p></section>')[0];
  if(emptyNews){set(tag(emptyNews,'h2'),title('news','Últimas Notícias'));set(tag(emptyNews,'a'),locale==='en'?'View all':locale==='es'?'Ver todas':'Ver todas');set(tag(emptyNews,'p'),locale==='en'?'No news is available in this language.':locale==='es'?'No hay noticias disponibles en este idioma.':'Nenhuma notícia disponível neste idioma.');}
- const filledGuides=by(guides??{},'home-news-cards')?.children?.length;
  const grid=(className,children)=>{const n=parse('<div></div>')[0];attr(n,'class',className);n.children=children;return n;};
  if(shell){
    const upcoming=events.filter(e=>validSlug(e.slug)&&e.payload?.title&&Number.isFinite(Date.parse(e.payload.startsAt))&&Date.parse(e.payload.startsAt)>=now.getTime()).sort((a,b)=>Date.parse(a.payload.startsAt)-Date.parse(b.payload.startsAt)).slice(0,4);
