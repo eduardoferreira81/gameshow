@@ -40,7 +40,8 @@ test('related articles prioritize explicit, game, associated platform and compan
 });
 test('platform labels are complete and exact; no inferred Xbox or PC labels',()=>{
  const records=[{slug:'playstation-5',payload:{title:'PlayStation 5'}},{slug:'xbox-series-x',payload:{title:'Xbox Series X'}}];
- const result=tags.resolve({platformSlugs:['playstation-5'],platforms:['PS5','PC','Xbox Series S','pc']},records);
+ const settings=['pc','xbox-series-s'].map(id=>({slug:'editorial-tag-'+id,state:'published',payload:{title:id==='pc'?'PC':'Xbox Series S',tagStyle:{base:'#4c477b',accent:'#c6b8ff'}}}));
+ const result=tags.resolve({platformSlugs:['playstation-5'],platforms:['PS5','PC','Xbox Series S','pc']},records,settings);
  assert.deepEqual(result.platformTags.map(t=>t.title),['PlayStation 5','PC','Xbox Series S']);
 });
 test('review and analysis reappear independently with no copied score',async()=>{
