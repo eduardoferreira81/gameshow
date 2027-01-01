@@ -1093,9 +1093,9 @@
    await request(a?'account-update':'account-create',a?{id:String(a.id),role:r.value,disabled:disabled.value==='yes'}:{login:login.value,password:password.value,role:r.value});
    await show('Usuários');status('Conta salva.');});};c.append(f,button('Voltar',()=>show('Usuários')));
  }
- function tagPreview(title,slug,payload){
+ function tagPreview(title,slug,payload,settings=[]){
   const badge=node('span',String(title??'').toLocaleUpperCase('pt-BR'),{class:'gs-platform-tag'});
-  for(const [key,value] of Object.entries(GSPlatformTags.style(slug,payload)))badge.style.setProperty(key,value);
+  for(const [key,value] of Object.entries(GSPlatformTags.style(slug,payload,settings)))badge.style.setProperty(key,value);
   return badge;
  }
  function tagColors(form,slug,payload){
@@ -1117,15 +1117,42 @@
  }
  async function tagsPage(c){
   const [consoles,settings]=await Promise.all([fetchRecords('console'),fetchRecords('settings')]);
-  c.append(node('p','As plataformas usam os mesmos registros e cores das fichas de consoles. Os demais marcadores são cadastrados aqui.'));
+  c.append(node('p','As cores de plataforma são configuradas por empresa e compartilhadas por todos os consoles vinculados. Tags editoriais mantêm suas próprias cores.'));
   if(['admin','publisher'].includes(role))c.append(button('Cadastrar plataforma',()=>consoleForm()),button('Nova tag editorial',()=>tagForm()));
+  const companies=new Map();
+  for(const r of consoles.filter(r=>r.state!=='archived')){
+   const id=GSPlatformTags.companyKey(r.payload);if(!id)continue;
+   const current=companies.get(id);
+   if(!current||r.payload.maker)companies.set(id,{id,title:r.payload.maker||r.payload.makerId,console:r});
+  }
+  c.append(node('h3','Cores das empresas'));
+  const companyList=node('div',null,{class:'nr-grid'});c.append(companyList);
+  for(const company of [...companies.values()].sort((a,b)=>a.title.localeCompare(b.title,'pt-BR'))){
+   const record=settings.find(r=>r.slug===GSPlatformTags.companyPrefix+company.id);
+   const row=node('div',null,{class:'nr-item'});
+   row.append(tagPreview(company.title,company.console.slug,company.console.payload,settings),
+    node('small',record?.state==='published'?'Cor compartilhada salva no CMS':record?'Configuração arquivada':'Cor ainda não configurada no CMS'));
+   if(['admin','publisher'].includes(role))row.append(button('Editar cor da empresa',()=>companyTagForm(company,record)));
+   companyList.append(row);
+  }
+  c.append(node('h3','Tags de plataformas e editoriais'));
   const list=node('div',null,{class:'nr-grid'});c.append(list);
   for(const r of consoles.filter(r=>r.state!=='archived').sort((a,b)=>a.payload.title.localeCompare(b.payload.title,'pt-BR'))){
-   const row=node('div',null,{class:'nr-item'});row.append(tagPreview(r.payload.title,r.slug,r.payload),node('small','Plataforma · '+stateText(r.state)));if(['admin','publisher'].includes(role))row.append(button('Editar plataforma e cores',()=>consoleForm(r)));list.append(row);
+   const row=node('div',null,{class:'nr-item'});row.append(tagPreview(r.payload.title,r.slug,r.payload,settings),node('small','Plataforma · '+stateText(r.state)));if(['admin','publisher'].includes(role))row.append(button('Editar plataforma',()=>consoleForm(r)));list.append(row);
   }
-  for(const r of settings.filter(r=>r.slug.startsWith(GSPlatformTags.prefix)&&r.state!=='archived')){
-    const row=node('div',null,{class:'nr-item'});row.append(tagPreview(r.payload.title,'',r.payload),node('small','Tag editorial · '+stateText(r.state)));if(['admin','publisher'].includes(role))row.append(button('Editar tag',()=>tagForm(r)));list.append(row);
+  for(const r of settings.filter(GSPlatformTags.tagRecord)){
+   const row=node('div',null,{class:'nr-item'});row.append(tagPreview(r.payload.title,'',r.payload,settings),node('small','Tag editorial · '+stateText(r.state)));if(['admin','publisher'].includes(role))row.append(button('Editar tag',()=>tagForm(r)));list.append(row);
   }
+ }
+ function companyTagForm(company,record=null){
+  const c=content(record?'Editar cor da empresa':'Configurar cor da empresa'),f=node('form',null),p=record?.payload??{};
+  const colors=tagColors(f,()=>company.id,{...p,title:company.title});
+  f.append(node('button','Salvar cor da empresa',{type:'submit'}));
+  f.onsubmit=e=>{e.preventDefault();run(async()=>{
+   await request('record',{kind:'settings',slug:GSPlatformTags.companyPrefix+company.id,
+    payload:{title:company.title,tagStyle:colors()},state:'published',revision:record?.revision??0});
+   await show('Tags');status('Cor da empresa salva no CMS e aplicada aos consoles vinculados.');
+  });};c.append(f,button('Voltar',()=>show('Tags')));
  }
  function tagForm(record=null){
   const c=content(record?'Editar tag':'Nova tag'),f=node('form',null),p=record?.payload??{};
@@ -1151,7 +1178,7 @@
     const item=node('label',null),input=node('input',null,{type:'checkbox'});
     input.checked=(previous[key]??[]).includes(id)||(key==='platformSlugs'&&(previous.platforms??[]).some(v=>GSPlatformTags.matchesPlatform(r,v)));
     const label=r.payload.title;
-    item.append(input,tagPreview(label,key==='platformSlugs'?id:'',r.payload));grid.append(item);options.push({id,input,name:label});
+    item.append(input,tagPreview(label,key==='platformSlugs'?id:'',r.payload,settings));grid.append(item);options.push({id,input,name:label});
    }
    if(['admin','publisher'].includes(role))box.append(button(key==='platformSlugs'?'Cadastrar plataforma':'Cadastrar tag editorial',()=>key==='platformSlugs'?consoleForm():tagForm()));
    const preserved=(previous[key]??[]).filter(id=>!options.some(o=>o.id===id));
@@ -1181,7 +1208,7 @@
   }
   for(const date of p.releaseDates??[])addDate(date);
   datesBox.append(button('Adicionar região',()=>addDate()));
-  const readTagColors=tagColors(form,()=>key.value,p);
+  form.append(node('p','A cor das tags deste console é controlada por empresa na seção Tags.',{class:'nr-field-hint'}));
   const mark=field(form,'Logo da plataforma','logoKey',p.logoKey??'','select',
    [['','Sem logo'],...([record?.slug].filter(s=>['sega-saturn','nintendo-64','playstation'].includes(s))).map(s=>[s,'Marca colorida da plataforma'])]);
   const history=field(form,'História (um parágrafo por linha)','history',(p.history??[]).join('\n'),'textarea');
@@ -1233,7 +1260,7 @@
    const payload={...p};for(const [k,f] of Object.entries(fields))payload[k]=['year','generation'].includes(k)?(k==='year'?Number(f.value):f.value):f.value;
    const localizations={};
    for(const [lang,read] of Object.entries(localeFields)){const value=read();if(Object.keys(value).length)localizations[lang]=value;}
-   payload.localizations=localizations;payload.tagStyle=readTagColors();
+   payload.localizations=localizations;
    payload.history=history.value.split('\n').map(v=>v.trim()).filter(Boolean);
    const pairs=read=>read().filter(r=>r.name||r.value).map(r=>[r.name,r.value]);
    payload.specs=pairs(specs);payload.accessories=pairs(accessories);payload.revisions=pairs(revisions);
