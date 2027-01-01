@@ -31,7 +31,7 @@ export async function calendarRecords(newsroom,locale='pt-BR') {
   return mergeReleaseRecords([...manual,...articles]).map(r=>{
     const game=gameMap.get(r.payload.gameSlug),image=assets.get(r.payload.imageMedia)??assets.get(game?.imageMedia);
     const localized=localizeRecord('release',r,locale),article=articleMap.get(r.payload.articleSlug);
-    const translationMissing=Boolean(['en','es'].includes(locale)&&!game&&article&&localizeArticle(article,locale,translations)?.languageFallback);
+    const translationMissing=Boolean(['en','es'].includes(locale)&&!game&&article&&!localizeArticle(article,locale,translations));
     const platformInput={...r.payload,platforms:(r.payload.platforms??[]).map(value=>String(value).split(';',1)[0].trim()).filter(Boolean)};
     return {...localized,payload:{...localized.payload,gameSlug:game?r.payload.gameSlug:null,gameTitle:game?.title??null,coverPath:image?.assetPath??null,translationMissing,
       platformTags:platformTags.resolve(platformInput,consoles,settings).platformTags}};
