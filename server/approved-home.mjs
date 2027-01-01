@@ -224,7 +224,7 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
      attr(t,'class','ds-date-badge');attr(t,'dateTime',null);attr(t,'datetime',p.date);set(tag(t,'b'),p.date.slice(8));set(tag(t,'small'),new Intl.DateTimeFormat(locale,{month:'short',timeZone:'UTC'}).format(d).replace('.','').toUpperCase()+' '+p.date.slice(0,4));
      const c=by(n,'home-release-copy');set(tag(c,'b'),releaseDisplayTitle(p));
      c.children=c.children.filter(x=>x.name!=='small');
-     if(released)c.children.push(...parse(renderToStaticMarkup(React.createElement('small',{className:'gs-home-release-status'},'Lançado'))));
+     if(released)c.children.push(...parse(renderToStaticMarkup(React.createElement('small',{className:'gs-home-release-status'},locale==='en'?'Released':locale==='es'?'Lanzado':'Lançado'))));
      for(const note of releaseNotes(p,locale))c.children.push(...parse(renderToStaticMarkup(React.createElement('small',{className:'gs-release-note'},note))));
      if(a){
        attr(a,'class',(a.attribs.class??'ds-home-release-compact')+(released?' ds-home-release-compact--released':''));
@@ -257,10 +257,10 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
      const firstDate=calendarItems[0].payload.date,monthStart=new Date(firstDate.slice(0,7)+'-01T12:00:00Z');
      const month=firstDate.slice(0,7),offset=(monthStart.getUTCDay()+6)%7,days=new Date(Date.UTC(monthStart.getUTCFullYear(),monthStart.getUTCMonth()+1,0)).getUTCDate();
      const highlighted=new Set(calendarItems.filter(record=>record.payload.date.startsWith(month)).map(record=>String(Number(record.payload.date.slice(8)))));
-     const mini=parse('<section class="gs-release-calendar-mini" aria-label="Calendário mensal de lançamentos"><div class="gs-release-calendar-mini__head"><b></b><a href="/lancamentos/">Ver calendário</a></div><div class="gs-release-calendar-mini__days" aria-hidden="true"></div></section>')[0];
+     const mini=parse('<section class="gs-release-calendar-mini" aria-label="'+(locale==='en'?'Monthly release calendar':locale==='es'?'Calendario mensual de lanzamientos':'Calendário mensal de lançamentos')+'"><div class="gs-release-calendar-mini__head"><b></b><a href="/lancamentos/">'+(locale==='en'?'View calendar':locale==='es'?'Ver calendario':'Ver calendário')+'</a></div><div class="gs-release-calendar-mini__days" aria-hidden="true"></div></section>')[0];
      set(tag(by(mini,'gs-release-calendar-mini__head'),'b'),new Intl.DateTimeFormat(locale,{month:'long',year:'numeric',timeZone:'UTC'}).format(monthStart));
      const dayGrid=by(mini,'gs-release-calendar-mini__days');
-     const weekdayLabels=['S','T','Q','Q','S','S','D'];
+     const weekdayLabels=locale==='en'?['M','T','W','T','F','S','S']:locale==='es'?['L','M','X','J','V','S','D']:['S','T','Q','Q','S','S','D'];
      replaceChildren(dayGrid,[
        ...weekdayLabels.map(label=>{const cell=parse('<span class="weekday"></span>')[0];set(cell,label);return cell;}),
        ...Array.from({length:offset},()=>parse('<span></span>')[0]),
@@ -304,7 +304,10 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
  const grid=(className,children)=>{const n=parse('<div></div>')[0];attr(n,'class',className);n.children=children;return n;};
  if(shell){
    const upcoming=events.filter(e=>validSlug(e.slug)&&e.payload?.title&&Number.isFinite(Date.parse(e.payload.startsAt))&&Date.parse(e.payload.startsAt)>=now.getTime()).sort((a,b)=>Date.parse(a.payload.startsAt)-Date.parse(b.payload.startsAt)).slice(0,4);
-   const eventPanel=upcoming.length?parse('<section class="ds-panel gs-home-events"><div class="ds-section-heading"><h2></h2><a class="ds-text-link" href="/eventos/">Ver todos</a></div><ul></ul></section>')[0]:null;
+   const adLabel=locale==='en'?'Advertising: demonstration placeholder':locale==='es'?'Publicidad: espacio reservado para demostración':'Publicidade: espaço reservado para demonstração';
+   const adTitle=locale==='en'?'Advertising':locale==='es'?'Publicidad':'Publicidade';
+   const adCopy=locale==='en'?'Reserved space':locale==='es'?'Espacio reservado':'Espaço reservado';
+   const eventPanel=upcoming.length?parse('<section class="ds-panel gs-home-events"><div class="ds-section-heading"><h2></h2><a class="ds-text-link" href="/eventos/">'+(locale==='en'?'View all':locale==='es'?'Ver todos':'Ver todos')+'</a></div><ul></ul></section>')[0]:null;
    if(eventPanel)set(tag(eventPanel,'h2'),title('events','Próximos eventos'));
    if(eventPanel)replaceChildren(tag(eventPanel,'ul'),upcoming.map(e=>{
      const node=parse('<li><a><time></time><b></b></a></li>')[0],link=tag(node,'a'),time=tag(node,'time');
@@ -333,11 +336,11 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
      grid('home-premium-row',[reviewSlot,hardwareSlot]),
      grid('home-premium-row',[retroSlot,guidesSlot])
    ];
-   if(eventPanel)rows.push(grid('home-premium-row',[eventPanel,parse('<aside class="gs-home-side-ad" data-ad-slot="home-sidebar" data-ad-placeholder="true" aria-label="Publicidade: espaço reservado para demonstração"><small>Publicidade</small><b>Espaço reservado</b></aside>')[0]]));
+   if(eventPanel)rows.push(grid('home-premium-row',[eventPanel,parse('<aside class="gs-home-side-ad" data-ad-slot="home-sidebar" data-ad-placeholder="true" aria-label="'+adLabel+'"><small>'+adTitle+'</small><b>'+adCopy+'</b></aside>')[0]]));
    const sideItems=[(future.length||past.length)?calendarPanel:null].filter(Boolean);
    const primary=[filledNews?news:emptyNews,sideItems.length?grid('home-premium-side',sideItems):null].filter(Boolean);
    if(rail&&!railArticles.length){lead.children=lead.children.filter(c=>c!==rail);attr(lead,'class','home-lead');}
-   if(ad){attr(ad,'hidden',null);attr(ad,'data-ad-slot','home-banner');attr(ad,'data-ad-placeholder','true');attr(ad,'aria-label','Publicidade: espaço reservado para demonstração');replaceChildren(ad,parse('<div><small>Publicidade</small><b>Espaço reservado</b></div>'));}
+   if(ad){attr(ad,'hidden',null);attr(ad,'data-ad-slot','home-banner');attr(ad,'data-ad-placeholder','true');attr(ad,'aria-label',adLabel);replaceChildren(ad,parse('<div><small>'+adTitle+'</small><b>'+adCopy+'</b></div>'));}
    shell.children=[lead,...(primary.length?[grid('home-news-grid home-premium-primary',primary)]:[]),
      ...(ad?[ad]:[]),...(rows.length?[grid('home-feature-grid home-premium-extra',rows)]:[])].filter(Boolean);
  }
