@@ -847,7 +847,7 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
     async publicRecords(kind) {
       check(kinds.includes(kind),'Tipo inválido.');
       const [rows]=await pool.execute("SELECT slug,payload,revision FROM gs_newsroom_record WHERE site_id=? AND kind=? AND state='published'"+recordScope(kind)+" ORDER BY slug LIMIT 500",[siteId,storedKind(kind)]);
-      const result=rows.map(r=>logicalRecord(kind,r));
+      const result=rows.map(r=>({...logicalRecord(kind,r),state:'published'}));
       if(kind==='media')return (await Promise.all(result.map(async r=>await activeMedia(pool,siteId,r.payload)?r:null))).filter(Boolean);
       return result;
     },
