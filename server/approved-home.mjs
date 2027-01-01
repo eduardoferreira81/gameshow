@@ -270,6 +270,8 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
  if(platformPanel){const heading=tag(platformPanel,'h2');if(heading)set(heading,title('platforms','Plataformas'));setSectionIcon(platformPanel,'gamepad');attr(platformPanel,'class',(platformPanel.attribs.class??'')+' home-platforms');}
  if(calendarPanel){set(tag(calendarPanel,'h2'),title('launches','Lançamentos'));}
  const filledNews=by(news??{},'home-news-cards')?.children?.length;
+ const emptyNews=filledNews?null:parse('<section class="ds-panel home-content-card gs-home-empty"><div class="ds-section-heading"><h2></h2><a class="ds-text-link" href="/noticias/"></a></div><p></p></section>')[0];
+ if(emptyNews){set(tag(emptyNews,'h2'),title('news','Últimas Notícias'));set(tag(emptyNews,'a'),locale==='en'?'View all':locale==='es'?'Ver todas':'Ver todas');set(tag(emptyNews,'p'),locale==='en'?'No news is available in this language.':locale==='es'?'No hay noticias disponibles en este idioma.':'Nenhuma notícia disponível neste idioma.');}
  const filledGuides=by(guides??{},'home-news-cards')?.children?.length;
  const grid=(className,children)=>{const n=parse('<div></div>')[0];attr(n,'class',className);n.children=children;return n;};
  if(shell){
@@ -293,7 +295,7 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
    if(filledGuides){const side=eventsCard??hardware??(!usedAd?sideAd():null);addRow(guides,side);if(side===eventsCard)eventsCard=null;else if(side===hardware)hardware=null;else if(side)usedAd=true;}
    for(const remaining of [eventsCard,hardware,platforms].filter(Boolean))addRow(remaining,null);
    const sideItems=[(future.length||past.length)?calendarPanel:null].filter(Boolean);
-   const primary=[filledNews?news:null,sideItems.length?grid('home-premium-side',sideItems):null].filter(Boolean);
+   const primary=[filledNews?news:emptyNews,sideItems.length?grid('home-premium-side',sideItems):null].filter(Boolean);
    if(rail&&!railArticles.length){lead.children=lead.children.filter(c=>c!==rail);attr(lead,'class','home-lead');}
    if(ad){attr(ad,'hidden',null);attr(ad,'data-ad-slot','home-banner');attr(ad,'data-ad-placeholder','true');attr(ad,'aria-label','Publicidade: espaço reservado para demonstração');replaceChildren(ad,parse('<div><small>Publicidade</small><b>Espaço reservado</b></div>'));}
    shell.children=[lead,...(primary.length?[grid('home-news-grid home-premium-primary',primary)]:[]),
