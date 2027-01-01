@@ -178,7 +178,13 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
          React.createElement(Skeleton,{variant:'line',animate:false,className:'home-empty-hero__title'}),
          React.createElement(Skeleton,{variant:'line',animate:false,className:'home-empty-hero__summary'}),
          React.createElement('p',{role:'status'},emptyStoryMessage))));
-   replaceChildren(lead,parse(renderToStaticMarkup(emptyHero)));
+   const emptyRail=React.createElement('div',{className:'home-rail home-empty-rail','aria-hidden':'true'},
+     Array.from({length:3},(_,index)=>React.createElement('div',{className:'ds-rail-card home-empty-rail__card',key:index},
+       React.createElement('div',{className:'home-empty-rail__media'},React.createElement(Skeleton,{variant:'media',animate:false})),
+       React.createElement('div',{className:'home-empty-rail__copy'},
+         React.createElement(Skeleton,{variant:'line',animate:false,className:'home-empty-rail__line'}),
+         React.createElement(Skeleton,{variant:'line',animate:false,className:'home-empty-rail__line home-empty-rail__line--short'})))));
+   replaceChildren(lead,parse(renderToStaticMarkup(React.createElement(React.Fragment,null,emptyHero,emptyRail))));
  }
  const news=panel(root,title('news','Últimas Notícias')),reviews=panel(root,title('analysis','Análises')),guides=all(root,n=>n.name==='section'&&cls(n,'home-guides'))[0];
  const cardFeedSample=by(news??{},'home-news-cards')?copy(by(news,'home-news-cards')):null;
@@ -286,8 +292,14 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
  if(platformPanel){const heading=tag(platformPanel,'h2');if(heading)set(heading,title('platforms','Plataformas'));setSectionIcon(platformPanel,'gamepad');attr(platformPanel,'class',(platformPanel.attribs.class??'')+' home-platforms');}
  if(calendarPanel){set(tag(calendarPanel,'h2'),title('launches','Lançamentos'));}
  const filledNews=by(news??{},'home-news-cards')?.children?.length;
- const emptyNews=filledNews?null:parse(renderToStaticMarkup(React.createElement(Panel,{className:'home-content-card gs-home-empty'},
+ const emptyNews=filledNews?null:parse(renderToStaticMarkup(React.createElement(Panel,{className:'home-content-card gs-home-empty gs-home-empty--news'},
    React.createElement(SectionHeading,{icon:'book',title:title('news','Últimas Notícias'),href:'/noticias/',linkText:locale==='en'?'View all':locale==='es'?'Ver todas':'Ver todas'}),
+   React.createElement('div',{className:'home-empty-news-skeleton','aria-hidden':'true'},
+     Array.from({length:6},(_,index)=>React.createElement('article',{className:'ds-card home-empty-news-skeleton__card',key:index},
+       React.createElement('div',{className:'ds-card__media'},React.createElement(Skeleton,{variant:'media'})),
+       React.createElement('div',{className:'ds-card__body'},
+         React.createElement(Skeleton,{variant:'line'}),
+         React.createElement(Skeleton,{variant:'line',className:'home-empty-news-skeleton__line--short'}))))),
    React.createElement('p',{className:'gs-home-empty-state'},locale==='en'?'No news is available in this language.':locale==='es'?'No hay noticias disponibles en este idioma.':'Nenhuma notícia disponível neste idioma.'))))[0];
  const grid=(className,children)=>{const n=parse('<div></div>')[0];attr(n,'class',className);n.children=children;return n;};
  if(shell){
