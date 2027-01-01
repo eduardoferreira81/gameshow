@@ -1,6 +1,6 @@
 /* The approved editorial bundle is shared across pages. Keep its shell within
    the viewport when mobile navigation and translated labels are present. */
-@media (max-width: 760px) {
+@media (max-width: 1000px) {
   html[data-direction="next-level"] {
     overflow-x: clip;
   }
@@ -12,6 +12,7 @@
   html[data-direction="next-level"] :is(main, .home-shell, .nl-wrap, .nl-head-row,
     .home-lead, .home-rail, .home-news-grid, .home-feature-grid, .home-bottom-grid,
     .ds-panel, .reading-layout, .footer-main, .footer-bottom) {
+    box-sizing: border-box;
     min-width: 0;
     max-width: 100% !important;
   }
@@ -108,7 +109,7 @@
     max-width: none;
   }
   html[data-direction="next-level"] main:has(.console-browse) .ds-console-showcase {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-columns: minmax(0, 1fr) !important;
   }
 }
 @media (max-width: 540px) {
@@ -120,7 +121,7 @@
 
 /* The platform catalog switches to a single readable row before mobile cards
    become too narrow for the console name and CMS tags. */
-@media (max-width: 760px) {
+@media (max-width: 1000px) {
   html[data-direction="next-level"] main:has(.console-browse) .ds-console-showcase {
     grid-template-columns: minmax(0, 1fr) !important;
   }
