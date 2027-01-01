@@ -74,8 +74,9 @@ export function newsroomHome(articles,curation,events,{releases=[],locale='pt-BR
       h('div',null,h('h3',null,h('a',{className:'ds-feature-card__link',href:href(a)},a.title)),h('p',null,a.summary)))):null;
   };
   const guides=sectionPool.filter(a=>a.content_type==='guide').slice(0,1);
+  const emptyNews=panel('bolt',title('news','Últimas Notícias'),'/noticias/',h('p',{className:'gs-home-empty-state'},locale==='en'?'No news is available in this language.':locale==='es'?'No hay noticias disponibles en este idioma.':'Nenhuma notícia disponível neste idioma.'));
   const primary=[
-    news.length?panel('bolt',title('news','Últimas Notícias'),'/noticias/',h('div',{className:'home-news-cards ds-publication-feed'},h(PublicationGroups,{articles:news,locale,renderArticle:a=>h(Card,{key:a.slug,article:a})}))):null,
+    news.length?panel('bolt',title('news','Últimas Notícias'),'/noticias/',h('div',{className:'home-news-cards ds-publication-feed'},h(PublicationGroups,{articles:news,locale,renderArticle:a=>h(Card,{key:a.slug,article:a})}))):emptyNews,
     releaseRows.length?h(CalendarPanel,{releases:future.length?future:past,recentReleases:future.length?past:[],title:title('launches','Lançamentos'),limit:4,locale}):null].filter(Boolean);
   const extra=[reviewPanel('review',title('reviews','Reviews em Destaque'),'/reviews/'),reviewPanel('analysis',title('analysis','Análises'),'/analises/'),
     feature('retro','history',title('retro','Retro'),'/retro-lab/'),feature('hardware','chip',title('hardware','Hardware & Tecnologia'),'/hardware/'),
@@ -88,7 +89,7 @@ export function newsroomHome(articles,curation,events,{releases=[],locale='pt-BR
         art(a)&&h('img',{src:art(a),alt:'',loading:'lazy'}),h('div',null,h(Tag,null,labels[a.content_type]),h('b',null,a.title)),h(Icon,{name:'arrow'}))))),
     !hero&&h(Panel,null,h('h1',null,'Gameshow'),h('p',null,locale==='en'?'No published stories.':locale==='es'?'No hay artículos publicados.':'Nenhuma matéria publicada.')),
     primary.length>0&&h('div',{className:'home-news-grid home-premium-primary'},
-      news.length?primary[0]:null,releaseRows.length>0&&h('div',{className:'home-premium-side'},primary.at(-1))),
+      primary[0],releaseRows.length>0&&h('div',{className:'home-premium-side'},primary.at(-1))),
     h('aside',{className:'home-ad','data-ad-slot':'home-banner','data-ad-placeholder':'true','aria-label':'Publicidade: espaço reservado para demonstração'},h('div',null,h('small',null,'Publicidade'),h('b',null,'Espaço reservado'))),
     extra.length>0&&h('div',{className:'home-feature-grid home-premium-extra'},...extra),
     events.length>0&&panel('calendar',title('events','Eventos'),'/eventos/',h('ul',null,...events.map(e=>h('li',{key:e.slug},h('a',{href:'/eventos/'+e.slug+'/'},e.payload.title))))));
