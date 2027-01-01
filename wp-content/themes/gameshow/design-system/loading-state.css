@@ -1,0 +1,48 @@
+:root {
+  --ds-skeleton-base: var(--ed-raised, #202841);
+  --ds-skeleton-highlight: var(--ed-surface, #2a3553);
+}
+.ds-skeleton {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(105deg, var(--ds-skeleton-base) 18%, var(--ds-skeleton-highlight) 42%, var(--ds-skeleton-base) 66%);
+  background-size: 220% 100%;
+  animation: ds-skeleton-shimmer 1.35s ease-in-out infinite;
+  border-radius: 5px;
+}
+.ds-skeleton--static { animation: none; background: linear-gradient(135deg, var(--ds-skeleton-base), var(--ds-skeleton-highlight)); }
+.ds-skeleton--line { width: min(100%, 25rem); height: .82em; border-radius: 999px; }
+.ds-skeleton--media { width: 100%; aspect-ratio: 16 / 9; }
+.ds-skeleton--block { width: 100%; min-height: 10rem; }
+.ds-skeleton--avatar { width: 2.75rem; aspect-ratio: 1; border-radius: 50%; }
+@keyframes ds-skeleton-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -120% 0; }
+}
+img.gs-media-skeleton {
+  background: linear-gradient(105deg, var(--ds-skeleton-base) 18%, var(--ds-skeleton-highlight) 42%, var(--ds-skeleton-base) 66%);
+  background-size: 220% 100%;
+  animation: ds-skeleton-shimmer 1.35s ease-in-out infinite;
+}
+img.gs-media-skeleton--failed { animation: none; background: linear-gradient(135deg, var(--ds-skeleton-base), var(--ds-skeleton-highlight)); }
+.home-empty-hero { overflow: hidden; }
+.home-empty-hero__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(160px, .95fr);
+  gap: clamp(16px, 3vw, 34px);
+  align-items: center;
+  min-height: clamp(210px, 27vw, 330px);
+}
+.home-empty-hero__art { width: 100%; max-height: 250px; object-fit: cover; }
+.home-empty-hero__copy { display: grid; gap: 12px; align-content: center; }
+.home-empty-hero__copy p { margin: 0; color: var(--ed-muted, #aeb8d1); }
+.home-empty-hero__title { width: min(92%, 24rem); height: 1.35rem; }
+.home-empty-hero__summary { width: min(76%, 19rem); }
+@media (max-width: 700px) {
+  .home-empty-hero__body { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .home-empty-hero__art { max-height: 180px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-skeleton, img.gs-media-skeleton { animation: none; }
+}
