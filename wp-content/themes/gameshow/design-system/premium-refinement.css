@@ -517,11 +517,7 @@
  :root[data-gs-theme="next-level"] .editorial-home .home-premium-side .ds-calendar-list {flex:0 0 auto!important}
 }
 :root[data-gs-theme="next-level"] .editorial-home .home-premium-side {display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:stretch}
-:root[data-gs-theme="next-level"] .editorial-home .gs-home-recent-releases {display:grid;gap:7px;margin-top:14px;padding-top:12px;border-top:1px solid var(--ed-line)}
-:root[data-gs-theme="next-level"] .editorial-home .gs-home-recent-releases h3 {margin:0;color:var(--ed-muted);font-size:12px;line-height:1.2;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
-:root[data-gs-theme="next-level"] .editorial-home .gs-home-recent-releases ol {display:grid;gap:8px;margin:0;padding:0;list-style:none}
 :root[data-gs-theme="next-level"] .editorial-home .gs-home-release-status {color:var(--ed-accent)!important;font-size:9px!important;line-height:1.1;font-weight:800;letter-spacing:.045em;text-transform:uppercase}
-:root[data-gs-theme="next-level"] .editorial-home .gs-home-recent-releases .ds-home-release-compact {min-width:0}
 
 /* Matter directory cards keep a shared responsive height and content order. */
 :root[data-gs-theme="next-level"][data-direction="next-level"] .gs-directory-rows .ds-publication-items {
@@ -581,3 +577,16 @@
 
 /* Reserve the former mini-calendar area for a release-side ad. */
 :root[data-gs-theme="next-level"] .editorial-home .home-premium-side .gs-home-release-ad {flex:1 1 auto;min-height:150px;margin-top:14px;align-content:center}
+
+/* The news panel is two standard card units tall; releases and advertising split those units. */
+@media(min-width:1100px){
+ :root[data-gs-theme="next-level"] .editorial-home .home-premium-primary {align-items:stretch!important;grid-template-columns:minmax(0,3fr) minmax(245px,1fr)!important}
+ :root[data-gs-theme="next-level"] .editorial-home .home-premium-primary>:is(.home-content-card,.gs-home-empty--news) {min-height:345px;max-height:690px;box-sizing:border-box}
+ :root[data-gs-theme="next-level"] .editorial-home .home-premium-side {display:grid!important;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr));align-content:stretch;align-items:stretch;gap:12px;height:100%;min-height:345px;max-height:690px}
+ :root[data-gs-theme="next-level"] .editorial-home .home-premium-side>* {min-height:0;max-height:none;box-sizing:border-box;overflow:hidden}
+ :root[data-gs-theme="next-level"] .editorial-home .home-premium-side .ds-calendar-panel {height:100%;min-height:0;align-self:stretch}
+ :root[data-gs-theme="next-level"] .editorial-home .home-premium-side .ds-calendar-list {flex:1 1 auto;grid-auto-rows:minmax(0,1fr);align-content:stretch;overflow:hidden}
+ :root[data-gs-theme="next-level"] .editorial-home .home-premium-side .gs-home-release-ad {height:100%;min-height:0;margin:0;}
+ :root[data-gs-theme="next-level"] .editorial-home .home-premium-row.home-grid--single {grid-template-columns:minmax(0,1fr)!important}
+ :root[data-gs-theme="next-level"] .editorial-home .home-premium-row.home-grid--single>.home-content-card {min-height:345px;max-height:345px;box-sizing:border-box;overflow:hidden}
+}
