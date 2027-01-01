@@ -14,22 +14,31 @@ const gameArticles={
  hades:'hades-estrutura',factorio:'factorio-automacao','astro-bot':'astro-bot-plataforma',
  'sega-saturn':'sega-saturn-historia','playstation-5':'ps5-ssd-guia'
 };
+const hasText=value=>typeof value==='string'&&value.trim().length>0;
+function mergeLocalized(source,localized){
+ const out={...source,...localized};let partial=false;
+ for(const key of ['description','history','announcements','genre','specialty','specialties','specifications']){
+  const original=source[key],next=localized[key];
+  const originalHas=Array.isArray(original)?original.length>0:original&&typeof original==='object'?Object.keys(original).length>0:hasText(original);
+  const translatedHas=Array.isArray(next)?next.length>0:next&&typeof next==='object'?Object.keys(next).length>0:hasText(next);
+  if(originalHas&&!translatedHas){out[key]=original;partial=true;}
+ }
+ if(source.specialty&&localized.specialty)out.specialties=[localized.specialty];
+ if(partial)out.translationPartial=true;
+ return out;
+}
 export function localizeRecord(kind,row,locale){
  if(!row||!['en','es'].includes(locale))return row;
  const p=row.payload,override=p.localizations?.[locale];
- if(override&&Object.keys(override).length){
-  const translated={...p,description:'',history:'',announcements:[],genre:'',specialty:'',specialties:[],...override};
-  if(override.specialty)translated.specialties=[override.specialty];
-  return {...row,payload:translated};
- }
+ if(override&&Object.keys(override).length)return {...row,payload:mergeLocalized(p,override)};
  if(kind==='profile'&&profiles[row.slug]){
   const a=profiles[row.slug],i=locale==='en'?0:2;
   return {...row,payload:{...p,specialty:a[i],description:a[i+1],specialties:[a[i]]}};
  }
  if(kind==='game'){
   const t=titles.get(locale+'-'+gameArticles[row.slug]);
-  if(t)return {...row,payload:{...p,description:t.summary,genre:profiles[p.profile]?.[locale==='en'?0:2]??''}};
+  if(t)return {...row,payload:{...p,description:t.summary,genre:profiles[p.profile]?.[locale==='en'?0:2]??p.genre}};
  }
- // Proper names remain visible. Untranslated prose is never presented as a translation.
- return {...row,payload:{...p,description:'',history:'',specifications:{},announcements:[],genre:'',specialty:'',specialties:[],translationPartial:true}};
+ // Retain the source data so a missing translation never removes content from the page.
+ return {...row,payload:{...p,translationPartial:true}};
 }
