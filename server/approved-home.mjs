@@ -196,7 +196,7 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
  cards(by(reviews??{},'home-reviews'),'ds-review-card',reviewItems,(n,a)=>bindArticle(n,a,'review'),{homeRows:true,locale});
  if(!reviewItems.length&&reviews)replaceChildren(by(reviews,'home-reviews'),parse('<p class="gs-home-empty-state">'+(locale==='en'?'No analysis or review stories are available in this language.':locale==='es'?'No hay análisis ni reseñas disponibles en este idioma.':'Nenhuma análise ou review disponível neste idioma.')+'</p>'));
  if(analysisPanel){cards(by(analysisPanel,'home-reviews'),'ds-review-card',analysisItems,(n,a)=>bindArticle(n,a,'review'),{homeRows:true,locale});if(!analysisItems.length)replaceChildren(by(analysisPanel,'home-reviews'),parse('<p class="gs-home-empty-state">'+(locale==='en'?'No analysis stories are available in this language.':locale==='es'?'No hay análisis disponibles en este idioma.':'Nenhuma análise disponível neste idioma.')+'</p>'));}
- if(scored.length){set(tag(reviews,'h2'),'Reviews');attr(by(reviews,'ds-text-link'),'href','/reviews/')}
+ if(scored.length){set(tag(reviews,'h2'),'Reviews');setSectionIcon(reviews,'star');attr(by(reviews,'ds-text-link'),'href','/reviews/')}
  else if(reviews)set(tag(reviews,'h2'),title('analysis','Análises'));
   if(guides)set(tag(guides,'h2'),title('guides','Guias'));
   cards(by(guides??{},'home-news-cards'),'ds-card',sectionPool.filter(a=>a.content_type==='guide'),(n,a)=>bindArticle(n,a,'card'),{homeRows:true,locale});
@@ -313,6 +313,7 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
   const heading=React.createElement(SectionHeading,{icon:'star',title:specialTitle,href:'/especiais/',linkText:locale==='en'?'View all':locale==='es'?'Ver todas':'Ver todas'});
   specialPanel=parse(renderToStaticMarkup(React.createElement(Panel,{className:'home-content-card home-specials'},heading)))[0];
  }
+ setSectionIcon(specialPanel,'layers');
  const specialFeed=cardFeedSample?copy(cardFeedSample):parse('<div class="home-news-cards"></div>')[0];
  attr(specialFeed,'class','home-news-cards gs-home-story-feed gs-home-specials-feed');
  const existingSpecialFeed=by(specialPanel,'home-news-cards');
@@ -323,7 +324,7 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
      grid('home-premium-row',[analysisSlot,platformSlot]),
      grid('home-premium-row',[reviewSlot,hardwareSlot]),
      grid('home-premium-row',[retroSlot,guidesSlot]),
-     grid('home-premium-row home-grid--single',[specialPanel])
+     grid('home-premium-row',[specialPanel,parse('<aside class="gs-home-side-ad gs-home-specials-ad" data-ad-slot="home-specials" data-ad-placeholder="true" aria-label="'+adLabel+'"><small>'+adTitle+'</small><b>'+adCopy+'</b></aside>')[0]])
    ];
    if(eventPanel)rows.push(grid('home-premium-row',[eventPanel,parse('<aside class="gs-home-side-ad" data-ad-slot="home-sidebar" data-ad-placeholder="true" aria-label="'+adLabel+'"><small>'+adTitle+'</small><b>'+adCopy+'</b></aside>')[0]]));
    const releaseAd=parse('<aside class="gs-home-side-ad gs-home-release-ad" data-ad-slot="home-releases" data-ad-placeholder="true" aria-label="'+adLabel+'"><small>'+adTitle+'</small><b>'+adCopy+'</b></aside>')[0];
