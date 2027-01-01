@@ -195,9 +195,9 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
  const analysisPanel=scored.length&&analysisItems.length&&reviews?copy(reviews):null;
  cards(by(reviews??{},'home-reviews'),'ds-review-card',reviewItems,(n,a)=>bindArticle(n,a,'review'),{homeRows:true,locale});
  if(!reviewItems.length&&reviews)replaceChildren(by(reviews,'home-reviews'),parse('<p class="gs-home-empty-state">'+(locale==='en'?'No analysis or review stories are available in this language.':locale==='es'?'No hay análisis ni reseñas disponibles en este idioma.':'Nenhuma análise ou review disponível neste idioma.')+'</p>'));
- if(analysisPanel){cards(by(analysisPanel,'home-reviews'),'ds-review-card',analysisItems,(n,a)=>bindArticle(n,a,'review'),{homeRows:true,locale});if(!analysisItems.length)replaceChildren(by(analysisPanel,'home-reviews'),parse('<p class="gs-home-empty-state">'+(locale==='en'?'No analysis stories are available in this language.':locale==='es'?'No hay análisis disponibles en este idioma.':'Nenhuma análise disponível neste idioma.')+'</p>'));}
+ if(analysisPanel){setSectionIcon(analysisPanel,'book');cards(by(analysisPanel,'home-reviews'),'ds-review-card',analysisItems,(n,a)=>bindArticle(n,a,'review'),{homeRows:true,locale});if(!analysisItems.length)replaceChildren(by(analysisPanel,'home-reviews'),parse('<p class="gs-home-empty-state">'+(locale==='en'?'No analysis stories are available in this language.':locale==='es'?'No hay análisis disponibles en este idioma.':'Nenhuma análise disponível neste idioma.')+'</p>'));}
  if(scored.length){set(tag(reviews,'h2'),'Reviews');setSectionIcon(reviews,'star');attr(by(reviews,'ds-text-link'),'href','/reviews/')}
- else if(reviews)set(tag(reviews,'h2'),title('analysis','Análises'));
+ else if(reviews){set(tag(reviews,'h2'),title('analysis','Análises'));setSectionIcon(reviews,'book');}
   if(guides)set(tag(guides,'h2'),title('guides','Guias'));
   cards(by(guides??{},'home-news-cards'),'ds-card',sectionPool.filter(a=>a.content_type==='guide'),(n,a)=>bindArticle(n,a,'card'),{homeRows:true,locale});
  const filledGuides=by(guides??{},'home-news-cards')?.children?.length;
