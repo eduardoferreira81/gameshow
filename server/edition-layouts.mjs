@@ -68,7 +68,7 @@ function reading(main,theme){
  return html(main).replace(original,()=>open+content+'</article>');
 }
 function inner(main,theme,path){
- const mode=path.startsWith('/materias/')?'reading':path.startsWith('/consoles/')?'catalog':'section';
+ const mode=path.startsWith('/materias/')?'reading':path.startsWith('/plataformas/')?'catalog':'section';
  const listing=by(main,'gs-listing')??by(main,'home-news-cards');
  if(listing)listing.attribs.class=(listing.attribs.class??'')+' edition-listing';
  const content=mode==='reading'?reading(main,theme):html(main);

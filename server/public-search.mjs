@@ -16,7 +16,7 @@ export async function searchResults(newsroom,query,locale){
  const localized=await localizedArticles(newsroom,articles,locale);
  const matches=s=>fold(s).includes(fold(q));
  return [...localized.filter(a=>matches(a.title+' '+a.summary)).map(a=>({title:a.title,href:'/materias/'+a.slug+'/'})),
- ...consoles.filter(r=>matches(r.payload.title+' '+r.payload.maker)).map(r=>({title:r.payload.title,href:'/consoles/'+r.slug+'/ficha/'}))].slice(0,12);
+ ...consoles.filter(r=>matches(r.payload.title+' '+r.payload.maker)).map(r=>({title:r.payload.title,href:'/plataformas/'+r.slug+'/ficha/'}))].slice(0,12);
 }
 export async function publicSearch(newsroom,query,locale){
  const q=queryText(query),type=query.get('type')??'',platform=query.get('platform')??'';
@@ -36,7 +36,7 @@ export async function publicSearch(newsroom,query,locale){
    h('input',{type:'hidden',name:'lang',value:locale}),h(Action,{type:'submit',size:'sm'},lang[0])),
   active&&h('div',{className:'gs-directory-views'},h('p',{role:'status'},lang[7]+': '+(filtered.length+consoleRows.length)),
    filtered.length+consoleRows.length?h('div',{className:'gs-directory-rows'},...filtered.map(a=>h(DirectoryRow,{key:a.slug,article:a,locale})),...consoleRows.map(r=>h('article',{key:r.slug,className:'gs-directory-row'},
-     h('a',{className:'gs-directory-art',href:'/consoles/'+r.slug+'/ficha/','aria-label':r.payload.title},isCatalogImage(r.payload.image?.path)&&h('img',{src:r.payload.image.path,alt:'',loading:'lazy',className:'gs-search-console-photo'})),
-     h('div',{className:'gs-directory-copy'},h('small',null,lang[6]),h('h2',null,h('a',{href:'/consoles/'+r.slug+'/ficha/'},r.payload.title)),h('p',null,r.payload.maker??r.payload.manufacturer??''))))):h('p',null,lang[3]))));
+     h('a',{className:'gs-directory-art',href:'/plataformas/'+r.slug+'/ficha/','aria-label':r.payload.title},isCatalogImage(r.payload.image?.path)&&h('img',{src:r.payload.image.path,alt:'',loading:'lazy',className:'gs-search-console-photo'})),
+     h('div',{className:'gs-directory-copy'},h('small',null,lang[6]),h('h2',null,h('a',{href:'/plataformas/'+r.slug+'/ficha/'},r.payload.title)),h('p',null,r.payload.maker??r.payload.manufacturer??''))))):h('p',null,lang[3]))));
  return renderNewsroom('/busca/',main,lang[0]);
 }

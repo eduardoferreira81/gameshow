@@ -22,7 +22,7 @@ const newsroom={
 test('approved console filters place hybrids with mesa and handhelds with portatil',async()=>{
  const bundle=await previewBundle();
  const records=consoleSeed().map(r=>({...r,payload:{...r.payload,coverPath:r.payload.image.path}}));
- const html=approvedConsoleDirectory(bundle.pages['/consoles/'].body,records);
+ const html=approvedConsoleDirectory(bundle.pages['/plataformas/'].body,records);
  const root=htmlToDOM(html).find(n=>n.name==='main');
  function collect(n,predicate){return [...(predicate(n)?[n]:[]),...(n.children??[]).flatMap(c=>collect(c,predicate))]}
  const sections=collect(root,n=>n.attribs?.['data-console-type']==='portatil');
@@ -30,11 +30,11 @@ test('approved console filters place hybrids with mesa and handhelds with portat
  for(const section of sections){
    const links=collect(section,n=>n.name==='a').map(n=>n.attribs.href);
    for(const slug of ['game-boy','nintendo-ds','nintendo-3ds','psp'])
-     assert.ok(links.some(h=>h.includes('/consoles/'+slug+'/')),slug);
+     assert.ok(links.some(h=>h.includes('/plataformas/'+slug+'/')),slug);
  }
  const desktop=collect(root,n=>n.attribs?.['data-console-type']==='mesa');
  for(const slug of ['nintendo-switch','nintendo-switch-2'])
-   assert.ok(desktop.some(section=>collect(section,n=>n.name==='a').some(n=>n.attribs.href.includes('/consoles/'+slug+'/'))),slug);
+   assert.ok(desktop.some(section=>collect(section,n=>n.name==='a').some(n=>n.attribs.href.includes('/plataformas/'+slug+'/'))),slug);
 
 });
 test('every preview console has an importable CMS record and local image',async()=>{
@@ -69,7 +69,7 @@ test('production uses approved preview structures with live CMS data',async t=>{
  assert.ok(directory.includes('gs-directory-head'));assert.ok(plain(directory).includes('Notícia nova'));
  const calendar=await (await fetch(base+'/lancamentos/')).text();
  assert.ok(!calendar.includes('ds-calendar-release__platforms'));assert.ok(calendar.includes('ABR 2027'));assert.ok(plain(calendar).includes('Lançamento da matéria'));assert.ok(calendar.includes('/materias/noticia-nova/'));
- const consoles=await (await fetch(base+'/consoles/')).text();
+ const consoles=await (await fetch(base+'/plataformas/')).text();
  assert.ok(consoles.includes('console-browse'));assert.ok(plain(consoles).includes('Nintendo Switch'));
  assert.ok(!consoles.includes('__GS_ASSET_'));
  const story=await (await fetch(base+'/materias/materia-nova/')).text();

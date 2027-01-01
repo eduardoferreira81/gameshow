@@ -10,7 +10,7 @@
   ['hardware','Hardware','Hardware','Hardware'],['consoles','Plataformas','Platforms','Plataformas'],['redacao','Redação','Newsroom','Redacción'],
   ['creditos','Créditos','Credits','Créditos']
  ];
- const entries=routes.map(([id,pt,en,es])=>({id,href:'/'+id+'/',labels:{'pt-BR':pt,en,es},enabled:true,parent:''}));
+ const entries=routes.map(([id,pt,en,es])=>({id,href:id==='consoles'?'/plataformas/':'/'+id+'/',labels:{'pt-BR':pt,en,es},enabled:true,parent:''}));
  const defaults=()=>({header:entries.slice(0,10).map(item=>({...item,labels:{...item.labels}})),
   footer:[['explore',['noticias','reviews','analises','guias']],['archive',['lancamentos','consoles','retro-lab','especiais']],['gameshow',['redacao','hardware','creditos']]]
    .flatMap(([group,ids])=>ids.map(id=>{const item=entries.find(e=>e.id===id);return {...item,labels:{...item.labels},group};}))});

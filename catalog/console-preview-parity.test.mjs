@@ -7,7 +7,7 @@ import navigation from './console-navigation.cjs';
 
 test('all console families match the approved preview in both views',async()=>{
  const bundle=await previewBundle();
- const root={children:htmlToDOM(bundle.pages['/consoles/'].body)};
+ const root={children:htmlToDOM(bundle.pages['/plataformas/'].body)};
  const groups={generation:new Map(),brand:new Map()};
  function visit(node,type,view){
   const a=node.attribs??{};

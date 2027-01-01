@@ -11,7 +11,7 @@ const clean=s=>s.replace(/\s+/g,' ').trim();
 const routes=[
  ['/noticias/','Notícias'],['/reviews/','Reviews'],['/analises/','Análises'],['/guias/','Guias'],
  ['/lancamentos/','Lançamentos'],['/retro-lab/','Retro Lab'],['/especiais/','Especiais'],
- ['/hardware/','Hardware'],['/consoles/','Plataformas'],['/redacao/','Redação']
+ ['/hardware/','Hardware'],['/plataformas/','Plataformas'],['/redacao/','Redação']
 ];
 const names={'arcade-ink':'Pulse',signal:'Atlas',museum:'Vault',prism:'Cinema',broadcast:'Arcade'};
 const mark='<svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 7c-5 0-8 4-10 11L3 29c-.8 4 2.5 6.6 5.7 4.1l8-6.5h15l8 6.5c3.2 2.5 6.5-.1 5.7-4.1L43 18c-2-7-5-11-10-11l-5 2h-8zM12 13v9m-4.5-4.5h9M20 20h2m4 0h2"/><circle cx="34" cy="14" r="1.5"/><circle cx="39" cy="18.5" r="1.5"/></svg>';
@@ -42,7 +42,6 @@ function footer(path){
 export function cardFrom(a,kind=''){
  if(!a)return null;
  let href=a.attribs?.href;if(!href||!/^\/(?!\/)/.test(href))return null;
- href=href.replace(/^\/plataformas\//,'/consoles/');
  const source=has(a,'ds-action')&&a.parent?a.parent:a;
  const named=find(source,n=>has(n,'home-release-copy')||has(n,'ds-home-release-copy')||has(n,'gs-console-name'));
  const titleNode=(named&&find(named,n=>n.name==='b'||n.name==='strong'))??named??find(source,n=>/^h[1-4]$/.test(n.name??''))??find(a,n=>n.name==='b'||n.name==='strong');

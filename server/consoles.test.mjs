@@ -20,42 +20,42 @@ test('console catalog SSR: every entry has a photo and hub, sourced fact pages, 
   const home=await page('/');
   assert.match(home,/href="\/consoles\/"/);
   assert.doesNotMatch(home,/Explore por console/);
-  const first=await page('/consoles/');
+  const first=await page('/plataformas/');
   assert.match(first,/7 consoles encontrados/);
   assert.match(first,/\/consoles\/\?pagina=2/);
-  const index=first+await page('/consoles/?pagina=2');
-  const filtered=await page('/consoles/?fabricante=sega&geracao=5&periodo=1990&tipo=home');
+  const index=first+await page('/plataformas/?pagina=2');
+  const filtered=await page('/plataformas/?fabricante=sega&geracao=5&periodo=1990&tipo=home');
   assert.match(filtered,/1 console encontrado/);
   assert.match(filtered,/href="\/consoles\/sega-saturn\//);
   assert.doesNotMatch(filtered,/href="\/consoles\/nintendo-64\//);
-  assert.match(await page('/consoles/?q=nintendo+64'),/1 console encontrado/);
-  assert.match(await page('/consoles/?fabricante=atari&tipo=handheld'),/Nenhum console encontrado/);
-  assert.equal((await fetch(root+'/consoles/?fabricante=unknown')).status,400);
-  assert.equal((await fetch(root+'/consoles/?pagina=2&pagina=3')).status,400);
-  const credits=await page('/consoles/creditos/');
+  assert.match(await page('/plataformas/?q=nintendo+64'),/1 console encontrado/);
+  assert.match(await page('/plataformas/?fabricante=atari&tipo=handheld'),/Nenhum console encontrado/);
+  assert.equal((await fetch(root+'/plataformas/?fabricante=unknown')).status,400);
+  assert.equal((await fetch(root+'/plataformas/?pagina=2&pagina=3')).status,400);
+  const credits=await page('/plataformas/creditos/');
   for(const console of consoles){
-    assert.match(index,new RegExp('href="/consoles/'+console.id+'/ficha/"'));
+    assert.match(index,new RegExp('href="/plataformas/'+console.id+'/ficha/"'));
     assert.ok(credits.includes(console.source));
-    const hub=await page('/consoles/'+console.id+'/');
+    const hub=await page('/plataformas/'+console.id+'/');
     const image=await fetch(root+'/assets/next-level/media/'+console.image);
     assert.equal(image.status,200);
     assert.equal(image.headers.get('content-type'),'image/webp');
     if (console.profile) assert.match(hub,/Ficha técnica e história/);
     if (!['sega-saturn','nintendo-64'].includes(console.id)) assert.match(hub,/Ainda não há matérias/);
   }
-  const saturn=await page('/consoles/sega-saturn/');
+  const saturn=await page('/plataformas/sega-saturn/');
   assert.match(saturn,/saturn-dois-processadores/);
   assert.doesNotMatch(saturn,/nintendo-64-vendas/);
-  const n64=await page('/consoles/nintendo-64/ficha/');
+  const n64=await page('/plataformas/nintendo-64/ficha/');
   assert.match(n64,/32,93 milhões/);
   assert.match(n64,/93,75 MHz/);
   assert.match(n64,/nintendo\.co\.jp\/ir/);
-  assert.match(await page('/consoles/sega-saturn/ficha/'),/JIPDEC/);
+  assert.match(await page('/plataformas/sega-saturn/ficha/'),/JIPDEC/);
   assert.match(await page('/materias/saturn-dois-processadores/'),/Dois Hitachi SH-2/);
   assert.match(await page('/materias/nintendo-64-vendas/'),/6,83 unidades/);
-  assert.equal((await fetch(root+'/consoles/nao-existe/')).status,404);
+  assert.equal((await fetch(root+'/plataformas/nao-existe/')).status,404);
   for(const [slug,proof] of [
     ['nes',/61,91 milhões/], ['super-nintendo',/49,10 milhões/],['playstation',/102,4 milhões/],
     ['mega-drive',/3 milhões/],['dreamcast',/8,20 milhões/],
-  ]) assert.match(await page('/consoles/'+slug+'/ficha/'),proof);
+  ]) assert.match(await page('/plataformas/'+slug+'/ficha/'),proof);
 });

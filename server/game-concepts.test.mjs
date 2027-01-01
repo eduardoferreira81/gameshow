@@ -21,7 +21,7 @@ test('each proposal uses CMS card metadata and removes the redundant hero action
  '<section class="ds-panel"><header class="ds-section-heading"><h2>Calendário de Lançamentos</h2><a href="/lancamentos/">Ver</a></header>'+
  '<a href="/jogos/teste/" class="ds-home-release-compact"><time datetime="2027-04-23"><b>23</b><small>ABR 2027</small></time><span class="ds-home-release-copy"><b>Jogo lançado</b><small>PC</small></span></a></section>'+
  '<section class="ds-panel"><header class="ds-section-heading"><h2>Plataformas</h2></header>'+
- '<a class="ds-console-showcase-card" href="/consoles/xbox/ficha/"><b class="gs-console-name">Xbox</b><span class="gs-company-badge" data-company="microsoft"><span class="gs-company-badge__name">Microsoft</span><span class="gs-company-badge__meta">2001</span></span></a></section></main></body></html>';
+ '<a class="ds-console-showcase-card" href="/plataformas/xbox/ficha/"><b class="gs-console-name">Xbox</b><span class="gs-company-badge" data-company="microsoft"><span class="gs-company-badge__name">Microsoft</span><span class="gs-company-badge__meta">2001</span></span></a></section></main></body></html>';
  for(const {id} of gameConcepts){
   const out=presentSite(content,{path:'/',query:new URLSearchParams({'tema-preview':id})});
   for(const s of ['Jogo lançado','2027-04-23','data-ds-component="calendarItem"','data-ds-component="companyBadge"','data-company="microsoft"','data-ds-component="consoleCard"','site-components-config.css'])

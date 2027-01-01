@@ -81,3 +81,38 @@
   }
   html[data-direction="next-level"] .nl-head-row .gs-language a { padding-inline: 2px; }
 }
+
+
+/* Compact the section shell before mobile browsers' desktop-width viewport
+   kicks in; the platform catalog must not lose a quarter of its width to a rail. */
+@media (max-width: 1000px) {
+  html[data-direction="next-level"] .gs-article-layout {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  html[data-direction="next-level"] .gs-article-primary,
+  html[data-direction="next-level"] .gs-article-rail {
+    min-width: 0;
+    width: 100%;
+  }
+  html[data-direction="next-level"] .nl-head-row .nl-desktop-nav {
+    display: none !important;
+  }
+  html[data-direction="next-level"] .nl-head-row .gs-mobile-menu {
+    display: block !important;
+  }
+  html[data-direction="next-level"] .gs-header-search__panel {
+    position: fixed;
+    inset-inline: 12px;
+    top: 64px;
+    width: auto;
+    max-width: none;
+  }
+  html[data-direction="next-level"] main:has(.console-browse) .ds-console-showcase {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 540px) {
+  html[data-direction="next-level"] main:has(.console-browse) .ds-console-showcase {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}

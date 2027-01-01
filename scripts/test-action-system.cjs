@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright-core');
 const origin=process.env.GS_TEST_URL??'http://127.0.0.1:43339';
-const routes=['/','/noticias/','/reviews/','/guias/','/retro-lab/','/consoles/','/consoles/sega-saturn/','/busca/','/design-system/'];
+const routes=['/','/noticias/','/reviews/','/guias/','/retro-lab/','/plataformas/','/plataformas/sega-saturn/','/busca/','/design-system/'];
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME_EXECUTABLE,args:['--no-sandbox']});
  try{
@@ -23,7 +23,7 @@ const routes=['/','/noticias/','/reviews/','/guias/','/retro-lab/','/consoles/',
    const box=await bench.getByRole('button',{name:'XL',exact:true}).first().boundingBox();assert(box.height>=64);
    const target=bench.getByRole('link',{name:'Abrir biblioteca'});
    await target.focus();assert.equal(await target.evaluate(el=>getComputedStyle(el).outlineStyle),'solid');
-   await p.keyboard.press('Enter');await p.waitForURL('**/consoles/');
+   await p.keyboard.press('Enter');await p.waitForURL('**/plataformas/');
    await p.goto(origin+'/');
    const primary=p.locator('.gs-hero .ds-action[data-variant=primary]');const outline=p.locator('.gs-hero .ds-action[data-variant=outline]');
    const fill=loc=>loc.evaluate(el=>getComputedStyle(el,'::after').backgroundColor);

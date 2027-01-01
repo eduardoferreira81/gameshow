@@ -28,7 +28,7 @@ test('premium live-CMS renderer: 15 items, responsive covers, nav, rail, article
    await page.addInitScript(theme=>localStorage.setItem('gs-theme',theme),colorScheme);
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
    try{
-    for(const path of ['/','/noticias/','/lancamentos/','/materias/fixture-0/','/consoles/nintendo-switch-2/ficha/']){
+    for(const path of ['/','/noticias/','/lancamentos/','/materias/fixture-0/','/plataformas/nintendo-switch-2/ficha/']){
      const res=await page.goto(base+path);assert.equal(res.status(),200,path);
      assert.equal(await page.locator('html').getAttribute('data-theme'),colorScheme,'actual selected theme');
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),width+' '+path+' overflow');
@@ -62,7 +62,7 @@ test('premium live-CMS renderer: 15 items, responsive covers, nav, rail, article
      if(path.includes('/ficha/'))assert.ok(await page.locator('section[aria-labelledby="console-related"] a').count()>0);
      assert.equal(await page.locator('[data-ad-slot]:visible:not([data-ad-placeholder="true"])').count(),0);
      if(path==='/'||path==='/noticias/'||path.startsWith('/materias/'))assert.ok(await page.locator('[data-ad-placeholder="true"]:visible').count()>0,path+' ad demonstration');
-     if([390,1366].includes(width)&&path!='/consoles/nintendo-switch-2/ficha/'){
+     if([390,1366].includes(width)&&path!='/plataformas/nintendo-switch-2/ficha/'){
       await page.addScriptTag({content:axe.source});
       const violations=await page.evaluate(async()=> (await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>({id:v.id,impact:v.impact,count:v.nodes.length,targets:v.nodes.map(n=>n.target)})));
       t.diagnostic(JSON.stringify({width,colorScheme,path,violations}));

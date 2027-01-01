@@ -26,12 +26,12 @@ test('review routes use published CMS data and remain read-only',async t=>{
  const server=createGameshow({fullPreview:true,newsroom}).listen(0,'127.0.0.1');
  await once(server,'listening');t.after(()=>server.close());
  const base='http://127.0.0.1:'+server.address().port;
- const r=await fetch(base+'/homologacao/consoles/');const html=await r.text();
+ const r=await fetch(base+'/homologacao/plataformas/');const html=await r.text();
  assert.equal(r.status,200);assert.match(r.headers.get('x-robots-tag'),/noindex/);
  assert.match(html,/Console do CMS/);assert.match(html,/href="\/homologacao\/consoles\/test-console/);
- const detail=await fetch(base+'/homologacao/consoles/test-console/ficha/');
+ const detail=await fetch(base+'/homologacao/plataformas/test-console/ficha/');
  assert.equal(detail.status,200);assert.match(await detail.text(),/História real/);
  assert.equal((await fetch(base+'/homologacao/api/cms',{method:'POST'})).status,404);
- assert.equal((await fetch(base+'/homologacao/consoles/',{method:'POST'})).status,405);
+ assert.equal((await fetch(base+'/homologacao/plataformas/',{method:'POST'})).status,405);
  assert.ok(calls.includes('console'));
 });

@@ -159,7 +159,7 @@ const {chromium}=require('playwright-core');
   await child.locator('[name="menu-label-pt-BR"]').fill('Saturn');
   await child.locator('[name="menu-label-en"]').fill('Saturn');
   await child.locator('[name="menu-label-es"]').fill('Saturn');
-  await child.locator('[name="menu-href"]').fill('/consoles/sega-saturn/ficha/');
+  await child.locator('[name="menu-href"]').fill('/plataformas/sega-saturn/ficha/');
   await child.getByRole('combobox',{name:'Submenu de'}).click();
   await page.getByRole('option',{name:'Plataformas',exact:true}).click();
   await page.getByRole('button',{name:'Rodapé',exact:true}).click();

@@ -9,7 +9,7 @@ const {source:axe}=require('axe-core');
  for(const theme of ['light','dark']){
  const context=await browser.newContext({viewport:{width,height:900},colorScheme:theme,bypassCSP:true});
  const p=await context.newPage();
- for(const route of ['/consoles/','/consoles/sega-saturn/','/consoles/nintendo-64/ficha/']){
+ for(const route of ['/plataformas/','/plataformas/sega-saturn/','/plataformas/nintendo-64/ficha/']){
    await p.goto(base+route);await p.locator('h1').waitFor();
    await p.evaluate(async()=>{await document.fonts.ready;for(const i of document.querySelectorAll('main img')) {i.loading='eager';await i.decode();}});
    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,[width,theme,route].join(' '));
@@ -32,10 +32,10 @@ const {source:axe}=require('axe-core');
      await p.screenshot({path:(process.env.GS_CAPTURES ?? '/tmp')+'/'+route.replaceAll('/','_')+width+'-'+theme+'.png',fullPage:true});
    }
  }
- await p.goto(base+'/consoles/?pagina=2');
+ await p.goto(base+'/plataformas/?pagina=2');
  await p.locator('.gs-console-card').first().waitFor();
  assert.match(p.url(),/pagina=2/);
- await p.goto(base+'/consoles/');
+ await p.goto(base+'/plataformas/');
  const maker=p.getByRole('combobox',{name:'Fabricante',exact:true});
  await maker.focus(); await p.keyboard.press('Enter');
  await p.getByRole('option',{name:'Sega',exact:true}).click();
@@ -51,13 +51,13 @@ const {source:axe}=require('axe-core');
  assert.match(await p.getByRole('main').innerText(),/1 console encontrado/);
  assert.equal(await p.getByRole('link',{name:/^Nintendo 64/}).count(),0);
  await p.getByRole('link',{name:'Limpar filtros',exact:true}).click();
- await p.waitForURL('**/consoles/');
+ await p.waitForURL('**/plataformas/');
  await p.getByRole('searchbox',{name:'Buscar console'}).fill('Nintendo 64');
  await p.getByRole('button',{name:'Aplicar filtros'}).click();
  await p.waitForURL('**/*q=Nintendo+64*');
- await p.locator('.gs-console-card[href="/consoles/nintendo-64/ficha/"]').focus();
+ await p.locator('.gs-console-card[href="/plataformas/nintendo-64/ficha/"]').focus();
  await p.keyboard.press('Enter');
- await p.waitForURL('**/consoles/nintendo-64/ficha/');
+ await p.waitForURL('**/plataformas/nintendo-64/ficha/');
  assert.match(await p.getByRole('main').innerText(),/32,93 milhões/);
  await context.close();
  console.log(width,theme,'OK');

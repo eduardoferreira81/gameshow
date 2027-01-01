@@ -43,7 +43,7 @@ export function cmsConsoleCatalog(items,filters) {
   return consoleCatalog('/assets/next-level/',filters,filterPreviewConsoles(items,filters));
 }
 export function cmsConsoleDetail(item,path,articles=[],items=[],query=new URLSearchParams(),settings) {
-  const base='/consoles/'+item.id+'/',full=true;
+  const base='/plataformas/'+item.id+'/',full=true;
   const section=(id,title,...body)=>h('section',{className:'gs-panel',key:id,'aria-labelledby':id},h('h2',{id},title),...body);
   const link=(url,label)=>typeof url==='string'&&/^https:\/\//.test(url)?h('a',{href:url,rel:'noopener noreferrer'},label):label;
   const pairs=rows=>h('dl',{className:'gs-console-specs'},...(rows??[]).filter(x=>Array.isArray(x)&&x.length===2).map(([k,v])=>
@@ -52,11 +52,11 @@ export function cmsConsoleDetail(item,path,articles=[],items=[],query=new URLSea
   const view=['brand','generation'].includes(query.get('view'))?query.get('view'):config.defaultView;
   const nav=timeline.neighbors(items,item,view,config);
   const step=(entry,previous)=>entry&&h('a',{
-    href:'/consoles/'+entry.id+'/ficha/?view='+view+'&type='+nav.type,
+    href:'/plataformas/'+entry.id+'/ficha/?view='+view+'&type='+nav.type,
     'aria-label':(previous?'Anterior: ':'Próximo: ')+entry.name+' · '+entry.generation+'ª geração'
   },previous?'← ':'',entry.name,previous?'':' →');
   const navigation=h('nav',{className:'console-timeline-nav','aria-label':'Navegação de plataformas'},
-    h('a',{href:'/consoles/?tipo='+(nav.type==='mesa'?'home':'handheld')},'Plataformas'),
+    h('a',{href:'/plataformas/?tipo='+(nav.type==='mesa'?'home':'handheld')},'Plataformas'),
     h('span',null,(item.generation?item.generation+'ª geração · ':'')+(item.kind==='hybrid'?'Híbrido':config.families[nav.type])),
     ...['generation','brand'].map(v=>h('a',{key:v,href:base+'ficha/?view='+v,'aria-current':view===v?'true':undefined},
       v==='generation'?'Por geração':'Por fabricante')),
@@ -70,7 +70,7 @@ export function cmsConsoleDetail(item,path,articles=[],items=[],query=new URLSea
     item.translationPartial&&h('p',{role:'note'},query.get('lang')==='es'?'Algunos detalles sin traducción están disponibles en portugués. ':'Some details without translations are available in Portuguese. ',
       h('a',{href:base+'ficha/?lang=pt-BR'},query.get('lang')==='es'?'Leer el original':'Read the original')),
     h('div',{className:'console-profile-layout'},h('div',{className:'console-profile-main'},
-      h('a',{href:'/consoles/'},'Todos os consoles'),
+      h('a',{href:'/plataformas/'},'Todos os consoles'),
       item.identity?.src&&h('div',{className:'console-timeline-mark'},
         h('img',{src:item.identity.src,alt:item.identity.name}),
         item.identity.source?link(item.identity.source,'Fonte da marca'):null),
@@ -105,7 +105,7 @@ export function basicConsoleDetail(item) {
   const paragraphs=Array.isArray(item.history)?item.history.filter(p=>typeof p==='string'):[];
   return {title:item.name+' · Ficha técnica',description:item.description,children:[
     h('div',{className:'console-profile-main'},
-      h('a',{href:'/consoles/'},'Todos os consoles'),h('h1',null,item.name),
+      h('a',{href:'/plataformas/'},'Todos os consoles'),h('h1',null,item.name),
       item.description&&h('p',null,item.description),
       item.assetPath&&h('img',{src:item.assetPath,alt:item.name}),
       ...paragraphs.map((p,i)=>h('p',{key:i},p)),consoleFacts(item))

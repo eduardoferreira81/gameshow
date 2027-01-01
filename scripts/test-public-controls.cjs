@@ -12,7 +12,7 @@ const {chromium}=require('playwright-core');
   browser=await chromium.launch({executablePath:process.env.CHROME_EXECUTABLE,headless:true,args:['--no-sandbox']});
   for(const width of [320,390,768,1280]){
    const page=await browser.newPage({viewport:{width,height:900}});
-   await page.goto(base+'/consoles/');
+   await page.goto(base+'/plataformas/');
    const buttons=page.locator('button[data-ds-toggle]');
    assert.equal(await buttons.count(),4);
    const metrics=await buttons.evaluateAll(els=>els.map(e=>({label:e.textContent.trim(),h:e.getBoundingClientRect().height,w:e.getBoundingClientRect().width,cls:e.className,fill:getComputedStyle(e,'::after').backgroundColor, bg:getComputedStyle(e).backgroundColor, font:getComputedStyle(e).fontSize})));
@@ -50,7 +50,7 @@ const {chromium}=require('playwright-core');
    await page.close();
   }
   const page=await browser.newPage({viewport:{width:390,height:900}});
-  await page.goto(base+'/consoles/');
+  await page.goto(base+'/plataformas/');
   const search=page.locator('.gs-header-search input[type="search"]');
   assert.ok(await search.isVisible(),'search stays open in the mobile header');
   assert.equal(await page.locator('.gs-header-search summary').count(),0,'search has no disclosure click');

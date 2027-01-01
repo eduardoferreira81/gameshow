@@ -131,11 +131,11 @@ function navMarkup(active,path) {
         const links=[isClass(node,'nl-nav')?h(NavLink,{href,key:href+index,active:active===href.split('/')[1]},domToReact(child.children)):h('a',{...attributesToProps(child.attribs),key:href+index},domToReact(child.children))];
         if(href==='/hardware/'||isClass(node,'gs-footer-nav')&&href==='/retro-lab/'){
           inserted=true;
-          links.push(isClass(node,'nl-nav')?h(NavLink,{key:'consoles',href:'/consoles/',active:active==='consoles'},'Consoles'):h('a',{key:'consoles',href:'/consoles/'},'Consoles'));
+          links.push(isClass(node,'nl-nav')?h(NavLink,{key:'consoles',href:'/plataformas/',active:active==='consoles'},'Consoles'):h('a',{key:'consoles',href:'/plataformas/'},'Consoles'));
         }
         return links;
       });
-      if(!inserted)links.push(isClass(node,'nl-nav')?h(NavLink,{key:'consoles',href:'/consoles/',active:active==='consoles'},'Consoles'):h('a',{key:'consoles',href:'/consoles/'},'Consoles'));
+      if(!inserted)links.push(isClass(node,'nl-nav')?h(NavLink,{key:'consoles',href:'/plataformas/',active:active==='consoles'},'Consoles'):h('a',{key:'consoles',href:'/plataformas/'},'Consoles'));
       return h('nav',attributesToProps(node.attribs),...links);
     }
   }};
@@ -151,13 +151,13 @@ function ComponentBench(){
       h('section',{'aria-label':'Estados de interação'},
         h('h3',null,'Estados de interação'),
         h('div',{className:'gs-actions'},
-          h(Action,{href:'/consoles/',icon:'↗'},'Abrir biblioteca'),
+          h(Action,{href:'/plataformas/',icon:'↗'},'Abrir biblioteca'),
           h(Action,{demoState:'hover'},'Hover'),
           h(Action,{demoState:'active'},'Pressionado'),
           h(Action,{demoState:'focus'},'Foco'),
           h(Action,{disabled:true},'Desabilitado'),
           h(Action,{busy:true},'Carregando…')))),
-    h('form',{className:'gs-console-filters',action:'/consoles/',method:'get','aria-label':'Exemplo de filtros'},
+    h('form',{className:'gs-console-filters',action:'/plataformas/',method:'get','aria-label':'Exemplo de filtros'},
       h('label',{className:'gs-console-filter'},h('span',null,'Fabricante de exemplo'),
         h('select',{name:'fabricante','data-gs-select':'',defaultValue:''},
           h('option',{value:''},'Todos'),h('option',{value:'sega'},'Sega'),h('option',{value:'nintendo'},'Nintendo'))),
@@ -240,7 +240,7 @@ function SecureDocument({ raw, main, title, description, path = '/', kind = null
         h('link',{rel:'stylesheet',href:nextLevelAssets+'article-gallery.css'}),h('link',{rel:'stylesheet',href:nextLevelAssets+'view-switch.css'}),
         h('link',{rel:'stylesheet',href:nextLevelAssets+'editorial-refinement.css'}),
         h('link',{rel:'stylesheet',href:nextLevelAssets+'mobile-width.css'}),
-        path.startsWith('/consoles/')&&h('link',{rel:'stylesheet',href:nextLevelAssets+'console-timeline.css'}),
+        path.startsWith('/plataformas/')&&h('link',{rel:'stylesheet',href:nextLevelAssets+'console-timeline.css'}),
         sectionMeta(path)&&h('link',{rel:'stylesheet',href:nextLevelAssets+'editorial-section.css'}),
         isEditorialArticle&&h('link',{rel:'stylesheet',href:nextLevelAssets+'editorial-article.css'}),
         h('script',{defer:true,src:nextLevelAssets+'select.js'}),
@@ -287,7 +287,7 @@ function editorialMain(...children) {
 
 export function renderConsoleCatalog(filters,results) {
   const page=consoleCatalog(nextLevelAssets,filters,results);
-  return render(h(SecureDocument,{raw:trusted.get('/'),main:editorialMain(...page.children),title:page.title,description:page.description,path:'/consoles/'}));
+  return render(h(SecureDocument,{raw:trusted.get('/'),main:editorialMain(...page.children),title:page.title,description:page.description,path:'/plataformas/'}));
 }
 export function renderLibraryRecord(path, row, linked) {
   const page=consoleSqlDetail(row,nextLevelAssets,path,linked);

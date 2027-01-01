@@ -28,7 +28,7 @@ export function consoleFilterUrl(value,page){
   for(const [key,family] of Object.entries(known))
     if(value[family]&&!(family==='order'&&value.order==='generation'))search.set(key,value[family]);
   if(page>1)search.set('pagina',String(page));
-  return '/consoles/'+(search.size?'?'+search.toString():'');
+  return '/plataformas/'+(search.size?'?'+search.toString():'');
 }
 export function sqlConsoleFilters(value){
   const year=value.period?Number(value.period):undefined;

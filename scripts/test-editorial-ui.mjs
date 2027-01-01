@@ -74,7 +74,7 @@ try {
     await mkdir(process.env.GS_CAPTURES,{recursive:true});
     await page.screenshot({path:process.env.GS_CAPTURES+'/editorial-'+width+'-dark.png',fullPage:true});
    }
-   await page.goto(base+'/consoles/');
+   await page.goto(base+'/plataformas/');
    assert.equal(await page.getByRole('combobox',{name:'Fabricante',exact:true}).count(),1);
    assert.deepEqual(faults,[]);
    console.log('Editorial UI',width,colorScheme,'OK');

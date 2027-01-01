@@ -8,7 +8,7 @@ import {previewBundle} from './full-preview.mjs';
 const walk=(nodes,fn)=>nodes.forEach(n=>{fn(n);walk(n.children??[],fn)});
 test('legacy platform switches use the same Action size and retain their state hooks',async()=>{
  const bundle=await previewBundle();
- const original=bundle.pages['/consoles/'].body;
+ const original=bundle.pages['/plataformas/'].body;
  const html=normalizePublicControls(original);
  const choices=[];
  walk(htmlToDOM(html),n=>{if(n.name==='button'&&(n.attribs['data-type-choice']||n.attribs['data-console-view']))choices.push(n)});
@@ -24,7 +24,7 @@ test('legacy platform switches use the same Action size and retain their state h
 });
 test('the Next Level public shell loads its action contract globally, without changing other themes',()=>{
  const shell='<html><head></head><body><nav></nav></body></html>';
- for(const path of ['/','/consoles/','/noticias/','/materias/exemplo/','/busca/','/lancamentos/']){
+ for(const path of ['/','/plataformas/','/noticias/','/materias/exemplo/','/busca/','/lancamentos/']){
   assert.match(presentSite(shell,{path,query:new URLSearchParams()}),/action-controls\.css/);
  }
  assert.doesNotMatch(presentSite(shell,{path:'/',query:new URLSearchParams({ 'tema-preview':'signal' })}),/action-controls\.css/);

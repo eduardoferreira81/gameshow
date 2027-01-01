@@ -254,7 +254,7 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
    const rows=consoles.filter(r=>validSlug(r.slug)).sort((a,b)=>String(b.payload.firstRelease??b.payload.year??'').localeCompare(String(a.payload.firstRelease??a.payload.year??''))).slice(0,2);
    if(rows.length&&samples.length)replaceChildren(showcase,rows.map(r=>{
      const n=copy(original.get(r.slug)??samples[0]),p=r.payload;
-     attr(n,'href','/consoles/'+r.slug+'/ficha/');
+     attr(n,'href','/plataformas/'+r.slug+'/ficha/');
      set(by(n,'gs-console-name')??tag(n,'b'),p.title);
      set(by(n,'gs-console-maker')??tag(n,'small'),[p.manufacturer??p.maker,p.year,p.generation?p.generation+'ª geração':null].filter(Boolean).join(' · '));
      const img=tag(n,'img');if(img){attr(img,'hidden','');attr(img,'src',null)}
@@ -375,7 +375,7 @@ export function approvedConsoleDirectory(body,records,settings,tagSettings=[]) {
        const grid=by(g,'ds-console-showcase');
        replaceChildren(grid,items.map(r=>{
          const n=copy(originals.get(r.slug)??originalCards[0]),p=r.payload;
-         attr(n,'href','/consoles/'+r.slug+'/ficha/?view='+(view==='brand'?'brand':'generation')+'&type='+type);
+         attr(n,'href','/plataformas/'+r.slug+'/ficha/?view='+(view==='brand'?'brand':'generation')+'&type='+type);
          const titleTag=tag(n,'b');
          let platformTag=null;
          if(titleTag?.parent){

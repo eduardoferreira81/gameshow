@@ -34,7 +34,7 @@ for (const file of files) {
     assets.set(name, new URL(name,assetRoot));
 }
 const search = await readFile(new URL('review-preview/search.json', root));
-const redirects = new Map([['/plataformas/','/consoles/'],['/personagens/','/redacao/'],['/materias/lia-vetor/','/redacao/lia-vetor/'],['/materias/caio-bit/','/redacao/caio-bit/']]);
+const redirects = new Map([['/personagens/','/redacao/'],['/materias/lia-vetor/','/redacao/lia-vetor/'],['/materias/caio-bit/','/redacao/caio-bit/']]);
 const headers = {'X-Robots-Tag':'noindex, nofollow, noarchive',
   'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin',
   'X-Gameshow-Renderer':'react-ssr',
@@ -82,7 +82,7 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
       reviewing=url.pathname==='/homologacao'||url.pathname.startsWith('/homologacao/');
       const path=publicPath=reviewing?(url.pathname.slice('/homologacao'.length)||'/'):url.pathname;
       if(reviewing&&(!fullPreview||!newsroom))return send(503,'text/plain; charset=utf-8','Prévia indisponível sem acesso ao CMS de produção.');
-      if(reviewing&&(!/^\/(?:$|(?:consoles|materias|noticias|reviews|analises|guias|hardware|retro-lab|lancamentos|equipe|jogos|busca|especiais|creditos)(?:\/|$))/.test(path)||/\.\.|%|\\/.test(path)))return send(404,'text/plain; charset=utf-8','Página não encontrada.');
+      if(reviewing&&(!/^\/(?:$|(?:plataformas|materias|noticias|reviews|analises|guias|hardware|retro-lab|lancamentos|equipe|jogos|busca|especiais|creditos)(?:\/|$))/.test(path)||/\.\.|%|\\/.test(path)))return send(404,'text/plain; charset=utf-8','Página não encontrada.');
       locale=locales.includes(url.searchParams.get('lang'))?url.searchParams.get('lang'):'pt-BR';
       if(path==='/assets/site-components-config.css'){
         const record=newsroom?await newsroom.publicRecord('settings','site-components'):null;
@@ -200,7 +200,7 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
             {'Content-Security-Policy':fullPreviewCsp,'X-Gameshow-Renderer':'approved-preview',...(origin?{'X-Robots-Tag':'index, follow'}:{})});
         }
       }
-      const cmsConsoleRoute=/^\/consoles\/(?:([a-z0-9-]+)\/(ficha\/)?)?$/.exec(path);
+      const cmsConsoleRoute=/^\/plataformas\/(?:([a-z0-9-]+)\/(ficha\/)?)?$/.exec(path);
       if(newsroom&&cmsConsoleRoute&&cmsConsoleRoute[1]!=='creditos'){
         let items;
         if(cmsConsoleRoute[1]){
@@ -281,7 +281,7 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
       if (redirects.has(path)) return send(301,'text/plain; charset=utf-8','Página movida.',{Location:redirects.get(path)});
       if (path === '/noticias/' && editorial)
         return send(200,'text/html; charset=utf-8',renderPublishedNews(await editorial.listPublished()));
-      if (path==='/consoles/') {
+      if (path==='/plataformas/') {
         let filters;
         try { filters=parseConsoleQuery(url.searchParams); }
         catch { return send(400,'text/plain; charset=utf-8','Filtros inválidos.'); }
@@ -292,7 +292,7 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
         const catalog=rows && {...rows,items:rows.items.map(row=>consoleTileFromSql({...row,asset_path:consoleMedia.get(row.slug)?.assetPath}))};
         return send(200,'text/html; charset=utf-8',renderConsoleCatalog(filters,catalog));
       }
-      const libraryRoute=consoleLibrary && /^\/consoles\/([a-z0-9-]+)\/(ficha\/)?$/.exec(path);
+      const libraryRoute=consoleLibrary && /^\/plataformas\/([a-z0-9-]+)\/(ficha\/)?$/.exec(path);
       if (libraryRoute && libraryRoute[1]!=='creditos') {
         if(libraryRoute[1].length>120) return send(404,'text/plain; charset=utf-8','Página não encontrada.');
         const record=await consoleLibrary.get(libraryRoute[1]);
@@ -310,7 +310,7 @@ export function createGameshow({fullPreview=false,publicSiteOrigin=null,editoria
         return send(200,'text/html; charset=utf-8',renderLibraryRecord(path,record,linked));
 
       }
-      const consoleId=/^\/consoles\/([a-z0-9-]+)\/$/.exec(path)?.[1];
+      const consoleId=/^\/plataformas\/([a-z0-9-]+)\/$/.exec(path)?.[1];
       if (consoleArticles && consoleById.has(consoleId)) {
         const selected=url.searchParams.getAll('pagina');
         if(selected.length>1 || (selected.length && !/^[1-9][0-9]{0,4}$/.test(selected[0])))

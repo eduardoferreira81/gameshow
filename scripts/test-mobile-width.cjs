@@ -14,7 +14,7 @@ const {chromium}=require('playwright-core');
   for(const width of [320,360,375,390,412,480,640,760]){
    const context=await browser.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2});
    const page=await context.newPage();
-   for(const path of ['/?lang=pt-BR','/?lang=en','/?lang=es','/noticias/','/consoles/','/materias/teste/']){
+   for(const path of ['/?lang=pt-BR','/?lang=en','/?lang=es','/noticias/','/plataformas/','/materias/teste/']){
     const response=await page.goto(base+path);
     assert.equal(response.status(),200,path);
     await page.locator('header .nl-head-row').first().waitFor();
@@ -56,7 +56,7 @@ const {chromium}=require('playwright-core');
   // All public sections reuse the compact DS header; detail navigation stays visible.
   for(const width of [390,1280]){
    const page=await browser.newPage({viewport:{width,height:900}});
-   for(const path of ['/noticias/','/reviews/','/analises/','/guias/','/hardware/','/retro-lab/','/consoles/','/lancamentos/','/especiais/','/redacao/','/busca/']){
+   for(const path of ['/noticias/','/reviews/','/analises/','/guias/','/hardware/','/retro-lab/','/plataformas/','/lancamentos/','/especiais/','/redacao/','/busca/']){
     const response=await page.goto(base+path);assert.equal(response.status(),200,path);
     const header=page.locator('main .ds-page-header').first();
     assert.ok(await header.isVisible(),path+' shared header missing');
@@ -95,13 +95,13 @@ const {chromium}=require('playwright-core');
       assert.ok(Math.abs(head.x-box.x)<=1&&Math.abs(head.width-box.width)<=1,JSON.stringify({path,head,box}));
      }
     }
-    if(['/noticias/','/reviews/','/analises/','/guias/','/hardware/','/retro-lab/','/consoles/','/lancamentos/'].includes(path)){
+    if(['/noticias/','/reviews/','/analises/','/guias/','/hardware/','/retro-lab/','/plataformas/','/lancamentos/'].includes(path)){
      assert.equal(await header.locator('p').count(),0,path+' redundant count');
-     const views=path==='/consoles/'?page.locator('.console-toolbar .gs-view-switch'):header.locator('.gs-view-switch');
-     assert.equal(await views.count(),path==='/consoles/'?1:0,path+' only platforms have a selector');
-     assert.equal(await page.locator('main .gs-view-switch').count(),path==='/consoles/'?1:0,path+' selector elsewhere');
-     if(path==='/consoles/')assert.equal(await views.isVisible(),width===1280,path+' mobile/desktop selector');
-     if(path==='/consoles/'&&width===1280){
+     const views=path==='/plataformas/'?page.locator('.console-toolbar .gs-view-switch'):header.locator('.gs-view-switch');
+     assert.equal(await views.count(),path==='/plataformas/'?1:0,path+' only platforms have a selector');
+     assert.equal(await page.locator('main .gs-view-switch').count(),path==='/plataformas/'?1:0,path+' selector elsewhere');
+     if(path==='/plataformas/')assert.equal(await views.isVisible(),width===1280,path+' mobile/desktop selector');
+     if(path==='/plataformas/'&&width===1280){
       const filter=await page.locator('.console-toolbar [data-type-choice]').first().boundingBox(),switchBox=await views.boundingBox();
       assert.ok(Math.abs((filter.y+filter.height/2)-(switchBox.y+switchBox.height/2))<=2,path+' toolbar alignment');
       assert.ok(Math.abs(filter.height-switchBox.height)<=2,path+' toolbar control height');
@@ -115,7 +115,7 @@ const {chromium}=require('playwright-core');
      assert.ok(Math.abs(first.y-side.y)<=3,JSON.stringify({first,side}));
      assert.equal(await page.locator('.gs-directory-row').first().evaluate(e=>getComputedStyle(e).display),'grid');
     }
-    if(width===1280&&path==='/consoles/'){
+    if(width===1280&&path==='/plataformas/'){
      await page.locator('.console-toolbar .gs-view-switch button[data-display-choice="grid"]').click();
      assert.equal(await page.locator('main').getAttribute('data-directory-display'),'grid');
      await page.locator('.console-toolbar .gs-view-switch button[data-display-choice="list"]').click();

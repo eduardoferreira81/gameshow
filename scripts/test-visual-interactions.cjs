@@ -83,7 +83,7 @@ const base=process.env.GS_TEST_URL??'http://127.0.0.1:43504';
   const c=await b.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
   try{
    const p=await c.newPage();
-   await p.goto(base+'/consoles/');
+   await p.goto(base+'/plataformas/');
    await p.getByRole('combobox',{name:'Fabricante',exact:true}).selectOption('sega');
    await p.getByRole('button',{name:'Aplicar filtros'}).click();
    await p.waitForURL('**/*fabricante=sega*');

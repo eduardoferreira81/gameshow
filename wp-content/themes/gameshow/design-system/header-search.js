@@ -25,7 +25,7 @@
      if(!data.length){results.textContent=words[1];return;}
      const list=document.createElement('ul');
      for(const item of data){
-      if(!/^\/(?:materias\/[a-z0-9-]+\/|consoles\/[a-z0-9-]+\/ficha\/)$/.test(item.href))continue;
+      if(!/^\/(?:materias\/[a-z0-9-]+\/|plataformas\/[a-z0-9-]+\/ficha\/)$/.test(item.href))continue;
       const li=document.createElement('li'),a=document.createElement('a');a.href=item.href;
       if(locale!=='pt-BR')a.searchParams.set('lang',locale);
       a.textContent=item.title;li.append(a);list.append(li);

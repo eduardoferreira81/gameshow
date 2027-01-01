@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {framePublicPage} from './full-preview.mjs';
 test('section landing pages omit breadcrumbs, including existing ones',()=>{
- for(const route of ['/consoles/','/lancamentos/','/especiais/','/redacao/','/guias/','/noticias/','/reviews/','/analises/','/hardware/','/retro-lab/','/busca/','/creditos/','/design-system/']){
+ for(const route of ['/plataformas/','/lancamentos/','/especiais/','/redacao/','/guias/','/noticias/','/reviews/','/analises/','/hardware/','/retro-lab/','/busca/','/creditos/','/design-system/']){
   const html=framePublicPage('<main class="editorial-home"><div class="home-shell"><nav class="ds-breadcrumb"><ol></ol></nav><h1>Conteúdo</h1></div></main>',route);
   assert.match(html,/gs-page-frame/);assert.doesNotMatch(html,/ds-breadcrumb|gs-page-crumb/);
   assert.match(html,/<h1>Conteúdo<\/h1>/);
@@ -22,7 +22,7 @@ test('Next Level section headers share compact markup and detail pages retain br
  const {default:React}=await import('react');
  const {renderToStaticMarkup}=await import('react-dom/server');
  const present=(main,path)=>presentSite('<html><head></head><body>'+framePublicPage(main,path)+'</body></html>',{path,query:new URLSearchParams()});
- for(const [path,cls] of [['/noticias/','gs-directory-head'],['/lancamentos/','ds-directory-head'],['/consoles/','console-library-head']]){
+ for(const [path,cls] of [['/noticias/','gs-directory-head'],['/lancamentos/','ds-directory-head'],['/plataformas/','console-library-head']]){
   const html=present('<main><header class="'+cls+'"><h1>Seção</h1><p>5 itens</p></header></main>',path);
   assert.match(html,/data-ds-page-kind="section"/);
   assert.match(html,new RegExp(cls+' ds-page-header'));
@@ -52,7 +52,7 @@ test('a shared section heading precedes both columns without a view selector',as
 test('only the platform catalog retains a view selector; calendar remains a list',async()=>{
  const {normalizePageHeader}=await import('../design-system/page-header.mjs');
  const markup='<main data-directory-display="grid"><div class="home-shell"><div class="gs-article-layout"><section><header class="ds-directory-head"><h1>Seção</h1></header><div class="directory-display gs-view-switch"><button data-display-choice="list">Lista</button><button data-display-choice="grid">Grade</button></div></section><aside>Publicidade</aside></div></div></main>';
- const platforms=normalizePageHeader(markup,'/consoles/');
+ const platforms=normalizePageHeader(markup,'/plataformas/');
  assert.match(platforms,/ds-page-header--with-view/);
  assert.match(platforms,/data-display-choice="grid"/);
  const calendar=normalizePageHeader(markup,'/lancamentos/');

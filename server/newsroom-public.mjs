@@ -230,7 +230,7 @@ export function EditorialRail({related=[],directory=false}){
       related.length===0&&h('p',{className:'gs-rail-empty'},directory?'Confira as pautas recentes do portal.':'Mais matérias em breve.')),
     h(ContentCard,{title:'Explore por assunto',className:'gs-rail-topics'},
       h('nav',{'aria-label':'Assuntos'},...[
-        ...Object.entries(sectionTypes).map(([href,type])=>[labels[type],href]),['Plataformas','/consoles/']
+        ...Object.entries(sectionTypes).map(([href,type])=>[labels[type],href]),['Plataformas','/plataformas/']
       ].map(([name,href])=>h('a',{key:href,href},name)))),
     h('section',{className:'gs-rail-ad','data-ad-slot':'sidebar','data-ad-placeholder':'true','aria-label':'Publicidade: espaço reservado para demonstração'},
       h('span',null,'Publicidade'),h('strong',null,'Espaço reservado'),h('small',null,'Demonstração')));
@@ -264,7 +264,7 @@ export function newsroomRecords(kind,records,heading=null,related=[]) {
     h('ul',{className:'ds-calendar-list ds-release-directory'},...records.map(r=>
       h('li',{key:r.slug},h(ReleaseRow,{record:r})))));
   if(kind==='profile')return h(EditorialPage,{related},h(PageHeader,{title:heading??'Equipe editorial'}),profileCards(records,{detailed:true}));
-  const prefix=kind==='event'?'/eventos/':kind==='profile'?'/equipe/':'/consoles/';
+  const prefix=kind==='event'?'/eventos/':kind==='profile'?'/equipe/':'/plataformas/';
   return h(EditorialPage,{related},h(PageHeader,{title:heading??(kind==='event'?'Eventos':kind==='release'?'Lançamentos':kind==='profile'?'Equipe editorial':'Consoles')}),
     h('ul',null,...records.map(r=>h('li',{key:r.slug},kind==='release'?(r.payload.articleSlug?h('a',{href:'/materias/'+r.payload.articleSlug+'/'},r.payload.date+' · '+r.payload.title):r.payload.date+' · '+r.payload.title):
       h('a',{href:prefix+r.slug+'/'},r.payload.title)))));

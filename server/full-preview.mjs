@@ -105,7 +105,7 @@ function withRail(body,related){
   .replace(/<\/div><\/main>/,'</div>'+rail+'</div></div></main>');
 }
 // Section landing pages already identify their location in the navigation and heading.
-const sectionLandings=new Set(['/noticias/','/analises/','/reviews/','/guias/','/especiais/','/lancamentos/','/retro-lab/','/consoles/','/hardware/','/redacao/','/busca/','/creditos/','/design-system/']);
+const sectionLandings=new Set(['/noticias/','/analises/','/reviews/','/guias/','/especiais/','/lancamentos/','/retro-lab/','/plataformas/','/hardware/','/redacao/','/busca/','/creditos/','/design-system/']);
 export function framePublicPage(body,route) {
  if(route==='/'||!/<main\b/.test(body))return body;
  const main=body.match(/<main\b[\s\S]*?<\/main>/)?.[0];if(!main)return body;
@@ -120,7 +120,7 @@ export function framePublicPage(body,route) {
  if(crumb){
   content=content.replace(crumb,'').replace(/<div class="home-shell gs-crumb-shell"[^>]*>\s*<\/div>/g,'');
  }
- const labels={'/consoles/':'Plataformas','/lancamentos/':'Lançamentos','/especiais/':'Especiais','/redacao/':'Redação','/guias/':'Guias','/noticias/':'Notícias','/reviews/':'Reviews','/analises/':'Análises','/hardware/':'Hardware','/retro-lab/':'Retro Lab'};
+ const labels={'/plataformas/':'Plataformas','/lancamentos/':'Lançamentos','/especiais/':'Especiais','/redacao/':'Redação','/guias/':'Guias','/noticias/':'Notícias','/reviews/':'Reviews','/analises/':'Análises','/hardware/':'Hardware','/retro-lab/':'Retro Lab'};
  const label=labels[route]||((content.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1]||'Gameshow').replace(/<[^>]+>/g,'').trim());
  const parent=route.split('/')[1],parentRoute='/'+parent+'/';
  const parentLabel=labels[parentRoute]||({'equipe':'Equipe editorial','eventos':'Especiais'}[parent]);
@@ -132,7 +132,6 @@ export function framePublicPage(body,route) {
 function normalize(body,route){
   body=framePublicPage(upgradeViewSwitches(upgradeBreadcrumbs(body)),route);
   return body.replace(/(<a[^>]*class="ve-signature"[^>]*>)<svg[\s\S]*?<\/svg>/, '$1'+controllerMark).replace(/__GS_ASSET_(\d+)__/g,(_,i)=>'/assets/approved-media/'+i)
-    .replace(/href="\/plataformas\//g,'href="/consoles/')
     .replace(/(<a\b[^>]*class="ds-nav-link"[^>]*?) aria-current="page"/g,'$1')
     .replace(/(<a\b[^>]*href="([^"]+)"[^>]*class="ds-nav-link"[^>]*)(>)/g,(m,a,href,end)=>a+(href===route&&route!=='/'?' aria-current="page"':'')+end);
 }
@@ -188,12 +187,12 @@ export async function approvedPublicPage(newsroom,route,locale='pt-BR',searchPar
     const main=renderToStaticMarkup(newsroomSection(route,rows,locale,[],await railStories(types[route],selected.map(a=>a.slug)),result));
     body=page.body.replace(/<main\b[\s\S]*?<\/main>/,()=>main);
   } else if(route==='/lancamentos/')body=approvedCalendar(page.body,await calendarRecords(newsroom,locale),locale);
-  else if(route==='/consoles/'){
+  else if(route==='/plataformas/'){
     const [records,media,navigation,tagSettings]=await Promise.all([newsroom.publicRecords('console'),newsroom.publicRecords('media'),newsroom.publicRecord('settings','console-navigation'),newsroom.publicRecords('settings')]);
     const assets=new Map(media.filter(m=>m.payload.verified&&m.payload.proof&&m.payload.license).map(m=>[m.slug,m.payload]));
     body=approvedConsoleDirectory(page.body,records.map(r=>({...r,payload:{...r.payload,coverPath:safeMediaPath(assets.get(r.payload.imageMedia)?.assetPath)}})),navigation?.payload,tagSettings);
   }
-  if(body&&['/lancamentos/','/consoles/'].includes(route)){
+  if(body&&['/lancamentos/','/plataformas/'].includes(route)){
     body=withRail(body,await railStories(route==='/lancamentos/'?'release':null));
   }
   return body?documentFor(b,page,body,route):null;

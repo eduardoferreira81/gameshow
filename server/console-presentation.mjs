@@ -4,7 +4,7 @@ import { Action } from '../design-system/action.mjs';
 import { consoles, consoleById, relatedByConsole, consoleEditorial } from '../catalog/consoles.mjs';
 import { labels, consoleFilterUrl, filterPreviewConsoles, parseConsoleQuery } from '../catalog/console-query.mjs';
 const h=React.createElement;
-const hub=console=>'/consoles/'+console.id+'/';
+const hub=console=>'/plataformas/'+console.id+'/';
 const fact=console=>hub(console)+'ficha/';
 const photo=(item,assetPath,eager=false)=>{
   const src=typeof item.assetPath==='string'&&/^\/cms-media\/[a-f0-9]{64}\.(png|jpg|webp|avif)$/.test(item.assetPath)?item.assetPath:null;
@@ -49,7 +49,7 @@ export function consoleSqlDetail(row,assets,path,linked=[]){
   const figure=h('figure',{className:'gs-console-figure'},image,caption);
   if(!full)return {title:item.name,description:item.summary,children:[
     h('div',{className:'gs-console-hub-hero'},
-      h('div',null,heading(item.name,item.summary,'/consoles/'),
+      h('div',null,heading(item.name,item.summary,'/plataformas/'),
         h('ul',{className:'gs-tags'},...[item.maker,item.year,item.generationLabel,labels.kind[item.kind]].filter(Boolean).map(tag=>h('li',{key:tag},tag))),
         h('div',{className:'gs-actions gs-console-hub-actions'},h(Action,{href:fact(item)},'Ficha técnica e história'))),
       figure),
@@ -74,13 +74,13 @@ export function consoleSqlDetail(row,assets,path,linked=[]){
 export function consoleHome(assets){
   return h('section',{className:'gs-console-home','aria-labelledby':'consoles-home-title'},
     h('div',{className:'gs-section-header'},h('h2',{id:'consoles-home-title',className:'nl-section-title'},'Explore por console'),
-      textLink('/consoles/','Ver todos','gs-more')),
+      textLink('/plataformas/','Ver todos','gs-more')),
     tiles(consoles.slice(0,3),assets));
 }
 
 const heading=(title,summary,back)=>{
   return h('div',{className:'gs-page-intro'},
-    back && textLink(back,'← '+(back==='/consoles/'?'Todos os consoles':'Matérias deste console')),
+    back && textLink(back,'← '+(back==='/plataformas/'?'Todos os consoles':'Matérias deste console')),
     h('h1',{className:'nl-heading'},title),h('p',{className:'gs-lede'},summary));
 };
 const section=(key,label,...body)=>h('section',{'aria-labelledby':key,className:'gs-panel'},
@@ -108,7 +108,7 @@ export function consoleCatalog(assets,filters=parseConsoleQuery(new URLSearchPar
   const last=Math.ceil(results.total/results.size);
   return {title:'Consoles',description:'Biblioteca histórica de hardware: encontre consoles por fabricante, geração, período ou tipo de plataforma.',children:[
     heading('Biblioteca de consoles','Explore por fabricante, geração ou época. Abra um console para encontrar matérias e consultar sua ficha histórica e técnica.'),
-    h('form',{className:'gs-console-filters',action:'/consoles/',method:'get','aria-label':'Filtrar a biblioteca de consoles'},
+    h('form',{className:'gs-console-filters',action:'/plataformas/',method:'get','aria-label':'Filtrar a biblioteca de consoles'},
       h('label',{className:'gs-console-filter gs-console-filter--search'},h('span',null,'Buscar console'),
         h('input',{type:'search',name:'q',maxLength:100,defaultValue:filters.q,placeholder:'Nome ou fabricante'})),
       select('Fabricante','fabricante','manufacturer','Todos'),
@@ -116,22 +116,22 @@ export function consoleCatalog(assets,filters=parseConsoleQuery(new URLSearchPar
       select('Período','periodo','period','Todos'),
       select('Tipo','tipo','kind','Todos'),
       select('Ordenar por','ordem','order',null),
-      h('div',{className:'gs-actions'},h(Action,{type:'submit'},'Aplicar filtros'),h(Action,{href:'/consoles/',variant:'outline'},'Limpar filtros'))),
+      h('div',{className:'gs-actions'},h(Action,{type:'submit'},'Aplicar filtros'),h(Action,{href:'/plataformas/',variant:'outline'},'Limpar filtros'))),
     h('p',{className:'gs-console-result'},h('strong',null,results.total+' '+(results.total===1?'console encontrado':'consoles encontrados')),
       results.total>0 && ' · Página '+results.page+' de '+last),
     results.items.length?tiles(results.items,assets):section('console-empty','Nenhum console encontrado',
-      h('p',null,'Tente outro nome ou remova um filtro.'),textLink('/consoles/','Ver todo o catálogo')),
+      h('p',null,'Tente outro nome ou remova um filtro.'),textLink('/plataformas/','Ver todo o catálogo')),
     (results.page>1||results.page<last) && h('nav',{className:'gs-actions','aria-label':'Paginação do catálogo'},
       results.page>1&&textLink(consoleFilterUrl(filters,results.page-1),'Página anterior','gs-more'),
       results.page<last&&textLink(consoleFilterUrl(filters,results.page+1),'Próxima página','gs-more')),
-    h('p',{className:'gs-console-credit'},textLink('/consoles/creditos/','Créditos e licenças das fotos desta coleção')),
+    h('p',{className:'gs-console-credit'},textLink('/plataformas/creditos/','Créditos e licenças das fotos desta coleção')),
   ]};
 }
 export function consolePage(path,assets,items,liveRows=null,pagination=null){
-  if(path==='/consoles/')return consoleCatalog(assets);
-  if(path==='/consoles/creditos/'){
+  if(path==='/plataformas/')return consoleCatalog(assets);
+  if(path==='/plataformas/creditos/'){
     return {title:'Créditos das fotos de consoles',children:[
-      heading('Créditos das fotos de consoles','Todas as fotografias deste catálogo preservam o enquadramento do original.','/consoles/'),
+      heading('Créditos das fotos de consoles','Todas as fotografias deste catálogo preservam o enquadramento do original.','/plataformas/'),
       h('ul',{className:'gs-panel'},consoles.map(item=>h('li',{key:item.id},
         h('strong',null,item.name),credits(item)))),
     ]};
@@ -169,7 +169,7 @@ export function consolePage(path,assets,items,liveRows=null,pagination=null){
   const groups=Map.groupBy(relevant,article=>article.kind);
   return {title:title+' · Matérias',children:[
     h('div',{className:'gs-console-hub-hero'},
-      h('div',null,heading(title,item.profile?.history[0] ?? 'Conheça as matérias relacionadas à plataforma.','/consoles/'),
+      h('div',null,heading(title,item.profile?.history[0] ?? 'Conheça as matérias relacionadas à plataforma.','/plataformas/'),
         h('ul',{className:'gs-tags','aria-label':'Identificação da plataforma'},...[item.maker,String(item.year),labels.generation[item.generation],labels.kind[item.kind]].map(label=>h('li',{key:label},label))),
         item.profile && h('div',{className:'gs-actions gs-console-hub-actions'},h(Action,{href:fact(item)},'Ficha técnica e história'))),
       h('figure',{className:'gs-console-figure'},photo(item,assets,true),h('figcaption',null,credits(item)))),

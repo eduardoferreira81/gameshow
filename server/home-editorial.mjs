@@ -25,7 +25,7 @@ const team=[
  ['Pixel','Retrogaming','pixel'],['Kika','RPG & JRPG','kika'],
  ['Ryuji','Jogos de luta','ryuji'],['Byte','Hardware','byte']
 ];
-const more=[['gamepad','Guias e detonados','/guias/'],['book','Análises técnicas','/analises/'],['team','Comunidade','/retro-lab/'],['grid','Especiais e coleções','/consoles/']];
+const more=[['gamepad','Guias e detonados','/guias/'],['book','Análises técnicas','/analises/'],['team','Comunidade','/retro-lab/'],['grid','Especiais e coleções','/plataformas/']];
 export const homeTeam=team.map(([name,area,image])=>({name,area,image,slug:name.toLowerCase()}));
 export function HomeEditorial({assets,published=[]}){
  const heading=(icon,title,href,linkText)=>h(SectionHeading,{icon,title,href,linkText});

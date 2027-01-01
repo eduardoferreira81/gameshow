@@ -4,7 +4,7 @@ import {panelData,cardFrom} from './investor-editions.mjs';
 import {previousConceptIds as conceptIds,gameConcepts} from './game-concept-definitions.mjs';
 
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
-const routes=[['/noticias/','Notícias'],['/reviews/','Reviews'],['/analises/','Análises'],['/guias/','Guias'],['/lancamentos/','Lançamentos'],['/consoles/','Consoles'],['/retro-lab/','Retro Lab']];
+const routes=[['/noticias/','Notícias'],['/reviews/','Reviews'],['/analises/','Análises'],['/guias/','Guias'],['/lancamentos/','Lançamentos'],['/plataformas/','Consoles'],['/retro-lab/','Retro Lab']];
 const link=(url,label,cls='')=>'<a class="'+cls+'" href="'+esc(url)+'">'+esc(label)+'</a>';
 const brand=()=>'<a class="gc-brand" href="/" aria-label="Gameshow · Início"><span class="gc-brand-icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M31 11H15l-6 6v12h16l6-6v-6H20" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><path d="M8 8h8M25 32h8" stroke="currentColor" stroke-width="3"/></svg></span><span>GAME<b>SHOW</b></span></a>';
 const nav=path=>'<nav class="gc-nav" aria-label="Navegação principal">'+routes.map(([url,label])=>'<a href="'+url+'"'+(path===url?' aria-current="page"':'')+'>'+label+'</a>').join('')+'</nav>';
@@ -77,10 +77,10 @@ function home(main,id){
    '<section class="gc-section gc-check-feed"><div class="gc-section-head"><h2>Últimas notícias</h2>'+link('/noticias/','Ver todas','gc-more')+'</div>'+cards(newsItems.slice(0,7),'gc-feed-card')+'</section>'+
    '<aside>'+sectionOf(reviews,'gc-check-side')+sectionOf(calendar,'gc-check-side')+sectionOf(guides,'gc-check-side')+'</aside></div>'+sectionOf(retro,'gc-compact-row');
  }else if(id==='console-hub'){
-  const platformLinks='<div class="gc-platform-links">'+link('/consoles/','Explorar consoles','gc-platform-link')+
+  const platformLinks='<div class="gc-platform-links">'+link('/plataformas/','Explorar consoles','gc-platform-link')+
    cards(unique([...consoles,...(consolePanel?.items??[])]).slice(0,5),'gc-platform-card')+'</div>';
   content='<div class="gc-hub-layout"><aside class="gc-hub-rail"><h2>Explorar</h2>'+nav('/')+search()+'</aside><div class="gc-hub-main">'+
-   '<section class="gc-hub-platforms"><div class="gc-section-head"><h2>Consoles e plataformas</h2>'+link('/consoles/','Ver catálogo','gc-more')+'</div>'+platformLinks+'</section>'+
+   '<section class="gc-hub-platforms"><div class="gc-section-head"><h2>Consoles e plataformas</h2>'+link('/plataformas/','Ver catálogo','gc-more')+'</div>'+platformLinks+'</section>'+
    '<div class="gc-hub-lead">'+feature+'</div>'+section('Destaques',featureItems.slice(0,4),'gc-hub-grid')+sectionOf(news,'gc-hub-grid')+sectionOf(reviews,'gc-hub-grid')+sectionOf(retro,'gc-hub-grid')+'</div></div>';
  }else{
   content='<div class="gc-grid-lead">'+feature+'<div class="gc-grid-tiles">'+cards(featureItems.slice(0,4),'gc-grid-tile')+'</div></div>'+

@@ -3,17 +3,19 @@ const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').re
 const internalPath=href=>href.startsWith('/')?new URL(href,'https://gameshow.invalid').pathname:null;
 export function applySiteMenu(html,settings,path,locale='pt-BR'){
  const stored=menu.valid(settings)?settings:menu.defaults();
- const hardware=stored.footer.find(i=>i.enabled&&internalPath(i.href)==='/hardware/');
- const header=stored.header.map(i=>({...i}));
+ const canonicalPlatformLink=i=>i.id==='consoles'?{...i,href:'/plataformas/'}:i;
+ const header=stored.header.map(canonicalPlatformLink);
+ const footer=stored.footer.map(canonicalPlatformLink);
+ const hardware=footer.find(i=>i.enabled&&internalPath(i.href)==='/hardware/');
  const existing=header.find(i=>internalPath(i.href)==='/hardware/');
  if(existing){existing.enabled=true;existing.parent='';}
  else if(hardware&&!header.some(i=>i.id===hardware.id)){
    const index=header.findIndex(i=>internalPath(i.href)==='/retro-lab/'||internalPath(i.href)==='/redacao/');
    header.splice(index<0?header.length:index,0,{...hardware,enabled:true,parent:''});
  }
- const data={...stored,header};
+ const data={...stored,header,footer};
  const section=path.startsWith('/materias/')?html.match(/<nav\b[^>]*class="ds-breadcrumb[^"]*"[^>]*>[\s\S]*?<\/nav>/)?.[0].match(/href="\/(noticias|reviews|analises|guias|hardware|retro-lab)\/"/)?.[1]:null;
- const activeParent=section?'/'+section+'/':path.startsWith('/consoles/')&&path!=='/consoles/'?'/consoles/':null;
+ const activeParent=section?'/'+section+'/':path.startsWith('/plataformas/')&&path!=='/plataformas/'?'/plataformas/':null;
  const label=i=>esc(i.labels[locale]??i.labels['pt-BR']);
  const top=menu.visible(data.header);
  if(top.length>10||top.reduce((n,i)=>n+(i.labels[locale]??i.labels['pt-BR']).length,0)>100)html=html.replace(/<html\b/,'<html data-gs-menu-dense="true"');

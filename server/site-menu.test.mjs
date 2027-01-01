@@ -15,7 +15,7 @@ const custom=()=>{
  data.header[0].labels={'pt-BR':'Últimas','en':'Latest & more','es':'Actualidad'};
  data.header[1].enabled=false;
  data.header.unshift(data.header.splice(data.header.findIndex(i=>i.id==='consoles'),1)[0]);
- data.header.push({id:'history',href:'/consoles/sega-saturn/ficha/',labels:{'pt-BR':'História','en':'History','es':'Historia'},enabled:true,parent:'consoles'});
+ data.header.push({id:'history',href:'/plataformas/sega-saturn/ficha/',labels:{'pt-BR':'História','en':'History','es':'Historia'},enabled:true,parent:'consoles'});
  data.footer.find(i=>i.id==='consoles').enabled=false;
  data.footer.find(i=>i.id==='noticias').labels.en='Editorial news';
  return data;
@@ -23,7 +23,7 @@ const custom=()=>{
 test('menu validates localized labels, visibility, URL safety, IDs and single-level hierarchy',()=>{
  assert.ok(menu.valid(menu.defaults()));assert.ok(menu.valid(custom()));
  for(const bad of ['javascript:alert(1)','//evil.test/','/\\evil.test/','/%2fexample.com','https://user:pass@example.com','/redacao/admin/','/../api/'])assert.equal(menu.safeHref(bad),false,bad);
- assert.ok(menu.safeHref('https://example.org/'));assert.ok(menu.safeHref('/consoles/?tipo=home'));
+ assert.ok(menu.safeHref('https://example.org/'));assert.ok(menu.safeHref('/plataformas/?tipo=home'));
  const data=custom();data.header[0].parent='history';assert.equal(menu.valid(data),false);
  const duplicate=menu.defaults();duplicate.header.push(duplicate.header[0]);assert.equal(menu.valid(duplicate),false);
  const hidden=custom();hidden.header[0].enabled=false;assert.ok(menu.visible(hidden.header).every(i=>i.id!=='history'&&i.id!=='consoles'));
@@ -54,7 +54,7 @@ test('public pages read the published menu live and hiding links does not remove
  try{
   const before=await(await fetch(base+'/')).text();assert.match(before,/data-gs-menu-item="reviews"/);
   record={payload:custom()};
-  for(const path of ['/','/noticias/','/redacao/','/consoles/']){
+  for(const path of ['/','/noticias/','/redacao/','/plataformas/']){
    const res=await fetch(base+path+'?lang=en');assert.equal(res.status,200,path);
    const root=dom(await res.text()),head=all(root,n=>n.name==='header'&&n.attribs?.id==='topo')[0];
    assert.ok(links(head).every(i=>i[0]!=='reviews'),path);

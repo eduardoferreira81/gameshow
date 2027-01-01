@@ -60,7 +60,7 @@ test('SQL catalog membership follows publication and enforces tenant and access 
       const rows=await readOnly.listPublished('sega-saturn',{size:1});
       assert.deepEqual(rows.map(row=>row.title),state==='published'?['alpha article']:[]);
       assert.ok(rows.every(row=>!Object.hasOwn(row,'body')));
-      const res=await fetch(url+'/consoles/sega-saturn/');
+      const res=await fetch(url+'/plataformas/sega-saturn/');
       assert.equal(res.status,200);
       assert.match(res.headers.get('x-robots-tag'),/noindex/);
       const rendered=await res.text();
@@ -77,15 +77,15 @@ test('SQL catalog membership follows publication and enforces tenant and access 
         [slug,slug,'Summary','Body']);
       await a.link(editor,'sega-saturn',slug);
     }
-    const first=await (await fetch(url+'/consoles/sega-saturn/')).text();
+    const first=await (await fetch(url+'/plataformas/sega-saturn/')).text();
     assert.match(first,/catalog-item-20/);
     assert.doesNotMatch(first,/catalog-item-21/);
     assert.match(first,/href="\/consoles\/sega-saturn\/\?pagina=2"/);
-    const next=await (await fetch(url+'/consoles/sega-saturn/?pagina=2')).text();
+    const next=await (await fetch(url+'/plataformas/sega-saturn/?pagina=2')).text();
     assert.match(next,/catalog-item-21/);
     assert.doesNotMatch(next,/catalog-item-20/);
-    assert.equal((await fetch(url+'/consoles/sega-saturn/?pagina=0')).status,400);
-    assert.equal((await fetch(url+'/consoles/sega-saturn/?pagina=3')).status,404);
+    assert.equal((await fetch(url+'/plataformas/sega-saturn/?pagina=0')).status,400);
+    assert.equal((await fetch(url+'/plataformas/sega-saturn/?pagina=3')).status,404);
     assert.deepEqual(await a.unlink(editor,'sega-saturn','sample'),{removed:true});
     assert.deepEqual(await a.unlink(editor,'sega-saturn','sample'),{removed:false});
     await pool.execute("UPDATE gs_article SET state='published', published_at=UTC_TIMESTAMP(6) WHERE site_id='beta' AND slug='sample'");

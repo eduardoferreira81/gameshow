@@ -6,7 +6,7 @@ import {Icon} from '../design-system/editorial-ui.mjs';
 import {panelData,cardFrom} from './investor-editions.mjs';
 import {gameConcepts,conceptIds} from './game-concept-definitions.mjs';
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
-const routes=[['/noticias/','Notícias'],['/reviews/','Reviews'],['/analises/','Análises'],['/guias/','Guias'],['/lancamentos/','Lançamentos'],['/consoles/','Plataformas'],['/retro-lab/','Retro Lab'],['/hardware/','Hardware'],['/especiais/','Especiais'],['/redacao/','Redação']];
+const routes=[['/noticias/','Notícias'],['/reviews/','Reviews'],['/analises/','Análises'],['/guias/','Guias'],['/lancamentos/','Lançamentos'],['/plataformas/','Plataformas'],['/retro-lab/','Retro Lab'],['/hardware/','Hardware'],['/especiais/','Especiais'],['/redacao/','Redação']];
 const a=(url,label,cls='')=>'<a class="'+cls+'" href="'+esc(url)+'">'+esc(label)+'</a>';
 const mark='<svg viewBox="0 0 48 40" aria-hidden="true" fill="none"><path d="M15 7c-5 0-8 4-10 11L3 29c-1 4 3 7 6 4l8-6h15l8 6c3 3 7 0 6-4l-3-11c-2-7-5-11-10-11l-5 2h-8z" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M12 14v10m-5-5h10m4 2h3m3 0h3" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="34" cy="14" r="2.5" fill="currentColor"/><circle cx="39" cy="19" r="2.5" fill="currentColor"/></svg>';
 const brand=()=>'<a href="/" class="gx-brand" aria-label="Gameshow · Início"><span>'+mark+'</span><b>GAME<i>SHOW</i></b></a>';
@@ -88,7 +88,7 @@ function extract(main){
   for(const child of n.children??[])collectConsoles(child);
  }
  collectConsoles(main);
- if(consoles.length&&!panels.some(p=>/plataformas|consoles/i.test(p.title)))panels.push({title:'Plataformas',href:'/consoles/',items:consoles});
+ if(consoles.length&&!panels.some(p=>/plataformas|consoles/i.test(p.title)))panels.push({title:'Plataformas',href:'/plataformas/',items:consoles});
  function find(n,p){if(p(n))return n;for(const x of n.children??[]){const y=find(x,p);if(y)return y;}return null;}
  const anchors=[];
  function walk(n){if(n.name==='a'&&n.attribs?.href?.startsWith('/')){

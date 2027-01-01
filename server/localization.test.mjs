@@ -39,8 +39,8 @@ test('serialized accents and original home samples are replaced in English',asyn
 });
 test('console navigation and explicit original-language links remain usable',async()=>{
  const {presentSite}=await import('./site-presentation.mjs');
- const html='<html><head></head><body><span>5ª geração · Mesa</span><a aria-label="Anterior: Atari Jaguar · 5ª geração" href="/consoles/sega-saturn/ficha/?lang=pt-BR">Read the original</a></body></html>';
- const out=presentSite(html,{path:'/consoles/sega-saturn/ficha/',query:new URLSearchParams('lang=en')});
+ const html='<html><head></head><body><span>5ª geração · Mesa</span><a aria-label="Anterior: Atari Jaguar · 5ª geração" href="/plataformas/sega-saturn/ficha/?lang=pt-BR">Read the original</a></body></html>';
+ const out=presentSite(html,{path:'/plataformas/sega-saturn/ficha/',query:new URLSearchParams('lang=en')});
  assert.ok(out.includes('Generation 5 · Home consoles'));
  assert.ok(out.includes('Previous: Atari Jaguar · Generation 5'));
  assert.ok(out.includes('lang=pt-BR'));

@@ -47,17 +47,17 @@ test('SQL console reference: typed provenance, verified images, combined filters
     server=createGameshow({consoleLibrary:lib}).listen(0,'127.0.0.1');
     await once(server,'listening');
     const address='http://127.0.0.1:'+server.address().port;
-    const catalog=await fetch(address+'/consoles/?fabricante=sega&geracao=5&periodo=1990&tipo=home');
+    const catalog=await fetch(address+'/plataformas/?fabricante=sega&geracao=5&periodo=1990&tipo=home');
     assert.equal(catalog.status,200);
     const html=await catalog.text();
     assert.match(html,/1 console encontrado/);
     assert.match(html,/href="\/consoles\/saturn\//);
     assert.doesNotMatch(html,/Nintendo 64/);
-    const reference=await (await fetch(address+'/consoles/saturn/ficha/')).text();
+    const reference=await (await fetch(address+'/plataformas/saturn/ficha/')).text();
     assert.match(reference,/28,6 MHz/);
     assert.match(reference,/sega\.jp/);
     assert.doesNotMatch(reference,/qa\/placeholder.webp/);
-    assert.equal((await fetch(address+'/consoles/nintendo-64/ficha/')).status,404);
+    assert.equal((await fetch(address+'/plataformas/nintendo-64/ficha/')).status,404);
 
     assert.equal((await lib.list({fromYear:1995})).total,0);
     assert.equal((await lib.list({page:2,size:1})).items.length,0);
