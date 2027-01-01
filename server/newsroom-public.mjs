@@ -86,7 +86,7 @@ export function newsroomHome(articles,curation,events,{releases=[],locale='pt-BR
         h('div',{className:'home-hero__copy'},h(Tag,null,labels[hero.content_type]),h('h1',null,hero.title),h('p',{className:'home-hero__subtitle'},hero.summary)))),
       rest.length>0&&h('aside',{className:'home-rail'},...rest.map(a=>h(Surface,{as:'a',className:'ds-rail-card',key:a.slug,href:href(a)},
         art(a)&&h('img',{src:art(a),alt:'',loading:'lazy'}),h('div',null,h(Tag,null,labels[a.content_type]),h('b',null,a.title)),h(Icon,{name:'arrow'}))))),
-    !hero&&h(Panel,null,h('h1',null,'Gameshow'),h('p',null,'Nenhuma matéria publicada.')),
+    !hero&&h(Panel,null,h('h1',null,'Gameshow'),h('p',null,locale==='en'?'No published stories.':locale==='es'?'No hay artículos publicados.':'Nenhuma matéria publicada.')),
     primary.length>0&&h('div',{className:'home-news-grid home-premium-primary'},
       news.length?primary[0]:null,releaseRows.length>0&&h('div',{className:'home-premium-side'},primary.at(-1))),
     h('aside',{className:'home-ad','data-ad-slot':'home-banner','data-ad-placeholder':'true','aria-label':'Publicidade: espaço reservado para demonstração'},h('div',null,h('small',null,'Publicidade'),h('b',null,'Espaço reservado'))),
@@ -154,7 +154,7 @@ export function newsroomSection(path,articles,locale='pt-BR',events=[],related=[
           h(PageHeader,{className:'gs-directory-head',title,description:articles.length+' matérias publicadas'}),
         h('div',{className:'gs-directory-views'},
             h('div',{className:'gs-directory-toolbar'},h(ViewSwitch)),
-            articles.length?h('div',{className:'gs-directory-rows ds-publication-feed'},h(PublicationGroups,{articles,locale,renderArticle:a=>h(DirectoryRow,{key:a.slug,article:a,locale})})):h('p',null,'Nenhuma matéria publicada.'),
+            articles.length?h('div',{className:'gs-directory-rows ds-publication-feed'},h(PublicationGroups,{articles,locale,renderArticle:a=>h(DirectoryRow,{key:a.slug,article:a,locale})})):h('p',null,locale==='en'?'No published stories.':locale==='es'?'No hay artículos publicados.':'Nenhuma matéria publicada.'),
             h('div',{className:'gs-directory-page-controls'},h(DirectoryPagination,{path,pagination,locale,part:'size'}),h(DirectoryPagination,{path,pagination,locale,part:'nav'})),
             events.length>0&&h('section',{className:'gs-special-events'},h('h2',null,'Eventos'),h('ul',null,...events.map(e=>h('li',{key:e.slug},h('a',{href:'/eventos/'+e.slug+'/'},e.payload.title))))))),
         h(EditorialRail,{related,directory:true}))));
