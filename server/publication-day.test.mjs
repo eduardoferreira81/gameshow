@@ -24,7 +24,7 @@ test('shared time and date labels are localized and accessible',()=>{
 });
 test('directory renders one separator per day; no fake dates, no repeated full date in card',()=>{
  const html=renderToStaticMarkup(newsroomSection('/noticias/',items));
- assert.equal((html.match(/class="ds-publication-day"/g)||[]).length,2);
+ assert.equal((html.match(/class="[^"]*\\bds-publication-day\\b[^"]*"/g)||[]).length,2);
  assert.equal((html.match(/class="gs-directory-row"/g)||[]).length,4);
  assert.ok(html.indexOf('20 DEZ 2026')<html.indexOf('19 DEZ 2026'));
  assert.match(html,/>00:30<\/time>/);assert.doesNotMatch(html,/>20\/12\/2026,/);
@@ -32,7 +32,7 @@ test('directory renders one separator per day; no fake dates, no repeated full d
 test('approved home latest news groups actual dates, keeps curation intact',async()=>{
  const b=await previewBundle();
  const html=approvedHome(b.pages['/'].body,{articles:items,curation:{payload:{slugs:['antiga']}}});
- assert.equal((html.match(/class="ds-publication-day"/g)||[]).length,2);
+ assert.equal((html.match(/class="[^"]*\\bds-publication-day\\b[^"]*"/g)||[]).length,2);
  assert.ok(html.indexOf('/materias/antiga/')<html.indexOf('20 DEZ 2026'));
  assert.ok(html.indexOf('20 DEZ 2026')<html.indexOf('19 DEZ 2026'));
 });
