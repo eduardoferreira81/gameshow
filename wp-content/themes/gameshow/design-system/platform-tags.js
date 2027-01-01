@@ -9,7 +9,7 @@
  const normalize=v=>String(v??'').normalize('NFKC').trim().toLowerCase();
  const compact=v=>normalize(v).replace(/[^a-z0-9]+/g,'');
  function companyKey(payload={}){
-  return compact(payload.makerId||payload.maker||'').replace(/[^a-z0-9]+/g,'-');
+  return normalize(payload.makerId||payload.maker||payload.manufacturer||'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
  }
  function companyTagRecord(r){return r?.state==='published'&&r.slug?.startsWith(companyPrefix);}
  function colors(slug='',payload={},settings=[]){
