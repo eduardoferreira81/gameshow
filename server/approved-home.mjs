@@ -4,7 +4,7 @@ import {PublicationDay,PublicationMonth,publicationGroups} from '../design-syste
 import consoleNavigation from '../catalog/console-navigation.cjs';
 import { htmlToDOM } from 'html-react-parser';
 import render from 'dom-serializer';
-import { Icon, Score, SectionHeading } from '../design-system/editorial-ui.mjs';
+import { Icon, Panel, Score, SectionHeading } from '../design-system/editorial-ui.mjs';
 import { ReleaseFeatureCard } from '../design-system/calendar.mjs';
 import { releaseDisplayTitle, releaseDetails, releaseNotes } from '../design-system/release-title.mjs';
 import { safeMediaPath } from '../design-system/article-media.mjs';
@@ -177,21 +177,25 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
  const analysisItems=sectionPool.filter(a=>a.content_type==='analysis');
  const analysisPanel=scored.length&&analysisItems.length&&reviews?copy(reviews):null;
  cards(by(reviews??{},'home-reviews'),'ds-review-card',reviewItems,(n,a)=>bindArticle(n,a,'review'),{homeRows:true,locale});
- if(analysisPanel)cards(by(analysisPanel,'home-reviews'),'ds-review-card',analysisItems,(n,a)=>bindArticle(n,a,'review'),{homeRows:true,locale});
+ if(!reviewItems.length&&reviews)replaceChildren(by(reviews,'home-reviews'),parse('<p class="gs-home-empty-state">'+(locale==='en'?'No analysis or review stories are available in this language.':locale==='es'?'No hay análisis ni reseñas disponibles en este idioma.':'Nenhuma análise ou review disponível neste idioma.')+'</p>'));
+ if(analysisPanel){cards(by(analysisPanel,'home-reviews'),'ds-review-card',analysisItems,(n,a)=>bindArticle(n,a,'review'),{homeRows:true,locale});if(!analysisItems.length)replaceChildren(by(analysisPanel,'home-reviews'),parse('<p class="gs-home-empty-state">'+(locale==='en'?'No analysis stories are available in this language.':locale==='es'?'No hay análisis disponibles en este idioma.':'Nenhuma análise disponível neste idioma.')+'</p>'));}
  if(scored.length){set(tag(reviews,'h2'),title('reviews','Reviews em Destaque'));attr(by(reviews,'ds-text-link'),'href','/reviews/')}
  else if(reviews)set(tag(reviews,'h2'),title('analysis','Análises'));
   if(guides)set(tag(guides,'h2'),title('guides','Guias'));
   cards(by(guides??{},'home-news-cards'),'ds-card',sectionPool.filter(a=>a.content_type==='guide'),(n,a)=>bindArticle(n,a,'card'),{homeRows:true,locale});
+  if(!filledGuides&&guides)replaceChildren(by(guides,'home-news-cards'),parse('<p class="gs-home-empty-state">'+(locale==='en'?'No guide stories are available in this language.':locale==='es'?'No hay guías disponibles en este idioma.':'Nenhuma matéria de guia disponível neste idioma.')+'</p>'));
  const retro=panel(root,title('retro','Retro')),feature=by(retro??{},'ds-feature-card'),retroItems=sectionPool.filter(a=>a.content_type==='retro'),r=retroItems[0];
  if(retro){set(tag(retro,'h2'),title('retro','Retro'));setSectionIcon(retro,'history');}
- const hardwareItems=sectionPool.filter(a=>a.content_type==='hardware'),hardware=hardwareItems[0],hardwarePanel=hardware&&retro?copy(retro):null;
+ const hardwareItems=sectionPool.filter(a=>a.content_type==='hardware'),hardware=hardwareItems[0],hardwarePanel=retro?copy(retro):null;
  if(hardwarePanel){
    set(tag(hardwarePanel,'h2'),title('hardware','Hardware'));setSectionIcon(hardwarePanel,'chip');attr(by(hardwarePanel,'ds-text-link'),'href','/hardware/');
    const hw=by(hardwarePanel,'ds-feature-card');
-   if(hw&&cardFeedSample){const sample=copy(cardFeedSample);attr(hw,'class','home-news-cards gs-home-hardware-feed');replaceChildren(hw,sample.children);cards(hw,'ds-card',hardwareItems,(n,a)=>bindArticle(n,a,'card'),{homeRows:true,locale});}
+   if(hw&&cardFeedSample&&hardwareItems.length){const sample=copy(cardFeedSample);attr(hw,'class','home-news-cards gs-home-hardware-feed');replaceChildren(hw,sample.children);cards(hw,'ds-card',hardwareItems,(n,a)=>bindArticle(n,a,'card'),{homeRows:true,locale});}
+   else if(hw)replaceChildren(hw,parse('<p class="gs-home-empty-state">'+(locale==='en'?'No hardware stories are available in this language.':locale==='es'?'No hay historias de hardware disponibles en este idioma.':'Nenhuma matéria de hardware disponível neste idioma.')+'</p>'));
  }
 
- if(feature&&cardFeedSample){attr(feature,'class','home-news-cards gs-home-retro-feed');replaceChildren(feature,cardFeedSample.children);cards(feature,'ds-card',retroItems,(n,a)=>bindArticle(n,a,'card'),{homeRows:true,locale});}
+ if(feature&&cardFeedSample&&retroItems.length){attr(feature,'class','home-news-cards gs-home-retro-feed');replaceChildren(feature,cardFeedSample.children);cards(feature,'ds-card',retroItems,(n,a)=>bindArticle(n,a,'card'),{homeRows:true,locale});}
+ else if(feature)replaceChildren(feature,parse('<p class="gs-home-empty-state">'+(locale==='en'?'No Retro Lab stories are available in this language.':locale==='es'?'No hay historias de Retro Lab disponibles en este idioma.':'Nenhuma matéria do Retro Lab disponível neste idioma.')+'</p>'));
 
  const {future,past}=releaseGroups(releases,now);
  const calendar=by(root,'ds-calendar-list');
@@ -283,17 +287,23 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
      attr(link,'href','/eventos/'+e.slug+'/');attr(time,'datetime',e.payload.startsAt);
      set(time,new Intl.DateTimeFormat(locale,{day:'2-digit',month:'short',year:'numeric',timeZone:'America/Sao_Paulo'}).format(new Date(e.payload.startsAt)));set(tag(node,'b'),e.payload.title);return node;
    }));
-   const sideAd=()=>parse('<aside class="gs-home-side-ad" data-ad-slot="home-sidebar" data-ad-placeholder="true" aria-label="Publicidade: espaço reservado para demonstração"><small>Publicidade</small><b>Espaço reservado</b></aside>')[0];
+   const emptyMessage=(name)=>locale==='en'?'No '+name.toLowerCase()+' is available in this language.':locale==='es'?'No hay contenido de '+name.toLowerCase()+' disponible en este idioma.':'Nenhum conteúdo disponível nesta seção.';
+   const emptyPanel=(icon,key,fallback,href)=>parse(renderToStaticMarkup(React.createElement(Panel,null,
+     React.createElement(SectionHeading,{icon,title:title(key,fallback),href,linkText:locale==='en'?'View all':locale==='es'?'Ver todas':'Ver todas'}),
+     React.createElement('p',{className:'gs-home-empty-state'},emptyMessage(fallback)))))[0];
    const analysis=scored.length?analysisPanel:(reviewItems.length?reviews:null),review=scored.length?reviews:null;
-   let platforms=showcase?.children?.length&&platformPanel?platformPanel:null,hardware=hardwareItems.length===1?hardwarePanel:null,hardwareMain=hardwareItems.length>1?hardwarePanel:null,eventsCard=eventPanel,usedAd=false;
-   const rows=[];
-   const addRow=(main,side)=>{if(main)rows.push(grid('home-premium-row',[main,...(side?[side]:[])]));};
-   if(analysis){addRow(analysis,platforms);platforms=null;}
-   if(review){const side=eventsCard??hardware??sideAd();if(side===eventsCard)eventsCard=null;else if(side===hardware)hardware=null;else usedAd=true;addRow(review,side);}
-   if(hardwareMain){const side=eventsCard??(!usedAd?sideAd():null);addRow(hardwareMain,side);if(side===eventsCard)eventsCard=null;else if(side)usedAd=true;}
-   if(r){const side=eventsCard??hardware;addRow(retro,side);if(side===eventsCard)eventsCard=null;else if(side===hardware)hardware=null;}
-   if(filledGuides){const side=eventsCard??hardware??(!usedAd?sideAd():null);addRow(guides,side);if(side===eventsCard)eventsCard=null;else if(side===hardware)hardware=null;else if(side)usedAd=true;}
-   for(const remaining of [eventsCard,hardware,platforms].filter(Boolean))addRow(remaining,null);
+   const platformSlot=showcase?.children?.length&&platformPanel?platformPanel:emptyPanel('gamepad','platforms','Plataformas','/plataformas/');
+   const analysisSlot=analysis??emptyPanel('book','analysis','Análises','/analises/');
+   const reviewSlot=review??emptyPanel('star','reviews','Reviews em Destaque','/reviews/');
+   const retroSlot=r&&retro?retro:emptyPanel('history','retro','Retro','/retro-lab/');
+   const hardwareSlot=hardwareItems.length&&hardwarePanel?hardwarePanel:emptyPanel('chip','hardware','Hardware & Tecnologia','/hardware/');
+   const guidesSlot=filledGuides&&guides?guides:emptyPanel('book','guides','Guias','/guias/');
+   const rows=[
+     grid('home-premium-row',[analysisSlot,platformSlot]),
+     grid('home-premium-row',[reviewSlot,hardwareSlot]),
+     grid('home-premium-row',[retroSlot,guidesSlot])
+   ];
+   if(eventPanel)rows.push(grid('home-premium-row',[eventPanel,parse('<aside class="gs-home-side-ad" data-ad-slot="home-sidebar" data-ad-placeholder="true" aria-label="Publicidade: espaço reservado para demonstração"><small>Publicidade</small><b>Espaço reservado</b></aside>')[0]]));
    const sideItems=[(future.length||past.length)?calendarPanel:null].filter(Boolean);
    const primary=[filledNews?news:emptyNews,sideItems.length?grid('home-premium-side',sideItems):null].filter(Boolean);
    if(rail&&!railArticles.length){lead.children=lead.children.filter(c=>c!==rail);attr(lead,'class','home-lead');}
