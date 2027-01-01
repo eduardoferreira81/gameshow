@@ -81,16 +81,16 @@ export function newsroomHome(articles,curation,events,{releases=[],locale='pt-BR
     feature('retro','history',title('retro','Retro'),'/retro-lab/'),feature('hardware','chip',title('hardware','Hardware & Tecnologia'),'/hardware/'),
     guides.length?panel('book',title('guides','Guias'),'/guias/',h('div',{className:'home-news-cards home-guides-card'},...guides.map(a=>h(Card,{key:a.slug,article:a})))):null].filter(Boolean);
   return shell(
-    hero&&h('section',{className:'home-lead'+(rest.length?'':' home-grid--single'),'aria-label':'Destaques editoriais'},
+    hero&&h('section',{className:'home-lead','aria-label':'Destaques editoriais'},
       h('article',{className:'home-hero'},h('a',{className:'home-hero__link',href:href(hero)},art(hero)&&h('div',{className:'home-hero__art'},h('img',{src:art(hero),alt:'',fetchPriority:'high',decoding:'async'})),
         h('div',{className:'home-hero__copy'},h(Tag,null,labels[hero.content_type]),h('h1',null,hero.title),h('p',{className:'home-hero__subtitle'},hero.summary)))),
       rest.length>0&&h('aside',{className:'home-rail'},...rest.map(a=>h(Surface,{as:'a',className:'ds-rail-card',key:a.slug,href:href(a)},
         art(a)&&h('img',{src:art(a),alt:'',loading:'lazy'}),h('div',null,h(Tag,null,labels[a.content_type]),h('b',null,a.title)),h(Icon,{name:'arrow'}))))),
     !hero&&h(Panel,null,h('h1',null,'Gameshow'),h('p',null,'Nenhuma matéria publicada.')),
-    primary.length>0&&h('div',{className:'home-news-grid home-premium-primary'+(!(news.length&&releaseRows.length)?' home-grid--single':'')},
+    primary.length>0&&h('div',{className:'home-news-grid home-premium-primary'},
       news.length?primary[0]:null,releaseRows.length>0&&h('div',{className:'home-premium-side'},primary.at(-1))),
     h('aside',{className:'home-ad','data-ad-slot':'home-banner','data-ad-placeholder':'true','aria-label':'Publicidade: espaço reservado para demonstração'},h('div',null,h('small',null,'Publicidade'),h('b',null,'Espaço reservado'))),
-    extra.length>0&&h('div',{className:'home-feature-grid home-premium-extra'+(extra.length===1?' home-grid--single':'')},...extra),
+    extra.length>0&&h('div',{className:'home-feature-grid home-premium-extra'},...extra),
     events.length>0&&panel('calendar',title('events','Eventos'),'/eventos/',h('ul',null,...events.map(e=>h('li',{key:e.slug},h('a',{href:'/eventos/'+e.slug+'/'},e.payload.title))))));
 }
 
