@@ -1020,8 +1020,8 @@
   }
   if(kind==='console'&&['admin','publisher'].includes(role))
    c.append(button('Importar e publicar catálogo inicial',async()=>{
-    if(!await GSDialog.confirm('Importar consoles ausentes e complementar datas e logos ainda não cadastrados? Os demais dados serão preservados.'))return;
-    const result=await request('console-import',{});await show(m);status(result.created+' consoles publicados; '+(result.updated??0)+' fichas complementadas.');
+    if(!await GSDialog.confirm('Importar consoles ausentes, complementar dados e migrar as cores das empresas para o CMS? Registros e cores já salvos serão preservados.'))return;
+    const result=await request('console-import',{});await show(m);status(result.created+' consoles publicados; '+(result.updated??0)+' fichas complementadas; '+(result.companyColorsCreated??0)+' cores de empresa e '+(result.genericTagsCreated??0)+' tags genéricas migradas para o CMS.');
    }));
   if(kind==='media'&&mediaScope==='consoles'&&['admin','publisher'].includes(role))
    c.append(button('Importar fotos do catálogo de consoles',async()=>{
@@ -1126,6 +1126,11 @@
    if(!current||r.payload.maker)companies.set(id,{id,title:r.payload.maker||r.payload.makerId,console:r});
   }
   c.append(node('h3','Cores das empresas'));
+  if(['admin','publisher'].includes(role))c.append(button('Migrar cores atuais para o CMS',async()=>{
+   if(!await GSDialog.confirm('Copiar as paletas atuais para as configurações do CMS? Cores de empresa já salvas serão preservadas.'))return;
+   const result=await request('console-import',{});await show('Tags');
+   status((result.companyColorsCreated??0)+' cores de empresa migradas para o CMS; '+(result.genericTagsCreated??0)+' tags genéricas migradas.');
+  }));
   const companyList=node('div',null,{class:'nr-grid'});c.append(companyList);
   for(const company of [...companies.values()].sort((a,b)=>a.title.localeCompare(b.title,'pt-BR'))){
    const record=settings.find(r=>r.slug===GSPlatformTags.companyPrefix+company.id);
