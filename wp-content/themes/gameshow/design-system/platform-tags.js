@@ -27,8 +27,6 @@
  const prefix='editorial-tag-';
  function tagRecord(r){return r?.state==='published'&&r.slug?.startsWith(prefix);}
  const aliases={'ps5':'playstation-5','ps4':'playstation-4','ps3':'playstation-3','switch 2':'nintendo-switch-2','switch':'nintendo-switch','sega master system':'master-system'};
- const normalize=v=>String(v??'').normalize('NFKC').trim().toLowerCase();
- const compact=v=>normalize(v).replace(/[^a-z0-9]+/g,'');
  function expandPlatforms(names=[]){
   return names.flatMap(name=>['xboxseriesxs','xboxseriesxseriess','xboxseriesxands','xboxseriesxandseriess'].includes(compact(name))?['Xbox Series X','Xbox Series S']:[name]);
  }
