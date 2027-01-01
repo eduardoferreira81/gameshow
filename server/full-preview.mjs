@@ -189,9 +189,9 @@ export async function approvedPublicPage(newsroom,route,locale='pt-BR',searchPar
     body=page.body.replace(/<main\b[\s\S]*?<\/main>/,()=>main);
   } else if(route==='/lancamentos/')body=approvedCalendar(page.body,await calendarRecords(newsroom,locale),locale);
   else if(route==='/consoles/'){
-    const [records,media,navigation]=await Promise.all([newsroom.publicRecords('console'),newsroom.publicRecords('media'),newsroom.publicRecord('settings','console-navigation')]);
+    const [records,media,navigation,tagSettings]=await Promise.all([newsroom.publicRecords('console'),newsroom.publicRecords('media'),newsroom.publicRecord('settings','console-navigation'),newsroom.publicRecords('settings')]);
     const assets=new Map(media.filter(m=>m.payload.verified&&m.payload.proof&&m.payload.license).map(m=>[m.slug,m.payload]));
-    body=approvedConsoleDirectory(page.body,records.map(r=>({...r,payload:{...r.payload,coverPath:safeMediaPath(assets.get(r.payload.imageMedia)?.assetPath)}})),navigation?.payload);
+    body=approvedConsoleDirectory(page.body,records.map(r=>({...r,payload:{...r.payload,coverPath:safeMediaPath(assets.get(r.payload.imageMedia)?.assetPath)}})),navigation?.payload,tagSettings);
   }
   if(body&&['/lancamentos/','/consoles/'].includes(route)){
     body=withRail(body,await railStories(route==='/lancamentos/'?'release':null));
