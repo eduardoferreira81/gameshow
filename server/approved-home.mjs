@@ -325,9 +325,6 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
      grid('home-premium-row home-grid--single',[specialPanel])
    ];
    if(eventPanel)rows.push(grid('home-premium-row',[eventPanel,parse('<aside class="gs-home-side-ad" data-ad-slot="home-sidebar" data-ad-placeholder="true" aria-label="'+adLabel+'"><small>'+adTitle+'</small><b>'+adCopy+'</b></aside>')[0]]));
-   const adLabel=locale==='en'?'Advertising space':locale==='es'?'Espacio publicitario':'Espaço para publicidade';
-   const adTitle=locale==='en'?'Advertising':locale==='es'?'Publicidad':'Publicidade';
-   const adCopy=locale==='en'?'Reserved space':locale==='es'?'Espacio reservado':'Espaço reservado';
    const releaseAd=parse('<aside class="gs-home-side-ad gs-home-release-ad" data-ad-slot="home-releases" data-ad-placeholder="true" aria-label="'+adLabel+'"><small>'+adTitle+'</small><b>'+adCopy+'</b></aside>')[0];
    const sideItems=[calendarPanel,releaseAd].filter(Boolean);
    const primary=[filledNews?news:emptyNews,grid('home-premium-side',sideItems)];
