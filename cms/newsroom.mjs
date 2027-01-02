@@ -35,9 +35,36 @@ const fail=(code,message)=>{throw new NewsroomError(code,message);};
 const check=(condition,message)=>{if(!condition)fail('INVALID',message);};
 const slug=s=>typeof s==='string' && s.length<=120 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s);
 const text=(s,n,empty=false)=>typeof s==='string' && s.length<=n && (empty||s.trim().length>0);
+function institutionalCopy(value,required=false) {
+  check(value&&typeof value==='object'&&!Array.isArray(value),'Conteúdo institucional inválido.');
+  const title=value.title??'',summary=value.summary??'',sections=value.sections??[];
+  check(text(title,160,!required)&&text(summary,1000,!required)&&Array.isArray(sections)&&sections.length<=24,
+    'Informe título, resumo e até 24 seções.');
+  const normalized=sections.map(section=>{
+    check(section&&typeof section==='object'&&!Array.isArray(section)&&text(section.heading,160)&&
+      Array.isArray(section.paragraphs??[])&&(section.paragraphs??[]).length<=16&&
+      (section.paragraphs??[]).every(p=>text(p,5000))&&Array.isArray(section.items??[])&&(section.items??[]).length<=24&&
+      (section.items??[]).every(p=>text(p,1000)),'Confira títulos, parágrafos e listas das seções.');
+    return {heading:section.heading,paragraphs:section.paragraphs??[],items:section.items??[]};
+  });
+  check(!required||normalized.length>0,'Uma página publicada precisa de ao menos uma seção.');
+  return {title,summary,sections:normalized};
+}
+function institutionalPage(value,required=false) {
+  const base=institutionalCopy(value,required),localizations=value.localizations??{};
+  check(localizations&&typeof localizations==='object'&&!Array.isArray(localizations)&&
+    Object.keys(localizations).every(locale=>['en','es'].includes(locale)),'Idiomas institucionais inválidos.');
+  const result={...base,localizations:{}};
+  for(const locale of ['en','es']) {
+    const content=localizations[locale];
+    check(!required||content,'A versão em inglês e espanhol é obrigatória antes da publicação.');
+    if(content)result.localizations[locale]=institutionalCopy(content,required);
+  }
+  return result;
+}
 const types=['news','review','analysis','guide','release','hardware','retro','special'];
 const facts=['rumor','confirmed','official','leak','denied','updated','investigating'];
-const kinds=['source','media','event','release','console','game','profile','settings','curation','translation'];
+const kinds=['source','media','event','release','console','game','profile','settings','curation','translation','institutional'];
 const parse=v=>typeof v==='string'?JSON.parse(v):v;
 const json=v=>JSON.stringify(v);
 // Translations use a reserved settings namespace, compatible with existing MySQL schemas.
@@ -1024,6 +1051,7 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       check(!(kind==='settings'&&key?.startsWith('press-')),'Use o módulo de assessorias.');
       check(kinds.includes(kind)&&slug(key)&&payload&&typeof payload==='object'&&!Array.isArray(payload)&&json(payload).length<=16000,'Registro inválido.');
       check(['draft','published','archived'].includes(state),'Estado inválido.');
+      if(kind==='institutional')payload=institutionalPage(payload,state==='published');
       if(kind==='translation'){
         check(['en','es'].includes(payload.locale)&&slug(payload.articleSlug)&&key===payload.locale+'-'+payload.articleSlug&&
           text(payload.title,200)&&text(payload.summary,1200)&&text(payload.body,14000)&&
