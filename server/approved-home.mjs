@@ -275,6 +275,8 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
          React.createElement(Skeleton,{variant:'line'}),
          React.createElement(Skeleton,{variant:'line',className:'home-empty-news-skeleton__line--short'}))))),
    React.createElement('p',{className:'gs-home-empty-state'},locale==='en'?'No news is available in this language.':locale==='es'?'No hay noticias disponibles en este idioma.':'Nenhuma notícia disponível neste idioma.'))))[0];
+ const newsRows=filledNews?all(by(news,'home-news-cards'),n=>cls(n,'gs-home-story-row')).length:2;
+ attr(filledNews?news:emptyNews,'data-home-child-rows',Math.min(2,Math.max(1,newsRows)));
  const grid=(className,children)=>{const n=parse('<div></div>')[0];attr(n,'class',className);n.children=children;return n;};
  if(shell){
    const upcoming=events.filter(e=>validSlug(e.slug)&&e.payload?.title&&Number.isFinite(Date.parse(e.payload.startsAt))&&Date.parse(e.payload.startsAt)>=now.getTime()).sort((a,b)=>Date.parse(a.payload.startsAt)-Date.parse(b.payload.startsAt)).slice(0,4);

@@ -582,6 +582,8 @@
 @media(min-width:1100px){
  :root[data-gs-theme="next-level"] .editorial-home .home-premium-primary {align-items:stretch!important;grid-template-columns:minmax(0,3fr) minmax(245px,1fr)!important}
  :root[data-gs-theme="next-level"] .editorial-home .home-premium-primary>:is(.home-content-card,.gs-home-empty--news) {min-height:345px;max-height:690px;box-sizing:border-box}
+ :root[data-gs-theme="next-level"] .editorial-home .home-premium-primary>[data-home-child-rows="1"] {min-height:345px;max-height:none;overflow:visible}
+ :root[data-gs-theme="next-level"] .editorial-home .home-premium-primary>[data-home-child-rows="2"] {min-height:690px;max-height:none;overflow:visible}
  :root[data-gs-theme="next-level"] .editorial-home .home-premium-side {display:grid!important;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr));align-content:stretch;align-items:stretch;gap:12px;height:100%;min-height:345px;max-height:690px}
  :root[data-gs-theme="next-level"] .editorial-home .home-premium-side>* {min-height:0;max-height:none;box-sizing:border-box;overflow:hidden}
  :root[data-gs-theme="next-level"] .editorial-home .home-premium-side .ds-calendar-panel {height:100%;min-height:0;align-self:stretch}
