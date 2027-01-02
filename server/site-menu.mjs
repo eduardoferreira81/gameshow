@@ -2,7 +2,7 @@ import menu from '../wp-content/themes/gameshow/design-system/site-menu.js';
 const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 const internalPath=href=>href.startsWith('/')?new URL(href,'https://gameshow.invalid').pathname:null;
 export function applySiteMenu(html,settings,path,locale='pt-BR'){
- const stored=menu.valid(settings)?settings:menu.defaults();
+ const stored=menu.valid(settings)?menu.normalize(settings):menu.defaults();
  const canonicalPlatformLink=i=>i.id==='consoles'?{...i,href:'/plataformas/'}:i;
  const header=stored.header.map(canonicalPlatformLink);
  const footer=stored.footer.map(canonicalPlatformLink);
