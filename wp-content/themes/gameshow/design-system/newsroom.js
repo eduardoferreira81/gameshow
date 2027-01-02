@@ -459,7 +459,7 @@
  }
  async function menusPage(c){
   const api=window.GSSiteMenu,record=(await request('records?kind=settings')).find(r=>r.slug==='site-menu');
-  let data=api.valid(record?.payload)?structuredClone(record.payload):api.defaults(),section='header',locale='pt-BR';
+  let data=api.valid(record?.payload)?api.normalize(record.payload):api.defaults(),section='header',locale='pt-BR';
   const editable=['admin','publisher'].includes(role);
   c.append(node('p','Edite o cabeçalho e o rodapé separadamente. Ocultar um link não exclui a página.'));
   const top=node('div',null,{class:'nr-actions nr-menu-tabs'}),list=node('div',null,{class:'nr-menu-list'}),preview=node('section',null,{class:'nr-menu-preview'});
