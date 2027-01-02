@@ -172,7 +172,7 @@ export function newsroomInstitutionalPage(page,locale='pt-BR',slug='',records=[]
  const directory=slug==='sobre'&&available.size?h('nav',{className:'gs-institutional-directory','aria-label':locale==='en'?'Institutional pages':locale==='es'?'Páginas institucionales':'Páginas institucionais'},
   h('h2',null,locale==='en'?'Explore Gameshow':locale==='es'?'Explora Gameshow':'Explore o Gameshow'),
   ...groupNames.map((group,index)=>{
-   const entries=group.ids.map(id=>available.get(id)).filter(record=>localePage(record));
+   const entries=group.ids.map(id=>available.get(id)).filter(record=>record&&localePage(record));
    return entries.length?h('section',{key:'group-'+index,className:'gs-institutional-directory-group'},
     h('h3',null,group.title),
     h('div',{className:'gs-institutional-directory-grid'},...entries.map(record=>{
