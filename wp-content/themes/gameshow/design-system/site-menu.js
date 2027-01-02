@@ -12,7 +12,7 @@
  ];
  const entries=routes.map(([id,pt,en,es])=>({id,href:id==='consoles'?'/plataformas/':'/'+id+'/',labels:{'pt-BR':pt,en,es},enabled:true,parent:''}));
  const defaults=()=>({header:entries.slice(0,10).map(item=>({...item,labels:{...item.labels}})),
-  footer:[['explore',['noticias','reviews','analises','guias']],['archive',['lancamentos','consoles','retro-lab','especiais']],['gameshow',['redacao','hardware','sobre','principios-editoriais','como-avaliamos','fontes-e-apuracao','correcoes','publicidade','acessibilidade']],['institutional',['privacidade','termos-de-uso','contato']]]
+  footer:[['explore',['noticias','reviews','analises','guias']],['archive',['lancamentos','consoles','retro-lab','especiais']],['gameshow',['redacao','hardware']],['institutional',['sobre','principios-editoriais','como-avaliamos','fontes-e-apuracao','correcoes','publicidade','privacidade','termos-de-uso','acessibilidade','contato']]]
    .flatMap(([group,ids])=>ids.map(id=>{const item=entries.find(e=>e.id===id);return {...item,labels:{...item.labels},group};}))});
  const institutionalIds=new Set(['sobre','principios-editoriais','como-avaliamos','fontes-e-apuracao','correcoes','publicidade','privacidade','termos-de-uso','acessibilidade','contato']);
  function normalize(value){if(!valid(value))return defaults();return {header:value.header.map(i=>({...i,labels:{...i.labels}})),footer:value.footer.map(i=>({...i,labels:{...i.labels},group:institutionalIds.has(i.id)?'institutional':i.group}))};}
