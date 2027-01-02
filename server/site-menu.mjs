@@ -22,22 +22,15 @@ export function applySiteMenu(html,settings,path,locale='pt-BR'){
  const link=(item,cls='')=>'<a'+(cls?' class="'+cls+'"':'')+' data-gs-menu-item="'+esc(item.id)+'" href="'+esc(item.href)+'"'+(internalPath(item.href)===path?' aria-current="page"':internalPath(item.href)===activeParent?' aria-current="location"':'')+'>'+label(item)+'</a>';
  const links=(items,cls='',nested=true)=>menu.visible(items).map(i=>i.children.length&&nested?
   '<details class="gs-menu-group" data-gs-menu-group="'+esc(i.id)+'"><summary class="'+(cls||'gs-menu-summary')+'">'+label(i)+' <span aria-hidden="true">⌄</span></summary><div class="gs-menu-submenu">'+link(i,cls)+i.children.map(c=>link(c,cls)).join('')+'</div></details>':link(i,cls)).join('');
- // Keep each theme's existing footer shell, group headings and brand, replacing only its navigational links.
- html=html.replace(/<footer\b[^>]*>[\s\S]*?<\/footer>/gi,footer=>{
-  const grouped=/class="[^"]*\b(?:gs-site-footer|gx-footer)\b/.test(footer);
-  let index=0;
-  footer=footer.replace(/(<nav\b[^>]*>)([\s\S]*?)<\/nav>/gi,(_,open,body)=>{
-   if(grouped&&index<3){
-    const group=menu.groups[index++],items=data.footer.filter(i=>i.group===group);
-    if(!items.some(i=>i.enabled))return '';
-    const heading=body.match(/<(?:b|strong|h[2-6])\b[^>]*>[\s\S]*?<\/(?:b|strong|h[2-6])>/i)?.[0]??'';
-    return open+heading+links(items,'',false)+'</nav>';
-   }
-   return open+links(data.footer,'',false)+'</nav>';
-  });
-  // Historical premium footer had an additional hard-coded Credits link.
-  if(/class="[^"]*\bpc-footer\b/.test(footer))footer=footer.replace(/(<div class="pc-footer-end">[\s\S]*?)<a\b[^>]*href="\/creditos\/"[^>]*>[\s\S]*?<\/a>/,'$1');
-  return footer;
+ // Render the CMS footer as four clear, localized columns.
+ const footerNav='<nav class="gs-footer-nav gs-footer-nav--groups" aria-label="'+esc(locale==='en'?'Footer navigation':locale==='es'?'Navegación del pie':'Navegação do rodapé')+'">'+menu.groups.map(group=>{
+  const items=menu.visible(data.footer).filter(i=>i.group===group);
+  if(!items.length)return '';
+  return '<section class="gs-footer-menu-group" data-gs-footer-group="'+esc(group)+'"><h2>'+esc(menu.groupLabels[group][locale])+'</h2>'+items.map(i=>link(i)).join('')+'</section>';
+ }).join('')+'</nav>';
+ html=html.replace(/<footer\\b[^>]*>[\\s\\S]*?<\\/footer>/gi,footer=>{
+  let inserted=false;
+  return footer.replace(/<nav\\b[^>]*>[\\s\\S]*?<\\/nav>/gi,()=>{if(inserted)return '';inserted=true;return footerNav;});
  });
  // The Universe map mirrors the configured header destinations.
  html=html.replace(/(<nav\b[^>]*class="gx-worlds"[^>]*>)[\s\S]*?<\/nav>/gi,(_,open)=>
