@@ -195,8 +195,8 @@
  }
  const types=[['news','Notícia'],['review','Review'],['analysis','Análise'],['guide','Guia'],['release','Lançamento'],['hardware','Hardware'],['retro','Retro Lab']];
  const facts=[['rumor','Rumor'],['confirmed','Confirmado'],['official','Anúncio oficial'],['leak','Vazamento'],['denied','Desmentido'],['updated','Atualizado'],['investigating','Em apuração']];
- const modules=['Painel','Estatísticas','Comércio editorial','Operação','Política editorial do DOT','Matérias','Correções','Radar','Tarefas','Fontes','Mídia de jogos','Mídia de consoles','Outras mídias','Autorizações de mídia','Assessorias','Eventos','Lançamentos','Consoles','Tags','Jogos','Equipe','Empresas','Curadoria','Traduções','Aparência','Design system','Menus e Navegação','Configurações','Usuários','Auditoria'];
- const kinds={'Fontes':'source','Mídia de jogos':'media','Mídia de consoles':'media','Outras mídias':'media','Eventos':'event','Lançamentos':'release','Consoles':'console','Jogos':'game','Equipe':'profile','Empresas':'source','Curadoria':'curation','Traduções':'translation','Configurações':'settings'};
+ const modules=['Painel','Estatísticas','Comércio editorial','Operação','Política editorial do DOT','Matérias','Correções','Radar','Tarefas','Fontes','Mídia de jogos','Mídia de consoles','Outras mídias','Autorizações de mídia','Assessorias','Eventos','Lançamentos','Consoles','Tags','Jogos','Equipe','Empresas','Curadoria','Traduções','Aparência','Design system','Menus e Navegação','Configurações','Páginas institucionais','Usuários','Auditoria'];
+ const kinds={'Fontes':'source','Mídia de jogos':'media','Mídia de consoles':'media','Outras mídias':'media','Eventos':'event','Lançamentos':'release','Consoles':'console','Jogos':'game','Equipe':'profile','Empresas':'source','Curadoria':'curation','Traduções':'translation','Configurações':'settings','Páginas institucionais':'institutional'};
  const examples={
   source:{name:'',url:'https://',kind:'primary',feedUrl:'',enabled:false},
   media:{assetPath:'',sourceUrl:'',policyId:'',credit:'',license:'',proof:'',alt:'',verified:false},
@@ -206,7 +206,8 @@
   game:{title:'',description:'',platforms:[],sources:[]},
   profile:{title:'',description:'',specialties:[]},
   curation:{slugs:[],sectionTitles:{news:'Últimas Notícias',launches:'Lançamentos',reviews:'Reviews em Destaque',analysis:'Análises',retro:'Retro',hardware:'Hardware',guides:'Guias',platforms:'Plataformas',events:'Próximos eventos'}},
-  settings:{autoDraft:false,priorities:[],allowedSources:[],blockedSources:[],maxDailyTopics:10}
+  settings:{autoDraft:false,priorities:[],allowedSources:[],blockedSources:[],maxDailyTopics:10},
+  institutional:{title:'',summary:'',sections:[],localizations:{}}
  };
  const guide=window.GSAdminGuide??{entries:{},states:{}};
  function guideBox(c,module){
@@ -217,7 +218,7 @@
   for(const [i,label] of ['Para que serve','O que posso fazer','Efeito das ações'].entries())
    dl.append(node('dt',label),node('dd',lines[i][0]));
   box.append(dl);
-  if(['Matérias','Fontes','Mídia','Eventos','Lançamentos','Consoles','Jogos','Equipe','Empresas','Curadoria','Traduções','Configurações'].includes(module)){
+  if(['Matérias','Fontes','Mídia','Eventos','Lançamentos','Consoles','Jogos','Equipe','Empresas','Curadoria','Traduções','Configurações','Páginas institucionais'].includes(module)){
    const d=node('details',null,{class:'nr-state-guide'});
    d.append(node('summary','Estados e versões'),node('p','Publicado aparece no portal. Rascunho fica no CMS. Arquivado deixa de aparecer no portal.'));
    if(module==='Matérias')d.append(node('p','Em revisão aguarda decisão editorial. Aprovado está pronto para publicação ou agendamento.'));
@@ -672,7 +673,7 @@
    ['Redação',['Matérias','Correções','Radar','Tarefas','Traduções']],
    ['Biblioteca',['Mídia de jogos','Mídia de consoles','Outras mídias','Autorizações de mídia','Consoles','Tags','Jogos','Equipe','Empresas']],
    ['Programação',['Fontes','Assessorias','Eventos','Lançamentos','Curadoria']],
-   ['Administração',['Aparência','Design system','Menus e Navegação','Configurações','Usuários','Auditoria']]
+   ['Administração',['Aparência','Design system','Menus e Navegação','Configurações','Páginas institucionais','Usuários','Auditoria']]
   ];
   const toggle=button('Navegação · '+current,()=>{n.dataset.open=n.dataset.open==='true'?'false':'true';toggle.setAttribute('aria-expanded',n.dataset.open);});
   toggle.className='nr-nav-toggle';toggle.setAttribute('aria-expanded','false');
@@ -976,6 +977,7 @@
     if(m==='Radar'&&row.state==='new'&&['admin','publisher'].includes(role))box.append(button('Preparar matéria',async()=>{await request('enqueue',{kind:'draft',key:'draft:'+row.fingerprint,payload:{fingerprint:row.fingerprint}});status('Tarefa incluída na fila.');}));
     list.append(box);}return;
   }
+  if(m==='Páginas institucionais')c.append(node('p','Textos institucionais, traduções e seções são editados aqui no CMS. O código define apenas estrutura, validação e apresentação.'));
   if(m==='Tags')return tagsPage(c);
   if(m==='Assessorias')return pressPage(c);
   if(m==='Autorizações de mídia')return rightsPage(c);
@@ -1513,13 +1515,21 @@
    release:[['title','Jogo'],['date','Data','date'],['gameSlug','Identificador do jogo'],['articleSlug','Matéria relacionada'],['imageMedia','Identificador da imagem'],['status','Estado','select',[['confirmed','Confirmado'],['rumor','Rumor']]]],
    game:[['title','Nome'],['description','Descrição','textarea']],
    curation:[['slugs','Identificadores das matérias na ordem desejada']],
-   settings:[['paused','Pausar worker','checkbox'],['autoDraft','Gerar rascunhos automaticamente','checkbox'],['maxDailyTopics','Limite diário de pautas','number'],['priorities','Prioridades'],['allowedSources','Fontes permitidas'],['blockedSources','Fontes bloqueadas']]
+   settings:[['paused','Pausar worker','checkbox'],['autoDraft','Gerar rascunhos automaticamente','checkbox'],['maxDailyTopics','Limite diário de pautas','number'],['priorities','Prioridades'],['allowedSources','Fontes permitidas'],['blockedSources','Fontes bloqueadas']],
+   institutional:[['title','Título'],['summary','Resumo','textarea']]
   };
   const arrays=new Set(['slugs','priorities','allowedSources','blockedSources']);
   for(const [k,label,type='text',options=[]] of schemas[kind]??[]){
    const value=arrays.has(k)?(p[k]??[]).join(', '):p[k]??'';
    fields[k]=field(f,label+(arrays.has(k)?' (separados por vírgula)':''),k,value,type,options);
    if(type==='checkbox')fields[k].checked=!!p[k];
+  }
+  let sectionsJson=null,localizationsJson=null;
+  if(kind==='institutional'){
+   sectionsJson=field(f,'Seções em português (JSON)','sectionsJson',JSON.stringify(p.sections??[],null,2),'textarea');
+   sectionsJson.className='nr-json';sectionsJson.parentElement.append(node('small','Cada seção usa heading, paragraphs e items. O conteúdo é texto, sem HTML.'));
+   localizationsJson=field(f,'Traduções em inglês e espanhol (JSON)','localizationsJson',JSON.stringify(p.localizations??{},null,2),'textarea');
+   localizationsJson.className='nr-json';localizationsJson.parentElement.append(node('small','Para publicar, inclua localizations.en e localizations.es com title, summary e sections equivalentes.'));
   }
   const sectionTitleFields={};
   if(kind==='curation'){
@@ -1573,6 +1583,10 @@
    const payload={...p};
    for(const [k,v] of Object.entries(fields))payload[k]=arrays.has(k)?v.value.split(',').map(x=>x.trim()).filter(Boolean):v.type==='checkbox'?v.checked:v.type==='number'?Number(v.value):v.value;
    if(kind==='curation')payload.sectionTitles=Object.fromEntries(Object.entries(sectionTitleFields).map(([key,input])=>[key,input.value.trim()]));
+   if(kind==='institutional'){
+    try{payload.sections=JSON.parse(sectionsJson.value);payload.localizations=JSON.parse(localizationsJson.value);}
+    catch{throw Error('Confira o JSON das seções e das traduções.');}
+   }
    if(platforms)payload.platforms=platforms.value.split(',').map(x=>x.trim()).filter(Boolean);
    if(readPlatforms)Object.assign(payload,readPlatforms());
    if(cover)payload.imageMedia=cover.value;
@@ -1582,7 +1596,7 @@
   });};c.append(f,button('Voltar',()=>show(current)));
  }
  function recordForm(kind,record=null,seed={}) {
-  if(['event','release','game','curation','settings'].includes(kind))return structuredForm(kind,record,seed);
+  if(['event','release','game','curation','settings','institutional'].includes(kind))return structuredForm(kind,record,seed);
   if(kind==='source')return sourceForm(record,seed);
   if(kind==='translation')return translationForm(record);
   if(kind==='media')return mediaForm(record,seed);
