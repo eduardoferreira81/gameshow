@@ -76,11 +76,14 @@ export async function renderNewsroomRoute(newsroom,path,{locale='pt-BR',searchPa
     const rows=await directoryArticles(newsroom,articles.map(a=>localizeArticle(a,locale,translations)).filter(Boolean));
     return renderNewsroom(path,newsroomHome(rows,curation,events.map(r=>localizeRecord('event',r,locale)),{locale,releases}),'Gameshow');
   }
-  const institutionalRoute=/^\/(sobre|principios-editoriais|como-avaliamos|fontes-e-apuracao|correcoes|publicidade|privacidade|termos-de-uso|acessibilidade|contato)\/$/.exec(path);
+  const institutionalRoute=/^\/(creditos|sobre|principios-editoriais|como-avaliamos|fontes-e-apuracao|correcoes|publicidade|privacidade|termos-de-uso|acessibilidade|contato)\/$/.exec(path);
   if(institutionalRoute) {
-    const record=await newsroom.publicRecord('institutional',institutionalRoute[1]);
+    const [record,pages]=await Promise.all([
+      newsroom.publicRecord('institutional',institutionalRoute[1]),
+      newsroom.publicRecords('institutional')
+    ]);
     if(record) {
-      const page=newsroomInstitutionalPage(record.payload,locale);
+      const page=newsroomInstitutionalPage(record.payload,locale,institutionalRoute[1],pages);
       if(page)return renderNewsroom(path,page,locale==='pt-BR'?record.payload.title:record.payload.localizations[locale].title);
     }
     return null;
