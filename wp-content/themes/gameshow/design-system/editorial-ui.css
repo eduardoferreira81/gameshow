@@ -1155,3 +1155,15 @@ a.ds-calendar-list__row:hover{background:#d8e4b3}
  height:auto!important;
  align-self:start;
 }
+
+/* Institutional pages: CMS supplies all copy; the DS defines its reading rhythm. */
+.gs-institutional-page{display:grid;gap:clamp(20px,3vw,34px);max-width:960px;margin-inline:auto}
+.gs-institutional-page>.ds-page-header{margin:0}
+.gs-institutional-sections{display:grid;gap:14px}
+.gs-institutional-section{min-width:0;padding:clamp(18px,3vw,30px);border:1px solid var(--card-edge,var(--line));border-radius:var(--radius-m,12px);background:var(--card-fill,var(--surface));box-shadow:var(--shadow-card,0 8px 24px #00000012)}
+.gs-institutional-section h2{margin:0 0 12px;color:var(--ed-accent,var(--action));font:800 clamp(1.15rem,2vw,1.5rem)/1.2 var(--ed-display,system-ui,sans-serif)}
+.gs-institutional-section p,.gs-institutional-section li{max-width:72ch;color:var(--ed-ink,var(--ink));font:400 1rem/1.75 var(--ed-body,system-ui,sans-serif)}
+.gs-institutional-section p{margin:0 0 12px}
+.gs-institutional-section p:last-child{margin-bottom:0}
+.gs-institutional-section ul{display:grid;gap:8px;margin:12px 0 0;padding-inline-start:1.25rem}
+@media(max-width:640px){.gs-institutional-page{gap:16px}.gs-institutional-sections{gap:10px}.gs-institutional-section{padding:16px}}
