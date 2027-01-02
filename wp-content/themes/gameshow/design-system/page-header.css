@@ -254,19 +254,6 @@
 .gs-directory-page-size {display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin:0}
 .gs-directory-page-size label {display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;font-weight:700}
 .gs-directory-pagination {display:flex;align-items:center;justify-content:center;gap:8px;margin:0}
-.gs-directory-pagination__current {
- position:relative;isolation:isolate;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;
- min-block-size:var(--target-min,2.75rem);min-inline-size:var(--target-min,2.75rem);
- padding:var(--sp-2) var(--sp-3) calc(var(--sp-2) + var(--ds-action-depth));
- margin:0;border:0;background:none;color:var(--action-ink,var(--on-action,#17210b));
- font:var(--ds-action-display-weight) var(--ds-action-display-sm)/var(--ds-action-leading) var(--ds-action-display);
- letter-spacing:var(--ds-action-tracking);text-align:center;border-radius:var(--radius-s);vertical-align:middle;
-}
-.gs-directory-pagination__current::before,.gs-directory-pagination__current::after {
- content:"";position:absolute;inset:0;z-index:var(--layer-under);clip-path:var(--ds-action-cut);pointer-events:none;
-}
-.gs-directory-pagination__current::before {background:var(--ds-action-lime-edge);inset-block-start:var(--ds-action-depth)}
-.gs-directory-pagination__current::after {background:var(--action,#b9f51c);inset-block-end:var(--ds-action-depth)}
 @media (max-width:560px) {
  .gs-directory-toolbar {align-items:flex-start}
  .gs-directory-page-controls {align-items:center;justify-content:center}
