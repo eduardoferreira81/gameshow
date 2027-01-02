@@ -14,6 +14,10 @@
    ['Mede o uso do portal público.','Measures public site usage.','Mide el uso del portal público.'],
    ['Escolha 7, 30 ou 90 dias e consulte páginas, dispositivos e compartilhamentos.','Choose 7, 30 or 90 days to view pages, devices and shares.','Elige 7, 30 o 90 días para consultar páginas, dispositivos y usos compartidos.'],
    ['Sessões e tempo são estimativas. Prévia e robôs conhecidos são excluídos.','Sessions and time are estimates. Previews and known bots are excluded.','Las sesiones y el tiempo son estimaciones. Se excluyen vistas previas y robots conocidos.']],
+  'Páginas institucionais':[
+   ['Guarda o conteúdo público sobre o portal e suas práticas editoriais.','Stores public information about the portal and its editorial practices.','Guarda información pública sobre el portal y sus prácticas editoriales.'],
+   ['Edite título, resumo e seções em português, inglês e espanhol.','Edit the title, summary and sections in Portuguese, English and Spanish.','Edita el título, el resumen y las secciones en portugués, inglés y español.'],
+   ['Somente registros com as três versões completas podem ser publicados.','Only records with all three complete language versions can be published.','Solo se pueden publicar registros con las tres versiones completas.']],
   'Operação':[
    ['Acompanha a automação e a fila editorial.','Monitors automation and the editorial queue.','Supervisa la automatización y la cola editorial.'],
    ['Confira tarefas e reservas de orçamento. Pause ou retome o processamento quando necessário.','Review tasks and budget reservations. Pause or resume processing as needed.','Revisa tareas y reservas de presupuesto. Pausa o reanuda el procesamiento si hace falta.'],
