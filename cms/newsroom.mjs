@@ -71,12 +71,20 @@ const json=v=>JSON.stringify(v);
 const translationPrefix='translation-v1-';
 const dotConnectorKey='dot-connector-token-v1';
 const dotImageTestKey='dot-image-test-v1';
-const storedKind=kind=>kind==='translation'?'settings':kind;
-const storedKey=(kind,key)=>kind==='translation'?translationPrefix+createHash('sha256').update(key).digest('hex'):key;
-const recordScope=kind=>kind==='translation'?" AND slug LIKE 'translation-v1-%'":
-  kind==='settings'?" AND slug NOT LIKE 'translation-v1-%' AND slug NOT IN ('dot-connector-token-v1','dot-image-test-v1')":'';
+const storedKind=kind=>['translation','institutional'].includes(kind)?'settings':kind;
+const institutionalPrefix='institutional-v1-';
+const storedKey=(kind,key)=>kind==='translation'?translationPrefix+createHash('sha256').update(key).digest('hex'):
+  kind==='institutional'?institutionalPrefix+createHash('sha256').update(key).digest('hex'):key;
+const recordScope=kind=>kind==='translation'?\" AND slug LIKE 'translation-v1-%'\":
+  kind==='institutional'?\" AND slug LIKE 'institutional-v1-%'\":
+  kind==='settings'?\" AND slug NOT LIKE 'translation-v1-%' AND slug NOT LIKE 'institutional-v1-%' AND slug NOT IN ('dot-connector-token-v1','dot-image-test-v1')\":'';
 function logicalRecord(kind,row){
   const payload=parse(row.payload);
+  if(kind==='institutional'){
+    const originalSlug=payload._institutionalSlug;
+    delete payload._institutionalSlug;
+    return {...row,slug:originalSlug??row.slug,payload};
+  }
   return {...row,slug:kind==='translation'?payload.locale+'-'+payload.articleSlug:row.slug,payload};
 }
 export const fingerprint=s=>createHash('sha256').update(s).digest('hex');
@@ -1051,7 +1059,7 @@ export function createNewsroom(pool,{siteId='gameshow'}={}) {
       check(!(kind==='settings'&&key?.startsWith('press-')),'Use o módulo de assessorias.');
       check(kinds.includes(kind)&&slug(key)&&payload&&typeof payload==='object'&&!Array.isArray(payload)&&json(payload).length<=16000,'Registro inválido.');
       check(['draft','published','archived'].includes(state),'Estado inválido.');
-      if(kind==='institutional')payload=institutionalPage(payload,state==='published');
+      if(kind==='institutional')payload={...institutionalPage(payload,state==='published'),_institutionalSlug:key};
       if(kind==='translation'){
         check(['en','es'].includes(payload.locale)&&slug(payload.articleSlug)&&key===payload.locale+'-'+payload.articleSlug&&
           text(payload.title,200)&&text(payload.summary,1200)&&text(payload.body,14000)&&
