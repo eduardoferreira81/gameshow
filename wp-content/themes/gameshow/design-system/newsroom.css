@@ -1025,3 +1025,30 @@
  #nr-content .nr-bulk-selection,#nr-content .nr-bulk-commands{width:100%}
  #nr-content .nr-bulk-commands .ds-action{flex:1 1 auto}
 }
+
+
+/* Remove the angled public-site motion from CMS buttons and mark the primary task. */
+body.newsroom #nr-content .ds-action{
+ border-radius:9px!important;
+ --ds-action-cut:inset(0 round 9px)!important;
+}
+body.newsroom #nr-content .ds-action::before,
+body.newsroom #nr-content .ds-action::after{
+ clip-path:inset(0 round 9px)!important;
+ transform:none!important;
+ border-radius:9px!important;
+}
+body.newsroom #nr-content .nr-article-primary>.ds-action:first-child,
+body.newsroom #nr-content>.nr-view>.nr-actions>.ds-action:first-child{
+ --ds-action-fill:#c2f326;
+ --ds-action-edge:#9fca18;
+ --ds-action-ink:#152039;
+ border-color:#9fca18;
+}
+body.newsroom #nr-content .nr-article-primary>.ds-action:first-child:hover,
+body.newsroom #nr-content>.nr-view>.nr-actions>.ds-action:first-child:hover{
+ --ds-action-fill:#d0fa42;
+ --ds-action-edge:#a7d21a;
+}
+body.newsroom #nr-content .nr-grid:has(> .nr-stat){grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:1150px){body.newsroom #nr-content .nr-grid:has(> .nr-stat){grid-template-columns:repeat(auto-fit,minmax(175px,1fr))}}
