@@ -149,7 +149,7 @@ export function DirectoryPagination({path,pagination,locale='pt-BR',part='all'})
 }
 function institutionalText(value,prefix) {
  const parts=[];let cursor=0,index=0;
- for(const match of String(value).matchAll(/https:\/\/[^\\s·]+/g)){
+ for(const match of String(value).matchAll(/https:\/\/[^\s·]+/g)){
   const raw=match[0],url=raw.replace(/[.,;!?]+$/,'');
   if(match.index>cursor)parts.push(String(value).slice(cursor,match.index));
   if(url)parts.push(h('a',{key:prefix+'-'+index++,href:url,target:'_blank',rel:'noopener noreferrer'},url));
