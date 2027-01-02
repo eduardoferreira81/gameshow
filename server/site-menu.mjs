@@ -28,9 +28,9 @@ export function applySiteMenu(html,settings,path,locale='pt-BR'){
   if(!items.length)return '';
   return '<section class="gs-footer-menu-group" data-gs-footer-group="'+esc(group)+'"><h2>'+esc(menu.groupLabels[group][locale])+'</h2>'+items.map(i=>link(i)).join('')+'</section>';
  }).join('')+'</nav>';
- html=html.replace(/<footer\\b[^>]*>[\\s\\S]*?<\\/footer>/gi,footer=>{
+ html=html.replace(/<footer\b[^>]*>[\s\S]*?<\/footer>/gi,footer=>{
   let inserted=false;
-  return footer.replace(/<nav\\b[^>]*>[\\s\\S]*?<\\/nav>/gi,()=>{if(inserted)return '';inserted=true;return footerNav;});
+  return footer.replace(/<nav\b[^>]*>[\s\S]*?<\/nav>/gi,()=>{if(inserted)return '';inserted=true;return footerNav;});
  });
  // The Universe map mirrors the configured header destinations.
  html=html.replace(/(<nav\b[^>]*class="gx-worlds"[^>]*>)[\s\S]*?<\/nav>/gi,(_,open)=>
