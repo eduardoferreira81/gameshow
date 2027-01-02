@@ -11,6 +11,7 @@ import { CalendarPanel, ReleaseRow } from '../design-system/calendar.mjs';
 import { ArticleImage, ArticleGallery, mediaLayoutFor, safeMediaPath } from '../design-system/article-media.mjs';
 import React from 'react';
 import { Action } from '../design-system/action.mjs';
+import { Pagination, PaginationItem } from '../design-system/pagination.mjs';
 import { Icon, Panel, SectionHeading, Score, Surface, Tag } from '../design-system/editorial-ui.mjs';
 const h=React.createElement;
 const validPortrait=p=>profilePortraits.has(p)||typeof p==='string'&&(/^\/assets\/next-level\/media\/critic-[a-z0-9-]+\.webp$/.test(p)||/^\/cms-media\/[a-f0-9]{64}\.(png|jpg|webp|avif)$/.test(p));
@@ -140,10 +141,10 @@ export function DirectoryPagination({path,pagination,locale='pt-BR',part='all'})
  const sizeForm=total>10&&h('div',{className:'gs-directory-page-size'},
    h('label',null,'Por página',h('select',{className:'gs-select-native',name:'por-pagina',defaultValue:String(size),'aria-label':'Quantidade de matérias por página','data-gs-select':'true'},[10,20,50].map(n=>h('option',{key:n,value:String(n)},String(n))))));
  const visiblePages=pages<=7?Array.from({length:pages},(_,i)=>i+1):[...new Set([1,page-1,page,page+1,pages].filter(n=>n>=1&&n<=pages))].sort((a,b)=>a-b);
- const pageNav=pages>1&&h('nav',{className:'gs-directory-pagination','aria-label':'Paginação de matérias'},
-   page>1&&h(Action,{href:pageHref(path,page-1,size,locale),variant:'secondary',size:'sm',label:'Página anterior'},'Anterior'),
-   ...visiblePages.flatMap((n,i)=>[...(i&&n-visiblePages[i-1]>1?[h('span',{key:'ellipsis-'+n,'aria-hidden':true},'…')]:[]),n===page?h('span',{key:n,className:'gs-directory-pagination__current','aria-current':'page'},n):h(Action,{key:n,href:pageHref(path,n,size,locale),variant:'secondary',size:'sm',label:'Página '+n},n)]),
-   page<pages&&h(Action,{href:pageHref(path,page+1,size,locale),variant:'primary',size:'sm',label:'Próxima página'},'Próxima'));
+ const pageNav=pages>1&&h(Pagination,{className:'gs-directory-pagination',label:'Paginação de matérias'},
+   page>1&&h(PaginationItem,{href:pageHref(path,page-1,size,locale),label:'Página anterior'},'Anterior'),
+   ...visiblePages.flatMap((n,i)=>[...(i&&n-visiblePages[i-1]>1?[h('span',{key:'ellipsis-'+n,'aria-hidden':true},'…')]:[]),h(PaginationItem,{key:n,href:n===page?undefined:pageHref(path,n,size,locale),current:n===page,label:'Página '+n},n)]),
+   page<pages&&h(PaginationItem,{href:pageHref(path,page+1,size,locale),variant:'primary',label:'Próxima página'},'Próxima'));
  return part==='size'?sizeForm:part==='nav'?pageNav:h(React.Fragment,null,sizeForm,pageNav);
 }
 export function newsroomSection(path,articles,locale='pt-BR',events=[],related=[],pagination=null) {
