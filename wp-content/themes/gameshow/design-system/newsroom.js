@@ -398,16 +398,16 @@
   const read=()=>rows.map(r=>Object.fromEntries(Object.entries(r.fields).map(([k,v])=>[k,v.value.trim()])));read.add=add;return read;
  }
  const themes=[
-  ['aaa','Gameshow AAA','Capa cinematográfica e destaques em tela cheia.'],
-  ['network','Gameshow Network','Redação digital com hierarquia editorial.'],
-  ['interactive','Gameshow Interactive','Central interativa com navegação lateral.'],
-  ['arena','Gameshow Arena','Painéis inspirados em transmissões competitivas.'],
-  ['universe','Gameshow Universe','Exploração orbital de editorias e plataformas.'],
-  ['mosaic','Gameshow Mosaic','Mosaico assimétrico de capas.'],
-  ['chronicle','Gameshow Chronicle','Fluxo de notícias em ordem cronológica.'],
-  ['studio','Gameshow Studio','Revista digital com capa dividida.'],
-  ['command','Gameshow Command','Central modular de informações.'],
-  ['versus','Gameshow Versus','Duas manchetes em uma composição de contraste.']
+  ['aaa','FRAME','Capa cinematográfica em tela cheia, narrativa visual e sequência de destaques.'],
+  ['network','THE BRIEF','Jornal digital em duas colunas, manchetes tipográficas e radar editorial compacto.'],
+  ['interactive','SIDEQUEST','Central de exploração com trilhos horizontais, atalhos e navegação lateral.'],
+  ['arena','OVERTIME','Transmissão editorial de alto impacto com placares, chamadas e módulos de cobertura.'],
+  ['universe','ATLAS','Mapa de leitura com editorias orbitais, rotas claras e uma história em destaque.'],
+  ['mosaic','PATCHWORK','Mosaico assimétrico de capas, proporções variadas e ritmo de revista independente.'],
+  ['chronicle','REPLAY','Fluxo cronológico com linha do tempo, datas visíveis e contexto ao lado da notícia.'],
+  ['studio','PLAYBOOK','Capa de revista com tipografia expressiva, matéria principal e prateleiras editoriais.'],
+  ['command','LOADOUT','Painel modular de cobertura com radar, calendário e atalhos organizados por tarefa.'],
+  ['versus','SPLIT SCREEN','Duas histórias em paralelo, composição editorial dividida e capítulos de leitura.']
  ];
  async function consoleNavigation(){
   const record=(await request('records?kind=settings')).find(r=>r.slug==='console-navigation');
