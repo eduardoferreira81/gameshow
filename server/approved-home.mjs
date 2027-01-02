@@ -239,7 +239,9 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
      return n;
    };
    const upcomingRows=future.slice(0,4);
-   if(sample)replaceChildren(calendar,upcomingRows.length?upcomingRows.map(r=>makeReleaseRow(r)):past.slice(0,2).map(r=>makeReleaseRow(r,true)));
+   const visibleReleases=upcomingRows.length?upcomingRows:past.slice(0,2);
+   attr(calendar,'data-home-release-count',visibleReleases.length||null);
+   if(sample)replaceChildren(calendar,visibleReleases.map(r=>makeReleaseRow(r,!upcomingRows.length)));
    const noRelease=locale==='en'?'No launches scheduled.':locale==='es'?'No hay lanzamientos programados.':'Nenhum lançamento programado.';
    if(sample&&!calendar.children.length){const empty=parse('<li class="gs-home-release-empty"></li>')[0];set(empty,noRelease);replaceChildren(calendar,[empty]);}
 
