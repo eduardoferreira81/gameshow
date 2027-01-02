@@ -9,7 +9,7 @@ import {localizeArticle,localizedArticleMap} from './localized-content.mjs';
 import platformTags from '../wp-content/themes/gameshow/design-system/platform-tags.js';
 import React from 'react';
 import { renderNewsroom } from '../server/presentation.mjs';
-import { newsroomHome, newsroomSection, newsroomArticle, newsroomRecord, newsroomRecords } from '../server/newsroom-public.mjs';
+import { newsroomHome, newsroomSection, newsroomArticle, newsroomRecord, newsroomRecords, newsroomInstitutionalPage } from '../server/newsroom-public.mjs';
 const h=React.createElement;
 const withIllustration=(_a,media)=>media??null;
 const sections={'/noticias/':'news','/reviews/':'review','/analises/':'analysis','/guias/':'guide','/hardware/':'hardware','/retro-lab/':'retro','/especiais/':'special'};
@@ -75,6 +75,15 @@ export async function renderNewsroomRoute(newsroom,path,{locale='pt-BR',searchPa
     const [articles,curation,events,releases,translations]=await Promise.all([newsroom.publicList(),newsroom.publicRecord('curation','home'),newsroom.publicRecords('event'),calendarRecords(newsroom,locale),localizedArticleMap(newsroom,locale)]);
     const rows=await directoryArticles(newsroom,articles.map(a=>localizeArticle(a,locale,translations)).filter(Boolean));
     return renderNewsroom(path,newsroomHome(rows,curation,events.map(r=>localizeRecord('event',r,locale)),{locale,releases}),'Gameshow');
+  }
+  const institutionalRoute=/^\/(sobre|principios-editoriais|como-avaliamos|fontes-e-apuracao|correcoes|publicidade|privacidade|termos-de-uso|acessibilidade|contato)\/$/.exec(path);
+  if(institutionalRoute) {
+    const record=await newsroom.publicRecord('institutional',institutionalRoute[1]);
+    if(record) {
+      const page=newsroomInstitutionalPage(record.payload,locale);
+      if(page)return renderNewsroom(path,page,locale==='pt-BR'?record.payload.title:record.payload.localizations[locale].title);
+    }
+    return null;
   }
   if(sections[path]) {
     const result=await sectionPage(newsroom,sections[path],searchParams);
