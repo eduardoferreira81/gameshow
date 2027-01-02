@@ -147,6 +147,17 @@ export function DirectoryPagination({path,pagination,locale='pt-BR',part='all'})
    page<pages&&h(PaginationItem,{href:pageHref(path,page+1,size,locale),variant:'primary',label:'Próxima página'},'Próxima'));
  return part==='size'?sizeForm:part==='nav'?pageNav:h(React.Fragment,null,sizeForm,pageNav);
 }
+export function newsroomInstitutionalPage(page,locale='pt-BR') {
+ const content=locale==='pt-BR'?page:page.localizations?.[locale];
+ if(!content)return null;
+ return shell(h('section',{className:'gs-institutional-page','aria-label':content.title},
+  h(PageHeader,{title:content.title,description:content.summary}),
+  h('div',{className:'gs-institutional-sections'},...(content.sections??[]).map((section,index)=>
+   h('section',{key:index,className:'gs-institutional-section','aria-labelledby':'institutional-section-'+index},
+    h('h2',{id:'institutional-section-'+index},section.heading),
+    ...(section.paragraphs??[]).map((paragraph,i)=>h('p',{key:'p'+i},paragraph)),
+    (section.items??[]).length>0&&h('ul',null,...section.items.map((item,i)=>h('li',{key:'i'+i},item))))))));
+}
 export function newsroomSection(path,articles,locale='pt-BR',events=[],related=[],pagination=null) {
   const title=labels[sectionTypes[path]]??'Matérias';
   return h('main',{id:'conteudo',className:'editorial-home'},
