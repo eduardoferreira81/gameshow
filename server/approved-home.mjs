@@ -238,7 +238,7 @@ export function approvedHome(body,{articles=[],curation=null,releases=[],console
      attr(a,'title',releaseDetails(p));
      return n;
    };
-   const upcomingRows=future.slice(0,2);
+   const upcomingRows=future.slice(0,4);
    if(sample)replaceChildren(calendar,upcomingRows.length?upcomingRows.map(r=>makeReleaseRow(r)):past.slice(0,2).map(r=>makeReleaseRow(r,true)));
    const noRelease=locale==='en'?'No launches scheduled.':locale==='es'?'No hay lanzamientos programados.':'Nenhum lançamento programado.';
    if(sample&&!calendar.children.length){const empty=parse('<li class="gs-home-release-empty"></li>')[0];set(empty,noRelease);replaceChildren(calendar,[empty]);}
