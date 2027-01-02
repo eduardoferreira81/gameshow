@@ -73,13 +73,7 @@ export function presentSite(html,{path,query,theme='next-level',siteMenu=null}){
    html=html.includes('<!--gs-language-->')?html.replace('<!--gs-language-->',languages):html.replace('</nav>','</nav>'+languages);
  }
  if(conceptIds.includes(chosen))html=html.replace('<!--gx-mobile-language-->',languages);
- // On narrow screens the language selector lives with the other menu actions.
- if(chosen==='next-level'){
-   const menuLabel=lang==='en'?'Language':'Idioma';
-   const mobileLanguages='<div class="gs-menu-language"><span>'+menuLabel+'</span><div class="gs-language" role="group" aria-label="'+menuLabel+'">'+localeLinks+'</div></div>';
-   html=html.replace(/(<details\b[^>]*class="[^"]*\bgs-mobile-menu\b[^"]*"[^>]*>[\s\S]*?<\/nav>)(\s*<\/details>)/,
-     (_,before,after)=>before.replace(/<\/nav>$/,mobileLanguages+'</nav>')+after);
- }
+ // The header picker is the single language control, including on mobile.
 
  // Keep search available in the header, with a normal form as a no-script fallback.
  const searchLabel=lang==='en'?'Search':lang==='es'?'Buscar':'Buscar';
