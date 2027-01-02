@@ -45,7 +45,7 @@
 :root[data-gs-theme="next-level"] .gs-header-search__panel label input {font:500 14px/1.2 var(--ed-body,system-ui,sans-serif)}
 :root[data-gs-theme="next-level"] .gs-header-search__panel form button {display:none}
 :root[data-gs-theme="next-level"] .gs-header-search__results:empty {display:none}
-:root[data-gs-theme="next-level"] .gs-language-picker {position:relative;z-index:40}
+:root[data-gs-theme="next-level"] .gs-language-picker {position:relative;z-index:120}
 :root[data-gs-theme="next-level"] .gs-language-picker>summary {box-sizing:border-box;list-style:none;display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:1px solid var(--ed-line);border-radius:50%;background:var(--ed-surface);color:var(--ed-ink);cursor:pointer;transition:background .16s,color .16s,border-color .16s}
 :root[data-gs-theme="next-level"] .gs-language-picker>summary::-webkit-details-marker {display:none}
 :root[data-gs-theme="next-level"] .gs-language-picker:is([open],:hover)>summary {background:var(--ed-accent);border-color:var(--ed-accent);color:#17210b}
