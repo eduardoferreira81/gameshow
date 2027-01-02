@@ -147,16 +147,50 @@ export function DirectoryPagination({path,pagination,locale='pt-BR',part='all'})
    page<pages&&h(PaginationItem,{href:pageHref(path,page+1,size,locale),variant:'primary',label:'Próxima página'},'Próxima'));
  return part==='size'?sizeForm:part==='nav'?pageNav:h(React.Fragment,null,sizeForm,pageNav);
 }
-export function newsroomInstitutionalPage(page,locale='pt-BR') {
+function institutionalText(value,prefix) {
+ const parts=[];let cursor=0,index=0;
+ for(const match of String(value).matchAll(/https:\/\/[^\\s·]+/g)){
+  const raw=match[0],url=raw.replace(/[.,;!?]+$/,'');
+  if(match.index>cursor)parts.push(String(value).slice(cursor,match.index));
+  if(url)parts.push(h('a',{key:prefix+'-'+index++,href:url,target:'_blank',rel:'noopener noreferrer'},url));
+  if(raw.length>url.length)parts.push(raw.slice(url.length));
+  cursor=match.index+raw.length;
+ }
+ if(cursor<String(value).length)parts.push(String(value).slice(cursor));
+ return parts.length?parts:value;
+}
+export function newsroomInstitutionalPage(page,locale='pt-BR',slug='',records=[]) {
  const content=locale==='pt-BR'?page:page.localizations?.[locale];
  if(!content)return null;
+ const localePage=record=>locale==='pt-BR'?record.payload:record.payload?.localizations?.[locale];
+ const groupNames=locale==='en'
+  ?[{title:'The portal',ids:['sobre','creditos','contato','publicidade']},{title:'Editorial practices',ids:['principios-editoriais','como-avaliamos','fontes-e-apuracao','correcoes']},{title:'Access and transparency',ids:['privacidade','termos-de-uso','acessibilidade']}]
+  :locale==='es'
+  ?[{title:'El portal',ids:['sobre','creditos','contato','publicidade']},{title:'Prácticas editoriales',ids:['principios-editoriais','como-avaliamos','fontes-e-apuracao','correcoes']},{title:'Acceso y transparencia',ids:['privacidade','termos-de-uso','acessibilidade']}]
+  :[{title:'O portal',ids:['sobre','creditos','contato','publicidade']},{title:'Práticas editoriais',ids:['principios-editoriais','como-avaliamos','fontes-e-apuracao','correcoes']},{title:'Acesso e transparência',ids:['privacidade','termos-de-uso','acessibilidade']}];
+ const available=new Map((Array.isArray(records)?records:[]).filter(r=>/^[a-z0-9-]+$/.test(r.slug??'')).map(r=>[r.slug,r]));
+ const directory=slug==='sobre'&&available.size?h('nav',{className:'gs-institutional-directory','aria-label':locale==='en'?'Institutional pages':locale==='es'?'Páginas institucionales':'Páginas institucionais'},
+  h('h2',null,locale==='en'?'Explore Gameshow':locale==='es'?'Explora Gameshow':'Explore o Gameshow'),
+  ...groupNames.map((group,index)=>{
+   const entries=group.ids.map(id=>available.get(id)).filter(record=>localePage(record));
+   return entries.length?h('section',{key:'group-'+index,className:'gs-institutional-directory-group'},
+    h('h3',null,group.title),
+    h('div',{className:'gs-institutional-directory-grid'},...entries.map(record=>{
+     const copy=localePage(record),title=copy.title??record.payload.title,summary=copy.summary??'';
+     return h('a',{key:record.slug,className:'gs-institutional-directory-card',href:'/'+record.slug+'/'},
+      h('strong',null,title),summary?h('span',null,summary):null);
+    })):null;
+  })):null;
+ const returnLink=slug&&slug!=='sobre'?h('a',{className:'gs-institutional-home-link',href:'/sobre/'},
+  locale==='en'?'All institutional pages':locale==='es'?'Páginas institucionales':'Todas as páginas institucionais'):null;
  return shell(h('section',{className:'gs-institutional-page','aria-label':content.title},
   h(PageHeader,{title:content.title,description:content.summary}),
   h('div',{className:'gs-institutional-sections'},...(content.sections??[]).map((section,index)=>
    h('section',{key:index,className:'gs-institutional-section','aria-labelledby':'institutional-section-'+index},
     h('h2',{id:'institutional-section-'+index},section.heading),
-    ...(section.paragraphs??[]).map((paragraph,i)=>h('p',{key:'p'+i},paragraph)),
-    (section.items??[]).length>0&&h('ul',null,...section.items.map((item,i)=>h('li',{key:'i'+i},item))))))));
+    ...(section.paragraphs??[]).map((paragraph,i)=>h('p',{key:'p'+i},institutionalText(paragraph,'p'+index+'-'+i))),
+    (section.items??[]).length>0&&h('ul',null,...section.items.map((item,i)=>h('li',{key:'i'+i},institutionalText(item,'i'+index+'-'+i))))))),
+  directory,returnLink));
 }
 export function newsroomSection(path,articles,locale='pt-BR',events=[],related=[],pagination=null) {
   const title=labels[sectionTypes[path]]??'Matérias';
