@@ -33,7 +33,7 @@ function header(id,path){
  return '<header id="topo" class="gx-header">'+heads[id]+'</header>';
 }
 function footer(path){
- const groups=[['Explore',routes.slice(0,4)],['Acervo',routes.slice(4,7)],['Gameshow',[...routes.slice(7),['/creditos/','Créditos']]]];
+ const groups=[['Explore',routes.slice(0,4)],['Acervo',routes.slice(4,7)],['Gameshow',[...routes.slice(7),['/sobre/','Sobre'],['/principios-editoriais/','Princípios editoriais'],['/como-avaliamos/','Como avaliamos'],['/fontes-e-apuracao/','Fontes e apuração'],['/correcoes/','Correções'],['/publicidade/','Publicidade'],['/privacidade/','Privacidade'],['/termos-de-uso/','Termos de uso'],['/acessibilidade/','Acessibilidade'],['/contato/','Contato']]]];
  return '<footer class="gx-footer"><div class="gx-footer-main"><div class="gx-footer-brand">'+brand()+'<p>Jogos, cultura e memória dos videogames.</p></div>'+groups.map(([label,links])=>'<nav aria-label="'+label+'"><strong>'+label+'</strong>'+links.map(([url,name])=>a(url,name)).join('')+'</nav>').join('')+'</div><div class="gx-footer-end"><p>© Gameshow · Portal editorial de games</p><a href="#topo">Voltar ao topo ↑</a></div></footer>';
 }
 function art(c,hero=false){
