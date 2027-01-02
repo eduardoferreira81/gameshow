@@ -26,7 +26,7 @@
 :is(.iv-menu,.gc-menu,.gx-menu) .gs-menu-submenu{background:none;color:inherit;border-color:currentColor}
 
 /* Footer navigation keeps the CMS groups separate and balanced. */
-.gs-footer-nav.gs-footer-nav--groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:start;gap:clamp(18px,3vw,42px);width:100%;font-size:inherit}
+.gs-footer-nav.gs-footer-nav--groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:start;gap:clamp(18px,3vw,42px);width:100%;max-width:100%;min-width:0;flex:0 0 100%;margin-inline:0!important;grid-column:1/-1;font-size:inherit}
 .gs-footer-nav--groups .gs-footer-menu-group{display:grid;align-content:start;justify-items:start;gap:8px;min-width:0}
 .gs-footer-nav--groups .gs-footer-menu-group h2{margin:0 0 5px;color:var(--accent,var(--gs-accent,var(--pc-accent,currentColor)));font:inherit;font-size:.78em;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
 .gs-footer-nav--groups .gs-footer-menu-group a{min-width:0;line-height:1.45}
