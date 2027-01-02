@@ -179,7 +179,7 @@ export function newsroomInstitutionalPage(page,locale='pt-BR',slug='',records=[]
      const copy=localePage(record),title=copy.title??record.payload.title,summary=copy.summary??'';
      return h('a',{key:record.slug,className:'gs-institutional-directory-card',href:'/'+record.slug+'/'},
       h('strong',null,title),summary?h('span',null,summary):null);
-    })):null;
+    }))):null;
   })):null;
  const returnLink=slug&&slug!=='sobre'?h('a',{className:'gs-institutional-home-link',href:'/sobre/'},
   locale==='en'?'All institutional pages':locale==='es'?'Páginas institucionales':'Todas as páginas institucionais'):null;
