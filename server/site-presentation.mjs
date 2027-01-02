@@ -113,7 +113,7 @@ export function presentSite(html,{path,query,theme='next-level',siteMenu=null}){
  if(chosen==='next-level')html=html.replace('</head>','<link rel="stylesheet" href="/assets/next-level/component-unification.css"></head>');
  html=html.replace('</head>','<link rel="stylesheet" href="/assets/next-level/content-card.css"></head>');
  if(chosen==='next-level'||conceptIds.includes(chosen))html=html.replace('</head>','<link rel="stylesheet" href="/assets/site-components-config.css"></head>');
- if(chosen==='next-level')html=html.replace('</head>','<link rel="stylesheet" href="/assets/next-level/premium-refinement.css">'+
+ if(chosen==='next-level')html=html.replace('</head>','<link rel="stylesheet" href="/assets/next-level/premium-refinement.css?v=institutional-compact-1">'+
   (html.includes('href="/assets/next-level/hero-rail.css"')?'':'<link rel="stylesheet" href="/assets/next-level/hero-rail.css">')+'</head>');
  if(path==='/'&&chosen==='next-level')html=frameHomeCards(html);
  return html;
